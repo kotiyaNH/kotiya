@@ -18,4 +18,4 @@ v6 adds a collapsible calculator widget on the home page.
   惊散，点击水面可以投食并计数。
 - 单文件 `index.html` 内含 hash 路由：作品（横向滑动）、项目详情、
   涂鸦墙（蓝墨小画 + 灯箱）、关于；深浅主题跟随系统也可手动切换。
-- 旧版 `about/`、`css/`、`js/` 文件保留在仓库中。
+- 旧版文件已清理，仓库只保留新版首页与 `images/favicon.svg`。
