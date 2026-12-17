@@ -1,15 +1,18 @@
-const greetings = [
-"你好呀，欢迎来到我的小站！",
-"今天过得怎么样？",
-"这是一个跑在 GitHub Pages 上的极简网页。",
-"点右上角的头像随时可以跳转哦~"
-];
-​let index = 0;
-const helloBtn = document.getElementById("hello-btn");
-const greetingText = document.getElementById("greeting-text");
-​if (helloBtn && greetingText) {
-helloBtn.addEventListener("click", () => {
-greetingText.textContent = greetings[index];
-index = (index + 1) % greetings.length;
+document.addEventListener("DOMContentLoaded", () => {
+  const greetBtn = document.getElementById("greetBtn");
+  const greetMsg = document.getElementById("greetMsg");
+
+  if (greetBtn && greetMsg) {
+    const messages = [
+      "你好，欢迎来到我的个人小站！",
+      "页面结构与样式已经整理好，慢慢添加喜欢的内容吧。",
+      "点击右上角头像或下方按钮可以随时返回首页。"
+    ];
+    let index = 0;
+
+    greetBtn.addEventListener("click", () => {
+      greetMsg.textContent = messages[index % messages.length];
+      index += 1;
+    });
+  }
 });
-}
