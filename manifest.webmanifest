@@ -1,0 +1,19 @@
+{
+  "name": "kotiya 锦鲤池",
+  "short_name": "kotiya",
+  "lang": "zh-CN",
+  "description": "kotiya 的个人网站：一池会跟随光标、能投食的锦鲤，记录作品与日常。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071426",
+  "theme_color": "#071426",
+  "icons": [
+    {
+      "src": "images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
