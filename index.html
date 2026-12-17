@@ -180,13 +180,6 @@
   }
   .big-name .row2{ display:block; margin-left:.55em; color:transparent; -webkit-text-stroke:3px var(--cobalt); }
   .big-name .dot{ color:var(--orange); -webkit-text-stroke:0; }
-  .studio-note{
-    margin-top:34px; max-width:430px;
-    background:var(--note-bg); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-    border:1px solid var(--line); border-radius:18px; padding:20px 22px;
-  }
-  .studio-note p{ margin:0; font-size:1.06rem; line-height:1.6; }
-  .studio-note p + p{ margin-top:10px; color:var(--ink-soft); font-size:.98rem; }
   .hero-cta{ display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; pointer-events:none; }
   .btn{
     pointer-events:auto; display:inline-flex; align-items:center; gap:9px;
@@ -506,20 +499,7 @@
     .theme-btn{ padding:9px 15px; font-size:13.5px; }
     .hero{ padding-left:clamp(32px,6vw,64px); padding-right:clamp(32px,6vw,64px); }
     .big-name{ font-size:clamp(6.5rem,17.5vw,11rem); }
-    .studio-note{ max-width:520px; }
-    .page{ padding-left:clamp(24px,4.5vw,44px); padding-right:clamp(24px,4.5vw,44px); }
-    .panel{
-      grid-template-columns:1.05fr 1fr; min-height:460px;
-      flex-basis:min(920px,92%); width:min(920px,92%);
-    }
-    .panel-art{ padding:22px; }
-    .panel-art svg{ max-height:400px; }
-    .gallery{ grid-template-columns:repeat(3,1fr); }
-    .detail-grid{ grid-template-columns:1.35fr 1fr; }
-    .about-grid{ grid-template-columns:1.25fr 1fr; }
-    .lb-card{ max-width:680px; }
-  }
-  /* small tablet / foldable portrait: keep panels stacked but capped */
+    /* small tablet / foldable portrait: keep panels stacked but capped */
   @media (min-width: 560px) and (max-width: 760px){
     .panel{ grid-template-columns:1fr; min-height:0; }
     .panel-art svg{ max-height:320px; }
@@ -531,10 +511,7 @@
   @media (orientation: landscape) and (max-height: 860px){
     .hero{ padding-top:calc(104px + max(env(safe-area-inset-top, 0px), var(--top-padding, 0px))); padding-bottom:96px; }
     .big-name{ font-size:clamp(4rem, min(15vw, 20svh), 11rem); }
-    .studio-note{ margin-top:24px; }
-    .page{ padding-top:calc(100px + max(env(safe-area-inset-top, 0px), var(--top-padding, 0px))); }
-  }
-  /* short landscape (phone sideways): name left, note + actions right */
+    /* short landscape (phone sideways): name left, note + actions right */
   @media (orientation: landscape) and (max-height: 560px){
     .nav{ padding-top:calc(8px + max(env(safe-area-inset-top, 0px), var(--top-padding, 0px))); padding-bottom:8px; }
     .hero{
@@ -544,17 +521,7 @@
     }
     .hero .kicker{ grid-column:1 / -1; margin-bottom:6px; font-size:11px; }
     .big-name{ grid-row:2 / span 2; font-size:clamp(2.8rem, 18svh, 5.5rem); }
-    .studio-note{ grid-column:2; margin-top:0; padding:14px 18px; max-width:560px; align-self:end; }
-    .studio-note p{ font-size:.98rem; line-height:1.5; }
-    .studio-note p + p{ display:none; }
-    .hero-cta{ grid-column:2; margin-top:14px; align-self:start; }
-    .btn{ padding:10px 20px; }
-    .pond-hud{ bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
-    .hud-pill{ padding:7px 13px; font-size:11.5px; }
-    .page{ padding-top:calc(88px + max(env(safe-area-inset-top, 0px), var(--top-padding, 0px))); }
-    .side-note{ display:none; }
-  }
-  @media (prefers-reduced-motion: reduce){
+    @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
     .work-track, .btn, .drawing{ transition:none; }
   }
@@ -585,10 +552,6 @@
     <div class="hero">
       <p class="kicker">Personal site · hello world</p>
       <h1 class="big-name">KO<span class="row2">TIYA<span class="dot">.</span></span></h1>
-      <div class="studio-note">
-        <p>你好，我是 kotiya。一个简洁、自适应深浅色主题的个人空间，从这里开始记录与分享。</p>
-        <p class="serif-i">慢慢把网站、学习和日常小实验都养在这片池塘里——先喂喂鱼，再逛逛。</p>
-      </div>
       <div class="hero-cta">
         <a class="btn solid" href="#/work">看看作品 →</a>
         <a class="btn ghost" href="#/drawings">涂鸦墙</a>
