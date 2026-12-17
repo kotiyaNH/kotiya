@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关于我 - hello world</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 固定在右上角的头像，点击返回首页 -->
+  <a href="./index.html" class="avatar-link" title="返回首页">
+    <img src="./avatar.png" alt="个人头像" />
+  </a>
+
+  <main>
+    <h1>about</h1>
+
+    <div class="card">
+      <p>这是一个部署在 GitHub Pages 上的极简个人主页。</p>
+      <p>从第一个 <code>hello world</code> 开始，慢慢往里面添加有趣的内容。</p>
+      <p id="greetMsg" style="color: var(--fg); font-weight: 500;"></p>
+    </div>
+
+    <div class="nav-links">
+      <button type="button" id="greetBtn" class="btn">点我打个招呼</button>
+      <a href="./index.html" class="btn">返回首页</a>
+    </div>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
