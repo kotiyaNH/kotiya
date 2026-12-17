@@ -9,6 +9,21 @@
 <meta name="kotiya-app" content="koi-pond" />
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
 <meta name="description" content="kotiya 的个人网站：一池会跟随光标、能投食的锦鲤，记录作品与日常。" />
+<link rel="canonical" href="https://kotiya.kz.ci/" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="kotiya" />
+<meta property="og:title" content="kotiya — 个人网站 · 锦鲤池" />
+<meta property="og:description" content="一池会跟随光标、能投食的锦鲤，记录作品与日常。移动引鱼，点击投食。" />
+<meta property="og:url" content="https://kotiya.kz.ci/" />
+<meta property="og:image" content="https://kotiya.kz.ci/images/og.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="kotiya — 个人网站 · 锦鲤池" />
+<meta name="twitter:description" content="一池会跟随光标、能投食的锦鲤，记录作品与日常。" />
+<meta name="twitter:image" content="https://kotiya.kz.ci/images/og.jpg" />
 <meta name="theme-color" content="#e7f0ec" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#071426" media="(prefers-color-scheme: dark)" />
 <title>kotiya — 个人网站 · 锦鲤池</title>
@@ -35,7 +50,9 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet"></noscript>
 <style>
   * { box-sizing: border-box; }
   :root{
@@ -207,6 +224,7 @@
   }
   .hud-pill b{ color:var(--cobalt); font-weight:600; }
   .filing-note{ font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--ink-soft); text-align:center; }
+  @media (max-width:560px){ .foot{ justify-content:center; text-align:center; } .filing-note{ order:3; flex-basis:100%; } }
   .hud-pill .sep{ opacity:.45; margin:0 7px; }
   .side-note{
     position:absolute; z-index:3; right:26px; top:50%; transform:translateY(-50%) rotate(90deg);
