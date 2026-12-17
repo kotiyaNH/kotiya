@@ -10,9 +10,25 @@
 <meta name="theme-color" content="#071426" media="(prefers-color-scheme: dark)" />
 <title>kotiya — 个人网站 · 锦鲤池</title>
 <script>
-  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
+  /* First-frame theme follows the system. In the Android shell the real
+     system night mode comes from the KotiyaShell bridge (WebView's
+     prefers-color-scheme does not always reflect it); elsewhere the
+     media query is authoritative. No stored preference: every cold
+     start follows the system again. */
+  (function(){
+    var dark = null;
+    try {
+      if (window.KotiyaShell && KotiyaShell.isSystemDark) {
+        dark = !!KotiyaShell.isSystemDark();
+      }
+    } catch (e) { /* not running in the Android shell */ }
+    if (dark === null) {
+      dark = !!(window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches);
+    }
+    window.__kotiyaSystemDark = dark;
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -922,17 +938,51 @@ var PROJECTS = [
    Theme
    ============================================================ */
 var themeBtn = document.getElementById('themeBtn');
+var manualTheme = false;
 function syncThemeBtn(){
   var dark = document.documentElement.getAttribute('data-theme') === 'dark';
   document.getElementById('themeIcon').textContent = dark ? '☀' : '☾';
   document.getElementById('themeLabel').textContent = dark ? '浅色' : '深色';
 }
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  syncThemeBtn();
+  /* Tell the Android shell so the status/navigation bar icons match
+     the page (dark page -> light icons, light page -> dark icons). */
+  try {
+    if (window.KotiyaShell && KotiyaShell.setDarkTheme) {
+      KotiyaShell.setDarkTheme(theme === 'dark');
+    }
+  } catch (e) { /* not running in the Android shell */ }
+}
 themeBtn.addEventListener('click', function(){
   var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', next);
-  syncThemeBtn();
+  /* Manual pick wins for this session; picking the theme that matches
+     the system again resumes following the system automatically. */
+  manualTheme = (next === 'dark') !== !!window.__kotiyaSystemDark;
+  applyTheme(next);
 });
-syncThemeBtn();
+/* Follow the system dark/light setting live, until the user picks
+   a theme manually with the button above. */
+if (window.matchMedia) {
+  var colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  var onColorSchemeChange = function(e){
+    window.__kotiyaSystemDark = !!e.matches;
+    if (!manualTheme) applyTheme(e.matches ? 'dark' : 'light');
+  };
+  if (colorSchemeQuery.addEventListener) {
+    colorSchemeQuery.addEventListener('change', onColorSchemeChange);
+  } else if (colorSchemeQuery.addListener) {
+    colorSchemeQuery.addListener(onColorSchemeChange);
+  }
+}
+/* The Android shell calls this with the real system night mode, since
+   WebView's prefers-color-scheme does not always reflect it. */
+window.__kotiyaSetSystemTheme = function(dark){
+  window.__kotiyaSystemDark = !!dark;
+  if (!manualTheme) applyTheme(dark ? 'dark' : 'light');
+};
+applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
 /* ============================================================
    Work shelf (horizontal)
