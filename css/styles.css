@@ -1,5 +1,6 @@
 /* 主题变量：浅色与深色模式自动适配 */
 :root {
+  color-scheme: light;
   --bg-top: #f4f7fb;
   --bg-bottom: #e8eef7;
   --surface: rgba(255, 255, 255, 0.82);
@@ -19,6 +20,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     --bg-top: #0b1020;
     --bg-bottom: #111827;
     --surface: rgba(23, 31, 48, 0.82);
@@ -53,17 +55,24 @@ button {
   outline-offset: 3px;
 }
 
+html {
+  background-color: var(--bg-bottom);
+  background-image: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+}
+
 body {
   min-height: 100dvh;
+  overscroll-behavior-y: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem 1.25rem;
+  padding: max(2rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
   color: var(--fg);
   background:
     radial-gradient(circle at 50% 18%, var(--glow), transparent 55%),
     linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  background-color: var(--bg-bottom);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   transition: background 0.35s ease, color 0.25s ease;
 }
@@ -71,8 +80,8 @@ body {
 /* 右上角固定头像 */
 .avatar-link {
   position: fixed;
-  top: 18px;
-  right: 20px;
+  top: calc(18px + env(safe-area-inset-top));
+  right: calc(20px + env(safe-area-inset-right));
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -364,8 +373,8 @@ h1 {
   .avatar-link {
     width: 46px;
     height: 46px;
-    top: 14px;
-    right: 14px;
+    top: calc(14px + env(safe-area-inset-top));
+    right: calc(14px + env(safe-area-inset-right));
   }
 
   .calc-panel {
