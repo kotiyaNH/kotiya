@@ -1,130 +1,235 @@
+/* 主题变量：浅色与深色模式自动适配 */
 :root {
---bg: #fafafa;
---text: #171717;
---card-bg: #ffffff;
---border: #e5e5e5;
---btn-bg: #171717;
---btn-text: #ffffff;
+  --bg-top: #f4f7fb;
+  --bg-bottom: #e8eef7;
+  --surface: rgba(255, 255, 255, 0.82);
+  --surface-hover: rgba(255, 255, 255, 0.96);
+  --fg: #0f172a;
+  --muted: #475569;
+  --border: rgba(15, 23, 42, 0.1);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.12);
+  --glow: rgba(37, 99, 235, 0.18);
+  --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
 }
-​@media (prefers-color-scheme: dark) {
-:root {
---bg: #0a0a0a;
---text: #f5f5f5;
---card-bg: #171717;
---border: #262626;
---btn-bg: #f5f5f5;
---btn-text: #0a0a0a;
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-top: #0b1020;
+    --bg-bottom: #111827;
+    --surface: rgba(23, 31, 48, 0.82);
+    --surface-hover: rgba(30, 41, 59, 0.95);
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(241, 245, 249, 0.12);
+    --accent: #60a5fa;
+    --accent-soft: rgba(96, 165, 250, 0.14);
+    --glow: rgba(96, 165, 250, 0.2);
+    --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  }
 }
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
-​{
-box-sizing: border-box;
-margin: 0;
-padding: 0;
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  color: var(--fg);
+  background:
+    radial-gradient(circle at 50% 18%, var(--glow), transparent 55%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  transition: background 0.35s ease, color 0.25s ease;
 }
-​body {
-background-color: var(--bg);
-color: var(--text);
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-min-height: 100vh;
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 24px;
-transition: background-color 0.3s, color 0.3s;
+
+/* 右上角固定头像 */
+.avatar-link {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow);
+  background: var(--surface);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  z-index: 100;
+  display: block;
 }
-​.avatar-link {
-position: fixed;
-top: 20px;
-right: 20px;
-z-index: 100;
-display: block;
-border-radius: 50%;
-transition: transform 0.25s ease;
+
+.avatar-link:hover {
+  transform: translateY(-2px) scale(1.06);
+  border-color: var(--accent);
+  box-shadow: 0 14px 28px var(--glow);
 }
-​.avatar-link:hover {
-transform: scale(1.08);
+
+.avatar-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
-​.avatar {
-width: 52px;
-height: 52px;
-border-radius: 50%;
-object-fit: cover;
-border: 2px solid var(--border);
-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+/* 主展示区域 */
+.hero {
+  width: 100%;
+  max-width: 620px;
+  padding: 2.75rem 2rem;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  text-align: center;
+  animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-​.container {
-text-align: center;
-max-width: 600px;
-width: 100%;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  margin-bottom: 1.1rem;
 }
-​.title {
-font-size: clamp(2.5rem, 8vw, 4.5rem);
-font-weight: 800;
-letter-spacing: -0.03em;
-margin-bottom: 28px;
-display: flex;
-align-items: center;
-justify-content: center;
-gap: 8px;
+
+h1 {
+  font-size: clamp(2.1rem, 6.5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
-​.cursor {
-display: inline-block;
-width: 6px;
-height: 0.9em;
-background-color: var(--text);
-border-radius: 3px;
-animation: blink 1.2s step-end infinite;
+
+.cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.02em;
+  margin-left: 5px;
+  vertical-align: -0.14em;
+  border-radius: 2px;
+  background-color: var(--accent);
+  animation: cursorBlink 1.05s steps(1, end) infinite;
 }
-​@keyframes blink {
-0%, 100% { opacity: 1; }
-50% { opacity: 0; }
+
+.subtitle {
+  margin-top: 0.9rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.65;
 }
-​.card {
-background-color: var(--card-bg);
-border: 1px solid var(--border);
-border-radius: 16px;
-padding: 32px 24px;
-box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+
+/* 按钮组 */
+.actions {
+  margin-top: 1.85rem;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
 }
-​.card-title {
-font-size: 1.5rem;
-margin-bottom: 12px;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-hover);
+  color: var(--fg);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
-​.card-text {
-opacity: 0.8;
-line-height: 1.6;
-margin-bottom: 16px;
+
+.btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px var(--glow);
 }
-​.greeting {
-font-weight: 600;
-margin-bottom: 24px;
-min-height: 1.5em;
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
 }
-​.btn-group {
-display: flex;
-gap: 12px;
-justify-content: center;
-flex-wrap: wrap;
+
+.btn-primary:hover {
+  filter: brightness(1.06);
+  color: #ffffff;
 }
-​.btn {
-display: inline-block;
-padding: 10px 22px;
-background-color: var(--btn-bg);
-color: var(--btn-text);
-text-decoration: none;
-border-radius: 999px;
-font-size: 0.95rem;
-font-weight: 600;
-border: 1px solid var(--btn-bg);
-cursor: pointer;
-transition: opacity 0.2s, transform 0.2s;
+
+/* 关于页信息卡片 */
+.about-card {
+  margin-top: 1.5rem;
+  padding: 1.35rem 1.5rem;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  text-align: left;
+  line-height: 1.75;
 }
-​.btn:hover {
-opacity: 0.88;
-transform: translateY(-1px);
+
+.about-card p {
+  color: var(--muted);
+  font-size: 0.96rem;
+  margin-bottom: 0.65rem;
 }
-​.btn-outline {
-background-color: transparent;
-color: var(--text);
-border-color: var(--border);
+
+.about-card p:last-child {
+  margin-bottom: 0;
+}
+
+.greeting-text {
+  color: var(--fg) !important;
+  font-weight: 600;
+  min-height: 1.6em;
+}
+
+@keyframes cursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 2.1rem 1.35rem;
+    border-radius: 20px;
+  }
+
+  .avatar-link {
+    width: 46px;
+    height: 46px;
+    top: 14px;
+    right: 14px;
+  }
 }
