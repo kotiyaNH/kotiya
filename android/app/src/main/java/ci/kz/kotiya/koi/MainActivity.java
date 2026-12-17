@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
     private static final String HOT_UPDATE_URL = "https://kotiya.kz.ci/";
     private static final int MAX_PAGE_BYTES = 2 * 1024 * 1024;
     private static final int MIN_PAGE_BYTES = 10 * 1024;
-    private static final long HOT_UPDATE_THROTTLE_MS = 30L * 60L * 1000L;
+    private static final long HOT_UPDATE_THROTTLE_MS = 5L * 60L * 1000L;
     private static final long HOT_RELOAD_WINDOW_MS = 20L * 1000L;
     private static final String PREFS = "kotiya-shell";
 
@@ -285,6 +285,13 @@ public class MainActivity extends Activity {
             return nightMode;
         }
 
+        /** Manual update check from the settings page: bypasses the
+         *  throttle and reports back through __kotiyaUpdateResult. */
+        @JavascriptInterface
+        public void checkUpdate() {
+            checkForHotUpdate(true);
+        }
+
         /** Called from the page whenever its theme changes. */
         @JavascriptInterface
         public void setDarkTheme(final boolean dark) {
@@ -483,19 +490,24 @@ public class MainActivity extends Activity {
         return HOME_URL;
     }
 
-    private synchronized void checkForHotUpdate() {
-        if (hotCheckRunning) return;
+    private void checkForHotUpdate() { checkForHotUpdate(false); }
+
+    private synchronized void checkForHotUpdate(final boolean force) {
+        if (hotCheckRunning) {
+            if (force) reportUpdateResult("failed");
+            return;
+        }
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         long now = System.currentTimeMillis();
         long last = prefs.getLong("lastHotCheckMs", 0L);
-        if (now - last < HOT_UPDATE_THROTTLE_MS) return;
-        prefs.edit().putLong("lastHotCheckMs", now).apply();
+        if (!force && now - last < HOT_UPDATE_THROTTLE_MS) return;
         hotCheckRunning = true;
         new Thread(new Runnable() {
             @Override
             public void run() {
+                String status = "failed";
                 try {
-                    downloadHotUpdate();
+                    status = downloadHotUpdate();
                 } catch (Throwable ignored) {
                     // Offline / invalid page: keep the cached copy.
                 } finally {
@@ -503,21 +515,36 @@ public class MainActivity extends Activity {
                         hotCheckRunning = false;
                     }
                 }
+                if (force) reportUpdateResult(status);
             }
         }, "kotiya-hot-update").start();
     }
 
-    private void downloadHotUpdate() throws Exception {
+    private void reportUpdateResult(final String status) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (webView != null) {
+                    webView.evaluateJavascript(
+                        "window.__kotiyaUpdateResult && __kotiyaUpdateResult('"
+                            + status + "')", null);
+                }
+            }
+        });
+    }
+
+    private String downloadHotUpdate() throws Exception {
         HttpsURLConnection conn =
                 (HttpsURLConnection) new URL(HOT_UPDATE_URL).openConnection();
         conn.setConnectTimeout(8000);
         conn.setReadTimeout(8000);
         conn.setRequestProperty("Cache-Control", "no-cache");
         conn.setRequestProperty("Accept", "text/html");
+        conn.setRequestProperty("User-Agent", "KotiyaKoi/1.4.2 (Android)");
         try {
-            if (conn.getResponseCode() != HttpsURLConnection.HTTP_OK) return;
+            if (conn.getResponseCode() != HttpsURLConnection.HTTP_OK) return "failed";
             String type = conn.getContentType();
-            if (type != null && !type.toLowerCase().contains("text/html")) return;
+            if (type != null && !type.toLowerCase().contains("text/html")) return "failed";
             InputStream in = conn.getInputStream();
             byte[] bytes;
             try {
@@ -525,12 +552,16 @@ public class MainActivity extends Activity {
             } finally {
                 in.close();
             }
-            if (!isValidPage(bytes)) return;
+            if (!isValidPage(bytes)) return "failed";
+            // Only a successful check starts the throttle window, so a
+            // failed attempt (offline, captive portal) retries soon.
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putLong("lastHotCheckMs", System.currentTimeMillis()).apply();
             byte[] cached = readFileBytes(currentPageFile());
             if (cached != null && sha256Hex(bytes).equals(sha256Hex(cached))) {
-                return; // already up to date
+                return "latest";
             }
-            if (!installPage(bytes)) return;
+            if (!installPage(bytes)) return "failed";
             // Apply immediately only during the quiet startup window;
             // if the user is already using the page, the new copy
             // takes effect on the next launch instead of interrupting.
@@ -545,6 +576,7 @@ public class MainActivity extends Activity {
                     }
                 });
             }
+            return "updated";
         } finally {
             conn.disconnect();
         }

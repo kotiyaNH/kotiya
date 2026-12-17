@@ -34,6 +34,8 @@ struct KoiWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
+        configuration.userContentController.add(
+            context.coordinator, name: "kotiya")
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
@@ -63,7 +65,7 @@ struct KoiWebView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate,
-        UIGestureRecognizerDelegate
+        UIGestureRecognizerDelegate, WKScriptMessageHandler
     {
         private weak var webView: WKWebView?
         private let launchTime = Date()
@@ -98,6 +100,15 @@ struct KoiWebView: UIViewRepresentable {
             }
         }
 
+        func userContentController(
+            _ userContentController: WKUserContentController,
+            didReceive message: WKScriptMessage
+        ) {
+            if (message.body as? String) == "checkUpdate" {
+                checkForHotUpdate(force: true)
+            }
+        }
+
         @objc private func markInteracted() {
             userInteracted = true
         }
@@ -109,9 +120,16 @@ struct KoiWebView: UIViewRepresentable {
             true
         }
 
-        func checkForHotUpdate() {
-            HotUpdate.check { [weak self] installedNewPage in
-                guard let self = self, installedNewPage else { return }
+        func checkForHotUpdate(force: Bool = false) {
+            HotUpdate.check(force: force) { [weak self] status in
+                guard let self = self else { return }
+                if force {
+                    self.webView?.evaluateJavaScript(
+                        "window.__kotiyaUpdateResult && __kotiyaUpdateResult('"
+                            + status + "')")
+                    return
+                }
+                guard status == "updated" else { return }
                 // Apply immediately only during the quiet startup
                 // window; if the user is already using the page, the
                 // new copy takes effect on the next launch instead.
@@ -165,7 +183,7 @@ enum HotUpdate {
     private static let pageURL = URL(string: "https://kotiya.kz.ci/")!
     private static let maxPageBytes = 2 * 1024 * 1024
     private static let minPageBytes = 10 * 1024
-    private static let throttle: TimeInterval = 30 * 60
+    private static let throttle: TimeInterval = 5 * 60
 
     private static var cacheDir: URL? {
         guard let base = FileManager.default.urls(
@@ -271,36 +289,45 @@ enum HotUpdate {
 
     /// Throttled update check. Calls back on the main queue with
     /// `true` only when a new page was actually installed.
-    static func check(completion: @escaping (Bool) -> Void) {
+    static func check(force: Bool = false,
+                      completion: @escaping (String) -> Void) {
         let defaults = UserDefaults.standard
         let now = Date().timeIntervalSince1970
         let last = defaults.double(forKey: "lastHotCheck")
-        guard now - last >= throttle else { return }
-        defaults.set(now, forKey: "lastHotCheck")
+        guard force || now - last >= throttle else {
+            completion("latest")
+            return
+        }
 
         var request = URLRequest(
             url: pageURL, cachePolicy: .reloadIgnoringLocalCacheData,
             timeoutInterval: 8)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue("text/html", forHTTPHeaderField: "Accept")
+        request.setValue("KotiyaKoi/1.4.2 (iOS)", forHTTPHeaderField: "User-Agent")
 
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 8
         config.timeoutIntervalForResource = 15
         let session = URLSession(configuration: config)
         session.dataTask(with: request) { data, response, _ in
-            var installed = false
+            var status = "failed"
             if let http = response as? HTTPURLResponse,
                 http.statusCode == 200,
                 (http.mimeType ?? "text/html") == "text/html",
                 let data = data, isValidPage(data)
             {
+                // Only a successful check starts the throttle window.
+                defaults.set(Date().timeIntervalSince1970,
+                             forKey: "lastHotCheck")
                 let cached = currentFile.flatMap { try? Data(contentsOf: $0) }
-                if cached == nil || sha256Hex(data) != sha256Hex(cached!) {
-                    installed = install(data)
+                if let cached = cached, sha256Hex(data) == sha256Hex(cached) {
+                    status = "latest"
+                } else if install(data) {
+                    status = "updated"
                 }
             }
-            DispatchQueue.main.async { completion(installed) }
+            DispatchQueue.main.async { completion(status) }
         }.resume()
     }
 }
