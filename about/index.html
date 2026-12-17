@@ -1,26 +1,32 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>关于我</title>
-<link rel="stylesheet" href="../css/styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>关于我 - hello world</title>
+  <link rel="stylesheet" href="../css/styles.css" />
 </head>
 <body>
-<a href="../" class="avatar-link" title="返回首页">
-<img src="../images/avatar.png" alt="头像" class="avatar">
-</a>
-​<main class="container">
-<div class="card">
-<h1 class="card-title">你好，我是这里的主人</h1>
-<p class="card-text">这是一个极简的个人网页，用来记录想法和分享有趣的小东西。</p>
-<p id="greeting-text" class="greeting">点击下面的按钮打个招呼吧！</p>
-<div class="btn-group">
-<button id="hello-btn" class="btn">点我打个招呼</button>
-<a href="../" class="btn btn-outline">返回首页</a>
-</div>
-</div>
-</main>
-​<script src="../js/script.js"></script>
+  <a href="../" class="avatar-link" title="返回首页">
+    <img src="../images/avatar.png" alt="个人头像" />
+  </a>
+
+  <main class="hero">
+    <span class="badge">About</span>
+    <h1>关于我</h1>
+
+    <div class="about-card">
+      <p>你好！这里是我的个人主页空间，采用清晰的多文件夹结构组织页面、样式、脚本与图片。</p>
+      <p>后续可以在这里补充个人介绍、兴趣爱好、常用链接或随笔内容。</p>
+      <p id="greetMsg" class="greeting-text"></p>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="greetBtn" class="btn btn-primary">点我打个招呼</button>
+      <a href="../" class="btn">返回首页</a>
+    </div>
+  </main>
+
+  <script src="../js/script.js"></script>
 </body>
 </html>
