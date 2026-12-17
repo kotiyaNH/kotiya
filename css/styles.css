@@ -43,6 +43,16 @@
   padding: 0;
 }
 
+button {
+  font: inherit;
+}
+
+/* 键盘焦点可见，方便无鼠标操作 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 body {
   min-height: 100dvh;
   display: flex;
@@ -360,5 +370,18 @@ h1 {
 
   .calc-panel {
     max-width: 100%;
+  }
+}
+
+/* 尊重系统的减少动态效果偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .cursor {
+    animation: none;
   }
 }
