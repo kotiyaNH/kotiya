@@ -1,25 +1,26 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hello world</title>
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于我</title>
+<link rel="stylesheet" href="../css/styles.css">
 </head>
 <body>
-  <!-- 固定在右上角的头像，点击跳转到关于子页面 -->
-  <a href="./about.html" class="avatar-link" title="关于我">
-    <img src="./avatar.png" alt="个人头像" />
-  </a>
-
-  <main>
-    <h1>hello world<span class="cursor" aria-hidden="true"></span></h1>
-
-    <div class="nav-links">
-      <a href="./about.html" class="btn">关于我</a>
-    </div>
-  </main>
-
-  <script src="./script.js"></script>
+<a href="../" class="avatar-link" title="返回首页">
+<img src="../images/avatar.png" alt="头像" class="avatar">
+</a>
+​<main class="container">
+<div class="card">
+<h1 class="card-title">你好，我是这里的主人</h1>
+<p class="card-text">这是一个极简的个人网页，用来记录想法和分享有趣的小东西。</p>
+<p id="greeting-text" class="greeting">点击下面的按钮打个招呼吧！</p>
+<div class="btn-group">
+<button id="hello-btn" class="btn">点我打个招呼</button>
+<a href="../" class="btn btn-outline">返回首页</a>
+</div>
+</div>
+</main>
+​<script src="../js/script.js"></script>
 </body>
 </html>
