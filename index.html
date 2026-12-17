@@ -1,9 +1,12 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-kotiya-app="koi-pond">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<!-- Marker checked by the iOS/Android shells before applying a
+     hot-updated copy of this page; keep name/content stable. -->
+<meta name="kotiya-app" content="koi-pond" />
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
 <meta name="description" content="kotiya 的个人网站：一池会跟随光标、能投食的锦鲤，记录作品与日常。" />
 <meta name="theme-color" content="#e7f0ec" media="(prefers-color-scheme: light)" />
@@ -359,6 +362,105 @@
   .contact-band .btn{ margin-left:auto; border-color:currentColor; color:inherit; background:transparent; }
   .contact-band .btn:hover{ background:var(--orange); border-color:var(--orange); color:#fff; }
 
+
+  /* ---------- calculator ---------- */
+  .calc-overlay{
+    position:fixed; inset:0; z-index:95; display:none;
+    background:rgba(5,14,30,.72); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    padding:calc(18px + max(env(safe-area-inset-top, 0px), var(--top-padding, 0px))) 16px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    overflow-y:auto;
+  }
+  .calc-overlay.open{ display:grid; place-items:center; }
+  .calc-card{
+    background:var(--paper); color:var(--ink); border-radius:26px; width:100%; max-width:420px;
+    padding:clamp(18px,4vw,26px); box-shadow:var(--shadow); margin:auto;
+    border:1px solid var(--line);
+  }
+  .calc-head{ display:flex; align-items:center; gap:12px; }
+  .calc-head h2{ margin:0; font-size:1.45rem; letter-spacing:-.02em; }
+  .calc-head .calc-sub{ font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--cobalt); }
+  .calc-close{ margin-left:auto; }
+  .calc-display{
+    margin-top:16px; background:var(--surface); border:1px solid var(--line); border-radius:18px;
+    padding:16px 18px 12px; min-height:96px; text-align:right; overflow:hidden;
+  }
+  .calc-expr{
+    font-family:"IBM Plex Mono",monospace; font-size:clamp(1.5rem,7vw,2.1rem); font-weight:600;
+    line-height:1.2; word-break:break-all; min-height:1.2em;
+  }
+  .calc-preview{
+    font-family:"IBM Plex Mono",monospace; font-size:1rem; color:var(--ink-soft);
+    min-height:1.4em; margin-top:4px; word-break:break-all;
+  }
+  .calc-preview.error{ color:var(--orange); }
+  .calc-history{ margin-top:12px; }
+  .calc-history-head{ display:flex; align-items:center; justify-content:space-between; }
+  .calc-history-head span{ font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft); }
+  .calc-history-clear{
+    border:0; background:transparent; cursor:pointer; color:var(--cobalt);
+    font-size:12.5px; font-weight:700; padding:6px 4px; min-height:32px;
+  }
+  .calc-history ul{ list-style:none; margin:4px 0 0; padding:0; max-height:104px; overflow-y:auto; }
+  .calc-history li button{
+    width:100%; text-align:right; border:0; border-top:1px dashed var(--line); background:transparent;
+    cursor:pointer; padding:7px 2px; font-family:"IBM Plex Mono",monospace; font-size:13.5px; color:var(--ink-soft);
+    min-height:36px; word-break:break-all;
+  }
+  .calc-history li button b{ color:var(--ink); font-weight:600; }
+  .calc-history li button:hover{ color:var(--cobalt); }
+  .calc-history-empty{ font-size:13px; color:var(--ink-soft); margin:6px 0 0; }
+  .calc-keys{ display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:14px; }
+  .calc-keys.util{ grid-template-columns:repeat(6,1fr); gap:7px; margin-top:14px; }
+  .calc-key{
+    border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer;
+    border-radius:16px; min-height:56px; font-size:1.25rem; font-weight:600;
+    font-family:"IBM Plex Mono",monospace;
+    transition:transform .12s ease, background .15s ease, color .15s ease;
+    touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  }
+  .calc-keys.util .calc-key{ min-height:44px; font-size:1rem; border-radius:13px; color:var(--cobalt); background:var(--note-bg); }
+  .calc-key:hover{ border-color:var(--cobalt); color:var(--cobalt); }
+  .calc-key:active{ transform:scale(.96); }
+  .calc-key.op{ color:var(--cobalt); background:var(--cobalt-soft); border-color:transparent; }
+  .calc-key.fn{ color:var(--orange); }
+  .calc-key.eq{ background:var(--cobalt); color:#fff; border-color:transparent; font-size:1.45rem; }
+  [data-theme="dark"] .calc-key.eq{ color:#071426; }
+  .calc-key.eq:hover{ background:var(--orange); color:#fff; }
+  .calc-open-link{
+    border:0; background:transparent; cursor:pointer; padding:6px 0; min-height:40px;
+    color:var(--cobalt); font-weight:700; font-size:15px;
+  }
+  .calc-open-link:hover{ text-decoration:underline; text-underline-offset:4px; }
+  .panel-actions{ margin-top:auto; padding-top:28px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .panel-actions .panel-link{ margin-top:0; padding-top:0; }
+  .panel-calc-btn{ cursor:pointer; }
+  @media (max-height:560px){
+    .calc-card{ padding:14px 18px; }
+    .calc-display{ min-height:72px; padding:10px 14px 8px; margin-top:10px; }
+    .calc-expr{ font-size:1.5rem; }
+    .calc-history ul{ max-height:56px; }
+    .calc-key{ min-height:44px; font-size:1.1rem; border-radius:13px; }
+    .calc-keys.util .calc-key{ min-height:38px; }
+    .calc-keys{ gap:7px; margin-top:10px; }
+  }
+  /* short landscape (phone sideways): display/history left, keys right */
+  @media (max-height:560px) and (min-width:560px){
+    .calc-card{
+      max-width:680px; display:grid; column-gap:22px;
+      grid-template-columns:1fr 1.15fr;
+    }
+    .calc-head{ grid-column:1 / -1; }
+    .calc-display{ grid-column:1; align-self:start; }
+    .calc-history{ grid-column:1; }
+    .calc-keys.util{ grid-column:2; grid-row:2; margin-top:10px; align-self:start; }
+    .calc-keys:not(.util){ grid-column:2; grid-row:3; }
+    .calc-key{ min-height:36px; font-size:1rem; border-radius:11px; }
+    .calc-keys.util .calc-key{ min-height:34px; }
+    .calc-card{ padding:12px 18px; }
+    .calc-head h2{ font-size:1.2rem; }
+    .calc-display{ min-height:60px; }
+  }
+
   /* ---------- svg ink classes ---------- */
   .s{ fill:none; stroke:var(--cobalt); stroke-width:3.2; stroke-linecap:round; stroke-linejoin:round; }
   .s-thin{ fill:none; stroke:var(--cobalt); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; opacity:.75; }
@@ -490,6 +592,7 @@
       <div class="hero-cta">
         <a class="btn solid" href="#/work">看看作品 →</a>
         <a class="btn ghost" href="#/drawings">涂鸦墙</a>
+        <button class="btn ghost" type="button" data-open-calc aria-haspopup="dialog">简易计算器</button>
       </div>
     </div>
     <p class="side-note" aria-hidden="true">record · learn · build · play</p>
@@ -573,7 +676,7 @@
       <div>
         <ul class="services">
           <li><h3><span class="mono">01</span>个人网站</h3><p>kotiya.kz.ci，v7 锦鲤池，深浅主题自适应，手机上也不留白边。</p></li>
-          <li><h3><span class="mono">02</span>小工具</h3><p>站里的简易计算器，还有之后想加的各种小实验。</p></li>
+          <li><h3><span class="mono">02</span>小工具</h3><p>站里的简易计算器（v7 版，带括号、百分号和计算历史），还有之后想加的各种小实验。</p><button class="calc-open-link" type="button" data-open-calc aria-haspopup="dialog">打开计算器 →</button></li>
           <li><h3><span class="mono">03</span>学习记录</h3><p>2027 学习计划，慢慢往里填内容，一步一步来。</p></li>
           <li><h3><span class="mono">04</span>涂鸦与灵感</h3><p>蓝墨小画、喜欢的图案和想法，先收好，再慢慢变成自己的。</p></li>
         </ul>
@@ -600,6 +703,61 @@
       <span class="lb-count" id="lbCount"></span>
       <span class="spacer"></span>
       <button class="btn ghost" id="lbClose" type="button" style="pointer-events:auto">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CALCULATOR ================= -->
+<div class="calc-overlay" id="calcOverlay" role="dialog" aria-modal="true" aria-labelledby="calcTitle" hidden>
+  <div class="calc-card">
+    <div class="calc-head">
+      <div>
+        <div class="calc-sub">Kotiya tool · v7</div>
+        <h2 id="calcTitle">简易计算器</h2>
+      </div>
+      <button class="arrow-btn calc-close" id="calcClose" type="button" aria-label="关闭计算器">×</button>
+    </div>
+    <div class="calc-display">
+      <div class="calc-expr" id="calcExpr" aria-live="polite" aria-label="当前表达式">0</div>
+      <div class="calc-preview" id="calcPreview" aria-live="polite"></div>
+    </div>
+    <div class="calc-history" id="calcHistoryWrap">
+      <div class="calc-history-head">
+        <span>计算历史</span>
+        <button class="calc-history-clear" id="calcHistoryClear" type="button">清空历史</button>
+      </div>
+      <ul id="calcHistory"></ul>
+      <p class="calc-history-empty" id="calcHistoryEmpty">还没有记录，算一题试试。</p>
+    </div>
+    <div class="calc-keys util" role="group" aria-label="括号与科学功能">
+      <button class="calc-key" type="button" data-calc="(" aria-label="左括号">(</button>
+      <button class="calc-key" type="button" data-calc=")" aria-label="右括号">)</button>
+      <button class="calc-key" type="button" data-calc="sqrt" aria-label="平方根">√</button>
+      <button class="calc-key" type="button" data-calc="square" aria-label="平方">x²</button>
+      <button class="calc-key" type="button" data-calc="pi" aria-label="圆周率派">π</button>
+      <button class="calc-key" type="button" data-calc="recip" aria-label="取倒数">1/x</button>
+    </div>
+    <div class="calc-keys" role="group" aria-label="计算器按键">
+      <button class="calc-key fn" type="button" data-calc="clear" aria-label="清空">C</button>
+      <button class="calc-key fn" type="button" data-calc="back" aria-label="退格">⌫</button>
+      <button class="calc-key op" type="button" data-calc="%" aria-label="百分号">%</button>
+      <button class="calc-key op" type="button" data-calc="/" aria-label="除">÷</button>
+      <button class="calc-key" type="button" data-calc="7">7</button>
+      <button class="calc-key" type="button" data-calc="8">8</button>
+      <button class="calc-key" type="button" data-calc="9">9</button>
+      <button class="calc-key op" type="button" data-calc="*" aria-label="乘">×</button>
+      <button class="calc-key" type="button" data-calc="4">4</button>
+      <button class="calc-key" type="button" data-calc="5">5</button>
+      <button class="calc-key" type="button" data-calc="6">6</button>
+      <button class="calc-key op" type="button" data-calc="-" aria-label="减">−</button>
+      <button class="calc-key" type="button" data-calc="1">1</button>
+      <button class="calc-key" type="button" data-calc="2">2</button>
+      <button class="calc-key" type="button" data-calc="3">3</button>
+      <button class="calc-key op" type="button" data-calc="+" aria-label="加">+</button>
+      <button class="calc-key" type="button" data-calc="negate" aria-label="正负号切换">±</button>
+      <button class="calc-key" type="button" data-calc="0">0</button>
+      <button class="calc-key" type="button" data-calc="." aria-label="小数点">.</button>
+      <button class="calc-key eq" type="button" data-calc="equals" aria-label="等于">=</button>
     </div>
   </div>
 </div>
@@ -858,21 +1016,21 @@ var PROJECTS = [
   },
   {
     slug:"calculator", art:"miso", title:"简易计算器",
-    meta:"站内小工具 · v6",
+    meta:"站内小工具 · v7",
     tags:["计算器","小工具","无障碍"],
-    blurb:"个人网站里的小计算器：加减乘除、百分号、小数点，点开就能算。",
+    blurb:"从 v6 升级到锦鲤池 v7 的小计算器：四则运算、括号、百分号、平方根和计算历史，点开就能算。",
     overview:[
-      "计算器是个人网站 v6 里的一个小功能，藏在首页按钮后面。界面跟着深浅主题走，按钮够大，手机上点起来顺手。",
-      "最近把它的求值方式换成了更安全的写法，也补了无障碍细节。小工具也要做得靠谱。"
+      "计算器最早是个人网站 v6 里的小功能，这次升级后正式住进了锦鲤池 v7：首页、作品页和关于页都能打开，网站和 iOS / Android App 里用的是同一份。",
+      "支持括号、百分号、正负号、平方根、平方、π 和倒数，有实时结果预览和可回填的计算历史；求值用自己写的安全表达式解析器，不用 eval。界面跟着深浅主题走，手机、平板、横屏都顺手。"
     ],
     role:"维护与修复",
-    timeline:"已完成一轮修复",
-    status:"在正式站可用",
+    timeline:"v7 已升级上线",
+    status:"本站与 App 内可用",
     steps:[
-      ["点开就能算","不用跳转，首页直接展开。"],
-      ["安全求值","不用危险的 eval 式写法，表达式自己解析。"],
-      ["无障碍","按钮有标签，键盘和读屏都更友好。"],
-      ["之后想加的","更多小工具，慢慢往池塘里放。"]
+      ["点开就能算","首页、作品卡片、关于页都能直接打开，不用跳转。"],
+      ["括号与历史","(1+2)×3、50% 都能算，历史记录点一下就能回填。"],
+      ["安全求值","不用危险的 eval 式写法，表达式自己解析，除零会友好提示。"],
+      ["键盘与无障碍","实体键盘可输入，Esc 关闭，按钮都有标签。"]
     ]
   },
   {
@@ -1001,7 +1159,12 @@ workTrack.innerHTML = PROJECTS.map(function(p, i){
     +   '<p class="panel-meta">' + p.meta + '</p>'
     +   '<p>' + p.blurb + '</p>'
     +   '<div class="tags">' + p.tags.map(function(t){ return '<span class="tag">' + t + '</span>'; }).join('') + '</div>'
-    +   '<a class="panel-link" href="#/work/' + p.slug + '">打开看看 <span aria-hidden="true">→</span></a>'
+    +   '<div class="panel-actions">'
+    +     (p.slug === 'calculator'
+            ? '<button class="btn solid panel-calc-btn" type="button" data-open-calc aria-haspopup="dialog">打开计算器</button>'
+            : '')
+    +     '<a class="panel-link" href="#/work/' + p.slug + '">打开看看 <span aria-hidden="true">→</span></a>'
+    +   '</div>'
     + '</div></article>';
 }).join('');
 
@@ -1074,6 +1237,9 @@ function renderProject(p){
       '<a class="back-link" href="#/work">← 全部作品</a>'
     + '<p class="kicker">' + p.meta + '</p>'
     + '<h1>' + p.title + '</h1>'
+    + (p.slug === 'calculator'
+        ? '<p style="margin:0 0 26px"><button class="btn solid" type="button" data-open-calc aria-haspopup="dialog" style="cursor:pointer">打开计算器，直接算</button></p>'
+        : '')
     + '<div class="detail-hero">' + PROJECT_ART[p.art]() + '</div>'
     + '<div class="detail-grid">'
     +   '<div><h2>关于这个</h2>'
@@ -1096,6 +1262,405 @@ function renderProject(p){
     + '<footer class="foot"><span>© 2026 kotiya</span><span class="filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>'
     + '<span><a href="#/work">全部作品</a> · <a href="#/drawings">涂鸦</a> · <a href="#/">回到池塘</a></span></footer>';
 }
+
+/* ============================================================
+   Calculator (upgraded from the v6 site into the v7 pond)
+   Safe recursive-descent expression parser — no eval/Function.
+   Grammar:
+     expr    := term (('+'|'-') term)*
+     term    := factor (('*'|'/'|implicit) factor)*
+     factor  := unary ('^' factor)?          (right-associative)
+     unary   := ('-'|'+'|'√') unary | postfix
+     postfix := primary ('%')*
+     primary := number | 'π' | 'e' | '(' expr ')'
+   Implicit multiplication: 2(3+4), (1+2)(3+4), 2π, 3√9.
+   Percent is a plain /100 postfix (50% = 0.5).
+   ============================================================ */
+/* CALC-PARSER-START */
+var CalcParser = (function(){
+  function CalcError(message){ this.message = message; }
+  CalcError.prototype = Object.create(Error.prototype);
+
+  function tokenize(src){
+    var tokens = [], i = 0, ch;
+    while(i < src.length){
+      ch = src.charAt(i);
+      if(ch === ' ' || ch === '\t'){ i++; continue; }
+      if((ch >= '0' && ch <= '9') || ch === '.'){
+        var m = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(src.slice(i));
+        if(!m) throw new CalcError('数字写得不对');
+        tokens.push({ type:'num', value: parseFloat(m[0]) });
+        i += m[0].length;
+        continue;
+      }
+      if(ch === 'π'){ tokens.push({ type:'num', value: Math.PI }); i++; continue; }
+      if(ch === 'e'){ tokens.push({ type:'num', value: Math.E }); i++; continue; }
+      if('+-*/^%()√'.indexOf(ch) >= 0){ tokens.push({ type: ch }); i++; continue; }
+      throw new CalcError('不认识的符号：' + ch);
+    }
+    return tokens;
+  }
+
+  function evaluate(src){
+    if(typeof src !== 'string' || !src.trim()) throw new CalcError('表达式是空的');
+    var tokens = tokenize(src), pos = 0;
+    function peek(){ return tokens[pos]; }
+    function next(){ return tokens[pos++]; }
+    function startsPrimary(t){
+      return t && (t.type === 'num' || t.type === '(' || t.type === '√');
+    }
+    function parseExpr(){
+      var v = parseTerm(), t;
+      while((t = peek()) && (t.type === '+' || t.type === '-')){
+        next();
+        var rhs = parseTerm();
+        v = t.type === '+' ? v + rhs : v - rhs;
+      }
+      return v;
+    }
+    function parseTerm(){
+      var v = parseFactor(), t;
+      for(;;){
+        t = peek();
+        if(t && (t.type === '*' || t.type === '/')){
+          next();
+          var rhs = parseFactor();
+          if(t.type === '/'){
+            if(rhs === 0) throw new CalcError('除数不能为零');
+            v = v / rhs;
+          } else {
+            v = v * rhs;
+          }
+        } else if(startsPrimary(t)){
+          v = v * parseFactor(); /* implicit multiplication */
+        } else break;
+      }
+      return v;
+    }
+    function parseFactor(){
+      var base = parseUnary(), t = peek();
+      if(t && t.type === '^'){
+        next();
+        var exp = parseFactor();
+        var v = Math.pow(base, exp);
+        if(isNaN(v)) throw new CalcError('这个幂算不出来');
+        return v;
+      }
+      return base;
+    }
+    function parseUnary(){
+      var t = peek();
+      if(t && t.type === '-'){ next(); return -parseUnary(); }
+      if(t && t.type === '+'){ next(); return parseUnary(); }
+      if(t && t.type === '√'){
+        next();
+        var v = parseUnary();
+        if(v < 0) throw new CalcError('负数不能开平方根');
+        return Math.sqrt(v);
+      }
+      return parsePostfix();
+    }
+    function parsePostfix(){
+      var v = parsePrimary();
+      while(peek() && peek().type === '%'){ next(); v = v / 100; }
+      return v;
+    }
+    function parsePrimary(){
+      var t = next();
+      if(!t) throw new CalcError('表达式不完整');
+      if(t.type === 'num') return t.value;
+      if(t.type === '('){
+        var v = parseExpr();
+        var close = next();
+        if(!close || close.type !== ')') throw new CalcError('括号没有配对');
+        return v;
+      }
+      throw new CalcError('表达式不完整');
+    }
+    var result = parseExpr();
+    if(pos < tokens.length) throw new CalcError('表达式不完整');
+    if(typeof result !== 'number' || isNaN(result)) throw new CalcError('算不出来');
+    if(!isFinite(result)) throw new CalcError('结果太大了');
+    return result;
+  }
+
+  /* Display formatting: kill float noise (0.1+0.2 -> 0.3), group
+     thousands, fall back to trimmed exponential for extremes. */
+  function formatValue(n){
+    if(typeof n !== 'number' || isNaN(n)) return '错误';
+    if(!isFinite(n)) return '结果太大了';
+    if(n === 0) return '0';
+    var rounded = parseFloat(n.toPrecision(12));
+    var abs = Math.abs(rounded);
+    if(abs >= 1e15 || abs < 1e-7){
+      var parts = rounded.toExponential(8).split('e');
+      var mantissa = parts[0].replace(/\.?0+$/, '');
+      return mantissa + 'e' + parts[1];
+    }
+    return rounded.toLocaleString('en-US', { maximumFractionDigits: 10 });
+  }
+  /* Plain (ungrouped) string safe to feed back into the parser. */
+  function plainValue(n){
+    var rounded = parseFloat(n.toPrecision(12));
+    return String(rounded);
+  }
+  return { evaluate: evaluate, formatValue: formatValue, plainValue: plainValue, CalcError: CalcError };
+})();
+/* CALC-PARSER-END */
+
+var calcOverlay = document.getElementById('calcOverlay');
+var calcExprEl = document.getElementById('calcExpr');
+var calcPreviewEl = document.getElementById('calcPreview');
+var calcHistoryEl = document.getElementById('calcHistory');
+var calcState = { expr: '', justEvaluated: false, history: [], returnFocus: null };
+
+try {
+  var savedHistory = JSON.parse(localStorage.getItem('kotiya-calc-history') || '[]');
+  if(Array.isArray(savedHistory)){
+    calcState.history = savedHistory.filter(function(h){
+      return h && typeof h.expr === 'string' && typeof h.result === 'string';
+    }).slice(0, 20);
+  }
+} catch(e){ /* storage unavailable (private mode / file origin) */ }
+
+function calcSaveHistory(){
+  try { localStorage.setItem('kotiya-calc-history', JSON.stringify(calcState.history)); }
+  catch(e){ /* ignore */ }
+}
+function calcPretty(expr){
+  return expr.replace(/\*/g, '×').replace(/\//g, '÷')
+             .replace(/-/g, '−').replace(/\^2(?![0-9])/g, '²').replace(/\^/g, '^');
+}
+/* For preview/equals: tolerate a trailing operator and unclosed
+   parentheses so "(1+2" and "3+" still preview sensibly. */
+function calcCompletable(expr){
+  var s = expr.replace(/[+\-*/^√(]+$/, '');
+  var open = 0, i, ch;
+  for(i = 0; i < s.length; i++){
+    ch = s.charAt(i);
+    if(ch === '(') open++;
+    else if(ch === ')') open--;
+  }
+  if(open < 0) return null;
+  while(open-- > 0) s += ')';
+  return s;
+}
+function calcRender(){
+  calcExprEl.textContent = calcState.expr ? calcPretty(calcState.expr) : '0';
+  calcPreviewEl.classList.remove('error');
+  if(!calcState.expr){ calcPreviewEl.textContent = ''; return; }
+  var candidate = calcCompletable(calcState.expr);
+  if(!candidate){ calcPreviewEl.textContent = ''; return; }
+  try {
+    var value = CalcParser.evaluate(candidate);
+    var shown = CalcParser.formatValue(value);
+    calcPreviewEl.textContent =
+      (candidate === calcState.expr && shown === calcPretty(calcState.expr))
+        ? '' : '= ' + shown;
+  } catch(e){
+    calcPreviewEl.textContent = e.message || '表达式不完整';
+    calcPreviewEl.classList.add('error');
+  }
+}
+function calcRenderHistory(){
+  document.getElementById('calcHistoryEmpty').style.display =
+    calcState.history.length ? 'none' : '';
+  document.getElementById('calcHistoryClear').style.display =
+    calcState.history.length ? '' : 'none';
+  calcHistoryEl.innerHTML = calcState.history.map(function(h, i){
+    return '<li><button type="button" data-history="' + i + '" aria-label="回填：'
+      + calcPretty(h.expr).replace(/"/g, '') + ' 等于 ' + h.result + '">'
+      + calcPretty(h.expr) + ' = <b>' + h.result + '</b></button></li>';
+  }).join('');
+}
+function calcIsOpen(){ return calcOverlay.classList.contains('open'); }
+function openCalculator(){
+  if(calcIsOpen()) return;
+  calcState.returnFocus = document.activeElement;
+  calcOverlay.hidden = false;
+  calcOverlay.classList.add('open');
+  calcRender();
+  calcRenderHistory();
+  document.getElementById('calcClose').focus();
+}
+function closeCalculator(fromRoute){
+  if(!calcIsOpen()) return;
+  calcOverlay.classList.remove('open');
+  calcOverlay.hidden = true;
+  if(!fromRoute && /(^|\/)calculator$/.test(location.hash.replace(/^#\/?/, ''))){
+    location.hash = '#/';
+  }
+  if(calcState.returnFocus && calcState.returnFocus.focus &&
+     document.contains(calcState.returnFocus)){
+    calcState.returnFocus.focus();
+  }
+}
+function calcLastChar(){ return calcState.expr.charAt(calcState.expr.length - 1); }
+function calcInput(token){
+  var expr = calcState.expr;
+  if(calcState.justEvaluated){
+    if(/^[0-9.]$/.test(token) || token === '(' || token === 'pi' || token === 'sqrt'){
+      expr = '';
+    }
+    calcState.justEvaluated = false;
+  }
+  var last = expr.charAt(expr.length - 1);
+  if(/^[0-9]$/.test(token)){
+    expr += token;
+  } else if(token === '.'){
+    var segment = expr.split(/[+\-*/^()√%]/).pop();
+    if(segment.indexOf('.') >= 0) return;
+    expr += (segment === '' ? '0.' : '.');
+  } else if(token === 'pi'){
+    expr += 'π';
+  } else if(token === 'sqrt'){
+    expr += '√(';
+  } else if(token === 'square'){
+    if(!expr || '+-*/^('.indexOf(last) >= 0) return;
+    expr += '^2';
+  } else if(token === 'recip'){
+    if(!expr) return;
+    expr = '1/(' + expr + ')';
+  } else if(token === 'negate'){
+    if(!expr) expr = '-';
+    else if(expr.indexOf('-(') === 0 && expr.charAt(expr.length - 1) === ')'){
+      expr = expr.slice(2, -1);
+    } else expr = '-(' + expr + ')';
+  } else if(token === '('){
+    expr += '(';
+  } else if(token === ')'){
+    var open = (expr.match(/\(/g) || []).length;
+    var closed = (expr.match(/\)/g) || []).length;
+    if(open <= closed || !expr || '+-*/^('.indexOf(last) >= 0) return;
+    expr += ')';
+  } else if(token === '%'){
+    if(!expr || '+-*/^('.indexOf(last) >= 0) return;
+    expr += '%';
+  } else if('+-*/'.indexOf(token) >= 0){
+    if(!expr){
+      if(token !== '-') return;
+      expr = '-';
+    } else if('+-*/'.indexOf(last) >= 0){
+      /* replace the pending operator, but allow "3*-2" style signs */
+      if(token === '-' && (last === '*' || last === '/')) expr += '-';
+      else expr = expr.slice(0, -1) + token;
+    } else if(last === '('){
+      if(token !== '-') return;
+      expr += '-';
+    } else {
+      expr += token;
+    }
+  } else if(token === '^'){
+    if(!expr || '+-*/^('.indexOf(last) >= 0) return;
+    expr += '^';
+  } else {
+    return;
+  }
+  if(expr.length > 120) return;
+  calcState.expr = expr;
+  calcRender();
+}
+function calcEquals(){
+  if(!calcState.expr) return;
+  var candidate = calcCompletable(calcState.expr);
+  if(!candidate){
+    calcPreviewEl.textContent = '括号没有配对';
+    calcPreviewEl.classList.add('error');
+    return;
+  }
+  try {
+    var value = CalcParser.evaluate(candidate);
+    var shown = CalcParser.formatValue(value);
+    if(candidate !== CalcParser.plainValue(value)){
+      calcState.history.unshift({ expr: candidate, result: shown });
+      calcState.history = calcState.history.slice(0, 20);
+      calcSaveHistory();
+      calcRenderHistory();
+    }
+    calcState.expr = CalcParser.plainValue(value);
+    calcState.justEvaluated = true;
+    calcRender();
+    calcPreviewEl.textContent = '= ' + shown;
+  } catch(e){
+    calcPreviewEl.textContent = e.message || '算不出来';
+    calcPreviewEl.classList.add('error');
+  }
+}
+function calcAction(action){
+  if(action === 'clear'){
+    calcState.expr = '';
+    calcState.justEvaluated = false;
+    calcRender();
+  } else if(action === 'back'){
+    calcState.justEvaluated = false;
+    if(/√\($/.test(calcState.expr)) calcState.expr = calcState.expr.slice(0, -2);
+    else calcState.expr = calcState.expr.slice(0, -1);
+    calcRender();
+  } else if(action === 'equals'){
+    calcEquals();
+  } else {
+    calcInput(action);
+  }
+}
+calcOverlay.addEventListener('click', function(e){
+  if(e.target === calcOverlay){ closeCalculator(); return; }
+  var key = e.target.closest('[data-calc]');
+  if(key){ calcAction(key.getAttribute('data-calc')); return; }
+  var hist = e.target.closest('[data-history]');
+  if(hist){
+    var item = calcState.history[parseInt(hist.getAttribute('data-history'), 10)];
+    if(item){
+      calcState.expr = item.expr;
+      calcState.justEvaluated = false;
+      calcRender();
+    }
+  }
+});
+document.getElementById('calcClose').addEventListener('click', function(){ closeCalculator(); });
+document.getElementById('calcHistoryClear').addEventListener('click', function(){
+  calcState.history = [];
+  calcSaveHistory();
+  calcRenderHistory();
+});
+document.addEventListener('click', function(e){
+  var opener = e.target.closest('[data-open-calc]');
+  if(opener){ e.preventDefault(); openCalculator(); }
+});
+document.addEventListener('keydown', function(e){
+  if(!calcIsOpen()) return;
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  var k = e.key;
+  var handled = true;
+  if(k === 'Tab'){
+    /* keep keyboard focus inside the modal */
+    var focusables = calcOverlay.querySelectorAll('button:not([style*="display: none"])');
+    var list = Array.prototype.filter.call(focusables, function(el){
+      return el.offsetParent !== null;
+    });
+    if(list.length){
+      var idx = list.indexOf(document.activeElement);
+      var next = e.shiftKey
+        ? list[(idx <= 0 ? list.length : idx) - 1]
+        : list[(idx + 1) % list.length];
+      next.focus();
+    }
+  }
+  else if(k === 'Escape') closeCalculator();
+  else if(k === 'Enter' || k === '=') calcEquals();
+  else if(k === 'Backspace') calcAction('back');
+  else if(k === 'Delete') calcAction('clear');
+  else if(/^[0-9.]$/.test(k)) calcInput(k);
+  else if(k === '+' || k === '-' || k === '*' || k === '/' || k === '%' ||
+          k === '(' || k === ')' || k === '^') calcInput(k);
+  else if(k === 'x' || k === 'X') calcInput('*');
+  else handled = false;
+  if(handled){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+}, true);
+window.__kotiyaCalc = CalcParser;
+
 
 /* ============================================================
    Drawings gallery + lightbox
@@ -1165,6 +1730,7 @@ function route(){
   } else if(parts[0] === 'work') name = 'work';
   else if(parts[0] === 'drawings') name = 'drawings';
   else if(parts[0] === 'about') name = 'about';
+  else if(parts[0] === 'calculator') name = 'home';
 
   currentRoute = name;
   Object.keys(views).forEach(function(k){
@@ -1190,6 +1756,8 @@ function route(){
   }
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   if(name === 'home') pond.start(); else pond.stop();
+  if(parts[0] === 'calculator') openCalculator();
+  else if(calcIsOpen()) closeCalculator(true);
 }
 window.addEventListener('hashchange', route);
 

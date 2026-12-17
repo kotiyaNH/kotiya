@@ -3,6 +3,8 @@ package ci.kz.kotiya.koi;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
@@ -22,13 +24,34 @@ import android.widget.FrameLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.webkit.RenderProcessGoneDetail;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import javax.net.ssl.HttpsURLConnection;
 
 /**
- * Minimal shell around the bundled single-file website (assets/index.html,
- * copied from the repository root at build time) so the koi pond works
+ * Minimal shell around the single-file website (index.html, copied from
+ * the repository root into assets at build time) so the koi pond works
  * fully offline on phones and tablets, portrait and landscape.
+ *
+ * Hot update: the page itself can update over the network without
+ * reinstalling the APK. On launch (and on returning to the foreground,
+ * throttled) the shell downloads https://kotiya.kz.ci/ , validates it
+ * (HTTPS, size cap, kotiya-app marker), and atomically swaps it into
+ * the app-private cache, keeping the previous copy as a fallback.
+ * A fresh download is applied immediately only if the user has not
+ * interacted yet; otherwise it takes effect on the next launch, so
+ * nobody is interrupted mid-use. Offline or invalid downloads keep
+ * the cached copy, and if that is unusable the bundled asset is used.
+ * Only the web content hot-updates; native shell changes still need
+ * a new APK.
  *
  * The activity is edge-to-edge; the status/navigation bar and display
  * cutout insets are handed to the page as the CSS variables
@@ -40,6 +63,12 @@ import java.io.StringWriter;
 public class MainActivity extends Activity {
 
     private static final String HOME_URL = "file:///android_asset/index.html";
+    private static final String HOT_UPDATE_URL = "https://kotiya.kz.ci/";
+    private static final int MAX_PAGE_BYTES = 2 * 1024 * 1024;
+    private static final int MIN_PAGE_BYTES = 10 * 1024;
+    private static final long HOT_UPDATE_THROTTLE_MS = 30L * 60L * 1000L;
+    private static final long HOT_RELOAD_WINDOW_MS = 20L * 1000L;
+    private static final String PREFS = "kotiya-shell";
 
     private WebView webView;
     private FrameLayout rootView;
@@ -48,6 +77,10 @@ public class MainActivity extends Activity {
     private float topInsetCssPx = 0f;
     private float bottomInsetCssPx = 0f;
     private boolean pageLoaded = false;
+    private long launchTimeMs = 0L;
+    private boolean userInteracted = false;
+    private boolean hotReloadApplied = false;
+    private boolean hotCheckRunning = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +93,7 @@ public class MainActivity extends Activity {
     }
 
     private void init(Bundle savedInstanceState) {
+        launchTimeMs = System.currentTimeMillis();
 
         boolean night = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -193,8 +227,9 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) {
             // Page (and hash route) restored after a theme-change recreate.
         } else {
-            webView.loadUrl(HOME_URL);
+            webView.loadUrl(prepareInitialPageUrl());
         }
+        checkForHotUpdate();
     }
 
     /**
@@ -287,6 +322,234 @@ public class MainActivity extends Activity {
         if (hasFocus) applySystemBarsAppearance();
     }
 
+
+    // ---------------------------------------------------------------
+    // Hot update of the web content (index.html only)
+    // ---------------------------------------------------------------
+
+    private File hotDir() {
+        File dir = new File(getFilesDir(), "hotupdate");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    private File currentPageFile() { return new File(hotDir(), "index.html"); }
+    private File previousPageFile() { return new File(hotDir(), "index.prev.html"); }
+
+    private int appVersionCode() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                return (int) info.getLongVersionCode();
+            }
+            return info.versionCode;
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private static byte[] readAll(InputStream in, int maxBytes) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) != -1) {
+            out.write(buf, 0, n);
+            if (out.size() > maxBytes) throw new Exception("page too large");
+        }
+        return out.toByteArray();
+    }
+
+    private static byte[] readFileBytes(File f) {
+        try {
+            FileInputStream in = new FileInputStream(f);
+            try {
+                return readAll(in, MAX_PAGE_BYTES);
+            } finally {
+                in.close();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private byte[] readBundledPage() {
+        try {
+            InputStream in = getAssets().open("index.html");
+            try {
+                return readAll(in, MAX_PAGE_BYTES);
+            } finally {
+                in.close();
+            }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** A page is only trusted if it carries the kotiya-app marker that
+     *  index.html ships in its <head> (guards against error pages,
+     *  captive portals and hijacked responses being cached). */
+    private static boolean isValidPage(byte[] bytes) {
+        if (bytes == null || bytes.length < MIN_PAGE_BYTES
+                || bytes.length > MAX_PAGE_BYTES) {
+            return false;
+        }
+        String html = new String(bytes, StandardCharsets.UTF_8);
+        String head = html.substring(0, Math.min(html.length(), 4096)).toLowerCase();
+        if (!head.contains("<!doctype html")) return false;
+        if (!html.contains("name=\"kotiya-app\"")) return false;
+        if (!html.contains("data-kotiya-app=\"koi-pond\"")) return false;
+        String tail = html.substring(Math.max(0, html.length() - 512)).toLowerCase();
+        return tail.contains("</html>");
+    }
+
+    private static String sha256Hex(byte[] bytes) {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] digest = md.digest(bytes);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : digest) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Write via a temp file in the same directory + rename, so a
+     *  crash mid-write never leaves a half-written page behind. */
+    private boolean writeAtomically(File target, byte[] bytes) {
+        File tmp = new File(target.getParentFile(), target.getName() + ".tmp");
+        try {
+            FileOutputStream out = new FileOutputStream(tmp);
+            try {
+                out.write(bytes);
+                out.flush();
+                out.getFD().sync();
+            } finally {
+                out.close();
+            }
+            if (target.exists() && !target.delete()) return false;
+            return tmp.renameTo(target);
+        } catch (Exception e) {
+            tmp.delete();
+            return false;
+        }
+    }
+
+    /** Swap in a validated new page, keeping the old one as fallback. */
+    private boolean installPage(byte[] bytes) {
+        File current = currentPageFile();
+        byte[] old = readFileBytes(current);
+        if (old != null && isValidPage(old)) {
+            writeAtomically(previousPageFile(), old);
+        }
+        return writeAtomically(current, bytes);
+    }
+
+    /** Decide what to load at startup: cached hot-updated page if it
+     *  is valid (a freshly upgraded APK's bundled page wins over a
+     *  stale cache), else the previous copy, else the bundled asset
+     *  copied into the cache so the file origin (and therefore
+     *  localStorage) stays stable across hot updates. */
+    private String prepareInitialPageUrl() {
+        try {
+            SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+            int version = appVersionCode();
+            int seenVersion = prefs.getInt("seenVersionCode", -1);
+            byte[] cached = readFileBytes(currentPageFile());
+            if (isValidPage(cached)) {
+                if (seenVersion != version) {
+                    byte[] bundled = readBundledPage();
+                    if (isValidPage(bundled)
+                            && !sha256Hex(bundled).equals(sha256Hex(cached))) {
+                        installPage(bundled);
+                    }
+                    prefs.edit().putInt("seenVersionCode", version).apply();
+                }
+                return "file://" + currentPageFile().getAbsolutePath();
+            }
+            byte[] previous = readFileBytes(previousPageFile());
+            if (isValidPage(previous) && writeAtomically(currentPageFile(), previous)) {
+                prefs.edit().putInt("seenVersionCode", version).apply();
+                return "file://" + currentPageFile().getAbsolutePath();
+            }
+            byte[] bundled = readBundledPage();
+            if (isValidPage(bundled) && writeAtomically(currentPageFile(), bundled)) {
+                prefs.edit().putInt("seenVersionCode", version).apply();
+                return "file://" + currentPageFile().getAbsolutePath();
+            }
+        } catch (Throwable ignored) {
+            // Fall through to the bundled asset below.
+        }
+        return HOME_URL;
+    }
+
+    private synchronized void checkForHotUpdate() {
+        if (hotCheckRunning) return;
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long last = prefs.getLong("lastHotCheckMs", 0L);
+        if (now - last < HOT_UPDATE_THROTTLE_MS) return;
+        prefs.edit().putLong("lastHotCheckMs", now).apply();
+        hotCheckRunning = true;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    downloadHotUpdate();
+                } catch (Throwable ignored) {
+                    // Offline / invalid page: keep the cached copy.
+                } finally {
+                    synchronized (MainActivity.this) {
+                        hotCheckRunning = false;
+                    }
+                }
+            }
+        }, "kotiya-hot-update").start();
+    }
+
+    private void downloadHotUpdate() throws Exception {
+        HttpsURLConnection conn =
+                (HttpsURLConnection) new URL(HOT_UPDATE_URL).openConnection();
+        conn.setConnectTimeout(8000);
+        conn.setReadTimeout(8000);
+        conn.setRequestProperty("Cache-Control", "no-cache");
+        conn.setRequestProperty("Accept", "text/html");
+        try {
+            if (conn.getResponseCode() != HttpsURLConnection.HTTP_OK) return;
+            String type = conn.getContentType();
+            if (type != null && !type.toLowerCase().contains("text/html")) return;
+            InputStream in = conn.getInputStream();
+            byte[] bytes;
+            try {
+                bytes = readAll(in, MAX_PAGE_BYTES);
+            } finally {
+                in.close();
+            }
+            if (!isValidPage(bytes)) return;
+            byte[] cached = readFileBytes(currentPageFile());
+            if (cached != null && sha256Hex(bytes).equals(sha256Hex(cached))) {
+                return; // already up to date
+            }
+            if (!installPage(bytes)) return;
+            // Apply immediately only during the quiet startup window;
+            // if the user is already using the page, the new copy
+            // takes effect on the next launch instead of interrupting.
+            boolean quietStartup = !userInteracted && !hotReloadApplied
+                    && System.currentTimeMillis() - launchTimeMs < HOT_RELOAD_WINDOW_MS;
+            if (quietStartup) {
+                hotReloadApplied = true;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (webView != null) webView.reload();
+                    }
+                });
+            }
+        } finally {
+            conn.disconnect();
+        }
+    }
+
     /** Show the failure on screen instead of silently crashing (diagnostic). */
     private void showCrash(Throwable t) {
         try {
@@ -367,6 +630,13 @@ public class MainActivity extends Activity {
             if (pageLoaded) applySystemThemeToPage();
         }
         applySystemBarsAppearance();
+        checkForHotUpdate();
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        userInteracted = true;
     }
 
     @Override
