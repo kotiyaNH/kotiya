@@ -12,13 +12,48 @@
   </a>
 
   <main class="hero">
-    <span class="badge">Personal Site</span>
+    <span class="badge">Personal Site · v6</span>
     <h1>hello world<span class="cursor" aria-hidden="true"></span></h1>
     <p class="subtitle">一个简洁、自适应深浅色主题的个人空间，从这里开始记录与分享。</p>
 
     <div class="actions">
       <a href="./about/" class="btn btn-primary">关于我</a>
+      <button type="button" id="toggleCalcBtn" class="btn">计算器</button>
     </div>
+
+    <!-- 新增：折叠式便携计算器 -->
+    <section id="calcPanel" class="calc-panel" aria-label="简易计算器" hidden>
+      <div class="calc-header">
+        <span class="calc-title">简易计算器</span>
+        <button type="button" id="closeCalcBtn" class="calc-close" aria-label="收起计算器">×</button>
+      </div>
+      <div class="calc-display" id="calcDisplay" aria-live="polite">0</div>
+      <div class="calc-keys">
+        <button type="button" class="calc-key key-func" data-action="clear">C</button>
+        <button type="button" class="calc-key key-func" data-action="backspace">⌫</button>
+        <button type="button" class="calc-key key-func" data-action="percent">%</button>
+        <button type="button" class="calc-key key-op" data-value="/">÷</button>
+
+        <button type="button" class="calc-key" data-value="7">7</button>
+        <button type="button" class="calc-key" data-value="8">8</button>
+        <button type="button" class="calc-key" data-value="9">9</button>
+        <button type="button" class="calc-key key-op" data-value="*">×</button>
+
+        <button type="button" class="calc-key" data-value="4">4</button>
+        <button type="button" class="calc-key" data-value="5">5</button>
+        <button type="button" class="calc-key" data-value="6">6</button>
+        <button type="button" class="calc-key key-op" data-value="-">−</button>
+
+        <button type="button" class="calc-key" data-value="1">1</button>
+        <button type="button" class="calc-key" data-value="2">2</button>
+        <button type="button" class="calc-key" data-value="3">3</button>
+        <button type="button" class="calc-key key-op" data-value="+">+</button>
+
+        <button type="button" class="calc-key key-zero" data-value="0">0</button>
+        <button type="button" class="calc-key" data-value=".">.</button>
+        <button type="button" class="calc-key key-eq" data-action="equals">=</button>
+      </div>
+    </section>
   </main>
 
   <script src="./js/script.js"></script>
