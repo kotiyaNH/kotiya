@@ -193,6 +193,7 @@
     padding:9px 16px; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
   }
   .hud-pill b{ color:var(--cobalt); font-weight:600; }
+  .filing-note{ font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--ink-soft); text-align:center; }
   .hud-pill .sep{ opacity:.45; margin:0 7px; }
   .side-note{
     position:absolute; z-index:3; right:26px; top:50%; transform:translateY(-50%) rotate(90deg);
@@ -421,6 +422,7 @@
     <p class="side-note" aria-hidden="true">record · learn · build · play</p>
     <div class="pond-hud">
       <span class="hud-pill hint"><b>移动</b> 引鱼过来<span class="sep">·</span><b>快速甩动</b> 惊散它们<span class="sep">·</span><b>点击水面</b> 投食</span>
+      <span class="hud-pill filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>
       <span class="hud-pill" id="fedPill" aria-live="polite">已吃鱼食&nbsp;<b id="fedCount">0</b></span>
     </div>
   </section>
@@ -450,6 +452,7 @@
 
     <footer class="foot">
       <span>© 2026 kotiya</span>
+      <span class="filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>
       <span><a href="#/drawings">涂鸦</a> · <a href="#/about">关于</a> · <a href="#/">回到池塘</a></span>
     </footer>
   </div>
@@ -469,6 +472,7 @@
     <div class="gallery" id="gallery"></div>
     <footer class="foot">
       <span>© 2026 kotiya</span>
+      <span class="filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>
       <span><a href="#/work">作品</a> · <a href="#/about">关于</a> · <a href="#/">回到池塘</a></span>
     </footer>
   </div>
@@ -504,6 +508,7 @@
     </div>
     <footer class="foot">
       <span>© 2026 kotiya · kotiya.kz.ci</span>
+      <span class="filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>
       <span><a href="#/work">作品</a> · <a href="#/drawings">涂鸦</a> · <a href="#/">回到池塘</a></span>
     </footer>
   </div>
@@ -981,7 +986,7 @@ function renderProject(p){
     +   '<span class="np-label">池塘里的下一个</span>'
     +   '<span class="np-title">' + next.title + ' →</span>'
     + '</a>'
-    + '<footer class="foot"><span>© 2026 kotiya</span>'
+    + '<footer class="foot"><span>© 2026 kotiya</span><span class="filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>'
     + '<span><a href="#/work">全部作品</a> · <a href="#/drawings">涂鸦</a> · <a href="#/">回到池塘</a></span></footer>';
 }
 
