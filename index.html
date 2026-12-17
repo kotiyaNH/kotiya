@@ -210,7 +210,7 @@
   }
   .marquee-row.reverse .marquee-track{ animation:koi-marquee-right 20s linear infinite; }
   .marquee-group{ display:inline-flex; padding-right:.35em; }
-  .marquee-group .word{ padding-right:.35em; }
+  .marquee-group .word{ display:inline-block; padding-right:.35em; transform:skewX(-7deg); }
   .big-name .outline{ color:transparent; -webkit-text-stroke:3px var(--cobalt); }
   .big-name .dot{ color:var(--orange); }
   @keyframes koi-marquee-left{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
