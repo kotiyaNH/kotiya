@@ -1,0 +1,33 @@
+# kotiya 锦鲤池 Android App
+
+把仓库根目录的单文件网站 `index.html` 打包进一个最小 WebView 套壳 App，
+离线加载；外部链接（Telegram、GitHub）用系统浏览器打开。
+
+- App 显示名：kotiya 锦鲤池
+- 包名：`ci.kz.kotiya.koi`（与 iOS Bundle ID 相同）
+- 系统要求：Android 8.0（API 26）以上，手机 / 平板，竖屏 + 横屏，
+  支持分屏与折叠屏窗口尺寸变化（旋转不重载页面）
+- 全面屏：状态栏、导航栏、挖孔屏的安全区高度会通过
+  `--top-padding` / `--bottom-padding` CSS 变量传给页面，
+  顶部导航不会被状态栏或摄像头挖孔盖住
+- 深浅主题跟随系统
+
+页面本身的平板 / 横屏适配在根目录 `index.html` 的 CSS 里
+（560–1100px 平板断点、短边横屏断点），网站、iOS、Android 共用。
+
+## 构建
+
+需要 JDK 17 + Android SDK（platform 35、build-tools 35），Gradle 8.9：
+
+```sh
+cd android
+gradle assembleDebug   # 或用 Android Studio 打开本目录
+```
+
+构建时会自动把根目录 `index.html` 拷进 `app/src/main/assets/`
+（该副本是构建产物，已 git-ignore，不要提交）。
+
+`assembleDebug` 产出的是 debug 签名 APK，可直接安装；
+正式分发版用自己的 keystore 签名 `assembleRelease`。
+注意：不同签名的 APK 不能覆盖安装，换签名时需先卸载旧版。
+keystore 文件不要提交到仓库（`.gitignore` 已忽略 `*.keystore`）。
