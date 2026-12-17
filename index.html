@@ -3,12 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hello world</title>
+  <meta name="description" content="kotiya 的个人网站：一个简洁、自适应深浅色主题的个人空间。" />
+  <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)" />
+  <title>kotiya · 个人网站</title>
+  <link rel="icon" href="./images/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
   <a href="./about/" class="avatar-link" title="关于我">
-    <img src="./images/avatar.png" alt="个人头像" />
+    <img src="./images/avatar.png" alt="个人头像" width="52" height="52" decoding="async"
+         onerror="this.onerror=null;this.src='./images/favicon.svg';" />
   </a>
 
   <main class="hero">
@@ -18,7 +23,7 @@
 
     <div class="actions">
       <a href="./about/" class="btn btn-primary">关于我</a>
-      <button type="button" id="toggleCalcBtn" class="btn">计算器</button>
+      <button type="button" id="toggleCalcBtn" class="btn" aria-expanded="false" aria-controls="calcPanel">计算器</button>
     </div>
 
     <!-- 新增：折叠式便携计算器 -->
