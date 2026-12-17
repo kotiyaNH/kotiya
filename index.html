@@ -149,7 +149,9 @@
 
   /* ---------- views ---------- */
   .view{ display:none; }
-  .view.active{ display:block; }
+  .view.active{ display:block; animation:view-in .45s cubic-bezier(.22,.8,.3,1) both; }
+  @keyframes view-in{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
+  html[data-transitions="off"] .view.active{ animation:none; }
   .page{ max-width:1240px; margin:0 auto; padding:calc(118px + max(env(safe-area-inset-top, 0px), var(--top-padding, 0px))) clamp(18px,4vw,44px) 90px; }
   .kicker{
     font-family:"IBM Plex Mono",monospace; font-size:12.5px; letter-spacing:.14em;
@@ -193,36 +195,27 @@
   .hero .kicker{ margin-bottom:10px; }
   .big-name{
     margin:0; font-weight:900; text-transform:uppercase;
-    font-size:clamp(4.6rem,16.5vw,14.5rem); line-height:.82; letter-spacing:-.045em;
-    color:var(--cobalt);
+    font-size:clamp(4.6rem,16.5vw,14.5rem); line-height:.9; letter-spacing:-.045em;
+    color:var(--cobalt); white-space:nowrap; overflow:hidden;
+    width:100vw; margin-left:calc(-1 * clamp(20px,6vw,84px));
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+            mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
   }
-  /* Living type: KO carries a slow cobalt-to-sky current, each letter
-     bobs like it is floating on the pond, TIYA's outline breathes
-     through the same current, and the orange dot pulses. */
-  .big-name .ch{
-    display:inline-block;
-    background:linear-gradient(100deg, var(--cobalt) 20%, #38bdf8 42%, var(--cobalt) 64%, #818cf8 86%, var(--cobalt) 100%);
-    background-size:220% 100%;
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    animation:koi-current 7s ease-in-out infinite, koi-bob 3.6s ease-in-out infinite;
-    animation-delay:calc(var(--i) * .45s), calc(var(--i) * .28s);
-    will-change:transform, background-position;
+  /* Solid type, no gradient: the name rolls steadily left -> right.
+     KO solid cobalt, TIYA outlined, orange dot — same as before. */
+  .marquee-row{ display:block; overflow:hidden; }
+  .marquee-track{
+    display:inline-flex; will-change:transform;
+    animation:koi-marquee-left 16s linear infinite;
   }
-  .big-name .row2{ display:block; margin-left:.55em; }
-  .big-name .row2 .ch{
-    background:none; color:transparent;
-    -webkit-text-stroke:3px var(--cobalt);
-    animation:koi-outline 7s ease-in-out infinite, koi-bob 3.6s ease-in-out infinite;
-    animation-delay:calc(var(--i) * .45s), calc(var(--i) * .28s);
-  }
-  .big-name .dot{
-    display:inline-block; color:var(--orange); -webkit-text-stroke:0;
-    animation:koi-dot 2.4s ease-in-out infinite; transform-origin:50% 82%;
-  }
-  @keyframes koi-current{ 0%,100%{ background-position:0% 50%; } 50%{ background-position:100% 50%; } }
-  @keyframes koi-outline{ 0%,100%{ -webkit-text-stroke-color:var(--cobalt); } 50%{ -webkit-text-stroke-color:#38bdf8; } }
-  @keyframes koi-bob{ 0%,100%{ transform:translateY(0) rotate(0deg); } 50%{ transform:translateY(-.038em) rotate(-.6deg); } }
-  @keyframes koi-dot{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.22); } }
+  .marquee-row.reverse .marquee-track{ animation:koi-marquee-right 20s linear infinite; }
+  .marquee-group{ display:inline-flex; padding-right:.35em; }
+  .marquee-group .word{ padding-right:.35em; }
+  .big-name .outline{ color:transparent; -webkit-text-stroke:3px var(--cobalt); }
+  .big-name .dot{ color:var(--orange); }
+  @keyframes koi-marquee-left{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  @keyframes koi-marquee-right{ from{ transform:translateX(-50%); } to{ transform:translateX(0); } }
+  html[data-marquee="off"] .marquee-track{ animation:none; transform:none; }
   .hero-cta{ display:flex; flex-wrap:wrap; gap:12px; margin-top:auto; padding-top:48px; pointer-events:none; }
   .btn{
     pointer-events:auto; display:inline-flex; align-items:center; gap:9px;
@@ -524,7 +517,7 @@
     .theme-btn{ padding:8px 11px; font-size:12.5px; }
     .hero{ padding-top:calc(112px + max(env(safe-area-inset-top, 0px), var(--top-padding, 0px))); }
     .big-name{ font-size:clamp(4.2rem,21vw,7rem); }
-    .big-name .row2{ -webkit-text-stroke-width:2.2px; }
+    .big-name .outline{ -webkit-text-stroke-width:2.2px; }
     .page{ padding-top:calc(104px + max(env(safe-area-inset-top, 0px), var(--top-padding, 0px))); }
     .contact-band .btn{ margin-left:0; }
     .next-project .np-title{ margin-left:0; }
@@ -535,6 +528,30 @@
     .drawing .cap b{ font-size:13.5px; }
     .hud-pill.hint{ display:none; }
   }
+
+  /* ---------- settings ---------- */
+  .settings-list{ display:flex; flex-direction:column; gap:14px; max-width:720px; margin-top:40px; }
+  .setting-row{
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px 20px;
+    background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:20px 22px;
+  }
+  .setting-row .s-text{ flex:1 1 220px; }
+  .setting-row h2{ font-size:1.05rem; margin:0 0 4px; }
+  .setting-row p{ margin:0; color:var(--ink-soft); font-size:.92rem; line-height:1.55; }
+  .segmented{ display:inline-flex; background:var(--pond); border:1px solid var(--line); border-radius:999px; padding:4px; gap:2px; }
+  .segmented button{
+    border:0; background:transparent; color:var(--ink-soft); cursor:pointer;
+    font:inherit; font-weight:700; font-size:13.5px; padding:8px 16px; border-radius:999px;
+  }
+  .segmented button[aria-pressed="true"]{ background:var(--cobalt); color:#fff; }
+  [data-theme="dark"] .segmented button[aria-pressed="true"]{ color:#071426; }
+  .switch{ position:relative; width:56px; height:32px; flex:none; }
+  .switch input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+  .switch .track{ position:absolute; inset:0; border-radius:999px; background:var(--line); transition:background .2s; pointer-events:none; }
+  .switch .track::after{ content:""; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 4px rgba(0,0,0,.25); }
+  .switch input:checked + .track{ background:var(--cobalt); }
+  .switch input:checked + .track::after{ transform:translateX(24px); }
+  .switch input:focus-visible + .track{ outline:3px solid var(--orange); outline-offset:3px; }
   /* ---------- tablet (560-1100px): between phone and desktop ---------- */
   @media (min-width: 560px) and (max-width: 1100px){
     .brand .brand-word{ display:inline; }
@@ -570,7 +587,8 @@
     @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
     .work-track, .btn, .drawing{ transition:none; }
-    .big-name .ch, .big-name .row2 .ch, .big-name .dot{ animation:none; }
+    .marquee-track{ animation:none; }
+    .view.active{ animation:none; }
   }
 </style>
 </head>
@@ -586,6 +604,7 @@
     <a href="#/work" data-nav="work">作品</a>
     <a href="#/drawings" data-nav="drawings">涂鸦</a>
     <a href="#/about" data-nav="about">关于</a>
+    <a href="#/settings" data-nav="settings">设置</a>
   </nav>
   <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅主题">
     <span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">深色</span>
@@ -598,7 +617,7 @@
     <canvas id="pondCanvas" aria-hidden="true"></canvas>
     <div class="hero">
       <p class="kicker">Personal site · hello world</p>
-      <h1 class="big-name" aria-label="KOTIYA"><span aria-hidden="true"><span class="ch" style="--i:0">K</span><span class="ch" style="--i:1">O</span><span class="row2"><span class="ch" style="--i:2">T</span><span class="ch" style="--i:3">I</span><span class="ch" style="--i:4">Y</span><span class="ch" style="--i:5">A</span><span class="dot">.</span></span></span></h1>
+      <h1 class="big-name" aria-label="KOTIYA"><span aria-hidden="true"><span class="marquee-row"><span class="marquee-track"><span class="marquee-group"><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span></span><span class="marquee-group"><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span></span></span></span><span class="marquee-row reverse"><span class="marquee-track"><span class="marquee-group"><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span></span><span class="marquee-group"><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span></span></span></span></span></h1>
       <div class="hero-cta">
         <a class="btn solid" href="#/work">看看作品 →</a>
         <a class="btn ghost" href="#/drawings">涂鸦墙</a>
@@ -696,6 +715,48 @@
       <span>© 2026 kotiya · kotiya.kz.ci</span>
       <span class="filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>
       <span><a href="#/work">作品</a> · <a href="#/drawings">涂鸦</a> · <a href="#/">回到池塘</a></span>
+    </footer>
+  </div>
+</main>
+
+<main class="view" id="view-settings">
+  <div class="page">
+    <p class="kicker">Settings</p>
+    <h1>设置</h1>
+    <div class="settings-list">
+      <div class="setting-row">
+        <div class="s-text"><h2>主题</h2><p>跟随系统，或固定浅色 / 深色。选择会记在这台设备上。</p></div>
+        <div class="segmented" role="group" aria-label="主题" id="setTheme">
+          <button type="button" data-value="system">跟随系统</button>
+          <button type="button" data-value="light">浅色</button>
+          <button type="button" data-value="dark">深色</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="s-text"><h2>文字滚动</h2><p>首页上行 KO 向左滚、下行 TIYA 向右滚，循环不停。</p></div>
+        <label class="switch"><input type="checkbox" id="setMarquee" aria-label="文字滚动"><span class="track"></span></label>
+      </div>
+      <div class="setting-row">
+        <div class="s-text"><h2>页面切换动画</h2><p>在池塘、作品、涂鸦、关于之间切换时的淡入上浮。</p></div>
+        <label class="switch"><input type="checkbox" id="setTransitions" aria-label="页面切换动画"><span class="track"></span></label>
+      </div>
+      <div class="setting-row">
+        <div class="s-text"><h2>鱼的数量</h2><p>池塘里锦鲤的条数，改完回池塘就能看到。</p></div>
+        <div class="segmented" role="group" aria-label="鱼的数量" id="setFish">
+          <button type="button" data-value="few">少</button>
+          <button type="button" data-value="normal">标准</button>
+          <button type="button" data-value="many">多</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <div class="s-text"><h2>投食计数</h2><p>把「已吃鱼食」清零，重新开始喂。</p></div>
+        <button class="btn ghost" type="button" id="setResetFed" style="pointer-events:auto">清零</button>
+      </div>
+    </div>
+    <footer class="foot">
+      <span>© 2026 kotiya · kotiya.kz.ci</span>
+      <span class="filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>
+      <span><a href="#/">回到池塘</a></span>
     </footer>
   </div>
 </main>
@@ -1129,6 +1190,13 @@ themeBtn.addEventListener('click', function(){
      the system again resumes following the system automatically. */
   manualTheme = (next === 'dark') !== !!window.__kotiyaSystemDark;
   applyTheme(next);
+  if (typeof kotiyaSettings !== 'undefined') {
+    kotiyaSettings.theme = manualTheme ? next : 'system';
+    saveSettings();
+    Array.prototype.forEach.call(document.querySelectorAll('#setTheme button'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-value') === kotiyaSettings.theme ? 'true' : 'false');
+    });
+  }
 });
 /* Follow the system dark/light setting live, until the user picks
    a theme manually with the button above. */
@@ -1725,11 +1793,70 @@ document.addEventListener('keydown', function(e){
   }
 });
 
+
+/* ============================================================
+   Settings (persisted per device)
+   ============================================================ */
+var kotiyaSettings = { theme:'system', marquee:true, transitions:true, fish:'normal' };
+try {
+  var savedSettings = JSON.parse(localStorage.getItem('kotiya-settings') || '{}');
+  Object.keys(kotiyaSettings).forEach(function(k){
+    if (savedSettings[k] !== undefined) kotiyaSettings[k] = savedSettings[k];
+  });
+} catch (e) { /* storage unavailable: defaults */ }
+function saveSettings(){
+  try { localStorage.setItem('kotiya-settings', JSON.stringify(kotiyaSettings)); } catch (e) {}
+}
+function applySettings(){
+  var root = document.documentElement;
+  root.setAttribute('data-marquee', kotiyaSettings.marquee ? 'on' : 'off');
+  root.setAttribute('data-transitions', kotiyaSettings.transitions ? 'on' : 'off');
+  window.__kotiyaFishBase = kotiyaSettings.fish === 'few' ? 5 : (kotiyaSettings.fish === 'many' ? 13 : 9);
+  if (kotiyaSettings.theme === 'system') {
+    manualTheme = false;
+    applyTheme(window.__kotiyaSystemDark ? 'dark' : 'light');
+  } else {
+    manualTheme = true;
+    applyTheme(kotiyaSettings.theme);
+  }
+  document.getElementById('setMarquee').checked = !!kotiyaSettings.marquee;
+  document.getElementById('setTransitions').checked = !!kotiyaSettings.transitions;
+  [['setTheme', kotiyaSettings.theme], ['setFish', kotiyaSettings.fish]].forEach(function(pair){
+    Array.prototype.forEach.call(document.querySelectorAll('#' + pair[0] + ' button'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-value') === pair[1] ? 'true' : 'false');
+    });
+  });
+}
+document.getElementById('setTheme').addEventListener('click', function(e){
+  var v = e.target.getAttribute && e.target.getAttribute('data-value');
+  if (!v) return;
+  kotiyaSettings.theme = v; saveSettings(); applySettings();
+});
+document.getElementById('setFish').addEventListener('click', function(e){
+  var v = e.target.getAttribute && e.target.getAttribute('data-value');
+  if (!v) return;
+  kotiyaSettings.fish = v; saveSettings(); applySettings();
+  if (window.__kotiyaReseed) window.__kotiyaReseed();
+});
+document.getElementById('setMarquee').addEventListener('change', function(e){
+  kotiyaSettings.marquee = e.target.checked; saveSettings(); applySettings();
+});
+document.getElementById('setTransitions').addEventListener('change', function(e){
+  kotiyaSettings.transitions = e.target.checked; saveSettings(); applySettings();
+});
+document.getElementById('setResetFed').addEventListener('click', function(){
+  if (window.__kotiyaResetFed) window.__kotiyaResetFed();
+  this.textContent = '已清零';
+  var btn = this;
+  setTimeout(function(){ btn.textContent = '清零'; }, 1400);
+});
+applySettings();
+
 /* ============================================================
    Hash routing
    ============================================================ */
 var currentRoute = 'home';
-var views = { home:'view-home', work:'view-work', project:'view-project', drawings:'view-drawings', about:'view-about' };
+var views = { home:'view-home', work:'view-work', project:'view-project', drawings:'view-drawings', about:'view-about', settings:'view-settings' };
 function route(){
   var hash = location.hash.replace(/^#\/?/, '');
   var parts = hash.split('/').filter(Boolean);
@@ -1740,6 +1867,7 @@ function route(){
   } else if(parts[0] === 'work') name = 'work';
   else if(parts[0] === 'drawings') name = 'drawings';
   else if(parts[0] === 'about') name = 'about';
+  else if(parts[0] === 'settings') name = 'settings';
   else if(parts[0] === 'calculator') name = 'home';
 
   currentRoute = name;
@@ -1761,6 +1889,8 @@ function route(){
     document.title = '蓝墨涂鸦 — kotiya';
   } else if(name === 'about'){
     document.title = '关于 — kotiya';
+  } else if(name === 'settings'){
+    document.title = '设置 — kotiya';
   } else {
     document.title = 'kotiya — 个人网站 · 锦鲤池';
   }
@@ -1836,13 +1966,14 @@ var pond = (function(){
   var fishes = [];
   var initialFoodDone = false;
   function seedFish(){
-    var n = W < 640 ? 7 : 9;
+    var base = window.__kotiyaFishBase || 9;
+    var n = W < 640 ? Math.max(3, base - 2) : base;
     var spots = [[.68,.3],[.84,.56],[.54,.74],[.9,.26],[.44,.4],[.74,.84],[.3,.86],[.93,.74],[.6,.16]];
     fishes = [];
     for(var i=0;i<n;i++){
       var f = makeFish(i);
-      f.x = W * spots[i][0];
-      f.y = H * spots[i][1];
+      f.x = W * spots[i % spots.length][0];
+      f.y = H * spots[i % spots.length][1];
       f.vx = Math.cos(f.angle) * 30;
       f.vy = Math.sin(f.angle) * 30;
       fishes.push(f);
@@ -2136,6 +2267,8 @@ var pond = (function(){
 
   resize();
 
+  window.__kotiyaReseed = function(){ if(W > 0) seedFish(); };
+  window.__kotiyaResetFed = function(){ fed = 0; fedEl.textContent = '0'; };
   return {
     start: function(){
       resize();
