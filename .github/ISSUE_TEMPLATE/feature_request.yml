@@ -1,0 +1,31 @@
+name: 功能建议
+description: 想要新功能，或觉得哪里可以做得更好
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 建议针对哪一端？
+      options:
+        - 网站 (kotiya.kz.ci)
+        - Android App
+        - iOS App
+        - 全部
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你的想法
+      description: 想要什么功能？或者现在的什么地方不顺手？
+      placeholder: 例如：锦鲤池能不能加一个夜间自动喂食？
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 为什么想要它
+      description: 这个功能能帮你解决什么问题，或带来什么乐趣？
+    validations:
+      required: false
