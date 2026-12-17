@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only for the Google Fonts stylesheet; the pond itself is offline. -->
+    <!-- For the Google Fonts stylesheet and for hot-updating the
+         web content (index.html) from https://kotiya.kz.ci/ ;
+         the pond itself also works fully offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <supports-screens
