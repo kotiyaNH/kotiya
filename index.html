@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.179" />
-<meta name="kotiya-changelog" content=".179 学习区真全屏：面板贴边铺满整个屏幕，标题隐藏，退出按钮悬浮右上角。" />
+<meta name="kotiya-page" content="2026-12-20.180" />
+<meta name="kotiya-changelog" content=".180 玻璃效果恢复：卡片透亮渐变、高光描边、内反光，模糊饱和加强。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -8418,6 +8418,17 @@ body.study-fs #view-study .page>h1,body.study-fs #view-study .page>.kicker,body.
 body.study-fs #view-study #studyEntry{width:100vw;max-width:100vw;margin:0}
 body.study-fs #view-study .ka-root{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;border-radius:0!important;margin:0!important}
 body.study-fs #studyFsBtn{position:fixed!important;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:10001;float:none;margin:0}
+</style>
+<style>
+/* .180 玻璃效果恢复：透亮+高光边+内反光 */
+html.has-custom-bg .setting-row,html.has-custom-bg .guest-card,html.has-custom-bg .study-module-card,
+html.has-custom-bg .drawer-panel,html.has-custom-bg .auth-card,html.has-custom-bg .update-card,
+html.has-custom-bg .kd-card,html.has-custom-bg .calc-card,html.has-custom-bg .foot{
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 45%,rgba(255,255,255,.09))!important;
+  border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(22px) saturate(1.8) brightness(1.08)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.8) brightness(1.08)!important}
 </style>
 </body>
 </html>
