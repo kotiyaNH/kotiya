@@ -1895,13 +1895,9 @@ body.ka-anki-fs {
   from { opacity: 0; transform: translateY(10px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes ka-modal-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 @keyframes ka-modal-pop {
-  from { opacity: 0; transform: translateY(12px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { transform: translateY(10px) scale(0.98); }
+  to { transform: translateY(0) scale(1); }
 }
 @keyframes ka-toast-in {
   from { opacity: 0; transform: translate(-50%, 12px); }
@@ -1914,11 +1910,8 @@ body.ka-anki-fs {
 .ka-card-scope .card {
   animation: ka-card-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.ka-modal-backdrop {
-  animation: ka-modal-fade 0.16s ease-out both;
-}
 .ka-modal-card {
-  animation: ka-modal-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ka-modal-pop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .ka-toast {
   animation: ka-toast-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -2058,9 +2051,7 @@ html[data-theme="dark"] .ka-root {
 .ka-modal-card {
   border-radius: 18px;
   background-color: var(--ka-surface);
-  background-color: color-mix(in srgb, var(--ka-surface) 80%, transparent);
-  backdrop-filter: blur(26px) saturate(175%);
-  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  background-color: color-mix(in srgb, var(--ka-surface) 94%, transparent);
   border: 1px solid color-mix(in srgb, var(--ka-border) 55%, var(--ka-glass-rim));
   box-shadow:
     inset 0 1px 0 var(--ka-glass-rim),
