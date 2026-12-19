@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.175" />
-<meta name="kotiya-changelog" content=".175 大字弯曲覆盖全部六行。" />
+<meta name="kotiya-page" content="2026-12-20.176" />
+<meta name="kotiya-changelog" content=".176 像素大字错落排布：每行大小、透明度、滚动速度各不同，上下贴边随屏高分布，不再工整成格。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -8348,6 +8348,24 @@ html:not([data-style="koi"]) #view-home .marquee-row.extra{display:none!importan
   var name=document.querySelector('#view-home .big-name > span'); if(!name) return;
   var rows=name.querySelectorAll('.marquee-row'); if(rows.length!==2) return;
   for(var i=0;i<4;i++){var c=rows[i%2].cloneNode(true);c.classList.add('extra');name.appendChild(c);}
+})();
+</script>
+<style>
+/* .176 大字错落+上下贴边自适应 */
+html[data-style="koi"] #view-home .hero{justify-content:space-between;padding-top:calc(76px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html[data-style="koi"] #view-home .big-name{flex:1 1 auto;display:flex;min-height:0}
+html[data-style="koi"] #view-home .big-name>span{display:flex;flex-direction:column;justify-content:space-between;width:100%}
+html[data-style="koi"] #view-home .hero-cta{margin-top:clamp(20px,4svh,44px)}
+</style>
+<script>
+/* .176 每行大小/透明度/速度错开，不工整 */
+(function(){
+  var rows=document.querySelectorAll('#view-home .marquee-row');
+  var scale=[1,.8,1.14,.88,1.06,.74], op=[1,.92,.78,.62,.45,.3], dur=[16,22,13,19,15,25];
+  rows.forEach(function(r,i){
+    r.style.fontSize=(scale[i%6])+'em'; r.style.opacity=op[i%6];
+    var t=r.querySelector('.marquee-track'); if(t)t.style.animationDuration=dur[i%6]+'s';
+  });
 })();
 </script>
 </body>
