@@ -1,0 +1,13 @@
+name: 留言
+description: 在 kotiya 的留言板留一句话
+title: "留言："
+labels: ["guestbook"]
+body:
+  - type: textarea
+    id: message
+    attributes:
+      label: 想说的话
+      description: 提交后会公开显示在 kotiya.kz.ci 的留言板上。标题就是你的留言标题，正文写在这里。
+      placeholder: 路过池塘，留个脚印…
+    validations:
+      required: true

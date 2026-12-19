@@ -1,0 +1,69 @@
+name: KotiyaKoi
+options:
+  bundleIdPrefix: ci.kz.kotiya
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+targets:
+  KotiyaKoi:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: KotiyaKoi
+      - path: ../kotiya-anki
+        type: folder
+        buildPhase: resources
+    info:
+      path: KotiyaKoi/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: kotiya
+        CFBundleName: KotiyaKoi
+        LSRequiresIPhoneOS: true
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations: {}
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: false
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations:
+          - zh-Hans
+          - en
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: study
+            UIApplicationShortcutItemTitle: 学习区
+          - UIApplicationShortcutItemType: guestbook
+            UIApplicationShortcutItemTitle: 留言
+          - UIApplicationShortcutItemType: drive
+            UIApplicationShortcutItemTitle: 网盘
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ci.kz.kotiya.koi
+        PRODUCT_NAME: KotiyaKoi
+        MARKETING_VERSION: 1.9.8
+        CURRENT_PROJECT_VERSION: 33
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        ENABLE_PREVIEWS: NO
+schemes:
+  KotiyaKoi:
+    build:
+      targets:
+        KotiyaKoi: all
+    run:
+      config: Release
+    archive:
+      config: Release

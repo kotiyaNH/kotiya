@@ -1,0 +1,82 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches:
+      - feat/ios-ipa
+      - main
+    paths:
+      - "ios/**"
+      - "index.html"
+      - ".github/workflows/build-ipa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+          xcodebuild -version
+
+      - name: Bundle the website and generate the app icon
+        run: |
+          cp index.html ios/KotiyaKoi/index.html
+          python3 ios/scripts/make_icon.py \
+            ios/KotiyaKoi/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          ls -lh ios/KotiyaKoi/index.html \
+            ios/KotiyaKoi/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -project ios/KotiyaKoi.xcodeproj \
+            -scheme KotiyaKoi \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/KotiyaKoi.app"
+          test -d "$APP_PATH"
+          test -f "$APP_PATH/index.html"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP_PATH/Info.plist"
+          rm -rf Payload kotiya-koi-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry kotiya-koi-unsigned.ipa Payload
+          ls -lh kotiya-koi-unsigned.ipa
+          shasum -a 256 kotiya-koi-unsigned.ipa
+          unzip -l kotiya-koi-unsigned.ipa | head -n 40
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kotiya-koi-unsigned-ipa
+          path: kotiya-koi-unsigned.ipa
+          if-no-files-found: error

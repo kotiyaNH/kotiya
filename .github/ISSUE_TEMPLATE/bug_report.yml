@@ -1,0 +1,42 @@
+name: 问题反馈
+description: 网站或 App 出问题了（打不开、闪退、显示不对等）
+title: "[问题] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 出问题的是哪一端？
+      options:
+        - 网站 (kotiya.kz.ci)
+        - Android App
+        - iOS App
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 发生了什么？你原本期望它怎样？
+      placeholder: 例如：打开 App 后状态栏图标是黑的，深色页面上看不清时间
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 怎样操作能再次出现这个问题？
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        3. 出现……
+    validations:
+      required: false
+  - type: input
+    id: device
+    attributes:
+      label: 设备与版本
+      description: 手机/平板型号、系统版本、浏览器或 App 版本
+      placeholder: 例如：OPPO 平板 Android 17 / iPhone iOS 18 / Chrome
+    validations:
+      required: false
