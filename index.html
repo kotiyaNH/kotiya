@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.170" />
-<meta name="kotiya-changelog" content=".170 首页字体排版化：锦鲤风格默认背景改纯排版（浅色奶油底黑字红点、深色深底绿字，随主题切换），大字随光标/手指弯曲偏移；自定义背景不受影响。" />
+<meta name="kotiya-page" content="2026-12-20.171" />
+<meta name="kotiya-changelog" content=".171 首页自适应布局：大字与按钮随屏高居中分布，字号同时受宽度和高度约束，矮屏自动收紧，中间不再大片空白。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -8331,5 +8331,19 @@ html.has-default-bg[data-style="koi"] .marquee-row{transition:transform .18s eas
   pond.addEventListener('pointerleave',function(){rows.forEach(function(r){r.style.transform='';});});
 })();
 </script>
+<style>
+/* .171 首页自适应：内容随屏高分布，不再顶天立地中间空 */
+#view-home .hero{justify-content:center}
+#view-home .hero-cta{margin-top:clamp(36px,9svh,110px);padding-top:0}
+#view-home .big-name{font-size:clamp(3.6rem,min(13.5vw,17svh),11rem)}
+@media (max-width:767px){
+  #view-home .big-name{font-size:clamp(3.2rem,min(17vw,15svh),6rem)}
+  #view-home .hero{padding-top:calc(84px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (max-height:560px){
+  #view-home .hero-cta{margin-top:24px}
+  #view-home .big-name{font-size:clamp(2.6rem,14svh,4.5rem)}
+}
+</style>
 </body>
 </html>
