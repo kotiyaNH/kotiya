@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.172" />
-<meta name="kotiya-changelog" content=".172 背景图回归（默认模糊 20%），大字弯曲与自适应布局保留；手机状态栏适配（theme-color 与背景一致、安全区生效）。" />
+<meta name="kotiya-page" content="2026-12-20.173" />
+<meta name="kotiya-changelog" content=".173 风格改名：锦鲤风格改叫「像素」（鱼已隐藏，名实相符），设置与顶栏切换同步。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -47,7 +47,7 @@
 <link rel="icon" href="images/favicon.svg?v=162" type="image/svg+xml" />
 <link rel="icon" href="images/icon-192.png?v=162" type="image/png" sizes="192x192" />
 <link rel="apple-touch-icon" href="images/icon-192.png?v=162" sizes="192x192" />
-<meta name="description" content="kotiya 的个人网站：一池会跟随光标、能投食的锦鲤，记录作品与日常。" />
+<meta name="description" content="kotiya 的个人网站：像素大字、学习区、留言板，记录作品与日常。" />
 <link rel="canonical" href="https://kotiya.kz.ci/" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta property="og:type" content="website" />
@@ -2027,9 +2027,9 @@
     <h1>设置</h1>
     <div class="settings-list">
       <div class="setting-row">
-        <div class="s-text"><h2>风格</h2><p>锦鲤是钴蓝圆润的；个人终端是黑白黄的工业终端；瑞士海报是近黑底灰色大字。点导航栏的按钮轮换切换。</p></div>
+        <div class="s-text"><h2>风格</h2><p>像素是像素大字加背景图的；个人终端是黑白黄的工业终端；瑞士海报是近黑底灰色大字。点导航栏的按钮轮换切换。</p></div>
         <div class="segmented" role="group" aria-label="风格" id="setStyle">
-          <button type="button" data-value="koi">锦鲤</button>
+          <button type="button" data-value="koi">像素</button>
           <button type="button" data-value="terminal">个人终端</button>
           <button type="button" data-value="poster">瑞士海报</button>
         </div>
@@ -3194,7 +3194,7 @@ function applySettings(){
   root.setAttribute('data-style',
     (kotiyaSettings.style === 'terminal' || kotiyaSettings.style === 'poster') ? kotiyaSettings.style : 'koi');
   document.getElementById('styleLabel').textContent =
-    kotiyaSettings.style === 'koi' ? '终端' : (kotiyaSettings.style === 'terminal' ? '海报' : '锦鲤');
+    kotiyaSettings.style === 'koi' ? '终端' : (kotiyaSettings.style === 'terminal' ? '海报' : '像素');
   window.__kotiyaFishBase = kotiyaSettings.fish === 'few' ? 5 : (kotiyaSettings.fish === 'many' ? 13 : 9);
   if (kotiyaSettings.theme === 'dark' || kotiyaSettings.theme === 'light') {
     manualTheme = true; applyTheme(kotiyaSettings.theme);
