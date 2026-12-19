@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.168" />
-<meta name="kotiya-changelog" content=".168 终端/海报样式修复：两种风格下锦鲤动画停止、鱼设置隐藏、自定义背景不串入（回锦鲤自动恢复），海报页脚胶囊改直角；切样式时动画跟随启停。" />
+<meta name="kotiya-page" content="2026-12-20.169" />
+<meta name="kotiya-changelog" content=".169 删除无意义装饰内容：首页 PERSONAL SITE 小字、海报四角小字、侧边竖排字、操作提示胶囊、终端装饰文字；备案声明保留。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1798,7 +1798,6 @@
     <canvas id="pondCanvas" aria-hidden="true"></canvas>
     <div class="terminal-deco" aria-hidden="true">
       <div class="ring"></div>
-      <p class="coords"><b>SYS.01</b><br>PERSONAL TERMINAL<br>EST. 2026 — ONLINE</p>
       <div class="barcode"></div>
       <span class="cross" style="left:8%;top:20%">+</span>
       <span class="cross" style="right:12%;top:64%">+</span>
@@ -1806,7 +1805,6 @@
       <div class="hazard"></div>
     </div>
     <div class="hero">
-      <p class="kicker">Personal site · hello world</p>
       <h1 class="big-name" aria-label="KOTIYA"><span aria-hidden="true"><span class="marquee-row"><span class="marquee-track"><span class="marquee-group"><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span></span><span class="marquee-group"><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span></span></span></span><span class="marquee-row reverse"><span class="marquee-track"><span class="marquee-group"><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span></span><span class="marquee-group"><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span></span></span></span></span></h1>
       <div class="hero-cta">
         <a class="btn solid" href="#/work">看看实验 →</a>
@@ -1814,14 +1812,8 @@
         <a class="btn ghost" href="#/tools">网页工具箱</a>
       </div>
     </div>
-    <p class="side-note" aria-hidden="true">record · learn · build · play</p>
     <p class="announce" id="announceBar" hidden></p>
-    <p class="poster-corner tl" aria-hidden="true"><b>KOTIYA</b><br>Personal site</p>
-    <p class="poster-corner tr" aria-hidden="true">© 2026<br>Est. MMXXVI</p>
-    <p class="poster-corner bl" aria-hidden="true">Record · Learn<br>Build · Play</p>
-    <p class="poster-corner br" aria-hidden="true">Hello world<br><b>kotiya.kz.ci</b></p>
     <div class="pond-hud">
-      <span class="hud-pill hint"><b>移动</b> 引鱼过来<span class="sep">·</span><b>快速甩动</b> 惊散它们<span class="sep">·</span><b>点击水面</b> 投食</span>
       <span class="hud-pill filing-note">ICP未备案 · 公安未备案 · 2026 kotiya 之家</span>
       <span class="hud-pill" id="fedPill" aria-live="polite">已吃鱼食&nbsp;<b id="fedCount">0</b></span>
     </div>
