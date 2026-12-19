@@ -2,6 +2,7 @@ import CryptoKit
 import SwiftUI
 import UIKit
 import WebKit
+import ActivityKit
 
 struct ContentView: View {
     @State private var progress: Double = 0
@@ -232,7 +233,7 @@ struct KoiWebView: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate,
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate,
         UIGestureRecognizerDelegate, WKScriptMessageHandler
     {
         private weak var webView: WKWebView?
@@ -357,6 +358,40 @@ struct KoiWebView: UIViewRepresentable {
             // Everything else (https links, tg:, mailto:, ...) opens externally.
             decisionHandler(.cancel)
             UIApplication.shared.open(url)
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+            if navigationResponse.canShowMIMEType { decisionHandler(.allow) } else { decisionHandler(.download) }
+        }
+        func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) { download.delegate = self }
+        func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
+        var downloadActivity: Activity<DownloadAttributes>?
+        var downloadURL: URL?
+        func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+            let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            let dest = dir.appendingPathComponent(suggestedFilename)
+            try? FileManager.default.removeItem(at: dest)
+            downloadURL = dest
+            if #available(iOS 16.1, *) {
+                downloadActivity = try? Activity.request(attributes: DownloadAttributes(title: "下载"), contentState: .init(progress: 0, fileName: suggestedFilename))
+            }
+            download.progress.observe(\.fractionCompleted) { [weak self] prog, _ in
+                guard let self, #available(iOS 16.1, *) else { return }
+                Task { await self.downloadActivity?.update(using: .init(progress: prog.fractionCompleted, fileName: suggestedFilename)) }
+            }
+            completionHandler(dest)
+        }
+        func downloadDidFinish(_ download: WKDownload) {
+            Task { if #available(iOS 16.1, *) { await downloadActivity?.end(dismissalPolicy: .immediate) } }
+            if let url = downloadURL {
+                let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+                UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.windows.first?.rootViewController?.present(vc, animated: true)
+            }
+        }
+        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+            // Cancelled/failed: remove partial file, leave nothing local.
+            if let url = downloadURL { try? FileManager.default.removeItem(at: url) }
+            Task { if #available(iOS 16.1, *) { await downloadActivity?.end(dismissalPolicy: .immediate) } }
         }
 
         // target="_blank" links: open externally instead of dropping them.
