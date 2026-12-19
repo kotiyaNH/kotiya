@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.169" />
-<meta name="kotiya-changelog" content=".169 删除无意义装饰内容：首页 PERSONAL SITE 小字、海报四角小字、侧边竖排字、操作提示胶囊、终端装饰文字；备案声明保留。" />
+<meta name="kotiya-page" content="2026-12-20.170" />
+<meta name="kotiya-changelog" content=".170 首页字体排版化：锦鲤风格默认背景改纯排版（浅色奶油底黑字红点、深色深底绿字，随主题切换），大字随光标/手指弯曲偏移；自定义背景不受影响。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -8294,5 +8294,42 @@ html.has-custom-bg:not([data-style="koi"]) body{background:var(--pond)!important
 html[data-style="poster"] .hud-pill{border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:transparent!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:none!important}
 html[data-style="poster"] .hud-pill b{color:var(--ink)!important}
 </style>
+<style>
+/* .170 字体排版+材质弯曲：锦鲤风格默认背景改纯排版，深浅随主题 */
+html.has-default-bg[data-style="koi"] #kotiyaCustomBg{display:none!important}
+html.has-default-bg[data-style="koi"][data-theme="light"] body{background:#eeeade!important}
+html.has-default-bg[data-style="koi"][data-theme="dark"] body{background:#0e1113!important}
+html.has-default-bg[data-style="koi"] .pond{background:transparent!important}
+html.has-default-bg[data-style="koi"] .pond::before{display:none!important}
+html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .word{color:#141414}
+html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .outline{-webkit-text-stroke-color:#141414}
+html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .dot{background:#c8281e!important;border-color:#c8281e!important}
+html.has-default-bg[data-style="koi"][data-theme="light"] .btn.solid{background:#141414!important;color:#eeeade!important}
+html.has-default-bg[data-style="koi"][data-theme="light"] .btn.ghost{background:transparent!important;color:#141414!important;border:1.5px solid #141414!important}
+html.has-default-bg[data-style="koi"][data-theme="light"] .hud-pill{background:transparent!important;color:#141414!important;border:1px solid rgba(20,20,20,.35)!important}
+html.has-default-bg[data-style="koi"][data-theme="light"] .hud-pill b{color:#c8281e}
+html.has-default-bg[data-style="koi"] .marquee-row{transition:transform .18s ease-out;will-change:transform}
+</style>
+<script>
+/* .170 大字随光标/手指弯曲偏移，仅锦鲤+默认背景 */
+(function(){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var pond=document.getElementById('pond'); if(!pond) return;
+  var rows=pond.querySelectorAll('.marquee-row'); if(!rows.length) return;
+  var raf=null,tx=0,ty=0;
+  function active(){var r=document.documentElement;return r.classList.contains('has-default-bg') && r.getAttribute('data-style')==='koi';}
+  function apply(){
+    raf=null; if(!active()){rows.forEach(function(r){r.style.transform='';});return;}
+    rows.forEach(function(r,i){
+      var b=r.getBoundingClientRect(), cy=b.top+b.height/2;
+      var dy=Math.max(-1,Math.min(1,(ty-cy)/260));
+      var off=(1-Math.abs(dy))*34*(tx>innerWidth/2?1:-1);
+      r.style.transform='translateX('+off.toFixed(1)+'px) skewX('+(-dy*3).toFixed(2)+'deg)';
+    });
+  }
+  pond.addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;if(!raf)raf=requestAnimationFrame(apply);},{passive:true});
+  pond.addEventListener('pointerleave',function(){rows.forEach(function(r){r.style.transform='';});});
+})();
+</script>
 </body>
 </html>
