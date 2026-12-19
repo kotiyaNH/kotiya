@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.174" />
-<meta name="kotiya-changelog" content=".174 像素大字放大并向下延伸：KO./TIYA. 交替共六行铺满首页（终端/海报仍两行），弯曲跟随全部行。" />
+<meta name="kotiya-page" content="2026-12-20.175" />
+<meta name="kotiya-changelog" content=".175 大字弯曲覆盖全部六行。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -8307,7 +8307,7 @@ html.has-default-bg[data-style="koi"] .marquee-row{transition:transform .18s eas
 (function(){
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var pond=document.getElementById('pond'); if(!pond) return;
-  var rows=pond.querySelectorAll('.marquee-row'); if(!rows.length) return;
+  var rows={forEach:function(f){pond.querySelectorAll('.marquee-row').forEach(f);}};
   var raf=null,tx=0,ty=0;
   function active(){var r=document.documentElement;return r.classList.contains('has-default-bg') && r.getAttribute('data-style')==='koi';}
   function apply(){
