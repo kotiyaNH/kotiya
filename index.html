@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.178" />
-<meta name="kotiya-changelog" content=".178 卡片模糊加强（22px 饱和玻璃）并加随光标/手指的动态倾斜。" />
+<meta name="kotiya-page" content="2026-12-20.179" />
+<meta name="kotiya-changelog" content=".179 学习区真全屏：面板贴边铺满整个屏幕，标题隐藏，退出按钮悬浮右上角。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -8411,5 +8411,13 @@ html[data-theme="light"].has-custom-bg .kd-card,html[data-theme="light"].has-cus
   document.addEventListener('pointerleave',function(){document.querySelectorAll('.kotiya-tilt').forEach(function(el){el.style.transform='';el.classList.remove('kotiya-tilt');});});
 })();
 </script>
+<style>
+/* .179 学习区真全屏：贴边铺满 */
+body.study-fs #view-study .page{padding:0!important;max-width:none!important;margin:0!important}
+body.study-fs #view-study .page>h1,body.study-fs #view-study .page>.kicker,body.study-fs #view-study .page>p{display:none!important}
+body.study-fs #view-study #studyEntry{width:100vw;max-width:100vw;margin:0}
+body.study-fs #view-study .ka-root{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;border-radius:0!important;margin:0!important}
+body.study-fs #studyFsBtn{position:fixed!important;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:10001;float:none;margin:0}
+</style>
 </body>
 </html>
