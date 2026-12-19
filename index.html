@@ -7,8 +7,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.171" />
-<meta name="kotiya-changelog" content=".171 首页自适应布局：大字与按钮随屏高居中分布，字号同时受宽度和高度约束，矮屏自动收紧，中间不再大片空白。" />
+<meta name="kotiya-page" content="2026-12-20.172" />
+<meta name="kotiya-changelog" content=".172 背景图回归（默认模糊 20%），大字弯曲与自适应布局保留；手机状态栏适配（theme-color 与背景一致、安全区生效）。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -63,8 +63,10 @@
 <meta name="twitter:title" content="kotiya — 个人网站" />
 <meta name="twitter:description" content="一池会跟随光标、能投食的锦鲤，记录作品与日常。" />
 <meta name="twitter:image" content="https://kotiya.kz.ci/images/og.jpg" />
-<meta name="theme-color" content="#e7f0ec" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#071426" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#141a1c" media="(prefers-color-scheme: light)" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#0e1113" media="(prefers-color-scheme: dark)" />
 <title>kotiya — 个人网站</title>
 <script>
   /* First-frame theme follows the system. In the Android shell the real
@@ -1732,7 +1734,7 @@
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
 <script>
 /* 自定义背景：尽早应用，避免先闪原背景再换图 */
-(function(){var el=document.documentElement;el.classList.add('has-custom-bg');try{var bv=parseInt(localStorage.getItem('kotiya-bg-blur'),10);if(isNaN(bv))bv=10;bv=Math.max(0,Math.min(100,bv));el.style.setProperty('--kotiya-bg-blur',(bv*0.3)+'px');var d=localStorage.getItem('kotiya-custom-bg');if(d&&d.indexOf('data:image/')===0){el.style.setProperty('--kotiya-custom-bg','url("'+d+'")');}else{el.classList.add('has-default-bg');}}catch(e){el.classList.add('has-default-bg');}})();
+(function(){var el=document.documentElement;el.classList.add('has-custom-bg');try{var bv=parseInt(localStorage.getItem('kotiya-bg-blur'),10);if(isNaN(bv))bv=20;try{if(bv===10&&!localStorage.getItem('kotiya-bg-blur-v2')){bv=20;localStorage.setItem('kotiya-bg-blur','20');localStorage.setItem('kotiya-bg-blur-v2','1');}}catch(e){}bv=Math.max(0,Math.min(100,bv));el.style.setProperty('--kotiya-bg-blur',(bv*0.3)+'px');var d=localStorage.getItem('kotiya-custom-bg');if(d&&d.indexOf('data:image/')===0){el.style.setProperty('--kotiya-custom-bg','url("'+d+'")');}else{el.classList.add('has-default-bg');}}catch(e){el.classList.add('has-default-bg');}})();
 </script>
 <div id="styleWipe" aria-hidden="true"></div>
 <div class="update-dialog" id="updateDialog" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
@@ -2064,8 +2066,8 @@
       <div class="setting-row">
         <div class="s-text"><h2>背景模糊度</h2><p>背景图的模糊程度，0% 最清晰、100% 最糊，默认 10%。拖动立即生效，选择会记在这台设备上。</p></div>
         <div style="display:flex;align-items:center;gap:10px;flex:1 1 200px;max-width:320px">
-          <input type="range" id="setBgBlur" min="0" max="100" step="1" value="10" aria-label="背景模糊度" style="flex:1;accent-color:#2997ff;min-height:44px;cursor:pointer">
-          <span id="setBgBlurVal" aria-live="polite" style="min-width:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">10%</span>
+          <input type="range" id="setBgBlur" min="0" max="100" step="1" value="20" aria-label="背景模糊度" style="flex:1;accent-color:#2997ff;min-height:44px;cursor:pointer">
+          <span id="setBgBlurVal" aria-live="polite" style="min-width:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">20%</span>
         </div>
       </div>
       <div class="setting-row">
@@ -8296,18 +8298,8 @@ html[data-style="poster"] .hud-pill b{color:var(--ink)!important}
 </style>
 <style>
 /* .170 字体排版+材质弯曲：锦鲤风格默认背景改纯排版，深浅随主题 */
-html.has-default-bg[data-style="koi"] #kotiyaCustomBg{display:none!important}
-html.has-default-bg[data-style="koi"][data-theme="light"] body{background:#eeeade!important}
-html.has-default-bg[data-style="koi"][data-theme="dark"] body{background:#0e1113!important}
 html.has-default-bg[data-style="koi"] .pond{background:transparent!important}
 html.has-default-bg[data-style="koi"] .pond::before{display:none!important}
-html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .word{color:#141414}
-html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .outline{-webkit-text-stroke-color:#141414}
-html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .dot{background:#c8281e!important;border-color:#c8281e!important}
-html.has-default-bg[data-style="koi"][data-theme="light"] .btn.solid{background:#141414!important;color:#eeeade!important}
-html.has-default-bg[data-style="koi"][data-theme="light"] .btn.ghost{background:transparent!important;color:#141414!important;border:1.5px solid #141414!important}
-html.has-default-bg[data-style="koi"][data-theme="light"] .hud-pill{background:transparent!important;color:#141414!important;border:1px solid rgba(20,20,20,.35)!important}
-html.has-default-bg[data-style="koi"][data-theme="light"] .hud-pill b{color:#c8281e}
 html.has-default-bg[data-style="koi"] .marquee-row{transition:transform .18s ease-out;will-change:transform}
 </style>
 <script>
