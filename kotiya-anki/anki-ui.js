@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.4";
+  var STUDY_VERSION = "2026-12-20.5";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -3871,10 +3871,61 @@
     return url;
   };
 
+  // Shared sync space: the owner's two identities (account-name login and
+  // admin email) map to ONE cloud space (the kotiya account's prefix) so
+  // either login syncs the same deck. The backend RPC my_sync_space()
+  // decides the mapping; without it (older backend) each account keeps its
+  // own space. Resolution is cached per login uid.
+  KotiyaAnkiApp.prototype._syncSpaceCache = function () {
+    try { return JSON.parse(localStorage.getItem("kotiya-sync-space") || "null"); }
+    catch (_) { return null; }
+  };
+
+  KotiyaAnkiApp.prototype._resolveSyncSpace = function () {
+    var self = this;
+    var u = null;
+    try { u = JSON.parse(localStorage.getItem("kotiya-user") || "null"); } catch (_) {}
+    if (!u || !u.token) return Promise.resolve(null);
+    var ownUid = this._decodeJwtSub(u.token);
+    if (!ownUid) return Promise.resolve(null);
+    var cached = this._syncSpaceCache();
+    if (cached && cached.forUid === ownUid && cached.spaceUid) {
+      return Promise.resolve(cached);
+    }
+    return this._fetchWithTimeout(SUPABASE_URL + "/rest/v1/rpc/my_sync_space", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + u.token,
+        "Content-Type": "application/json"
+      },
+      body: "{}"
+    }, 10000).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (rows) {
+      var row = Array.isArray(rows) ? rows[0] : rows;
+      if (!row || !row.space_uid) return null;
+      var space = {
+        forUid: ownUid,
+        spaceUid: row.space_uid,
+        spaceName: row.space_name || u.name
+      };
+      try { localStorage.setItem("kotiya-sync-space", JSON.stringify(space)); } catch (_) {}
+      return space;
+    }).catch(function () { return null; });
+  };
+
   KotiyaAnkiApp.prototype._getSyncAccount = function () {
     try {
       var u = JSON.parse(localStorage.getItem("kotiya-user") || "null");
-      return u && u.name ? u : null;
+      if (!u || !u.name) return null;
+      var ownUid = u.token ? this._decodeJwtSub(u.token) : null;
+      var cached = this._syncSpaceCache();
+      if (ownUid && cached && cached.forUid === ownUid && cached.spaceName) {
+        return { name: cached.spaceName, loginName: u.name, token: u.token, sharedSpace: cached.spaceUid !== ownUid };
+      }
+      return u;
     } catch (_) {
       return null;
     }
@@ -3897,9 +3948,11 @@
   KotiyaAnkiApp.prototype._getSyncAuth = function () {
     var u = this._getSyncAccount();
     if (!u || !u.token) return null;
-    var uid = this._decodeJwtSub(u.token);
-    if (!uid) return null;
-    return { name: u.name, token: u.token, uid: uid, prefix: uid + "/anki/" };
+    var ownUid = this._decodeJwtSub(u.token);
+    if (!ownUid) return null;
+    var cached = this._syncSpaceCache();
+    var uid = (cached && cached.forUid === ownUid && cached.spaceUid) ? cached.spaceUid : ownUid;
+    return { name: u.name, token: u.token, uid: uid, ownUid: ownUid, prefix: uid + "/anki/" };
   };
 
   KotiyaAnkiApp.prototype._requireSyncAuth = function () {
@@ -4355,6 +4408,11 @@
 
   KotiyaAnkiApp.prototype.openCloudSyncModal = function () {
     var self = this;
+    return this._resolveSyncSpace().then(function () { self._openCloudSyncModalNow(); });
+  };
+
+  KotiyaAnkiApp.prototype._openCloudSyncModalNow = function () {
+    var self = this;
     var u = this._getSyncAccount();
     var auth = this._getSyncAuth();
     if (!u || !auth) {
@@ -4398,7 +4456,7 @@
     this._openModal("☁ 云同步（完整 .colpkg 含媒体）", function (body, close) {
       var info = document.createElement("div");
       info.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px";
-      info.innerHTML = '<span>当前账号：<b>' + escHtml(u.name) + '</b></span><span class="ka-pill" id="kaSyncStatusBadge">检查云端中…</span>';
+      info.innerHTML = '<span>当前账号：<b>' + escHtml(u.loginName || u.name) + '</b>' + (u.sharedSpace ? ' · 同步空间 <b>' + escHtml(u.name) + '</b>（双账号共享）' : '') + '</span><span class="ka-pill" id="kaSyncStatusBadge">检查云端中…</span>';
       body.appendChild(info);
 
       var compareHost = document.createElement("div");
@@ -4482,6 +4540,11 @@
   };
 
   KotiyaAnkiApp.prototype.openCloudSyncManagerModal = function () {
+    var self = this;
+    return this._resolveSyncSpace().then(function () { self._openCloudSyncManagerModalNow(); });
+  };
+
+  KotiyaAnkiApp.prototype._openCloudSyncManagerModalNow = function () {
     var self = this;
     var u = this._getSyncAccount();
     var auth = this._getSyncAuth();
@@ -5833,6 +5896,11 @@
 
   KotiyaAnkiApp.prototype.syncCloudUp = function (opts) {
     var self = this;
+    return this._resolveSyncSpace().then(function () { return self._syncCloudUpNow(opts); });
+  };
+
+  KotiyaAnkiApp.prototype._syncCloudUpNow = function (opts) {
+    var self = this;
     opts = opts || {};
     var u = this._getSyncAccount();
     if (!u) { this.toast("请先在主站登录账号再同步"); return Promise.resolve(); }
@@ -6199,6 +6267,11 @@
   };
 
   KotiyaAnkiApp.prototype.syncCloudDown = function (opts) {
+    var self = this;
+    return this._resolveSyncSpace().then(function () { return self._syncCloudDownNow(opts); });
+  };
+
+  KotiyaAnkiApp.prototype._syncCloudDownNow = function (opts) {
     var self = this;
     opts = opts || {};
     var u = this._getSyncAccount();
