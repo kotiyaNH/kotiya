@@ -622,7 +622,7 @@ body.ka-anki-fs {
 
 .ka-deck-thead {
   display: grid;
-  grid-template-columns: 1fr 56px 56px 56px 36px;
+  grid-template-columns: 1fr 48px 48px 48px 92px;
   align-items: center;
   padding: 8px 12px;
   background: var(--ka-surface-2);
@@ -638,13 +638,76 @@ body.ka-anki-fs {
 
 .ka-deck-row {
   display: grid;
-  grid-template-columns: 1fr 56px 56px 56px 36px;
+  grid-template-columns: 1fr 48px 48px 48px 92px;
   align-items: center;
   padding: 7px 12px;
   border-bottom: 1px solid var(--ka-divider);
   cursor: pointer;
   font-size: 14px;
   transition: background 0.1s;
+}
+.ka-deck-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.ka-deck-action-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.ka-deck-action-btn.danger:hover {
+  color: var(--ka-again);
+  background: rgba(239, 68, 68, 0.14);
+}
+.ka-cloud-mgr-list {
+  display: grid;
+  gap: 8px;
+}
+.ka-cloud-mgr-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--ka-border);
+  background: var(--ka-surface-2);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.ka-cloud-mgr-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.ka-cloud-mgr-name {
+  font-weight: 600;
+  color: var(--ka-text);
+  word-break: break-all;
+}
+.ka-cloud-mgr-meta {
+  font-size: 12px;
+  color: var(--ka-muted);
+}
+.ka-move-preview {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px dashed var(--ka-border);
+  background: var(--ka-surface-2);
+  font-size: 12px;
+  color: var(--ka-muted);
+  word-break: break-all;
+}
+.ka-move-preview b {
+  color: var(--ka-text);
 }
 
 .ka-deck-row:last-child {
@@ -1780,8 +1843,13 @@ body.ka-anki-fs {
   }
   .ka-deck-thead,
   .ka-deck-row {
-    grid-template-columns: 1fr 40px 40px 40px 30px;
+    grid-template-columns: 1fr 30px 30px 30px 78px;
     padding: 8px 8px;
+  }
+  .ka-deck-action-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
   }
   .ka-overview-box {
     justify-content: center;

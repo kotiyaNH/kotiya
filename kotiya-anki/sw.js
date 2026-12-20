@@ -1,5 +1,5 @@
 // Offline Service Worker for kotiya-anki (network-first for code, cache-first for WASM/zip)
-const CACHE_NAME = "kotiya-anki-offline-v20";
+const CACHE_NAME = "kotiya-anki-offline-v21";
 const ASSETS = [
   "./",
   "./index.html",

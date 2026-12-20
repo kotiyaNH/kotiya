@@ -1274,16 +1274,47 @@
         cRev.textContent = node.reviewCount;
         row.appendChild(cRev);
 
+        var actWrap = document.createElement("div");
+        actWrap.className = "ka-deck-actions";
+
+        if (node.deckId !== 1) {
+          var moveBtn = document.createElement("button");
+          moveBtn.type = "button";
+          moveBtn.className = "ka-icon-btn ka-deck-action-btn";
+          moveBtn.title = "移动到文件夹";
+          moveBtn.setAttribute("aria-label", "移动到文件夹");
+          moveBtn.textContent = "📁";
+          moveBtn.onclick = function (ev) {
+            ev.stopPropagation();
+            self._openMoveDeckModal(node);
+          };
+          actWrap.appendChild(moveBtn);
+
+          var delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "ka-icon-btn ka-deck-action-btn danger";
+          delBtn.title = "删除牌组";
+          delBtn.setAttribute("aria-label", "删除牌组");
+          delBtn.textContent = "🗑";
+          delBtn.onclick = function (ev) {
+            ev.stopPropagation();
+            self._openConfirmDeleteDeckModal(node);
+          };
+          actWrap.appendChild(delBtn);
+        }
+
         var optBtn = document.createElement("button");
         optBtn.type = "button";
-        optBtn.className = "ka-icon-btn ka-deck-gear";
+        optBtn.className = "ka-icon-btn ka-deck-action-btn ka-deck-gear";
         optBtn.title = "牌组操作";
+        optBtn.setAttribute("aria-label", "牌组操作");
         optBtn.textContent = "⚙";
         optBtn.onclick = function (ev) {
           ev.stopPropagation();
           self._openDeckActionsModal(node);
         };
-        row.appendChild(optBtn);
+        actWrap.appendChild(optBtn);
+        row.appendChild(actWrap);
 
         row.onclick = function () { self.openDeckOverview(node.deckId, node.name); };
         table.appendChild(row);
@@ -1403,6 +1434,166 @@
     if (shell) shell.appendChild(bottom);
   };
 
+  KotiyaAnkiApp.prototype._openMoveDeckModal = function (node) {
+    var self = this;
+    var allDecks = [];
+    try {
+      allDecks = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: false }) || [];
+    } catch (_) {}
+    var curDeckObj = allDecks.find(function (d) { return d.id === node.deckId; });
+    var fullName = (curDeckObj && curDeckObj.name) || node.fullName || node.name;
+    var shortName = fullName.split("::").pop();
+    var currentParent = fullName.indexOf("::") >= 0 ? fullName.slice(0, fullName.lastIndexOf("::")) : "";
+    var candidates = allDecks.filter(function (d) {
+      if (d.id === node.deckId) return false;
+      if (d.name.indexOf(fullName + "::") === 0) return false;
+      return true;
+    });
+
+    this._openModal("📁 移动到文件夹 · " + shortName, function (body, close) {
+      var form = document.createElement("div");
+      form.className = "ka-export-form";
+
+      var selField = document.createElement("div");
+      selField.className = "ka-export-field";
+      var selLbl = document.createElement("div");
+      selLbl.className = "ka-export-label";
+      selLbl.textContent = "选择目标文件夹（上级牌组）";
+      var sel = document.createElement("select");
+      sel.className = "ka-export-select";
+      sel.id = "kaMoveParentSelect";
+      var topOpt = document.createElement("option");
+      topOpt.value = "";
+      topOpt.textContent = "（顶级牌组 · 移出文件夹）";
+      sel.appendChild(topOpt);
+      candidates.forEach(function (d) {
+        var opt = document.createElement("option");
+        opt.value = d.name;
+        opt.textContent = d.name;
+        sel.appendChild(opt);
+      });
+      sel.value = currentParent;
+      selField.appendChild(selLbl);
+      selField.appendChild(sel);
+      form.appendChild(selField);
+
+      var newField = document.createElement("div");
+      newField.className = "ka-export-field";
+      var newLbl = document.createElement("div");
+      newLbl.className = "ka-export-label";
+      newLbl.textContent = "或新建文件夹名称（填了此项优先）";
+      var inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "ka-input";
+      inp.id = "kaMoveNewFolder";
+      inp.placeholder = "例如：高考日语 或 词汇::高频";
+      newField.appendChild(newLbl);
+      newField.appendChild(inp);
+      form.appendChild(newField);
+
+      var preview = document.createElement("div");
+      preview.className = "ka-move-preview";
+      function computeTarget() {
+        var rawNew = inp.value.trim().replace(/^:+|:+$/g, "");
+        var parent = rawNew || sel.value;
+        return parent ? (parent + "::" + shortName) : shortName;
+      }
+      function updatePreview() {
+        var target = computeTarget();
+        preview.innerHTML = "目标位置：<b>" + escHtml(target) + "</b>";
+      }
+      sel.onchange = updatePreview;
+      inp.oninput = updatePreview;
+      updatePreview();
+      form.appendChild(preview);
+
+      var row = document.createElement("div");
+      row.className = "ka-row";
+      row.style.justifyContent = "flex-end";
+      var cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "ka-btn";
+      cancelBtn.textContent = "取消";
+      cancelBtn.onclick = close;
+      var okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "ka-btn primary";
+      okBtn.id = "kaMoveConfirmBtn";
+      okBtn.textContent = "确认移动";
+      okBtn.onclick = function () {
+        var target = computeTarget();
+        if (target === fullName) { close(); return; }
+        try {
+          self.backend.call("rename_deck", { deckId: node.deckId, newName: target });
+          if (self.currentDeckId === node.deckId) self.currentDeckName = target;
+          self.vfs.flush().catch(function () {});
+          self.toast("已移动到：" + target);
+          close();
+          self.render();
+        } catch (err) {
+          self.toast("移动失败：" + (err && err.message ? err.message : String(err)));
+        }
+      };
+      row.appendChild(cancelBtn);
+      row.appendChild(okBtn);
+      form.appendChild(row);
+      body.appendChild(form);
+    });
+  };
+
+  KotiyaAnkiApp.prototype._openConfirmDeleteDeckModal = function (node) {
+    var self = this;
+    var cardCount = 0;
+    try {
+      var allDecks = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true }) || [];
+      var cur = allDecks.find(function (d) { return d.id === node.deckId; });
+      var fullName = (cur && cur.name) || node.name;
+      var cids = this.backend.call("search_cards", { search: '"deck:' + fullName.replace(/"/g, '\\"') + '"', order: { none: {} } }) || [];
+      cardCount = cids.length;
+    } catch (_) {}
+
+    this._openModal("🗑 确认删除牌组", function (body, close) {
+      var warn = document.createElement("div");
+      warn.className = "ka-sync-warn";
+      warn.innerHTML = '确定要删除牌组 <b>' + escHtml(node.name) + '</b>' +
+        (cardCount > 0 ? '（含 <b>' + cardCount + '</b> 张卡片及其子牌组）' : '') +
+        ' 吗？此操作无法撤销。';
+      body.appendChild(warn);
+
+      var row = document.createElement("div");
+      row.className = "ka-row";
+      row.style.justifyContent = "flex-end";
+      var cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "ka-btn";
+      cancelBtn.textContent = "取消";
+      cancelBtn.onclick = close;
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "ka-btn danger";
+      delBtn.id = "kaConfirmDeleteDeckBtn";
+      delBtn.textContent = "确认删除";
+      delBtn.onclick = function () {
+        try {
+          self.backend.call("remove_decks", { dids: [node.deckId] });
+          if (self.currentDeckId === node.deckId) {
+            self.currentDeckId = 1;
+            self.currentDeckName = "默认";
+          }
+          self.vfs.flush().catch(function () {});
+          self.toast("已删除牌组「" + node.name + "」");
+          close();
+          self.render();
+        } catch (err) {
+          self.toast("删除失败：" + (err && err.message ? err.message : String(err)));
+        }
+      };
+      row.appendChild(cancelBtn);
+      row.appendChild(delBtn);
+      body.appendChild(row);
+    });
+  };
+
   KotiyaAnkiApp.prototype._openDeckActionsModal = function (node) {
     var self = this;
     this._openModal("牌组操作 · " + node.name, function (body, close) {
@@ -1424,18 +1615,20 @@
           self.exportApkg(node.deckId, node.name);
         }]
       ];
+      if (node.deckId !== 1) {
+        btns.splice(4, 0, ["📁 移动到文件夹…", function () {
+          close();
+          self._openMoveDeckModal(node);
+        }]);
+      }
       if (node.filtered) {
         btns.push(["重建筛选牌组", function () { self.backend.call("rebuild_filtered_deck", { did: node.deckId }); close(); self.render(); }]);
         btns.push(["清空筛选牌组", function () { self.backend.call("empty_filtered_deck", { did: node.deckId }); close(); self.render(); }]);
       }
       if (node.deckId !== 1) {
-        btns.push(["删除牌组", function () {
-          if (window.confirm("删除牌组「" + node.name + "」及其卡片？")) {
-            self.backend.call("remove_decks", { dids: [node.deckId] });
-            if (self.currentDeckId === node.deckId) self.currentDeckId = 1;
-            close();
-            self.render();
-          }
+        btns.push(["🗑 删除牌组", function () {
+          close();
+          self._openConfirmDeleteDeckModal(node);
         }]);
       }
       btns.forEach(function (item) {
@@ -3091,6 +3284,7 @@
       '<button class="ka-btn" id="kaExportColBtn">导出完整备份 (.colpkg)</button>' +
       '<button class="ka-btn" id="kaSyncUpBtn">上传至 kotiya 云端</button>' +
       '<button class="ka-btn" id="kaSyncDownBtn">从云端恢复</button>' +
+      '<button class="ka-btn" id="kaSyncManageBtn">🗂 管理云同步</button>' +
       '</div>';
     toolCard.querySelector("#kaTplBtn").onclick = function () { self._openNotetypesModal(); };
     toolCard.querySelector("#kaCheckDbBtn").onclick = function () {
@@ -3108,6 +3302,7 @@
     toolCard.querySelector("#kaExportColBtn").onclick = function () { self.openExportModal(); };
     toolCard.querySelector("#kaSyncUpBtn").onclick = function () { self.syncCloudUp(); };
     toolCard.querySelector("#kaSyncDownBtn").onclick = function () { self.syncCloudDown(); };
+    toolCard.querySelector("#kaSyncManageBtn").onclick = function () { self.openCloudSyncManagerModal(); };
     host.appendChild(toolCard);
   };
 
@@ -3960,6 +4155,7 @@
       actions.innerHTML =
         '<button class="ka-btn primary" id="kaModalSyncUp">⬆ 上传到云端</button>' +
         '<button class="ka-btn" id="kaModalSyncDown">⬇ 从云端恢复</button>' +
+        '<button class="ka-btn" id="kaModalSyncManage">🗂 管理云同步</button>' +
         '<button class="ka-btn" id="kaModalExportLocal">💾 先导本地备份</button>' +
         '<button class="ka-btn sm" id="kaModalRefreshSync">刷新状态</button>';
       body.appendChild(actions);
@@ -4013,12 +4209,304 @@
         close();
         self.syncCloudDown();
       };
+      actions.querySelector("#kaModalSyncManage").onclick = function () {
+        close();
+        self.openCloudSyncManagerModal();
+      };
       actions.querySelector("#kaModalExportLocal").onclick = function () {
         self.exportColpkg();
       };
       actions.querySelector("#kaModalRefreshSync").onclick = refreshStatus;
 
       refreshStatus();
+    });
+  };
+
+  KotiyaAnkiApp.prototype.openCloudSyncManagerModal = function () {
+    var self = this;
+    var u = this._getSyncAccount();
+    if (!u) {
+      this.openCloudSyncModal();
+      return;
+    }
+
+    var enc = encodeURIComponent(u.name);
+    var KNOWN_FILES = [
+      { key: "colpkg", label: "完整存档包 (.colpkg)", file: u.name + ".colpkg", path: enc + ".colpkg", downloadable: true },
+      { key: "meta", label: "存档清单 (.meta.json)", file: u.name + ".meta.json", path: enc + ".meta.json", downloadable: true },
+      { key: "dbColpkg", label: "增量数据库包 (.db.colpkg)", file: u.name + ".db.colpkg", path: enc + ".db.colpkg", downloadable: true },
+      { key: "mediaJson", label: "媒体索引 (.media.json)", file: u.name + ".media.json", path: enc + ".media.json", downloadable: true },
+      { key: "legacyJson", label: "旧版备份 (.json)", file: u.name + ".json", path: enc + ".json", downloadable: true }
+    ];
+
+    function formatHttpErr(r, text) {
+      var detail = self._extractHttpErrorDetail({ status: r.status, responseText: text || "" });
+      return "HTTP " + detail;
+    }
+
+    function deleteCloudFile(path) {
+      return self._fetchWithTimeout(SUPABASE_BASE + path, {
+        method: "DELETE",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY
+        }
+      }, 20000).then(function (r) {
+        return r.text().catch(function () { return ""; }).then(function (txt) {
+          if (!r.ok) {
+            throw new Error(formatHttpErr(r, txt));
+          }
+          return true;
+        });
+      });
+    }
+
+    function probeCloudFile(item) {
+      var url = SUPABASE_PUB + item.path + "?t=" + Date.now();
+      return self._fetchWithTimeout(url, { method: "HEAD" }, 12000).then(function (r) {
+        if (r.status === 404 || r.status === 400) {
+          return { item: item, exists: false, size: 0, lastModified: "", error: "" };
+        }
+        if (!r.ok) {
+          return { item: item, exists: false, size: 0, lastModified: "", error: "HTTP " + r.status };
+        }
+        var len = Number(r.headers.get("content-length") || 0);
+        var lm = r.headers.get("last-modified") || "";
+        return { item: item, exists: true, size: len, lastModified: lm, error: "" };
+      }).catch(function (err) {
+        return { item: item, exists: false, size: 0, lastModified: "", error: (err && err.message) ? err.message : "网络错误" };
+      });
+    }
+
+    function triggerDownload(item) {
+      var url = SUPABASE_PUB + item.path + "?t=" + Date.now();
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = item.file;
+      a.target = "_blank";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 300);
+      self.toast("已开始下载：" + item.file);
+    }
+
+    function openConfirmModal(title, descHtml, confirmLabel, onConfirm) {
+      self._openModal(title, function (cBody, cClose) {
+        var box = document.createElement("div");
+        box.className = "ka-sync-warn";
+        box.innerHTML = descHtml;
+        cBody.appendChild(box);
+        var row = document.createElement("div");
+        row.className = "ka-row";
+        row.style.marginTop = "8px";
+        var okBtn = document.createElement("button");
+        okBtn.type = "button";
+        okBtn.className = "ka-btn danger";
+        okBtn.textContent = confirmLabel;
+        var cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "ka-btn";
+        cancelBtn.textContent = "取消";
+        cancelBtn.onclick = cClose;
+        okBtn.onclick = function () {
+          cClose();
+          onConfirm();
+        };
+        row.appendChild(okBtn);
+        row.appendChild(cancelBtn);
+        cBody.appendChild(row);
+      });
+    }
+
+    this._openModal("🗂 管理云同步", function (body, close) {
+      var head = document.createElement("div");
+      head.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px";
+      head.innerHTML =
+        '<span>当前账号：<b>' + escHtml(u.name) + '</b></span>' +
+        '<span class="ka-pill" id="kaCloudMgrBadge">扫描云端文件中…</span>';
+      body.appendChild(head);
+
+      var noticeHost = document.createElement("div");
+      body.appendChild(noticeHost);
+
+      var listHost = document.createElement("div");
+      listHost.className = "ka-cloud-mgr-list";
+      body.appendChild(listHost);
+
+      var tip = document.createElement("div");
+      tip.style.cssText = "font-size:12px;color:var(--ka-muted);line-height:1.5";
+      tip.textContent = "提示：仅操作当前账号名下的云端存档与本地同步缓存，不会影响本地卡片与媒体文件。";
+      body.appendChild(tip);
+
+      var footer = document.createElement("div");
+      footer.className = "ka-row";
+      footer.style.marginTop = "6px";
+      footer.innerHTML =
+        '<button type="button" class="ka-btn sm" id="kaCloudMgrRefresh">↻ 刷新</button>' +
+        '<button type="button" class="ka-btn sm" id="kaCloudMgrClearLocal">🧹 清理本地同步缓存与基线</button>' +
+        '<button type="button" class="ka-btn danger sm" id="kaCloudMgrWipeAll">🗑 清空该账号云端存档</button>' +
+        '<button type="button" class="ka-btn sm" id="kaCloudMgrBack">返回同步</button>';
+      body.appendChild(footer);
+
+      var lastResults = [];
+
+      function showNotice(msg, isErr) {
+        noticeHost.innerHTML = "";
+        if (!msg) return;
+        var el = document.createElement("div");
+        el.className = "ka-sync-warn";
+        if (!isErr) {
+          el.style.borderColor = "var(--ka-accent)";
+        }
+        el.textContent = msg;
+        noticeHost.appendChild(el);
+      }
+
+      function renderList(results) {
+        lastResults = results;
+        listHost.innerHTML = "";
+        var existingCount = 0;
+        var totalSize = 0;
+        results.forEach(function (res) {
+          if (res.exists) {
+            existingCount++;
+            totalSize += res.size || 0;
+          }
+          var row = document.createElement("div");
+          row.className = "ka-cloud-mgr-item";
+
+          var infoDiv = document.createElement("div");
+          infoDiv.className = "ka-cloud-mgr-info";
+          var metaText;
+          if (res.exists) {
+            metaText = "已存在 · " + (res.size > 0 ? self._formatBytes(res.size) : "未知大小");
+            if (res.lastModified) {
+              var d = new Date(res.lastModified);
+              if (!isNaN(d.getTime())) metaText += " · " + self._formatSyncTime(d.getTime());
+            }
+          } else if (res.error) {
+            metaText = "探测失败：" + res.error;
+          } else {
+            metaText = "不存在";
+          }
+          infoDiv.innerHTML =
+            '<div class="ka-cloud-mgr-name">' + escHtml(res.item.label) + '</div>' +
+            '<div class="ka-cloud-mgr-meta">' + escHtml(res.item.file) + " · " + escHtml(metaText) + '</div>';
+          row.appendChild(infoDiv);
+
+          var actDiv = document.createElement("div");
+          actDiv.className = "ka-row";
+          actDiv.style.gap = "6px";
+          if (res.exists) {
+            if (res.item.downloadable) {
+              var dlBtn = document.createElement("button");
+              dlBtn.type = "button";
+              dlBtn.className = "ka-btn sm";
+              dlBtn.textContent = "⬇ 下载";
+              dlBtn.onclick = function () { triggerDownload(res.item); };
+              actDiv.appendChild(dlBtn);
+            }
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "ka-btn danger sm";
+            delBtn.textContent = "🗑 删除";
+            delBtn.onclick = function () {
+              openConfirmModal(
+                "确认删除云端文件",
+                "确定删除云端文件 <b>" + escHtml(res.item.file) + "</b> 吗？<br>此操作不会删除你的本地卡片与媒体。",
+                "确认删除",
+                function () {
+                  showNotice("正在删除 " + res.item.file + "…", false);
+                  deleteCloudFile(res.item.path).then(function () {
+                    showNotice("已删除云端文件：" + res.item.file, false);
+                    self.toast("已删除 " + res.item.file);
+                    scanAll();
+                  }).catch(function (err) {
+                    var msg = "删除失败：" + (err && err.message ? err.message : "未知错误");
+                    showNotice(msg, true);
+                    self.toast(msg);
+                  });
+                }
+              );
+            };
+            actDiv.appendChild(delBtn);
+          }
+          row.appendChild(actDiv);
+          listHost.appendChild(row);
+        });
+
+        var badge = head.querySelector("#kaCloudMgrBadge");
+        if (badge) {
+          badge.textContent = existingCount
+            ? ("共 " + existingCount + " 个云端文件 · " + self._formatBytes(totalSize))
+            : "云端暂无文件";
+        }
+        var wipeBtn = footer.querySelector("#kaCloudMgrWipeAll");
+        if (wipeBtn) wipeBtn.disabled = existingCount === 0;
+      }
+
+      function scanAll() {
+        var badge = head.querySelector("#kaCloudMgrBadge");
+        if (badge) badge.textContent = "扫描云端文件中…";
+        listHost.innerHTML = '<div style="font-size:13px;color:var(--ka-muted);padding:8px 2px">正在检查云端文件状态…</div>';
+        Promise.all(KNOWN_FILES.map(probeCloudFile)).then(renderList);
+      }
+
+      footer.querySelector("#kaCloudMgrRefresh").onclick = function () {
+        showNotice("", false);
+        scanAll();
+      };
+      footer.querySelector("#kaCloudMgrClearLocal").onclick = function () {
+        self._clearSyncTempCache();
+        try {
+          localStorage.removeItem("kotiya-anki-sync-meta:" + u.name);
+        } catch (_) {}
+        var msg = "已清理本地同步临时缓存与基线记录（本地卡片与媒体未受影响）。";
+        showNotice(msg, false);
+        self.toast("已清理本地同步缓存与基线");
+      };
+      footer.querySelector("#kaCloudMgrWipeAll").onclick = function () {
+        var targets = lastResults.filter(function (r) { return r.exists; });
+        if (!targets.length) {
+          self.toast("云端暂无可删除文件");
+          return;
+        }
+        var listText = targets.map(function (t) { return escHtml(t.item.file); }).join("、");
+        openConfirmModal(
+          "确认清空该账号云端存档",
+          "确定删除账号 <b>" + escHtml(u.name) + "</b> 名下的全部 " + targets.length + " 个云端文件吗？<br><span style='font-size:12px'>" + listText + "</span><br>不会影响其他账号，也不会删除你的本地卡片与媒体。",
+          "确认全部清空",
+          function () {
+            var okCount = 0;
+            var failMsgs = [];
+            showNotice("正在清空云端存档…", false);
+            Promise.all(targets.map(function (t) {
+              return deleteCloudFile(t.item.path).then(function () {
+                okCount++;
+              }).catch(function (err) {
+                failMsgs.push(t.item.file + "：" + (err && err.message ? err.message : "未知错误"));
+              });
+            })).then(function () {
+              if (failMsgs.length) {
+                showNotice("已删除 " + okCount + " 个，失败 " + failMsgs.length + " 个（" + failMsgs.join("；") + "）", true);
+              } else {
+                showNotice("已清空账号 " + u.name + " 的全部 " + okCount + " 个云端文件。", false);
+                self.toast("云端存档已清空");
+              }
+              scanAll();
+            });
+          }
+        );
+      };
+      footer.querySelector("#kaCloudMgrBack").onclick = function () {
+        close();
+        self.openCloudSyncModal();
+      };
+
+      scanAll();
     });
   };
 
