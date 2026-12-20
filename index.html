@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.193" />
-<meta name="kotiya-changelog" content=".193 学习模块缓存升 v7（同步 400 误判修复），清单大小修正。" />
+<meta name="kotiya-page" content="2026-12-20.194" />
+<meta name="kotiya-changelog" content=".194 退出全屏按钮改深底白字，浅色下可读。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -2271,10 +2271,10 @@ body.study-fs #studyFsBtn{
   top:calc(12px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;
   right:calc(14px + env(safe-area-inset-right,0px))!important;
   z-index:9100!important;margin:0!important;
-  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.14))!important;
+  background:rgba(14,20,24,.88)!important;
   backdrop-filter:blur(10px) saturate(200%)!important;
   -webkit-backdrop-filter:blur(10px) saturate(200%)!important;
-  color:var(--ink)!important;
+  color:#fff!important;
 }
 html[data-theme="dark"] body.study-fs #studyFsBtn{
   background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06)),rgba(20,20,23,.42)!important;
