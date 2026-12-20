@@ -344,6 +344,10 @@ struct KoiWebView: UIViewRepresentable {
                 decisionHandler(.allow)
                 return
             }
+            if navigationAction.shouldPerformDownload {
+                decisionHandler(.download)
+                return
+            }
             // Local files and in-page (hash) navigation stay inside.
             // The page itself loads with an https base URL; let
             // that initial navigation stay in the web view.
@@ -367,6 +371,8 @@ struct KoiWebView: UIViewRepresentable {
         func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) { download.delegate = self }
         var downloadActivityAny: Any?
         var downloadURL: URL?
+        var downloadObservation: NSKeyValueObservation?
+        var lastReportedProgress: Double = -1
         func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
             let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             let dest = dir.appendingPathComponent(suggestedFilename)
@@ -375,13 +381,16 @@ struct KoiWebView: UIViewRepresentable {
             if #available(iOS 16.1, *) {
                 downloadActivityAny = try? Activity.request(attributes: DownloadAttributes(title: "下载"), contentState: .init(progress: 0, fileName: suggestedFilename))
             }
-            download.progress.observe(\.fractionCompleted) { [weak self] prog, _ in
+            downloadObservation = download.progress.observe(\.fractionCompleted) { [weak self] prog, _ in
                 guard let self, #available(iOS 16.1, *) else { return }
+                guard prog.fractionCompleted - self.lastReportedProgress >= 0.01 || prog.fractionCompleted >= 1 else { return }
+                self.lastReportedProgress = prog.fractionCompleted
                 Task { await (self.downloadActivityAny as? Activity<DownloadAttributes>)?.update(using: .init(progress: prog.fractionCompleted, fileName: suggestedFilename)) }
             }
             completionHandler(dest)
         }
         func downloadDidFinish(_ download: WKDownload) {
+            downloadObservation?.invalidate(); downloadObservation = nil; lastReportedProgress = -1
             Task { if #available(iOS 16.1, *) { await (downloadActivityAny as? Activity<DownloadAttributes>)?.end(dismissalPolicy: .immediate) } }
             if let url = downloadURL {
                 let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
@@ -389,6 +398,7 @@ struct KoiWebView: UIViewRepresentable {
             }
         }
         func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+            downloadObservation?.invalidate(); downloadObservation = nil; lastReportedProgress = -1
             // Cancelled/failed: remove partial file, leave nothing local.
             if let url = downloadURL { try? FileManager.default.removeItem(at: url) }
             Task { if #available(iOS 16.1, *) { await (downloadActivityAny as? Activity<DownloadAttributes>)?.end(dismissalPolicy: .immediate) } }
