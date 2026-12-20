@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.200" />
-<meta name="kotiya-changelog" content=".200 学习模块缓存 v8；暴露用户 token 单飞刷新+定时续期。" />
+<meta name="kotiya-page" content="2026-12-20.201" />
+<meta name="kotiya-changelog" content=".201 浅色尾巴：首帧状态栏色同步、color-scheme 随主题、次级灰字对比、学习全屏不透明底。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -91,6 +91,13 @@
       document.documentElement.setAttribute('data-style',
         (savedStyle === 'terminal' || savedStyle === 'poster') ? savedStyle : 'koi');
     } catch (e) { document.documentElement.setAttribute('data-style', 'koi'); }
+    /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
+    var _st=document.documentElement.getAttribute('data-style');
+    var _pond=_st==='terminal'?(dark?'#101418':'#f2f0ea'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#10161a':'#e7f0ec');
+    var _tm=document.querySelector('meta[name="theme-color"]'); if(_tm)_tm.setAttribute('content',_pond);
+    var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content',dark?'dark':'light');
+    document.documentElement.style.colorScheme=dark?'dark':'light';
+    document.documentElement.style.background=_pond;
   })();
 </script>
 <link rel="preconnect" href="https://zfiadjblxybzfgqmdsby.supabase.co">
@@ -3154,6 +3161,16 @@ html[data-theme="dark"] .sm-desc{color:rgba(242,245,243,.82)!important}
 #view-study .study-fs-btn{background:rgba(14,20,24,.88)!important;color:#fff!important}
 body:not(.kotiya-study-ready) #studyFsBtn{display:none!important}
 
+
+/* .201 浅色尾巴:次级灰字对比+学习全屏不透明底 */
+html[data-theme="light"] .setting-row p,html[data-theme="light"] .guest-card p,
+html[data-theme="light"] .guest-hint,html[data-theme="light"] .guest-card small{color:rgba(22,28,30,.78)!important;opacity:1!important}
+html[data-theme="light"] .foot{color:#2c383c!important}
+html[data-theme="dark"] .setting-row p,html[data-theme="dark"] .guest-card p{color:rgba(242,245,243,.82)!important}
+body.study-fs{background:#f7f5ec!important}
+html[data-theme="dark"] body.study-fs{background:#10161a!important}
+.kotiya-sheet{background:var(--pond)!important}
+
 </style>
 </head>
 <body>
@@ -4210,6 +4227,11 @@ function syncThemeColor(){
   var pond = _st==='terminal' ? (_dark?'#101418':'#f2f0ea')
     : _st==='poster' ? (_dark?'#0a0a0a':'#f2f0ea')
     : (_dark?'#10161a':'#e7f0ec');
+  /* .201 学习全屏底色只跟主题,进出全屏重算(见下方 body 监听) */
+  if(document.body && document.body.classList.contains('study-fs')) pond=_dark?'#10161a':'#f7f5ec';
+  var _cs=document.querySelector('meta[name="color-scheme"]');
+  if(_cs)_cs.setAttribute('content',_dark?'dark':'light');
+  _r.style.colorScheme=_dark?'dark':'light';
   document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
     m.removeAttribute('media'); m.setAttribute('content', pond);
   });
@@ -4222,6 +4244,7 @@ function syncThemeColor(){
   document.documentElement.style.background = pond;
 }
 new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','class']});
+if(document.body)new MutationObserver(syncThemeColor).observe(document.body,{attributes:true,attributeFilter:['class']});
 function applyTheme(theme){
   document.documentElement.setAttribute('data-theme', theme);
   syncThemeBtn();
