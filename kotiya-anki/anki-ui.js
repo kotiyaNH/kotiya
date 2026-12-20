@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.12";
+  var STUDY_VERSION = "2026-12-20.13";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -2854,19 +2854,19 @@
         '<details style="margin:8px 0"><summary style="cursor:pointer;font-size:13px;font-weight:600">轻松日（各天复习量比例）</summary><div style="display:grid;gap:6px;margin-top:8px">' + easyHtml + '</div></details>' +
         '<div class="ka-row" style="margin-top:8px;gap:8px;flex-wrap:wrap">' +
         '<button type="button" class="ka-btn" id="kaPresetKana">一键推荐参数 · 假名阶段（新卡 8/天）</button>' +
-        '<button type="button" class="ka-btn" id="kaPresetVocab">一键推荐参数 · 词汇阶段（新卡 12/天）</button>' +
+        '<button type="button" class="ka-btn" id="kaPresetVocab">一键推荐参数 · 词汇阶段（新卡 16/天）</button>' +
         '<button type="button" class="ka-btn primary" id="kaSaveDeckOpt">保存牌组选项</button></div>' +
         '<div style="font-size:13px;color:var(--ka-muted);margin:8px 0 0;line-height:1.9">' +
         '现在先点上面第一个按钮（假名阶段）。<br>' +
         '平假名最迟 <b>12 月 27 日</b>学完，片假名最迟 <b>1 月 3 日</b>学完。<br>' +
         '假名学完后，点第二个按钮（词汇阶段），<b>最迟 1 月 10 日</b>必须换。<br>' +
-        '之后每天 12 张新卡，5 月 10 日学完全部，剩下时间只复习。</div>';
+        '之后每天 16 张新卡，4 月 10 日前学完全部，剩下时间只复习。</div>';
 
       var selfOpt = this;
       var kanaBtn = optCard.querySelector("#kaPresetKana");
       if (kanaBtn) kanaBtn.onclick = function () { selfOpt._applyGaokaoPreset(false, 8, true); };
       var vocabBtn = optCard.querySelector("#kaPresetVocab");
-      if (vocabBtn) vocabBtn.onclick = function () { selfOpt._applyGaokaoPreset(false, 12, true); };
+      if (vocabBtn) vocabBtn.onclick = function () { selfOpt._applyGaokaoPreset(false, 16, true); };
       optCard.querySelectorAll(".ka-easy-day").forEach(function (rng) {
         rng.oninput = function () { rng.nextElementSibling.textContent = rng.value + "%"; };
       });
