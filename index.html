@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.189" />
-<meta name="kotiya-changelog" content=".189 后台新增删除用户（二次确认，管理员不可删）。" />
+<meta name="kotiya-page" content="2026-12-20.190" />
+<meta name="kotiya-changelog" content=".190 theme-color 同步合并为统一入口；卡片倾斜仅桌面鼠标生效。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4220,7 +4220,9 @@ function syncThemeColor(){
         document.documentElement.getAttribute('data-theme') === 'dark');
     }
   } catch (e) { /* not running in the Android shell */ }
+  document.documentElement.style.background = pond;
 }
+new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','class']});
 function applyTheme(theme){
   document.documentElement.setAttribute('data-theme', theme);
   syncThemeBtn();
@@ -8632,19 +8634,6 @@ syncOverlayLock();syncBackTop();
 
 ;
 
-/* .177 状态栏/网址栏颜色随主题与风格同步 */
-(function(){
-  var metas=document.querySelectorAll('meta[name="theme-color"]');
-  function color(){
-    var r=document.documentElement, dark=r.getAttribute('data-theme')==='dark', st=r.getAttribute('data-style');
-    if(st==='terminal') return dark?'#101418':'#f2f0ea';
-    if(st==='poster') return dark?'#0a0a0a':'#f2f0ea';
-    return dark?'#10161a':'#1a242c';
-  }
-  function sync(){var c=color();metas.forEach(function(m){m.setAttribute('content',c);});}
-  sync();
-  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','class']});
-})();
 
 ;
 
@@ -8653,6 +8642,7 @@ syncOverlayLock();syncBackTop();
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var sel='.setting-row,.guest-card,.kd-card,.calc-card,.study-module-card';
   document.addEventListener('pointermove',function(e){
+    if(e.pointerType!=='mouse')return;
     var c=e.target.closest?e.target.closest(sel):null;
     document.querySelectorAll('.kotiya-tilt').forEach(function(el){if(el!==c){el.style.transform='';el.classList.remove('kotiya-tilt');}});
     if(!c) return;
@@ -8671,13 +8661,6 @@ syncOverlayLock();syncBackTop();
   function ready(){try{return !!localStorage.getItem('kotiya-study-module');}catch(e){return false;}}
   function sync(){document.body.classList.toggle('kotiya-study-ready',ready());}
   sync(); setInterval(sync,2000);
-  var meta=document.querySelector('meta[name="theme-color"]');
-  function color(){var r=document.documentElement,dark=r.getAttribute('data-theme')==='dark',st=r.getAttribute('data-style');
-    if(st==='terminal')return dark?'#101418':'#f2f0ea';
-    if(st==='poster')return dark?'#0a0a0a':'#f2f0ea';
-    return dark?'#10161a':'#1a242c';}
-  function tc(){var c=color();if(meta)meta.setAttribute('content',c);document.documentElement.style.background=c;}
-  tc(); new MutationObserver(tc).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style']});
 })();
 
 </script>
