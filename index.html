@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.197" />
-<meta name="kotiya-changelog" content=".197 像素风格浅色顶栏/按钮恢复浅字，状态栏深色与页面一致（学习全屏浅色）。" />
+<meta name="kotiya-page" content="2026-12-20.198" />
+<meta name="kotiya-changelog" content=".198 终端/海报浅色卡片去灰，日志全屏页不透明底。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1775,7 +1775,7 @@
 /* 个人页背景固定层（iOS 不支持 background-attachment:fixed） */#view-profile::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--profile-bg);background-repeat:no-repeat;pointer-events:none}
 
 /* 日志 / 缓存管理页：站内全屏页，带返回按钮（以前日志只有下载、缓存只有弹窗） */
-.kotiya-sheet{position:fixed;inset:0;z-index:350;background:var(--paper);color:var(--ink);display:none;flex-direction:column}
+.kotiya-sheet{position:fixed;inset:0;z-index:350;background:var(--pond);color:var(--ink);display:none;flex-direction:column}
 .kotiya-sheet.open{display:flex}
 .ks-head{display:flex;align-items:center;gap:14px;padding:calc(14px + max(env(safe-area-inset-top,0px),var(--top-padding,0px))) 18px 12px}
 .ks-back{border:0;border-radius:999px;padding:10px 20px;min-height:44px;font-size:15px;font-weight:600;background:rgba(127,140,160,.18);color:var(--ink);box-shadow:inset 0 2px 6px rgba(0,0,0,.18);cursor:pointer}
@@ -2927,9 +2927,9 @@ html.has-custom-bg .foot{
   backdrop-filter:blur(8px) saturate(1.5)!important;
   -webkit-backdrop-filter:blur(8px) saturate(1.5)!important;
 }
-html.has-custom-bg .setting-row,
-html.has-custom-bg .guest-card,
-html.has-custom-bg .study-module-card{background:rgba(10,16,24,.36)!important}
+html[data-style="koi"].has-custom-bg .setting-row,
+html[data-style="koi"].has-custom-bg .guest-card,
+html[data-style="koi"].has-custom-bg .study-module-card{background:rgba(10,16,24,.36)!important}
 html[data-theme="dark"].has-custom-bg .setting-row,
 html[data-theme="dark"].has-custom-bg .guest-card,
 html[data-theme="dark"].has-custom-bg .study-module-card{background:rgba(10,16,28,.38)!important}
