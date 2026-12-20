@@ -4,11 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#10161a" />
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.184" />
-<meta name="kotiya-changelog" content=".184 学习区全屏真贴边（标题开关都贴边）；学习模块缓存升 v5 并修正文件清单大小，每台设备重新下载一次约 9.1MB，学习数据不动。" />
+<meta name="kotiya-page" content="2026-12-20.185" />
+<meta name="kotiya-changelog" content=".185 状态栏沉浸（单一 theme-color 随页面同步）；卡底近实色对比根治（整组卡）；学习模块未下载时隐藏全屏按钮。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -63,10 +64,8 @@
 <meta name="twitter:title" content="kotiya — 个人网站" />
 <meta name="twitter:description" content="一池会跟随光标、能投食的锦鲤，记录作品与日常。" />
 <meta name="twitter:image" content="https://kotiya.kz.ci/images/og.jpg" />
-<meta name="theme-color" content="#141a1c" media="(prefers-color-scheme: light)" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="theme-color" content="#0e1113" media="(prefers-color-scheme: dark)" />
 <title>kotiya — 个人网站</title>
 <script>
   /* First-frame theme follows the system. In the Android shell the real
@@ -8499,5 +8498,37 @@ html.has-custom-bg body{background:transparent}
 /* .184 学习全屏真贴边：压过标题关时的 padding-top */
 html[data-study-title="off"] body.study-fs #view-study .page{padding-top:0!important;padding-bottom:0!important}
 </style>
+<style>
+/* .185 沉浸+卡底对比根治 */
+html[data-style="koi"][data-theme="light"].has-custom-bg .setting-row,html[data-style="koi"][data-theme="light"].has-custom-bg .guest-card,
+html[data-style="koi"][data-theme="light"].has-custom-bg .study-module-card,html[data-style="koi"][data-theme="light"].has-custom-bg .drawer-panel,
+html[data-style="koi"][data-theme="light"].has-custom-bg .auth-card,html[data-style="koi"][data-theme="light"].has-custom-bg .update-card,
+html[data-style="koi"][data-theme="light"].has-custom-bg .kd-card,html[data-style="koi"][data-theme="light"].has-custom-bg .calc-card,
+html[data-style="koi"][data-theme="light"].has-custom-bg .foot{background:rgba(248,249,247,.95)!important;color:#161c1e!important}
+html[data-style="koi"][data-theme="dark"].has-custom-bg .setting-row,html[data-style="koi"][data-theme="dark"].has-custom-bg .guest-card,
+html[data-style="koi"][data-theme="dark"].has-custom-bg .study-module-card,html[data-style="koi"][data-theme="dark"].has-custom-bg .drawer-panel,
+html[data-style="koi"][data-theme="dark"].has-custom-bg .auth-card,html[data-style="koi"][data-theme="dark"].has-custom-bg .update-card,
+html[data-style="koi"][data-theme="dark"].has-custom-bg .kd-card,html[data-style="koi"][data-theme="dark"].has-custom-bg .calc-card,
+html[data-style="koi"][data-theme="dark"].has-custom-bg .foot{background:rgba(14,20,24,.92)!important;color:#f2f5f3!important}
+.sm-desc{color:#333d42!important}
+html[data-theme="dark"] .sm-desc{color:rgba(242,245,243,.82)!important}
+#view-study .study-fs-btn{background:rgba(14,20,24,.88)!important;color:#fff!important}
+body:not(.kotiya-study-ready) #studyFsBtn{display:none!important}
+</style>
+<script>
+/* .185 模块未下载时隐藏全屏按钮；状态栏颜色同步 html 背景 */
+(function(){
+  function ready(){try{return !!localStorage.getItem('kotiya-study-module');}catch(e){return false;}}
+  function sync(){document.body.classList.toggle('kotiya-study-ready',ready());}
+  sync(); setInterval(sync,2000);
+  var meta=document.querySelector('meta[name="theme-color"]');
+  function color(){var r=document.documentElement,dark=r.getAttribute('data-theme')==='dark',st=r.getAttribute('data-style');
+    if(st==='terminal')return dark?'#101418':'#f2f0ea';
+    if(st==='poster')return dark?'#0a0a0a':'#f2f0ea';
+    return dark?'#10161a':'#1a242c';}
+  function tc(){var c=color();if(meta)meta.setAttribute('content',c);document.documentElement.style.background=c;}
+  tc(); new MutationObserver(tc).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style']});
+})();
+</script>
 </body>
 </html>
