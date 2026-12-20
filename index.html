@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.188" />
-<meta name="kotiya-changelog" content=".188 瘦身第二步：样式/脚本块合并（54→1、45→4），顺序不变。" />
+<meta name="kotiya-page" content="2026-12-20.189" />
+<meta name="kotiya-changelog" content=".189 后台新增删除用户（二次确认，管理员不可删）。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -7962,6 +7962,7 @@ syncOverlayLock();syncBackTop();
       }).join('');
       panel+='<div class="admin-perm-actions">'
         +'<button class="btn ghost" type="button" data-reverify="'+esc(name.trim().toLowerCase())+'">要求再次验证学习图案</button>'
+        +(u.is_admin?'':'<button class="btn ghost" type="button" data-delete-user="'+esc(u.account||'')+'" style="color:#ff6b6b">删除用户</button>')
         +'<span class="admin-perm-status" data-perm-status>'+(u.is_admin?'管理员默认全部权限，不用开关。':(deployed?'开关即时保存。':'权限还没接上：先跑新版 admin-users.sql。'))+'</span></div>';
       return '<div class="admin-user-card'+(openAccount===u.account?' open':'')+'" data-user-card="'+esc(u.account||'')+'" role="button" tabindex="0" aria-expanded="'+(openAccount===u.account)+'">'
         +'<div class="admin-user-head"><div class="admin-user-ava">'+esc(name.slice(0,1).toUpperCase())
@@ -8066,6 +8067,18 @@ syncOverlayLock();syncBackTop();
     var list=document.getElementById('adminUsersList');
     if(list&&!list.__permBound){list.__permBound=true;
       list.addEventListener('click',function(e){
+        var del=e.target.closest('[data-delete-user]');
+        if(del){var acc2=del.getAttribute('data-delete-user');
+          if(!confirm('确定删除用户 '+acc2+'？账号和权限会被永久删除。'))return;
+          del.disabled=true;
+          freshAdminToken().then(function(tok){if(!tok)throw new Error('expired');
+            return fetch(SB+'/rest/v1/rpc/admin_delete_user',{method:'POST',
+              headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
+              body:JSON.stringify({target_account:acc2})});})
+            .then(function(r){if(!r.ok)throw new Error(r.status);
+              users=(users||[]).filter(function(x){return x.account!==acc2;});render();})
+            .catch(function(){del.disabled=false;alert('删除失败：确认后台已登录、删除用户 SQL 已跑，再重试。');});
+          return;}
         var rv=e.target.closest('[data-reverify]');
         if(rv){requireReverify(rv.getAttribute('data-reverify'),rv.closest('[data-user-card]'));return;}
         if(e.target.closest('.admin-perm-panel'))return;
