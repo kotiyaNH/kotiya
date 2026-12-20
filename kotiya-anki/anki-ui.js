@@ -13,12 +13,12 @@
     { id: 7, name: "紫旗", color: "#a855f7" }
   ];
 
-  // SECURITY NOTE: Publishable key is safe for client-side use ONLY when backend RLS is enforced.
+  // SECURITY NOTE: Publishable key is paired with the signed-in user's JWT for private `drive` bucket RLS.
   // NEVER put service_role or any secret key here.
-  // Backend TODO: Confirm Supabase RLS and `drive` bucket list/delete policies are tightened.
-  // Cloud sync currently sends publishable key without a user JWT (see audit report for JWT + private bucket plan).
-  var SUPABASE_BASE = "https://zfiadjblxybzfgqmdsby.supabase.co/storage/v1/object/drive/anki/";
-  var SUPABASE_PUB = "https://zfiadjblxybzfgqmdsby.supabase.co/storage/v1/object/public/drive/anki/";
+  // All cloud sync objects are isolated under `<uid>/anki/` using the JWT `sub` claim.
+  var SUPABASE_URL = "https://zfiadjblxybzfgqmdsby.supabase.co";
+  var SUPABASE_DRIVE_OBJ = SUPABASE_URL + "/storage/v1/object/drive/";
+  var SUPABASE_DRIVE_LIST = SUPABASE_URL + "/storage/v1/object/list/drive";
   var SUPABASE_KEY = "sb_publishable_N9uKbceVZGmv79sWJAgISA_mEmyIrzm";
 
   var STARTER_CARDS = [
@@ -3799,6 +3799,80 @@
     }
   };
 
+  KotiyaAnkiApp.prototype._decodeJwtSub = function (token) {
+    if (!token || typeof token !== "string") return null;
+    try {
+      var parts = token.split(".");
+      if (parts.length < 2) return null;
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var payload = JSON.parse(atob(b64));
+      return (payload && typeof payload.sub === "string" && payload.sub) ? payload.sub : null;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  KotiyaAnkiApp.prototype._getSyncAuth = function () {
+    var u = this._getSyncAccount();
+    if (!u || !u.token) return null;
+    var uid = this._decodeJwtSub(u.token);
+    if (!uid) return null;
+    return { name: u.name, token: u.token, uid: uid, prefix: uid + "/anki/" };
+  };
+
+  KotiyaAnkiApp.prototype._requireSyncAuth = function () {
+    var auth = this._getSyncAuth();
+    if (!auth) {
+      throw new Error("登录状态已失效或缺少授权令牌，请重新登录主站后再试");
+    }
+    return auth;
+  };
+
+  KotiyaAnkiApp.prototype._getSyncHeaders = function (extra, auth) {
+    var a = auth || this._requireSyncAuth();
+    var h = {
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + a.token
+    };
+    if (extra) {
+      Object.keys(extra).forEach(function (k) { h[k] = extra[k]; });
+    }
+    return h;
+  };
+
+  KotiyaAnkiApp.prototype._syncObjectPath = function (uid, filePath) {
+    return encodeURIComponent(uid) + "/anki/" + filePath;
+  };
+
+  KotiyaAnkiApp.prototype._syncObjectUrl = function (uid, filePath, bustCache) {
+    return SUPABASE_DRIVE_OBJ + this._syncObjectPath(uid, filePath) + (bustCache ? "?t=" + Date.now() : "");
+  };
+
+  KotiyaAnkiApp.prototype._listCloudAnkiFiles = function (auth) {
+    var a = auth || this._requireSyncAuth();
+    return this._fetchWithTimeout(SUPABASE_DRIVE_LIST, {
+      method: "POST",
+      headers: this._getSyncHeaders({ "Content-Type": "application/json" }, a),
+      body: JSON.stringify({
+        prefix: a.uid + "/anki",
+        limit: 100,
+        offset: 0,
+        sortBy: { column: "name", order: "asc" }
+      })
+    }, 12000).then(function (r) {
+      if (r.status === 404 || r.status === 400) return [];
+      if (!r.ok) {
+        return r.text().catch(function () { return ""; }).then(function (txt) {
+          throw new Error("列出云端文件失败 (" + r.status + (txt ? ": " + txt.slice(0, 120) : "") + ")");
+        });
+      }
+      return r.json().then(function (arr) {
+        return Array.isArray(arr) ? arr : [];
+      });
+    });
+  };
+
   KotiyaAnkiApp.prototype._getSyncDeviceId = function () {
     try {
       var id = localStorage.getItem("kotiya-anki-device-id");
@@ -4016,9 +4090,12 @@
   };
 
   KotiyaAnkiApp.prototype._fetchCloudMeta = function (accountName) {
-    var url = SUPABASE_PUB + encodeURIComponent(accountName) + ".meta.json?t=" + Date.now();
-    return this._fetchWithTimeout(url, {}, 10000).then(function (r) {
+    var auth;
+    try { auth = this._requireSyncAuth(); } catch (err) { return Promise.reject(err); }
+    var url = this._syncObjectUrl(auth.uid, encodeURIComponent(accountName) + ".meta.json", true);
+    return this._fetchWithTimeout(url, { headers: this._getSyncHeaders(null, auth) }, 10000).then(function (r) {
       if (r.status === 404 || r.status === 400) return { exists: false, meta: null };
+      if (r.status === 401 || r.status === 403) throw new Error("云端鉴权失败 (" + r.status + ")，请重新登录主站");
       if (!r.ok) throw new Error("读取云端存档信息失败 (" + r.status + ")");
       return r.json().then(function (meta) {
         if (!meta || typeof meta !== "object") return { exists: false, meta: null };
@@ -4028,11 +4105,14 @@
   };
 
   KotiyaAnkiApp.prototype._probeCloudColpkg = function (accountName) {
-    var url = SUPABASE_PUB + encodeURIComponent(accountName) + ".colpkg?t=" + Date.now();
-    return this._fetchWithTimeout(url, { method: "HEAD" }, 8000).then(function (r) {
-      if (r.ok) {
-        var len = Number(r.headers.get("content-length") || 0);
-        return { exists: true, size: len };
+    var auth = this._getSyncAuth();
+    if (!auth) return Promise.resolve({ exists: false, size: 0 });
+    var targetName = accountName + ".colpkg";
+    return this._listCloudAnkiFiles(auth).then(function (files) {
+      var found = files.find(function (f) { return f && f.name === targetName; });
+      if (found) {
+        var sz = (found.metadata && Number(found.metadata.size)) || 0;
+        return { exists: true, size: sz };
       }
       return { exists: false, size: 0 };
     }).catch(function () {
@@ -4041,9 +4121,12 @@
   };
 
   KotiyaAnkiApp.prototype._fetchLegacyJson = function (accountName) {
-    var url = SUPABASE_PUB + encodeURIComponent(accountName) + ".json?t=" + Date.now();
-    return this._fetchWithTimeout(url, {}, 10000).then(function (r) {
+    var auth;
+    try { auth = this._requireSyncAuth(); } catch (err) { return Promise.reject(err); }
+    var url = this._syncObjectUrl(auth.uid, encodeURIComponent(accountName) + ".json", true);
+    return this._fetchWithTimeout(url, { headers: this._getSyncHeaders(null, auth) }, 10000).then(function (r) {
       if (r.status === 404 || r.status === 400) return { exists: false, cards: null };
+      if (r.status === 401 || r.status === 403) throw new Error("云端鉴权失败 (" + r.status + ")，请重新登录主站");
       if (!r.ok) throw new Error("读取旧版云端备份失败 (" + r.status + ")");
       return r.json().then(function (arr) {
         if (!Array.isArray(arr)) return { exists: false, cards: null };
@@ -4100,11 +4183,14 @@
   KotiyaAnkiApp.prototype.openCloudSyncModal = function () {
     var self = this;
     var u = this._getSyncAccount();
-    if (!u) {
+    var auth = this._getSyncAuth();
+    if (!u || !auth) {
       this._openModal("☁ 云同步（完整 .colpkg 含媒体）", function (body, close) {
         var warn = document.createElement("div");
         warn.className = "ka-sync-warn";
-        warn.innerHTML = '<b>尚未登录主站账号</b><br>请先在主站登录后再使用云同步。存档按账号隔离保存在 <code>drive/anki/&lt;账号名&gt;.colpkg</code>，不同账号互不混淆。';
+        warn.innerHTML = u
+          ? '<b>登录令牌已失效或缺失</b><br>请重新登录主站账号以获取授权令牌后再使用私有云同步。'
+          : '<b>尚未登录主站账号</b><br>请先在主站登录后再使用云同步。存档按账号 UID 隔离保存在私有空间 <code>drive/&lt;uid&gt;/anki/</code>，不同账号严格隔离。';
         body.appendChild(warn);
         var row = document.createElement("div");
         row.className = "ka-row";
@@ -4225,7 +4311,8 @@
   KotiyaAnkiApp.prototype.openCloudSyncManagerModal = function () {
     var self = this;
     var u = this._getSyncAccount();
-    if (!u) {
+    var auth = this._getSyncAuth();
+    if (!u || !auth) {
       this.openCloudSyncModal();
       return;
     }
@@ -4245,12 +4332,9 @@
     }
 
     function deleteCloudFile(path) {
-      return self._fetchWithTimeout(SUPABASE_BASE + path, {
+      return self._fetchWithTimeout(self._syncObjectUrl(auth.uid, path, false), {
         method: "DELETE",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY
-        }
+        headers: self._getSyncHeaders(null, auth)
       }, 20000).then(function (r) {
         return r.text().catch(function () { return ""; }).then(function (txt) {
           if (!r.ok) {
@@ -4261,36 +4345,27 @@
       });
     }
 
-    function probeCloudFile(item) {
-      var url = SUPABASE_PUB + item.path + "?t=" + Date.now();
-      return self._fetchWithTimeout(url, { method: "HEAD" }, 12000).then(function (r) {
-        if (r.status === 404 || r.status === 400) {
-          return { item: item, exists: false, size: 0, lastModified: "", error: "" };
-        }
-        if (!r.ok) {
-          return { item: item, exists: false, size: 0, lastModified: "", error: "HTTP " + r.status };
-        }
-        var len = Number(r.headers.get("content-length") || 0);
-        var lm = r.headers.get("last-modified") || "";
-        return { item: item, exists: true, size: len, lastModified: lm, error: "" };
-      }).catch(function (err) {
-        return { item: item, exists: false, size: 0, lastModified: "", error: (err && err.message) ? err.message : "网络错误" };
-      });
-    }
-
     function triggerDownload(item) {
-      var url = SUPABASE_PUB + item.path + "?t=" + Date.now();
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = item.file;
-      a.target = "_blank";
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () {
-        if (a.parentNode) a.parentNode.removeChild(a);
-      }, 300);
-      self.toast("已开始下载：" + item.file);
+      var url = self._syncObjectUrl(auth.uid, item.path, true);
+      self.toast("正在鉴权下载：" + item.file + "…");
+      fetch(url, { headers: self._getSyncHeaders(null, auth) }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.blob();
+      }).then(function (blob) {
+        var objUrl = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = objUrl;
+        a.download = item.file;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () {
+          if (a.parentNode) a.parentNode.removeChild(a);
+          URL.revokeObjectURL(objUrl);
+        }, 1000);
+        self.toast("下载完成：" + item.file);
+      }).catch(function (err) {
+        self.toast("下载失败：" + (err && err.message ? err.message : "网络错误"));
+      });
     }
 
     function openConfirmModal(title, descHtml, confirmLabel, onConfirm) {
@@ -4452,7 +4527,41 @@
         var badge = head.querySelector("#kaCloudMgrBadge");
         if (badge) badge.textContent = "扫描云端文件中…";
         listHost.innerHTML = '<div style="font-size:13px;color:var(--ka-muted);padding:8px 2px">正在检查云端文件状态…</div>';
-        Promise.all(KNOWN_FILES.map(probeCloudFile)).then(renderList);
+        var listErr = "";
+        Promise.all([
+          self._listCloudAnkiFiles(auth).catch(function (err) {
+            listErr = (err && err.message) ? err.message : "列表读取失败";
+            return [];
+          }),
+          self._fetchCloudMeta(u.name).catch(function () {
+            return { exists: false, meta: null };
+          })
+        ]).then(function (pair) {
+          var files = pair[0] || [];
+          var metaRes = pair[1] || { exists: false, meta: null };
+          var byName = {};
+          files.forEach(function (f) {
+            if (f && f.name) byName[f.name] = f;
+          });
+          var results = KNOWN_FILES.map(function (item) {
+            var found = byName[item.file];
+            if (found) {
+              var sz = (found.metadata && Number(found.metadata.size)) || 0;
+              var lm = found.updated_at || found.last_accessed_at || found.created_at || "";
+              return { item: item, exists: true, size: sz, lastModified: lm, error: "" };
+            }
+            if (item.key === "meta" && metaRes.exists) {
+              var lm2 = (metaRes.meta && metaRes.meta.updatedAt) ? new Date(Number(metaRes.meta.updatedAt)).toISOString() : "";
+              return { item: item, exists: true, size: 0, lastModified: lm2, error: "" };
+            }
+            if (item.key === "colpkg" && metaRes.exists && metaRes.meta && metaRes.meta.colpkgBytes) {
+              var lm3 = metaRes.meta.updatedAt ? new Date(Number(metaRes.meta.updatedAt)).toISOString() : "";
+              return { item: item, exists: true, size: Number(metaRes.meta.colpkgBytes) || 0, lastModified: lm3, error: "" };
+            }
+            return { item: item, exists: false, size: 0, lastModified: "", error: listErr };
+          });
+          renderList(results);
+        });
       }
 
       footer.querySelector("#kaCloudMgrRefresh").onclick = function () {
@@ -4641,9 +4750,11 @@
   };
 
   KotiyaAnkiApp.prototype._fetchCloudMediaManifest = function (accountName) {
+    var auth = this._getSyncAuth();
+    if (!auth) return Promise.resolve({ exists: false, files: {} });
     var enc = encodeURIComponent(accountName);
-    var url = SUPABASE_PUB + enc + ".media.json?t=" + Date.now();
-    return this._fetchWithTimeout(url, {}, 20000).then(function (r) {
+    var url = this._syncObjectUrl(auth.uid, enc + ".media.json", true);
+    return this._fetchWithTimeout(url, { headers: this._getSyncHeaders(null, auth) }, 20000).then(function (r) {
       if (r.status === 404 || r.status === 400) return { exists: false, files: {} };
       if (!r.ok) return { exists: false, files: {} };
       return r.json().then(function (data) {
@@ -5112,10 +5223,11 @@
     });
   };
 
-  KotiyaAnkiApp.prototype._downloadWithProgress = function (url, stallTimeoutMs, onProgress) {
+  KotiyaAnkiApp.prototype._downloadWithProgress = function (url, stallTimeoutMs, onProgress, headers) {
     var stallMs = stallTimeoutMs || 45000;
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
     var opts = ctrl ? { signal: ctrl.signal } : {};
+    if (headers) opts.headers = headers;
     var stallTimer = null;
     function clearStall() {
       if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
@@ -5235,6 +5347,11 @@
 
   KotiyaAnkiApp.prototype._doUploadColpkg = function (u, localStats) {
     var self = this;
+    var auth = this._getSyncAuth();
+    if (!auth) {
+      this.toast("登录令牌已失效或缺失，请重新登录主站后再上传");
+      return Promise.resolve();
+    }
     if (this._syncBusy) { this.toast("正在同步中，请稍候…"); return Promise.resolve(); }
     this._syncBusy = true;
     this._syncCancelRequested = false;
@@ -5269,15 +5386,15 @@
     }
 
     function uploadSingleObject(objectPath, payload, contentType, stallMs, onProgress, labelText) {
+      var targetUrl = self._syncObjectUrl(auth.uid, objectPath, false);
+      var reqHeaders = self._getSyncHeaders({
+        "Content-Type": contentType,
+        "x-upsert": "true"
+      }, auth);
       return self._withRetry(function () {
         return self._xhrUploadWithProgress(
-          SUPABASE_BASE + objectPath,
-          {
-            apikey: SUPABASE_KEY,
-            Authorization: "Bearer " + SUPABASE_KEY,
-            "Content-Type": contentType,
-            "x-upsert": "true"
-          },
+          targetUrl,
+          reqHeaders,
           payload,
           stallMs,
           onProgress,
@@ -5287,13 +5404,8 @@
           var bodyTxt = String(r.responseText || "");
           if (r.status === 400 && /already exists|duplicate/i.test(bodyTxt)) {
             return self._xhrUploadWithProgress(
-              SUPABASE_BASE + objectPath,
-              {
-                apikey: SUPABASE_KEY,
-                Authorization: "Bearer " + SUPABASE_KEY,
-                "Content-Type": contentType,
-                "x-upsert": "true"
-              },
+              targetUrl,
+              reqHeaders,
               payload,
               stallMs,
               onProgress,
@@ -5519,6 +5631,12 @@
 
   KotiyaAnkiApp.prototype._doDownloadColpkg = function (u, cloudMeta) {
     var self = this;
+    var auth = this._getSyncAuth();
+    if (!auth) {
+      this.toast("登录令牌已失效或缺失，请重新登录主站后再恢复");
+      return Promise.resolve();
+    }
+    var authHeaders = this._getSyncHeaders(null, auth);
     if (this._syncBusy) { this.toast("正在同步中，请稍候…"); return Promise.resolve(); }
     this._syncBusy = true;
 
@@ -5545,12 +5663,13 @@
 
       return self._withRetry(function () {
         return self._downloadWithProgress(
-          SUPABASE_PUB + enc + ".db.colpkg?t=" + Date.now(),
+          self._syncObjectUrl(auth.uid, enc + ".db.colpkg", true),
           45000,
           function (loaded, total, speedBps) {
             var eff = total || cloudMeta.dbBytes || 0;
             ui.setProgress(loaded, eff, speedBps, "正在下载数据库");
-          }
+          },
+          authHeaders
         );
       }, 2).then(function (dl) {
         if (!dl.ok) throw new Error("下载数据库失败 (" + dl.status + ")");
@@ -5618,8 +5737,10 @@
           renderDl();
           return self._withRetry(function () {
             return self._downloadWithProgress(
-              SUPABASE_PUB + enc + "/packs/" + packName,
-              45000
+              self._syncObjectUrl(auth.uid, enc + "/packs/" + packName, false),
+              45000,
+              null,
+              authHeaders
             );
           }, 2, function (attempt) {
             activeMap[packName] = { name: "媒体分包 (" + items.length + " 文件)", info: "重试 #" + attempt };
@@ -5649,8 +5770,10 @@
             renderDl();
             return self._withRetry(function () {
               return self._downloadWithProgress(
-                SUPABASE_PUB + enc + "/media/" + item.hash,
-                45000
+                self._syncObjectUrl(auth.uid, enc + "/media/" + item.hash, false),
+                45000,
+                null,
+                authHeaders
               );
             }, 2, function (attempt) {
               activeMap[item.name] = { name: item.name, info: "重试 #" + attempt };
@@ -5695,7 +5818,7 @@
     ui.setProgress(0, cloudMeta && cloudMeta.colpkgBytes ? cloudMeta.colpkgBytes : 0, 0, "正在下载 .colpkg");
 
     return this._downloadWithProgress(
-      SUPABASE_PUB + enc + ".colpkg?t=" + Date.now(),
+      self._syncObjectUrl(auth.uid, enc + ".colpkg", true),
       45000,
       function (loaded, total, speedBps) {
         var effTotal = total || (cloudMeta && cloudMeta.colpkgBytes) || 0;
@@ -5704,7 +5827,8 @@
         if (effTotal > 0) detail += " / " + self._formatBytes(effTotal);
         if (speedBps > 0) detail += " · " + self._formatSpeed(speedBps);
         ui.setStep(0, "active", detail);
-      }
+      },
+      authHeaders
     ).then(function (dl) {
       if (!dl.ok && (dl.status === 404 || dl.status === 400)) {
         ui.finish(true, "未找到新版 .colpkg，正在切换旧版 .json 兼容导入…");
