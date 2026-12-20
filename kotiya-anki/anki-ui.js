@@ -21,6 +21,11 @@
   var SUPABASE_DRIVE_LIST = SUPABASE_URL + "/storage/v1/object/list/drive";
   var SUPABASE_KEY = "sb_publishable_N9uKbceVZGmv79sWJAgISA_mEmyIrzm";
 
+  // Study module version. Bump together with kotiya-anki/version.json on
+  // every study-area release; the running module compares itself against
+  // the published version.json and prompts when a newer build exists.
+  var STUDY_VERSION = "2026-12-20.4";
+
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
     ["か", "ka"], ["き", "ki"], ["く", "ku"], ["け", "ke"], ["こ", "ko"],
@@ -398,6 +403,78 @@
     setTimeout(function () { if (el.parentNode) el.remove(); }, ms || 2600);
   };
 
+  KotiyaAnkiApp.prototype._compareStudyVersion = function (a, b) {
+    var pa = String(a || "").split(/[^0-9]+/).filter(Boolean).map(Number);
+    var pb = String(b || "").split(/[^0-9]+/).filter(Boolean).map(Number);
+    for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+      var d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d;
+    }
+    return 0;
+  };
+
+  // Auto update check: on start and every 30 minutes while the study area
+  // stays open. version.json is fetched fresh (never from the module cache);
+  // offline or bundled copies simply report the same version and stay quiet.
+  KotiyaAnkiApp.prototype._checkStudyUpdate = function () {
+    var self = this;
+    var url = this.baseUrl + "version.json?t=" + Date.now();
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (info) {
+      if (!info || !info.version) return;
+      if (self._compareStudyVersion(info.version, STUDY_VERSION) <= 0) return;
+      // Already shown this session (however it was closed: button, X,
+      // backdrop or Escape) — do not nag again on the 30-minute tick.
+      if (self._studyUpdatePromptedVersion === info.version) return;
+      try {
+        if (sessionStorage.getItem("kotiya-study-update-dismissed") === info.version) return;
+      } catch (_) {}
+      // Never stack on top of another dialog (sync, delete, editor...);
+      // the next tick will offer it again.
+      if (document.querySelector(".ka-modal-backdrop")) return;
+      self._studyUpdatePromptedVersion = info.version;
+      self._openModal("学习区发现新版本", function (body, close) {
+        var html = '<div style="font-size:14px;line-height:1.7">' +
+          '当前版本 <b>' + escHtml(STUDY_VERSION) + '</b> → 新版本 <b>' + escHtml(info.version) + '</b>';
+        if (info.changelog) {
+          html += '<div style="margin-top:8px;color:var(--ka-muted)">' + escHtml(info.changelog) + '</div>';
+        }
+        html += '<div style="margin-top:8px;color:var(--ka-muted)">更新只重新下载学习模块，本地卡片与复习数据不受影响。</div></div>' +
+          '<div class="ka-row" style="margin-top:14px">' +
+          '<button class="ka-btn primary" id="kaStudyUpdateNow">立即更新</button>' +
+          '<button class="ka-btn" id="kaStudyUpdateLater">稍后再说</button></div>';
+        body.innerHTML = html;
+        body.querySelector("#kaStudyUpdateNow").onclick = function () {
+          // A plain reload would boot the old module again from the main
+          // site's Cache Storage copy and loop this prompt. Drop the study
+          // module caches first (never the gate-video cache, never
+          // IndexedDB study data), then reload into the download card.
+          var btn = body.querySelector("#kaStudyUpdateNow");
+          btn.disabled = true;
+          btn.textContent = "更新中…";
+          var done = function () { close(); location.reload(); };
+          try { localStorage.removeItem("kotiya-study-module"); } catch (_) {}
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (names) {
+              return Promise.all(names.filter(function (n) {
+                return n.indexOf("kotiya-study-module-") === 0 ||
+                  n.indexOf("kotiya-anki-offline-") === 0;
+              }).map(function (n) { return caches.delete(n).catch(function () {}); }));
+            }).then(done, done);
+          } else {
+            done();
+          }
+        };
+        body.querySelector("#kaStudyUpdateLater").onclick = function () {
+          try { sessionStorage.setItem("kotiya-study-update-dismissed", info.version); } catch (_) {}
+          close();
+        };
+      });
+    }).catch(function () {});
+  };
+
   KotiyaAnkiApp.prototype.start = function () {
     var self = this;
     this.mount.innerHTML = '<div class="ka-root"><div class="ka-card" style="margin:24px;text-align:center"><h3>正在启动 Anki WASM 内核…</h3><p style="color:var(--ka-muted)">首次加载约 7.8MB（gzip 2.8MB），之后离线秒开。</p></div></div>';
@@ -439,6 +516,10 @@
       self._installHostObservers();
       self._registerServiceWorker();
       self.render();
+      setTimeout(function () { self._checkStudyUpdate(); }, 3000);
+      if (!self._studyUpdateTimer) {
+        self._studyUpdateTimer = setInterval(function () { self._checkStudyUpdate(); }, 30 * 60 * 1000);
+      }
 
       // Auto-load Pyodide if user already installed addons in VFS
       var existingAddons = self.vfs.listDir("/addons21");
