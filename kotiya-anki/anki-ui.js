@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.7";
+  var STUDY_VERSION = "2026-12-20.8";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -366,6 +366,7 @@
     this._navHistory = [];
     this._navFuture = [];
     this._answeredCardIds = {};
+    this._skippedCardIds = {};
     this.flipped = false;
     this.cardStartAt = Date.now();
     this.sessionStartAt = Date.now();
@@ -770,6 +771,12 @@
     try { this.backend.call("set_current_deck", { did: deckId }); } catch (_) {}
     this.tab = "study";
     this._reviewerMoreOpen = !!this.prefs.showWhiteboard;
+    if (this._navDeckId !== this.currentDeckId) {
+      this._navDeckId = this.currentDeckId;
+      this._navHistory = [];
+      this._navFuture = [];
+      this._skippedCardIds = {};
+    }
     this.loadQueue();
     this.render();
   };
@@ -779,7 +786,20 @@
     var q = this.backend.call("get_queued_cards", { fetchLimit: 25, intradayLearningOnly: false });
     this.queue = q.cards || [];
     this.queueCounts = { newCount: q.newCount || 0, learningCount: q.learningCount || 0, reviewCount: q.reviewCount || 0 };
+    // Cards skipped with next/prev should not bounce straight back after
+    // grading another card; only resurface once nothing unskipped remains.
+    var unskipped = this.queue.filter(function (e) { return !this._skippedCardIds[e.card.id]; }.bind(this));
+    if (unskipped.length && unskipped.length < this.queue.length) {
+      var skipped = this.queue.filter(function (e) { return this._skippedCardIds[e.card.id]; }.bind(this));
+      this.queue = unskipped.concat(skipped);
+    } else if (!unskipped.length) {
+      this._skippedCardIds = {};
+    }
     this.cur = this.queue[0] || null;
+    // A card the scheduler presents again (learning step due, undo, new
+    // session) must be gradeable again; read-only only applies when
+    // revisiting it through prev/next navigation.
+    if (this.cur) delete this._answeredCardIds[this.cur.card.id];
     this.flipped = false;
     this.typedAnswer = "";
     this.cardStartAt = Date.now();
@@ -835,6 +855,7 @@
       } catch (_) {}
     }
     if (this.queue.length <= 1) { this.toast("已经是最后一张了"); return; }
+    if (!this._answeredCardIds[this.cur.card.id]) this._skippedCardIds[this.cur.card.id] = 1;
     this._navHistory.push(this.cur);
     this.queue.shift();
     this._navToCard(this.queue[0]);
@@ -862,6 +883,7 @@
     var cid = this.cur.card.id;
     if (this._answeredCardIds[cid]) { this.toast("这张已经评过分了"); return; }
     this._answeredCardIds[cid] = 1;
+    delete this._skippedCardIds[cid];
     this._navHistory.push(this.cur);
     this._navFuture = [];
     this.backend.call("answer_card", {
@@ -1895,7 +1917,7 @@
       typeBox.onclick = function (e) { e.stopPropagation(); };
       typeBox.oninput = function () { self.typedAnswer = typeBox.value; };
       typeBox.onkeydown = function (e) {
-        if (e.key === "Enter") { e.preventDefault(); self.flipCard(); }
+        if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); self.flipCard(); }
       };
     }
 

@@ -2150,3 +2150,29 @@ html[data-theme="dark"] .ka-root {
 }
 
 
+
+/* Reviewer fixes 2026-12-20: dark card contrast + sticky bottom bars.
+   Card templates often hard-code black text on white; in night mode that
+   left black text on the dark stage (invisible). Force readable text. */
+.ka-card-scope.nightMode > .card {
+  color: var(--ka-text) !important;
+  background-color: transparent !important;
+}
+.ka-card-scope.nightMode > .card :not(.cloze):not(a) {
+  color: inherit;
+}
+/* Keep navigation + grade bar reachable even when the More/whiteboard
+   panel is open or the viewport is short (landscape fullscreen). */
+.ka-study-shell .ka-reviewer-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  background: var(--ka-chrome);
+}
+.ka-more-panel {
+  max-height: 46dvh;
+  overflow-y: auto;
+}
+.ka-whiteboard {
+  max-height: 180px;
+}
