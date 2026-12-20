@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.9";
+  var STUDY_VERSION = "2026-12-20.10";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -2856,7 +2856,10 @@
         '<button type="button" class="ka-btn" id="kaPresetKana">一键推荐参数 · 假名阶段（新卡 8/天）</button>' +
         '<button type="button" class="ka-btn" id="kaPresetVocab">一键推荐参数 · 词汇阶段（新卡 12/天）</button>' +
         '<button type="button" class="ka-btn primary" id="kaSaveDeckOpt">保存牌组选项</button></div>' +
-        '<p style="font-size:12px;color:var(--ka-muted);margin:6px 0 0">一键参数：FSRS 开、保留率 90%、复习上限 200、学习步 10 分钟、最大间隔 90 天、两键评分，套用到全部预设。</p>';
+        '<div style="font-size:12px;color:var(--ka-muted);margin:8px 0 0;line-height:1.7">' +
+        '<b>怎么选：</b>还在认假名、读词要拼半天 → 假名阶段（8/天）。假名能脱口读出、开始背词汇 → 词汇阶段（12/天）。<br>' +
+        '<b>时间安排（1613 张、2027 年 6 月高考）：</b>假名阶段约 2 周，2027-01-03 前后换词汇阶段；<b>最迟 2027-01-10 必须换</b>，再晚 12/天学不完。词汇阶段 12/天约到 2027-05-10 学完新卡，之后把新卡上限设 0，纯复习到高考。<br>' +
+        '一键参数：FSRS 开、保留率 90%、复习上限 200、学习步 10 分钟、最大间隔 90 天、两键评分，套用到全部预设。</div>';
 
       var selfOpt = this;
       var kanaBtn = optCard.querySelector("#kaPresetKana");
