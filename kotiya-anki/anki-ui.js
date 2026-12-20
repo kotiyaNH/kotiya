@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.6";
+  var STUDY_VERSION = "2026-12-20.7";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -363,6 +363,9 @@
     this.currentDeckName = "默认";
     this.queue = [];
     this.cur = null;
+    this._navHistory = [];
+    this._navFuture = [];
+    this._answeredCardIds = {};
     this.flipped = false;
     this.cardStartAt = Date.now();
     this.sessionStartAt = Date.now();
@@ -738,6 +741,12 @@
         self.answer(3);
       } else if (e.key === "4" && self.flipped && !self.prefs.twoButtons) {
         self.answer(4);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        self.goPrevCard();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        self.goNextCard();
       } else if (e.key.toLowerCase() === "e") {
         self.openEditNoteModal(self.cur.card.noteId);
       } else if (e.key.toLowerCase() === "m") {
@@ -784,6 +793,53 @@
     }
   };
 
+  // Free card navigation: browse previous/next in the queue without
+  // grading. Skipping does not touch scheduling; the skipped card stays
+  // due and returns in a later queue. Answered cards can be revisited
+  // read-only (grade buttons are replaced) so they cannot be graded twice.
+  KotiyaAnkiApp.prototype._navToCard = function (entry) {
+    this.cur = entry;
+    this.flipped = false;
+    this.typedAnswer = "";
+    this.cardStartAt = Date.now();
+    try {
+      this.nextLabels = this.backend.call("describe_next_states", entry.states) || ["重来", "困难", "良好", "简单"];
+    } catch (_) {
+      this.nextLabels = ["重来", "困难", "良好", "简单"];
+    }
+    this.renderStudy();
+  };
+
+  KotiyaAnkiApp.prototype.goPrevCard = function () {
+    if (!this.cur || !this._navHistory.length) { this.toast("没有上一张了"); return; }
+    this._navFuture.push(this.cur);
+    this._navToCard(this._navHistory.pop());
+  };
+
+  KotiyaAnkiApp.prototype.goNextCard = function () {
+    if (!this.cur) return;
+    if (this._navFuture.length) {
+      this._navHistory.push(this.cur);
+      this._navToCard(this._navFuture.pop());
+      return;
+    }
+    if (this.queue.length <= 1) {
+      // Refill beyond the first fetch window, excluding cards already seen.
+      try {
+        var seen = {};
+        this._navHistory.forEach(function (e) { seen[e.card.id] = 1; });
+        seen[this.cur.card.id] = 1;
+        var q = this.backend.call("get_queued_cards", { fetchLimit: 100, intradayLearningOnly: false });
+        var rest = (q.cards || []).filter(function (e) { return !seen[e.card.id]; });
+        if (rest.length) this.queue = [this.cur].concat(rest);
+      } catch (_) {}
+    }
+    if (this.queue.length <= 1) { this.toast("已经是最后一张了"); return; }
+    this._navHistory.push(this.cur);
+    this.queue.shift();
+    this._navToCard(this.queue[0]);
+  };
+
   KotiyaAnkiApp.prototype.flipCard = function () {
     if (!this.cur || this.flipped) return;
     this.flipped = true;
@@ -804,6 +860,10 @@
     var nextState = stateMap[ease] || this.cur.states.good;
     var elapsed = Math.min(60000, Math.max(200, Date.now() - this.cardStartAt));
     var cid = this.cur.card.id;
+    if (this._answeredCardIds[cid]) { this.toast("这张已经评过分了"); return; }
+    this._answeredCardIds[cid] = 1;
+    this._navHistory.push(this.cur);
+    this._navFuture = [];
     this.backend.call("answer_card", {
       cardId: cid,
       currentState: this.cur.states.current,
@@ -946,6 +1006,24 @@
       }
     }
     var out = self._hydrateMediaHtml(parts.join(""));
+    // The Anki kernel renders type-in-the-answer as a [[type:Field]]
+    // placeholder for the frontend to swap in an input box (question) or
+    // the typed-vs-expected diff (answer). Without this the raw placeholder
+    // shows on the card.
+    out = out.replace(/\[\[type:([^\]]+)\]\]/g, function (_m, fieldRef) {
+      if (isQuestion) {
+        return '<input class="ka-input ka-type-box" placeholder="输入答案…" value="' + escHtml(self.typedAnswer || "") + '" style="max-width:340px;margin:8px auto">';
+      }
+      var expected = "";
+      try {
+        var fieldName = String(fieldRef).replace(/^cloze:/, "");
+        var note = self.backend.call("get_note", { nid: self.cur.card.noteId });
+        var nt = self.backend.call("get_notetype", { ntid: note.notetypeId });
+        var idx = (nt.fields || []).findIndex(function (fd) { return fd.name === fieldName; });
+        if (idx >= 0) expected = note.fields[idx] || "";
+      } catch (_) {}
+      return self._renderTypeDiff(self.typedAnswer || "", expected);
+    });
     if (this.pyHost && this.cur) {
       out = this.pyHost.fireCardWillShow(out, this.cur.card.id, isQuestion ? "reviewQuestion" : "reviewAnswer");
     }
@@ -1954,7 +2032,14 @@
 
     var revCenter = document.createElement("div");
     revCenter.className = "ka-reviewer-center";
-    if (!this.flipped) {
+    if (this._answeredCardIds[this.cur.card.id]) {
+      var doneBtn = document.createElement("button");
+      doneBtn.type = "button";
+      doneBtn.className = "ka-btn primary ka-show-answer-btn";
+      doneBtn.textContent = "已评分 · 下一张 →";
+      doneBtn.onclick = function () { self.goNextCard(); };
+      revCenter.appendChild(doneBtn);
+    } else if (!this.flipped) {
       var showBtn = document.createElement("button");
       showBtn.type = "button";
       showBtn.className = "ka-btn primary ka-show-answer-btn";
@@ -2011,6 +2096,29 @@
     revBar.appendChild(revLeft);
     revBar.appendChild(revCenter);
     revBar.appendChild(revRight);
+
+    var navRow = document.createElement("div");
+    navRow.className = "ka-row";
+    navRow.style.cssText = "justify-content:space-between;align-items:center;margin-top:8px";
+    var prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "ka-btn sm";
+    prevBtn.textContent = "← 上一张";
+    prevBtn.disabled = !this._navHistory.length;
+    prevBtn.onclick = function () { self.goPrevCard(); };
+    var posEl = document.createElement("span");
+    posEl.style.cssText = "font-size:12px;color:var(--ka-muted)";
+    var posTotal = this._navHistory.length + 1 + this._navFuture.length + Math.max(0, this.queue.length - 1);
+    posEl.textContent = "第 " + (this._navHistory.length + 1) + " / " + posTotal + " 张 · 跳过不影响排期";
+    var nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "ka-btn sm";
+    nextBtn.textContent = "下一张 →";
+    nextBtn.onclick = function () { self.goNextCard(); };
+    navRow.appendChild(prevBtn);
+    navRow.appendChild(posEl);
+    navRow.appendChild(nextBtn);
+    wrap.appendChild(navRow);
     wrap.appendChild(revBar);
 
     host.appendChild(wrap);
@@ -4413,14 +4521,14 @@
     cloudBox.className = "ka-sync-box";
     if (cloudMeta) {
       cloudBox.innerHTML =
-        '<div class="ka-sync-box-title">☁ 云端完整存档 (.colpkg)</div>' +
+        '<div class="ka-sync-box-title">☁ 云端存档（增量）</div>' +
         '<div>卡片数：<b>' + (cloudMeta.cardCount != null ? cloudMeta.cardCount : "未知") + '</b> 张（笔记 ' + (cloudMeta.noteCount != null ? cloudMeta.noteCount : "未知") + ' 条）</div>' +
         '<div>今日复习：<b>' + (cloudMeta.studiedToday != null ? cloudMeta.studiedToday : "未知") + '</b> 次 · 体积 ' + escHtml(this._formatBytes(cloudMeta.colpkgBytes)) + '</div>' +
         '<div style="color:var(--ka-muted)">更新时间：' + escHtml(this._formatSyncTime(cloudMeta.updatedAt)) + '</div>';
     } else {
       cloudBox.innerHTML =
         '<div class="ka-sync-box-title">☁ 云端存档</div>' +
-        '<div style="color:var(--ka-muted)">' + escHtml(cloudHint || "云端暂无新版 .colpkg 存档") + '</div>';
+        '<div style="color:var(--ka-muted)">' + escHtml(cloudHint || "云端暂无存档") + '</div>';
     }
 
     grid.appendChild(localBox);
@@ -4438,12 +4546,12 @@
     var u = this._getSyncAccount();
     var auth = this._getSyncAuth();
     if (!u || !auth) {
-      this._openModal("☁ 云同步（完整 .colpkg 含媒体）", function (body, close) {
+      this._openModal("☁ 云同步（增量同步 · 含媒体）", function (body, close) {
         var warn = document.createElement("div");
         warn.className = "ka-sync-warn";
         warn.innerHTML = u
           ? '<b>登录令牌已失效或缺失</b><br>请重新登录主站账号以获取授权令牌后再使用私有云同步。'
-          : '<b>尚未登录主站账号</b><br>请先在主站登录后再使用云同步。存档按账号 UID 隔离保存在私有空间 <code>drive/&lt;uid&gt;/anki/</code>，不同账号严格隔离。';
+          : '<b>尚未登录主站账号</b><br>请先在主站登录后再使用云同步。存档保存在私有同步空间；你的两个管理员账号共用同一空间，普通账号各自隔离。';
         body.appendChild(warn);
         var row = document.createElement("div");
         row.className = "ka-row";
@@ -4475,7 +4583,7 @@
       return;
     }
 
-    this._openModal("☁ 云同步（完整 .colpkg 含媒体）", function (body, close) {
+    this._openModal("☁ 云同步（增量同步 · 含媒体）", function (body, close) {
       var info = document.createElement("div");
       info.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px";
       info.innerHTML = '<span>当前账号：<b>' + escHtml(u.loginName || u.name) + '</b>' + (u.sharedSpace ? ' · 同步空间 <b>' + escHtml(u.name) + '</b>（双账号共享）' : '') + '</span><span class="ka-pill" id="kaSyncStatusBadge">检查云端中…</span>';
@@ -4486,7 +4594,7 @@
 
       var tip = document.createElement("div");
       tip.style.cssText = "font-size:12px;color:var(--ka-muted);line-height:1.5";
-      tip.textContent = "完整包同步会包含牌组层级、自定义模板、复习历史和全部图片/音频媒体；上传与恢复前都会自动对比，防止新旧存档误覆盖。";
+      tip.textContent = "增量同步包含牌组层级、自定义模板、复习历史和全部图片/音频媒体；首次上传媒体分包传输，之后只传变化的媒体。上传与恢复前都会自动对比，防止新旧存档误覆盖。";
       body.appendChild(tip);
 
       var actions = document.createElement("div");
