@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.219" />
-<meta name="kotiya-changelog" content=".219 顶栏层级降回 60，菜单/设置/日志/计算器弹窗盖住顶栏。" />
+<meta name="kotiya-page" content="2026-12-20.220" />
+<meta name="kotiya-changelog" content=".220 大标题字距/kicker对比/菜单跳转自动关。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -695,7 +695,7 @@
   [data-style="terminal"] .style-btn{ background:var(--signal); color:#141414; border-color:#141414; }
   [data-style="terminal"] .kicker::before{ content:"■ "; color:var(--orange); }
   [data-style="terminal"] .kicker{ color:var(--ink); letter-spacing:.2em; }
-  [data-style="terminal"] .page h1{ letter-spacing:-.01em; }
+  [data-style="terminal"] .page h1{ letter-spacing:0; }
   [data-style="terminal"] .page h1 .thin{ -webkit-text-stroke:2px var(--ink); }
   [data-style="terminal"] .pond{
     background:
@@ -1578,7 +1578,7 @@
   [data-style="poster"] .hero{ justify-content:center; }
   [data-style="poster"] .hero .kicker{ display:none; }
   [data-style="poster"] .big-name{
-    color:#6f6f6f; letter-spacing:-.015em; line-height:.92;
+    color:#6f6f6f; letter-spacing:0; line-height:.92;
     font-size:clamp(5.2rem,19vw,17rem);
     -webkit-mask-image:none; mask-image:none;
   }
@@ -1646,7 +1646,7 @@
   [data-style="poster"] .switch input:checked + .track{ background:#e8e8e8; }
   [data-style="poster"] .switch input:checked + .track::after{ background:#0a0a0a; }
   [data-style="poster"] .calc-key{ border-radius:0; }
-  [data-style="poster"] .kicker{ color:#9a9a9a; letter-spacing:.24em; }
+  [data-style="poster"] .kicker{ color:#5a5a5a; letter-spacing:.24em; }
   [data-style="poster"] .page h1 .thin{ -webkit-text-stroke:2px #8a8a8a; }
   [data-style="poster"] .settings-drawer .drawer-panel{
     background:#0d0d0d; border-left:1px solid var(--line);
@@ -5031,6 +5031,7 @@ function closeMenu(){
   menuBtn.setAttribute('aria-expanded', 'false');
 }
 menuBtn.addEventListener('click', openMenu);
+window.addEventListener('hashchange', function(){ if(typeof closeMenu==='function') closeMenu(); });
 document.getElementById('menuClose').addEventListener('click', closeMenu);
 menuOverlay.addEventListener('click', function(e){
   var a = e.target.closest ? e.target.closest('[data-menu-nav]') : null;
