@@ -3840,6 +3840,47 @@
     return auth;
   };
 
+  KotiyaAnkiApp.prototype._jwtExpMs = function (token) {
+    try {
+      var parts = String(token || "").split(".");
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      return (Number(JSON.parse(atob(b64)).exp) || 0) * 1000;
+    } catch (_) {
+      return 0;
+    }
+  };
+
+  // Access tokens live ~1h and the main site only refreshes on permission
+  // checks, so a long study session silently expires. Before syncing, ask the
+  // main site (single-flight owner of the refresh_token) to renew when the
+  // token is close to expiry, then re-read the fresh token from localStorage.
+  // The study module never refreshes the token itself (rotation conflicts).
+  KotiyaAnkiApp.prototype._ensureFreshSyncAuth = function (minValidSec) {
+    var self = this;
+    var auth = this._getSyncAuth();
+    if (!auth) {
+      return Promise.reject(new Error("登录状态已失效或缺少授权令牌，请重新登录主站后再试"));
+    }
+    var needMs = (minValidSec || 300) * 1000;
+    var exp = this._jwtExpMs(auth.token);
+    if (exp && exp - Date.now() > needMs) return Promise.resolve(auth);
+    var hook = (typeof window !== "undefined") ? window.__kotiyaRefreshUserToken : null;
+    if (typeof hook !== "function") {
+      if (exp && exp - Date.now() > 30000) return Promise.resolve(auth);
+      return Promise.reject(new Error("登录令牌已过期，请刷新页面或重新登录主站后再同步"));
+    }
+    return Promise.resolve().then(function () { return hook(); }).then(function () {
+      var fresh = self._getSyncAuth();
+      if (!fresh) throw new Error("登录状态已失效，请重新登录主站后再同步");
+      var fexp = self._jwtExpMs(fresh.token);
+      if (fexp && fexp - Date.now() <= 30000) {
+        throw new Error("登录令牌刷新失败，请重新登录主站后再同步");
+      }
+      return fresh;
+    });
+  };
+
   KotiyaAnkiApp.prototype._getSyncHeaders = function (extra, auth) {
     var a = auth || this._requireSyncAuth();
     var h = {
@@ -3938,7 +3979,7 @@
     if (!accountName || !meta) return;
     try {
       var saved = {
-        version: 3,
+        version: Number(meta.version) || 3,
         lastSyncedAt: Number(meta.updatedAt) || Date.now(),
         updatedAt: Number(meta.updatedAt) || Date.now(),
         deviceId: meta.deviceId || this._getSyncDeviceId(),
@@ -4130,10 +4171,9 @@
 
   KotiyaAnkiApp.prototype._fetchCloudMeta = function (accountName) {
     var self = this;
-    var auth;
-    try { auth = this._requireSyncAuth(); } catch (err) { return Promise.reject(err); }
-    var url = this._syncObjectUrl(auth.uid, encodeURIComponent(accountName) + ".meta.json", true);
-    return this._fetchWithTimeout(url, { headers: this._getSyncHeaders(null, auth) }, 10000).then(function (r) {
+    return this._ensureFreshSyncAuth(300).then(function (auth) {
+    var url = self._syncObjectUrl(auth.uid, encodeURIComponent(accountName) + ".meta.json", true);
+    return self._fetchWithTimeout(url, { headers: self._getSyncHeaders(null, auth) }, 10000).then(function (r) {
       if (r.status === 404 || r.status === 400) {
         return self._isStorageNotFound(r).then(function (nf) {
           if (nf) return { exists: false, meta: null };
@@ -4146,6 +4186,7 @@
         if (!meta || typeof meta !== "object") return { exists: false, meta: null };
         return { exists: true, meta: meta };
       });
+    });
     });
   };
 
@@ -4383,10 +4424,13 @@
     }
 
     function deleteCloudFile(path) {
-      return self._fetchWithTimeout(self._syncObjectUrl(auth.uid, path, false), {
-        method: "DELETE",
-        headers: self._getSyncHeaders(null, auth)
-      }, 20000).then(function (r) {
+      return self._ensureFreshSyncAuth(120).then(function (fresh) {
+        auth = fresh;
+        return self._fetchWithTimeout(self._syncObjectUrl(fresh.uid, path, false), {
+          method: "DELETE",
+          headers: self._getSyncHeaders(null, fresh)
+        }, 20000);
+      }).then(function (r) {
         return r.text().catch(function () { return ""; }).then(function (txt) {
           if (!r.ok) {
             throw new Error(formatHttpErr(r, txt));
@@ -4579,7 +4623,8 @@
         if (badge) badge.textContent = "扫描云端文件中…";
         listHost.innerHTML = '<div style="font-size:13px;color:var(--ka-muted);padding:8px 2px">正在检查云端文件状态…</div>';
         var listErr = "";
-        Promise.all([
+        self._ensureFreshSyncAuth(120).then(function (fresh) { auth = fresh; }).catch(function () {}).then(function () {
+        return Promise.all([
           self._listCloudAnkiFiles(auth).catch(function (err) {
             listErr = (err && err.message) ? err.message : "列表读取失败";
             return [];
@@ -4612,6 +4657,7 @@
             return { item: item, exists: false, size: 0, lastModified: "", error: listErr };
           });
           renderList(results);
+        });
         });
       }
 
@@ -5418,23 +5464,23 @@
     return map;
   };
 
+  // Incremental upload: db-only package + hash-deduped media packs (KMP1,
+  // ~8 MB each) + media manifest + meta v4. A full .colpkg with media easily
+  // exceeds the 50 MB single-file limit of the storage plan, and re-uploading
+  // unchanged media every sync wastes the user's bandwidth. The restore side
+  // already speaks this format (syncMode "incremental", version 4).
   KotiyaAnkiApp.prototype._doUploadColpkg = function (u, localStats) {
     var self = this;
-    var auth = this._getSyncAuth();
-    if (!auth) {
-      this.toast("登录令牌已失效或缺失，请重新登录主站后再上传");
-      return Promise.resolve();
-    }
     if (this._syncBusy) { this.toast("正在同步中，请稍候…"); return Promise.resolve(); }
     this._syncBusy = true;
     this._syncCancelRequested = false;
 
     var enc = encodeURIComponent(u.name);
-    var ui = this._openSyncProgressModal("⬆ 打包压缩并上传到云端（" + u.name + "）", [
-      "本地压缩打包牌库与媒体 → .colpkg",
-      "上传 " + u.name + ".colpkg",
-      "上传 " + u.name + ".meta.json",
-      "保存本地同步基线"
+    var ui = this._openSyncProgressModal("⬆ 增量上传到云端（" + u.name + "）", [
+      "比对本地与云端媒体差异",
+      "上传新增/变更媒体分包",
+      "上传牌库数据库 (.db.colpkg)",
+      "上传媒体清单与存档清单"
     ], {
       cancelLabel: "取消上传",
       onCancel: function () { self.cancelActiveSync(); },
@@ -5442,11 +5488,9 @@
     });
 
     var activeStep = 0;
-    var bytes;
-    var meta;
-
-    ui.setStep(0, "active", "正在本地压缩打包（大牌库约需 5～30 秒）…");
-    ui.setProgress(0, 0, 0, "正在本地压缩打包…");
+    var meta = null;
+    var PACK_TARGET = 8 * 1024 * 1024;
+    var SINGLE_LIMIT = 45 * 1024 * 1024;
 
     function yieldPaint() {
       return new Promise(function (resolve) {
@@ -5458,110 +5502,243 @@
       });
     }
 
+    // Every object upload re-reads a fresh token first: packaging and media
+    // hashing can take minutes, and a token captured at the start may expire
+    // mid-sync ("exp" claim timestamp check failed).
     function uploadSingleObject(objectPath, payload, contentType, stallMs, onProgress, labelText) {
-      var targetUrl = self._syncObjectUrl(auth.uid, objectPath, false);
-      var reqHeaders = self._getSyncHeaders({
-        "Content-Type": contentType,
-        "x-upsert": "true"
-      }, auth);
+      function attemptOnce() {
+        return self._ensureFreshSyncAuth(300).then(function (auth) {
+          var targetUrl = self._syncObjectUrl(auth.uid, objectPath, false);
+          var reqHeaders = self._getSyncHeaders({
+            "Content-Type": contentType,
+            "x-upsert": "true"
+          }, auth);
+          return self._xhrUploadWithProgress(
+            targetUrl, reqHeaders, payload, stallMs, onProgress, "POST"
+          ).then(function (r) {
+            if (r.ok) return r;
+            var bodyTxt = String(r.responseText || "");
+            if (r.status === 400 && /already exists|duplicate/i.test(bodyTxt)) {
+              return self._xhrUploadWithProgress(
+                targetUrl, reqHeaders, payload, stallMs, onProgress, "PUT"
+              ).then(function (r2) {
+                if (r2.ok) return r2;
+                throw new Error(labelText + "失败 " + self._extractHttpErrorDetail(r2));
+              });
+            }
+            if (r.status === 413) {
+              throw new Error(labelText + "失败：单文件体积过大（" + self._formatBytes(payload.byteLength || payload.length) + "），超出云端单文件限制");
+            }
+            var err = new Error(labelText + "失败 " + self._extractHttpErrorDetail(r));
+            err._expFailed = /exp.*claim|timestamp check failed/i.test(bodyTxt);
+            throw err;
+          });
+        });
+      }
       return self._withRetry(function () {
-        return self._xhrUploadWithProgress(
-          targetUrl,
-          reqHeaders,
-          payload,
-          stallMs,
-          onProgress,
-          "POST"
-        ).then(function (r) {
-          if (r.ok) return r;
-          var bodyTxt = String(r.responseText || "");
-          if (r.status === 400 && /already exists|duplicate/i.test(bodyTxt)) {
-            return self._xhrUploadWithProgress(
-              targetUrl,
-              reqHeaders,
-              payload,
-              stallMs,
-              onProgress,
-              "PUT"
-            ).then(function (r2) {
-              if (r2.ok) return r2;
-              throw new Error(labelText + "失败 " + self._extractHttpErrorDetail(r2));
-            });
+        return attemptOnce().catch(function (err) {
+          if (err && err._expFailed) {
+            // Token expired between the freshness check and the server:
+            // renew once via the main site and retry this object.
+            return self._ensureFreshSyncAuth(3600).then(attemptOnce);
           }
-          if (r.status === 413) {
-            throw new Error(labelText + "失败：压缩包体积过大（" + self._formatBytes(payload.byteLength || payload.length) + "），超出云端单文件限制");
-          }
-          throw new Error(labelText + "失败 " + self._extractHttpErrorDetail(r));
+          throw err;
         });
       }, 2, function (attempt) {
         ui.setStep(activeStep, "active", "网络波动，正在第 " + attempt + " 次重试…");
       });
     }
 
+    var localManifest = null;
+    var cloudFiles = {};
+    var packsToUpload = []; // {name, entries:[{hash,data}], bytes}
+    var newFileCount = 0;
+    var newBytes = 0;
+
     return yieldPaint().then(function () {
       if (self._syncCancelRequested) throw new Error("已取消同步");
-      bytes = self._exportColpkgBytes({ includeMedia: true, legacy: false });
-      ui.setStep(0, "done", "共 " + localStats.cardCount + " 张卡 · 压缩后 " + self._formatBytes(bytes.byteLength));
-      if (self._syncCancelRequested) throw new Error("已取消同步");
+      ui.setStep(0, "active", "正在计算本地媒体指纹…");
+      return self._ensureFreshSyncAuth(600);
+    }).then(function () {
+      return Promise.all([
+        self._buildLocalMediaManifest(function (done, total) {
+          ui.setStep(0, "active", "正在计算本地媒体指纹 " + done + "/" + total + "…");
+        }),
+        self._fetchCloudMediaManifest(u.name)
+      ]);
+    }).then(function (pair) {
+      localManifest = pair[0];
+      cloudFiles = (pair[1] && pair[1].exists && pair[1].files) ? pair[1].files : {};
 
+      // hash -> existing pack (unchanged media stays where it already is)
+      var cloudHashPack = {};
+      Object.keys(cloudFiles).forEach(function (name) {
+        var info = cloudFiles[name] || {};
+        if (info.hash) cloudHashPack[info.hash] = info.pack || null;
+      });
+
+      var pendingByHash = {}; // hash -> {name, size}
+      Object.keys(localManifest.files).forEach(function (name) {
+        var info = localManifest.files[name];
+        if (Object.prototype.hasOwnProperty.call(cloudHashPack, info.hash)) {
+          info.pack = cloudHashPack[info.hash];
+        } else if (!pendingByHash[info.hash]) {
+          pendingByHash[info.hash] = { name: name, size: info.size };
+        }
+      });
+
+      var pending = Object.keys(pendingByHash).map(function (hash) {
+        return { hash: hash, name: pendingByHash[hash].name, size: pendingByHash[hash].size };
+      });
+      pending.sort(function (a, b) { return b.size - a.size; });
+      newFileCount = pending.length;
+      newBytes = pending.reduce(function (sum, it) { return sum + it.size; }, 0);
+
+      // Greedy pack grouping, largest first; a single oversized media file
+      // cannot be split by the KMP1 format and must fail loudly, not silently.
+      var groups = [];
+      pending.forEach(function (it) {
+        if (it.size > SINGLE_LIMIT) {
+          throw new Error("媒体文件 " + it.name + " 有 " + self._formatBytes(it.size) +
+            "，超过云端单文件限制，无法同步；请先压缩或移除该文件");
+        }
+        var placed = false;
+        for (var i = 0; i < groups.length; i++) {
+          if (groups[i].bytes + it.size <= PACK_TARGET) {
+            groups[i].items.push(it);
+            groups[i].bytes += it.size;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) groups.push({ items: [it], bytes: it.size });
+      });
+
+      // Deterministic pack names from content hashes: retries overwrite the
+      // same object instead of littering the bucket.
+      return Promise.all(groups.map(function (g) {
+        var seed = g.items.map(function (it) { return it.hash; }).sort().join(",");
+        return self._hashBytesHex(new TextEncoder().encode(seed)).then(function (h) {
+          var packName = "p-" + h.slice(0, 20) + ".kmp";
+          g.items.forEach(function (it) {
+            Object.keys(localManifest.files).forEach(function (name) {
+              if (localManifest.files[name].hash === it.hash) {
+                localManifest.files[name].pack = packName;
+              }
+            });
+          });
+          packsToUpload.push({ name: packName, items: g.items, bytes: g.bytes });
+        });
+      }));
+    }).then(function () {
+      ui.setStep(0, "done", "本地媒体 " + localManifest.count + " 个 · 需上传 " +
+        newFileCount + " 个（" + self._formatBytes(newBytes) + "）");
       activeStep = 1;
-      ui.setStep(1, "active", "准备上传 " + self._formatBytes(bytes.byteLength) + "…");
-      ui.setProgress(0, bytes.byteLength, 0, "正在上传 .colpkg");
-
+      if (!packsToUpload.length) {
+        ui.setStep(1, "done", "媒体无变化，跳过");
+        return;
+      }
+      var doneBytes = 0;
+      var donePacks = 0;
+      ui.setStep(1, "active", "正在上传媒体分包 0/" + packsToUpload.length + "…");
+      ui.setProgress(0, newBytes, 0, "正在上传媒体");
+      return self._runConcurrentPool(packsToUpload, 3, function (pack) {
+        var entries = pack.items.map(function (it) {
+          var data = self.vfs.readFile("/data/collection.media/" + it.name);
+          if (!data) throw new Error("读取媒体文件失败：" + it.name);
+          return { hash: it.hash, data: data };
+        });
+        var packBytes = self._encodeMediaPack(entries);
+        var lastLoaded = 0;
+        return uploadSingleObject(
+          enc + "/packs/" + pack.name,
+          packBytes,
+          "application/octet-stream",
+          45000,
+          function (loaded) {
+            doneBytes += Math.max(0, loaded - lastLoaded);
+            lastLoaded = loaded;
+            ui.setProgress(Math.min(doneBytes, newBytes), newBytes, 0,
+              "正在上传媒体 " + donePacks + "/" + packsToUpload.length + " 包");
+          },
+          "上传媒体分包"
+        ).then(function () {
+          donePacks++;
+          ui.setStep(1, "active", "正在上传媒体分包 " + donePacks + "/" + packsToUpload.length + "…");
+        });
+      }).then(function () {
+        ui.setStep(1, "done", packsToUpload.length + " 个分包 · " + self._formatBytes(newBytes));
+      });
+    }).then(function () {
+      if (self._syncCancelRequested) throw new Error("已取消同步");
+      activeStep = 2;
+      ui.setStep(2, "active", "正在打包并上传牌库数据库…");
+      var dbBytes = self._exportDbOnlyPackageBytes();
+      ui.setProgress(0, dbBytes.byteLength, 0, "正在上传 .db.colpkg");
       return uploadSingleObject(
-        enc + ".colpkg",
-        bytes,
+        enc + ".db.colpkg",
+        dbBytes,
         "application/octet-stream",
         45000,
         function (loaded, total, speedBps) {
-          var effTotal = total || bytes.byteLength;
-          ui.setProgress(loaded, effTotal, speedBps, "正在上传 .colpkg");
-          ui.setStep(1, "active", self._formatBytes(loaded) + " / " + self._formatBytes(effTotal) + (speedBps ? " · " + self._formatSpeed(speedBps) : ""));
+          ui.setProgress(loaded, total || dbBytes.byteLength, speedBps, "正在上传 .db.colpkg");
         },
-        "上传 .colpkg "
-      );
-    }).then(function () {
-      ui.setProgress(bytes.byteLength, bytes.byteLength, 0, ".colpkg 上传完成");
-      ui.setStep(1, "done", self._formatBytes(bytes.byteLength));
-
-      activeStep = 2;
-      meta = {
-        version: 3,
-        syncMode: "colpkg",
-        updatedAt: Date.now(),
-        deviceId: self._getSyncDeviceId(),
-        cardCount: localStats.cardCount,
-        noteCount: localStats.noteCount,
-        studiedToday: localStats.studiedToday,
-        colpkgBytes: bytes.byteLength
+        "上传数据库包"
+      ).then(function () {
+        ui.setStep(2, "done", self._formatBytes(dbBytes.byteLength));
+        return dbBytes.byteLength;
+      });
+    }).then(function (dbSize) {
+      activeStep = 3;
+      ui.setStep(3, "active", "正在上传媒体清单与存档清单…");
+      var mediaManifest = {
+        version: 1,
+        count: localManifest.count,
+        totalBytes: localManifest.totalBytes,
+        files: localManifest.files
       };
-      var metaJson = JSON.stringify(meta);
-      ui.setStep(2, "active", "正在上传清单…");
-      ui.setProgress(0, metaJson.length, 0, "正在上传 .meta.json");
-
       return uploadSingleObject(
-        enc + ".meta.json",
-        metaJson,
+        enc + ".media.json",
+        JSON.stringify(mediaManifest),
         "application/json",
         30000,
-        function (loaded, total, speedBps) {
-          ui.setProgress(loaded, total || metaJson.length, speedBps, "正在上传 .meta.json");
-        },
-        "上传存档清单"
-      );
+        null,
+        "上传媒体清单"
+      ).then(function () {
+        // Meta goes last: it is the pointer other devices trust.
+        meta = {
+          version: 4,
+          syncMode: "incremental",
+          updatedAt: Date.now(),
+          deviceId: self._getSyncDeviceId(),
+          cardCount: localStats.cardCount,
+          noteCount: localStats.noteCount,
+          studiedToday: localStats.studiedToday,
+          dbBytes: dbSize,
+          colpkgBytes: dbSize,
+          mediaCount: localManifest.count,
+          mediaBytes: localManifest.totalBytes
+        };
+        return uploadSingleObject(
+          enc + ".meta.json",
+          JSON.stringify(meta),
+          "application/json",
+          30000,
+          null,
+          "上传存档清单"
+        );
+      });
     }).then(function () {
-      ui.setStep(2, "done", "版本 v3 · 完整压缩包");
-      activeStep = 3;
-      ui.setStep(3, "active", "正在记录本地同步基线…");
+      ui.setStep(3, "done", "版本 v4 · 增量同步");
       self._setSyncBaseline(u.name, meta);
-      ui.setStep(3, "done", "已更新");
-      ui.finish(true, "已压缩并上传完整存档（" + meta.cardCount + " 张卡，" + self._formatBytes(meta.colpkgBytes) + "）。");
+      ui.finish(true, "增量上传完成（" + meta.cardCount + " 张卡，媒体 " +
+        meta.mediaCount + " 个，本次新传 " + newFileCount + " 个）。");
       return meta;
     }).catch(function (err) {
       if (self._syncCancelRequested) {
         self._clearSyncTempCache();
         ui.setStep(activeStep, "error", "已由用户取消");
-        ui.finish(false, "已取消上传，并已清理临时上传缓存（本地卡片与媒体未受影响）。");
+        ui.finish(false, "已取消上传（本地卡片与媒体未受影响，云端清单未更新）。");
         return;
       }
       var msg = err && err.message ? err.message : "网络错误";
