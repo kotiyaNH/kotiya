@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.199" />
-<meta name="kotiya-changelog" content=".199 像素真浅色：浅色白雾遮罩+深字，深色不变。" />
+<meta name="kotiya-page" content="2026-12-20.200" />
+<meta name="kotiya-changelog" content=".200 学习模块缓存 v8；暴露用户 token 单飞刷新+定时续期。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -6805,7 +6805,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
 
 /* 学习区单独下载模块（只改主站，不动 kotiya-anki/ 内部）：
    - 不再无条件加载 kotiya-anki.js；进 #/study 时先查本机缓存，未下载只显示下载卡、不拉学习区文件。
-   - 下载 = 10 个模块文件逐个 fetch（带进度/速度）存入 Cache Storage kotiya-study-module-v7（约 9.0MB）；旧版模块与旧离线缓存按前缀自动清理，升级后重新下载一次（IndexedDB 学习数据不动）。
+   - 下载 = 10 个模块文件逐个 fetch（带进度/速度）存入 Cache Storage kotiya-study-module-v8（约 9.0MB）；旧版模块与旧离线缓存按前缀自动清理，升级后重新下载一次（IndexedDB 学习数据不动）。
    - 进入时 JS/CSS 从缓存 blob 预加载，wasm/schema/pylib 由 fetch 拦截从缓存供数，大文件不再走网络。
    - 设置里可删除开屏视频（kotiya-gate 缓存）与学习区模块（模块缓存+旧离线缓存+注销学习区 SW），
      删学习区后刷新页面，再次进入必须重新下载；学习数据在 IndexedDB，不随模块删除。
@@ -6818,14 +6818,14 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     {name:"wasi-vfs.js",size:27624,type:"text/javascript"},
     {name:"anki-backend.js",size:15921,type:"text/javascript"},
     {name:"pyodide-host.js",size:23076,type:"text/javascript"},
-    {name:"anki-ui.js",size:297124,type:"text/javascript"},
+    {name:"anki-ui.js",size:305209,type:"text/javascript"},
     {name:"anki-schema.json",size:130076,type:"application/json"},
     {name:"pylib-anki.zip",size:418398,type:"application/zip"},
     {name:"anki_wasm.wasm",size:8140019,type:"application/wasm"},
     {name:"fsrs-worker.js",size:11048,type:"text/javascript"}
   ];
   var TOTAL=FILES.reduce(function(a,f){return a+f.size;},0);
-  var MODULE_CACHE="kotiya-study-module-v7",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-",GATE_CACHE="kotiya-gate";
+  var MODULE_CACHE="kotiya-study-module-v8",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-",GATE_CACHE="kotiya-gate";
   var BASE;
   try{BASE=new URL("./kotiya-anki/",location.href).href;}catch(e){BASE="./kotiya-anki/";}
   var origFetch=window.fetch.bind(window);
@@ -6980,7 +6980,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     }).then(function(){
       state.downloading=false;state.downloaded=true;
       if(cancelBtn)cancelBtn.hidden=true;
-      try{localStorage.setItem("kotiya-study-module","7");}catch(e){}
+      try{localStorage.setItem("kotiya-study-module","8");}catch(e){}
       log("downloaded "+fmtMB(TOTAL));
       setCard("下载完成 ✓ 正在进入…","已下载",true,false);
       refreshSettings();
@@ -7849,7 +7849,24 @@ syncOverlayLock();syncBackTop();
     if(exp&&exp-Date.now()>60000)return Promise.resolve(t);
     return refreshAdmin();
   }
-  window.__kotiyaFreshAdminToken=freshAdminToken;
+    window.__kotiyaFreshAdminToken=freshAdminToken;
+  var _refreshUserP=null;
+  window.__kotiyaRefreshUserToken=function(){
+    if(_refreshUserP)return _refreshUserP;
+    var u=userObj(); if(!u||!u.refresh)return Promise.resolve(u?u.token:null);
+    _refreshUserP=fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',
+      headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:u.refresh})})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){_refreshUserP=null;
+        if(d&&d.access_token){u.token=d.access_token;if(d.refresh_token)u.refresh=d.refresh_token;
+          try{localStorage.setItem('kotiya-user',JSON.stringify(u));}catch(e){}
+          return d.access_token;}
+        return u.token;}).catch(function(){_refreshUserP=null;return u.token;});
+    return _refreshUserP;
+  };
+  setInterval(function(){var u=userObj();if(!u||!u.token||!u.refresh)return;
+    var exp=jwtExp(u.token);if(exp&&exp-Date.now()<600000)window.__kotiyaRefreshUserToken();},600000);
+
   function userObj(){try{return JSON.parse(localStorage.getItem('kotiya-user'));}catch(e){return null;}}
   var cache=null,cacheAt=0;
   /* 返回 {state:'admin'|'guest'|'ok'|'not-deployed'|'error', perms:{...}} */
@@ -8115,7 +8132,7 @@ syncOverlayLock();syncBackTop();
    disabled，点了同样没反馈。改站内确认弹窗 + 按钮常可点、没下载明确提示。 */
 (function(){
   "use strict";
-  var GATE_CACHE="kotiya-gate",MODULE_CACHE="kotiya-study-module-v7",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-";
+  var GATE_CACHE="kotiya-gate",MODULE_CACHE="kotiya-study-module-v8",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-";
   function $(id){return document.getElementById(id);}
   function hasCaches(){return !!(window.caches&&caches.open);}
   function toast(m){try{alert(m);}catch(e){}}
