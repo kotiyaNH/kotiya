@@ -3826,6 +3826,17 @@
     if (!auth) {
       throw new Error("登录状态已失效或缺少授权令牌，请重新登录主站后再试");
     }
+    try {
+      var parts = auth.token.split(".");
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var exp = Number(JSON.parse(atob(b64)).exp) || 0;
+      if (exp && exp * 1000 < Date.now() + 30000) {
+        throw new Error("登录令牌即将过期，请刷新页面或重新登录主站后再同步");
+      }
+    } catch (err) {
+      if (err && /即将过期/.test(err.message || "")) throw err;
+    }
     return auth;
   };
 
@@ -3849,7 +3860,30 @@
     return SUPABASE_DRIVE_OBJ + this._syncObjectPath(uid, filePath) + (bustCache ? "?t=" + Date.now() : "");
   };
 
+  // Supabase Storage often answers a missing object with HTTP 400 plus a JSON
+  // body like {"statusCode":"404","error":"not_found"}. Only that explicit
+  // not_found counts as "cloud is empty"; any other 400/401/403 must stop the
+  // sync instead of being mistaken for an empty cloud and overwriting it.
+  KotiyaAnkiApp.prototype._isStorageNotFound = function (r) {
+    if (!r) return Promise.resolve(false);
+    if (r.status === 404) return Promise.resolve(true);
+    if (r.status !== 400) return Promise.resolve(false);
+    var read = (typeof r.clone === "function" ? r.clone() : r);
+    if (!read || typeof read.text !== "function") return Promise.resolve(false);
+    return read.text().then(function (txt) {
+      try {
+        var obj = JSON.parse(txt || "{}");
+        return String(obj.statusCode) === "404" ||
+          obj.error === "not_found" ||
+          obj.code === "NoSuchKey";
+      } catch (_) {
+        return false;
+      }
+    }).catch(function () { return false; });
+  };
+
   KotiyaAnkiApp.prototype._listCloudAnkiFiles = function (auth) {
+    var self = this;
     var a = auth || this._requireSyncAuth();
     return this._fetchWithTimeout(SUPABASE_DRIVE_LIST, {
       method: "POST",
@@ -3861,7 +3895,12 @@
         sortBy: { column: "name", order: "asc" }
       })
     }, 12000).then(function (r) {
-      if (r.status === 404 || r.status === 400) return [];
+      if (r.status === 404 || r.status === 400) {
+        return self._isStorageNotFound(r).then(function (nf) {
+          if (nf) return [];
+          throw new Error("列出云端文件失败 (" + r.status + ")，已停止同步以防误覆盖");
+        });
+      }
       if (!r.ok) {
         return r.text().catch(function () { return ""; }).then(function (txt) {
           throw new Error("列出云端文件失败 (" + r.status + (txt ? ": " + txt.slice(0, 120) : "") + ")");
@@ -4090,11 +4129,17 @@
   };
 
   KotiyaAnkiApp.prototype._fetchCloudMeta = function (accountName) {
+    var self = this;
     var auth;
     try { auth = this._requireSyncAuth(); } catch (err) { return Promise.reject(err); }
     var url = this._syncObjectUrl(auth.uid, encodeURIComponent(accountName) + ".meta.json", true);
     return this._fetchWithTimeout(url, { headers: this._getSyncHeaders(null, auth) }, 10000).then(function (r) {
-      if (r.status === 404 || r.status === 400) return { exists: false, meta: null };
+      if (r.status === 404 || r.status === 400) {
+        return self._isStorageNotFound(r).then(function (nf) {
+          if (nf) return { exists: false, meta: null };
+          throw new Error("读取云端存档信息失败 (" + r.status + ")，已停止同步以防误覆盖");
+        });
+      }
       if (r.status === 401 || r.status === 403) throw new Error("云端鉴权失败 (" + r.status + ")，请重新登录主站");
       if (!r.ok) throw new Error("读取云端存档信息失败 (" + r.status + ")");
       return r.json().then(function (meta) {
@@ -4121,11 +4166,17 @@
   };
 
   KotiyaAnkiApp.prototype._fetchLegacyJson = function (accountName) {
+    var self = this;
     var auth;
     try { auth = this._requireSyncAuth(); } catch (err) { return Promise.reject(err); }
     var url = this._syncObjectUrl(auth.uid, encodeURIComponent(accountName) + ".json", true);
     return this._fetchWithTimeout(url, { headers: this._getSyncHeaders(null, auth) }, 10000).then(function (r) {
-      if (r.status === 404 || r.status === 400) return { exists: false, cards: null };
+      if (r.status === 404 || r.status === 400) {
+        return self._isStorageNotFound(r).then(function (nf) {
+          if (nf) return { exists: false, cards: null };
+          throw new Error("读取旧版云端备份失败 (" + r.status + ")，已停止同步以防误覆盖");
+        });
+      }
       if (r.status === 401 || r.status === 403) throw new Error("云端鉴权失败 (" + r.status + ")，请重新登录主站");
       if (!r.ok) throw new Error("读取旧版云端备份失败 (" + r.status + ")");
       return r.json().then(function (arr) {
@@ -4750,19 +4801,29 @@
   };
 
   KotiyaAnkiApp.prototype._fetchCloudMediaManifest = function (accountName) {
+    var self = this;
     var auth = this._getSyncAuth();
     if (!auth) return Promise.resolve({ exists: false, files: {} });
     var enc = encodeURIComponent(accountName);
     var url = this._syncObjectUrl(auth.uid, enc + ".media.json", true);
     return this._fetchWithTimeout(url, { headers: this._getSyncHeaders(null, auth) }, 20000).then(function (r) {
-      if (r.status === 404 || r.status === 400) return { exists: false, files: {} };
+      if (r.status === 404 || r.status === 400) {
+        return self._isStorageNotFound(r).then(function (nf) {
+          if (nf) return { exists: false, files: {} };
+          throw new Error("读取云端媒体清单失败 (" + r.status + ")，已停止恢复以防数据不一致");
+        });
+      }
+      if (r.status === 401 || r.status === 403) {
+        throw new Error("云端鉴权失败 (" + r.status + ")，请重新登录主站");
+      }
       if (!r.ok) return { exists: false, files: {} };
       return r.json().then(function (data) {
         return { exists: true, files: (data && data.files && typeof data.files === "object") ? data.files : {} };
       }).catch(function () {
         return { exists: false, files: {} };
       });
-    }).catch(function () {
+    }).catch(function (err) {
+      if (err && /已停止恢复|鉴权失败/.test(err.message || "")) throw err;
       return { exists: false, files: {} };
     });
   };
@@ -5243,7 +5304,19 @@
       armStall();
       if (!r.ok) {
         clearStall();
-        return { ok: false, status: r.status, bytes: null };
+        if (r.status === 404 || r.status === 400) {
+          return r.text().catch(function () { return ""; }).then(function (txt) {
+            var nf = r.status === 404;
+            if (!nf) {
+              try {
+                var obj = JSON.parse(txt || "{}");
+                nf = String(obj.statusCode) === "404" || obj.error === "not_found" || obj.code === "NoSuchKey";
+              } catch (_) {}
+            }
+            return { ok: false, status: r.status, bytes: null, notFound: nf };
+          });
+        }
+        return { ok: false, status: r.status, bytes: null, notFound: false };
       }
       var contentLen = parseInt(r.headers.get("Content-Length") || "0", 10) || 0;
       if (!r.body || typeof r.body.getReader !== "function") {
@@ -5830,7 +5903,7 @@
       },
       authHeaders
     ).then(function (dl) {
-      if (!dl.ok && (dl.status === 404 || dl.status === 400)) {
+      if (!dl.ok && dl.notFound) {
         ui.finish(true, "未找到新版 .colpkg，正在切换旧版 .json 兼容导入…");
         ui.close();
         return self._doDownloadLegacyJson(u);
