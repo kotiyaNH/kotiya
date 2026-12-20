@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.5";
+  var STUDY_VERSION = "2026-12-20.6";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -1370,7 +1370,9 @@
             self._openMoveDeckModal(node);
           };
           actWrap.appendChild(moveBtn);
+        }
 
+        {
           var delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "ka-icon-btn ka-deck-action-btn danger";
@@ -1633,12 +1635,15 @@
       cardCount = cids.length;
     } catch (_) {}
 
-    this._openModal("🗑 确认删除牌组", function (body, close) {
+    var isDefault = node.deckId === 1;
+    this._openModal(isDefault ? "🗑 清空牌组" : "🗑 确认删除牌组", function (body, close) {
       var warn = document.createElement("div");
       warn.className = "ka-sync-warn";
-      warn.innerHTML = '确定要删除牌组 <b>' + escHtml(node.name) + '</b>' +
-        (cardCount > 0 ? '（含 <b>' + cardCount + '</b> 张卡片及其子牌组）' : '') +
-        ' 吗？此操作无法撤销。';
+      warn.innerHTML = isDefault
+        ? '系统默认牌组不能删除，但可以清空里面全部 <b>' + cardCount + '</b> 张卡片。确定清空吗？此操作无法撤销。'
+        : '确定要删除牌组 <b>' + escHtml(node.name) + '</b>' +
+          (cardCount > 0 ? '（含 <b>' + cardCount + '</b> 张卡片及其子牌组）' : '') +
+          ' 吗？此操作无法撤销。';
       body.appendChild(warn);
 
       var row = document.createElement("div");
@@ -1653,9 +1658,26 @@
       delBtn.type = "button";
       delBtn.className = "ka-btn danger";
       delBtn.id = "kaConfirmDeleteDeckBtn";
-      delBtn.textContent = "确认删除";
+      delBtn.textContent = isDefault ? "确认清空" : "确认删除";
       delBtn.onclick = function () {
         try {
+          if (isDefault) {
+            var allDecks2 = self.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true }) || [];
+            var cur2 = allDecks2.find(function (d) { return d.id === 1; });
+            var fullName2 = (cur2 && cur2.name) || node.name;
+            var cids2 = self.backend.call("search_cards", { search: '"deck:' + fullName2.replace(/"/g, '\\"') + '"', order: { none: {} } }) || [];
+            var nids = [];
+            cids2.forEach(function (cid) {
+              var c = self.backend.call("get_card", { cid: cid });
+              if (c && nids.indexOf(c.noteId) < 0) nids.push(c.noteId);
+            });
+            if (nids.length) self.backend.call("remove_notes", { noteIds: nids, cardIds: [] });
+            self.vfs.flush().catch(function () {});
+            self.toast("已清空牌组「" + node.name + "」");
+            close();
+            self.render();
+            return;
+          }
           self.backend.call("remove_decks", { dids: [node.deckId] });
           if (self.currentDeckId === node.deckId) {
             self.currentDeckId = 1;
@@ -1706,8 +1728,8 @@
         btns.push(["重建筛选牌组", function () { self.backend.call("rebuild_filtered_deck", { did: node.deckId }); close(); self.render(); }]);
         btns.push(["清空筛选牌组", function () { self.backend.call("empty_filtered_deck", { did: node.deckId }); close(); self.render(); }]);
       }
-      if (node.deckId !== 1) {
-        btns.push(["🗑 删除牌组", function () {
+      {
+        btns.push([node.deckId === 1 ? "🗑 清空牌组卡片" : "🗑 删除牌组", function () {
           close();
           self._openConfirmDeleteDeckModal(node);
         }]);
