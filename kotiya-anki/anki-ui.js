@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.8";
+  var STUDY_VERSION = "2026-12-20.9";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -645,14 +645,17 @@
     }
   };
 
-  KotiyaAnkiApp.prototype._applyGaokaoPreset = function (silent) {
+  KotiyaAnkiApp.prototype._applyGaokaoPreset = function (silent, newPerDay, allPresets) {
     try {
       var res = this.backend.call("get_deck_configs_for_update", { did: this.currentDeckId || 1 });
       if (res && res.allConfig && res.allConfig.length) {
         var activeConfigId = res.currentDeck && res.currentDeck.configId;
         var curWrap = res.allConfig.find(function (x) { return x.config && x.config.id === activeConfigId; }) || res.allConfig[0];
-        var targetCfg = curWrap.config.config;
-        targetCfg.newPerDay = 12;
+        var targets = allPresets
+          ? res.allConfig.map(function (x) { return x.config.config; })
+          : [curWrap.config.config];
+        targets.forEach(function (targetCfg) {
+        targetCfg.newPerDay = newPerDay || 12;
         targetCfg.reviewsPerDay = 200;
         targetCfg.learnSteps = [10];
         targetCfg.relearnSteps = [10];
@@ -661,6 +664,7 @@
         targetCfg.capAnswerTimeToSecs = 60;
         targetCfg.buryNew = true;
         targetCfg.buryReviews = true;
+        });
         this.backend.call("update_deck_configs", {
           targetDeckId: this.currentDeckId || 1,
           configs: res.allConfig.map(function (x) { return x.config; }),
@@ -679,7 +683,7 @@
       this.prefs.timeboxMins = 30;
       savePrefs(this.prefs);
       if (!silent) {
-        this.toast("已套用高考日语预设：FSRS-6 / 保留率 90% / 新卡 12/天 / 两键");
+        this.toast("已套用推荐参数：FSRS / 保留率 90% / 新卡 " + (newPerDay || 12) + "/天 / 最大间隔 90 天 / 两键");
         this.render();
       }
     } catch (e) {
@@ -2848,8 +2852,17 @@
         '<label class="ka-qt-check" style="margin:6px 0"><input type="checkbox" id="kaOptNoAudio" ' + (cfg.disableAutoplay ? "checked" : "") + '> 不自动播放音频</label>' +
         '<label class="ka-qt-check" style="margin:6px 0"><input type="checkbox" id="kaOptWaitAudio" ' + (cfg.waitForAudio ? "checked" : "") + '> 自动前进等待音频播完</label>' +
         '<details style="margin:8px 0"><summary style="cursor:pointer;font-size:13px;font-weight:600">轻松日（各天复习量比例）</summary><div style="display:grid;gap:6px;margin-top:8px">' + easyHtml + '</div></details>' +
-        '<div class="ka-row" style="margin-top:8px"><button type="button" class="ka-btn primary" id="kaSaveDeckOpt">保存牌组选项</button></div>';
+        '<div class="ka-row" style="margin-top:8px;gap:8px;flex-wrap:wrap">' +
+        '<button type="button" class="ka-btn" id="kaPresetKana">一键推荐参数 · 假名阶段（新卡 8/天）</button>' +
+        '<button type="button" class="ka-btn" id="kaPresetVocab">一键推荐参数 · 词汇阶段（新卡 12/天）</button>' +
+        '<button type="button" class="ka-btn primary" id="kaSaveDeckOpt">保存牌组选项</button></div>' +
+        '<p style="font-size:12px;color:var(--ka-muted);margin:6px 0 0">一键参数：FSRS 开、保留率 90%、复习上限 200、学习步 10 分钟、最大间隔 90 天、两键评分，套用到全部预设。</p>';
 
+      var selfOpt = this;
+      var kanaBtn = optCard.querySelector("#kaPresetKana");
+      if (kanaBtn) kanaBtn.onclick = function () { selfOpt._applyGaokaoPreset(false, 8, true); };
+      var vocabBtn = optCard.querySelector("#kaPresetVocab");
+      if (vocabBtn) vocabBtn.onclick = function () { selfOpt._applyGaokaoPreset(false, 12, true); };
       optCard.querySelectorAll(".ka-easy-day").forEach(function (rng) {
         rng.oninput = function () { rng.nextElementSibling.textContent = rng.value + "%"; };
       });
