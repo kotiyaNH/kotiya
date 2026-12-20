@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.13";
+  var STUDY_VERSION = "2026-12-20.14";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -2857,9 +2857,9 @@
         '<button type="button" class="ka-btn" id="kaPresetVocab">一键推荐参数 · 词汇阶段（新卡 16/天）</button>' +
         '<button type="button" class="ka-btn primary" id="kaSaveDeckOpt">保存牌组选项</button></div>' +
         '<div style="font-size:13px;color:var(--ka-muted);margin:8px 0 0;line-height:1.9">' +
-        '现在先点上面第一个按钮（假名阶段）。<br>' +
-        '平假名最迟 <b>12 月 27 日</b>学完，片假名最迟 <b>1 月 3 日</b>学完。<br>' +
-        '假名学完后，点第二个按钮（词汇阶段），<b>最迟 1 月 10 日</b>必须换。<br>' +
+        '明天（12 月 21 日）正式开始，先点上面第一个按钮（假名阶段）。<br>' +
+        '平假名最迟 <b>12 月 28 日</b>学完，片假名最迟 <b>1 月 4 日</b>学完。<br>' +
+        '假名学完后，点第二个按钮（词汇阶段），<b>最迟 1 月 11 日</b>必须换。<br>' +
         '之后每天 16 张新卡，4 月 10 日前学完全部，剩下时间只复习。</div>';
 
       var selfOpt = this;
