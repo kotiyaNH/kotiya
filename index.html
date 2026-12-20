@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-20.209" />
-<meta name="kotiya-changelog" content=".209 设置边栏 86vw；切主题/风格重建 theme-color，上下栏同色。" />
+<meta name="kotiya-page" content="2026-12-20.210" />
+<meta name="kotiya-changelog" content=".210 系统深浅切换不再覆盖手动主题，上下栏同色保持。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -84,7 +84,7 @@
       dark = !!(window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');if(window.__kotiyaApplySettings)window.__kotiyaApplySettings();};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
+    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light')document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
     try {
       var _savedTheme = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').theme;
       if (_savedTheme === 'dark' || _savedTheme === 'light') dark = _savedTheme === 'dark';
@@ -5359,7 +5359,7 @@ document.getElementById('announceForm').addEventListener('submit', function(e){
 document.getElementById('setTheme').addEventListener('click', function(e){
   var v = e.target.getAttribute && e.target.getAttribute('data-value');
   if (!v) return;
-  kotiyaSettings.theme = v; saveSettings(); applySettings();
+  kotiyaSettings.theme = v; saveSettings(); applySettings(); setTimeout(function(){location.reload();},80);
 });
 document.getElementById('setFish').addEventListener('click', function(e){
   var v = e.target.getAttribute && e.target.getAttribute('data-value');
