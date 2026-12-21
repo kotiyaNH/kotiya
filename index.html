@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-21.230" />
-<meta name="kotiya-changelog" content=".230 退出按钮长按不选文本、可拖动。" />
+<meta name="kotiya-page" content="2026-12-21.231" />
+<meta name="kotiya-changelog" content=".231 退出按钮纵向可拖。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -7793,7 +7793,7 @@ syncOverlayLock();syncBackTop();
   var _dragSuppress=false;
   (function(){var t=null,drag=false,sx=0,sy=0,ox=0,oy=0;
    function clamp(x,y){var r=btn.getBoundingClientRect();return[Math.max(8,Math.min(innerWidth-r.width-8,x)),Math.max(8,Math.min(innerHeight-r.height-8,y))];}
-   function place(x,y){var c=clamp(x,y);btn.style.left=c[0]+'px';btn.style.top=c[1]+'px';btn.style.right='auto';btn.style.bottom='auto';btn.style.transform='none';return c;}
+   function place(x,y){var c=clamp(x,y);btn.style.setProperty('left',c[0]+'px','important');btn.style.setProperty('top',c[1]+'px','important');btn.style.right='auto';btn.style.bottom='auto';btn.style.transform='none';return c;}
    function restore(){try{var v=JSON.parse(localStorage.getItem('kotiya-study-fs-pos')||'null');if(v&&on())place(v[0]*innerWidth,v[1]*innerHeight);}catch(e){}}
    btn.addEventListener('pointerdown',function(e){if(!on())return;e.preventDefault();try{btn.setPointerCapture(e.pointerId);}catch(_e){}sx=e.clientX;sy=e.clientY;var r=btn.getBoundingClientRect();ox=r.left;oy=r.top;
      t=setTimeout(function(){drag=true;btn.style.transform='scale(1.15)';btn.style.boxShadow='0 12px 32px rgba(0,0,0,.35)';try{navigator.vibrate&&navigator.vibrate(15);}catch(_e){}},400);});
