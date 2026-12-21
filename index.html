@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-21.224" />
-<meta name="kotiya-changelog" content=".224 学习区全屏安全区，模块缓存 v18。" />
+<meta name="kotiya-page" content="2026-12-21.225" />
+<meta name="kotiya-changelog" content=".225 后台卡液态玻璃、退出按钮真挪右下、边栏86vw。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -2280,7 +2280,7 @@ body.study-fs #view-study .page{
 body.study-fs #view-study .page h1{padding-right:132px}
 body.study-fs #studyFsBtn{
   position:fixed!important;float:none!important;
-  top:calc(12px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;
+  top:auto!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;
   right:calc(14px + env(safe-area-inset-right,0px))!important;
   z-index:9100!important;margin:0!important;
   background:rgba(14,20,24,.88)!important;
@@ -2325,6 +2325,8 @@ html[data-style] .nav::after{
 
 /* 后台全部用户 + 点用户设置权限（.145，邀请码并入权限） */
 #adminUsersList{display:grid;gap:10px;margin-top:14px}
+html[data-style="koi"] .admin-user-card{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.10));backdrop-filter:blur(18px) saturate(190%) brightness(1.05);-webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.05);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 1px rgba(255,255,255,.8),inset 0 -8px 16px rgba(255,255,255,.14),0 10px 28px rgba(10,25,60,.14)}
+html[data-style="koi"][data-theme="dark"] .admin-user-card{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-color:rgba(255,255,255,.28)}
 .admin-user-card{background:rgba(128,140,160,.14);border-radius:18px;padding:14px 16px;box-shadow:inset 0 2px 6px rgba(0,0,0,.10);cursor:pointer}
 .admin-user-head{display:flex;gap:12px;align-items:center}
 .admin-user-ava{position:relative;flex:0 0 46px;width:46px;height:46px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#1c2733;color:#fff;font-weight:700;font-size:19px}
@@ -3145,7 +3147,7 @@ html.has-custom-bg body{background:transparent}
 /* 6 小项 */
 .foot{gap:6px 14px;flex-wrap:wrap}
 @media (max-width:767px){
-  .settings-drawer .drawer-panel{width:100vw!important;max-width:100vw!important}
+  .settings-drawer .drawer-panel{width:min(440px,86vw)!important;max-width:86vw!important}
 }
 .guest-hint,.guest-card small{opacity:.85}
 
