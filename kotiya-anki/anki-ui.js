@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-20.14";
+  var STUDY_VERSION = "2026-12-21.15";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -172,7 +172,8 @@
 
       if (css[i] === ";") {
         i++;
-        if (header && !/^@charset\b/i.test(header)) out += header + ";\n";
+        // Drop @import/@charset/@namespace etc: imported deck templates must
+        // not pull external CSS into the host page.
         continue;
       }
 
@@ -183,11 +184,11 @@
       if (!header) continue;
 
       if (header[0] === "@") {
-        if (/^@(?:media|supports|container|layer|document)\b/i.test(header)) {
+        if (/^@(?:media|supports|container|layer)\b/i.test(header)) {
           out += header + " {\n" + scopeCardCss(body, scope) + "}\n";
-        } else {
-          out += header + " {" + body + "}\n";
         }
+        // @font-face/@keyframes/@page etc are dropped: external fonts and
+        // unscoped keyframes from imported templates are not trusted.
       } else {
         var sels = splitCssSelectors(header);
         var scoped = [];
@@ -205,7 +206,12 @@
             scoped.push(scope + " " + sel);
           }
         }
-        if (scoped.length) out += scoped.join(", ") + " {" + body + "}\n";
+        if (scoped.length) {
+          var safeBody = body
+            .replace(/position\s*:\s*(?:fixed|sticky)\s*;?/gi, "")
+            .replace(/url\s*\(\s*['"]?\s*(?:https?:)?\/\/[^)]*\)/gi, "none");
+          out += scoped.join(", ") + " {" + safeBody + "}\n";
+        }
       }
     }
     return out;
@@ -254,14 +260,13 @@
     var s = String(cssText || "");
     if (!s) return "";
     // Remove dangerous legacy CSS functions, @import, and javascript:/vbscript: url()
-    if (/expression\s*\(|-moz-binding|@import|javascript\s*:|vbscript\s*:/i.test(s)) {
-      return s
-        .replace(/expression\s*\([^)]*\)/gi, "")
-        .replace(/-moz-binding\s*:[^;]+;?/gi, "")
-        .replace(/@import[^;]+;?/gi, "")
-        .replace(/url\s*\(\s*['"]?\s*(?:javascript|vbscript):[^)]*\)/gi, "");
-    }
-    return s;
+    return s
+      .replace(/expression\s*\([^)]*\)/gi, "")
+      .replace(/-moz-binding\s*:[^;]+;?/gi, "")
+      .replace(/@import[^;]+;?/gi, "")
+      .replace(/position\s*:\s*(?:fixed|sticky)\s*;?/gi, "")
+      .replace(/url\s*\(\s*['"]?\s*(?:javascript|vbscript):[^)]*\)/gi, "")
+      .replace(/url\s*\(\s*['"]?\s*(?:https?:)?\/\/[^)]*\)/gi, "none");
   }
 
   function sanitizeCardHtml(rawHtml) {
@@ -436,9 +441,15 @@
         if (sessionStorage.getItem("kotiya-study-update-dismissed") === info.version) return;
       } catch (_) {}
       // Never stack on top of another dialog (sync, delete, editor...);
-      // the next tick will offer it again.
-      if (document.querySelector(".ka-modal-backdrop")) return;
+      // the next tick will offer it again. Minimized progress backdrops
+      // (display:none) do not count as occupying.
+      var visibleModal = Array.prototype.some.call(
+        document.querySelectorAll(".ka-modal-backdrop"),
+        function (el) { return el.style.display !== "none"; });
+      if (visibleModal) return;
+      if (self._syncBusy) return;
       self._studyUpdatePromptedVersion = info.version;
+      try { sessionStorage.setItem("kotiya-study-update-dismissed", info.version); } catch (_) {}
       self._openModal("学习区发现新版本", function (body, close) {
         var html = '<div style="font-size:14px;line-height:1.7">' +
           '当前版本 <b>' + escHtml(STUDY_VERSION) + '</b> → 新版本 <b>' + escHtml(info.version) + '</b>';
@@ -461,7 +472,10 @@
           var done = function () { close(); location.reload(); };
           try { localStorage.removeItem("kotiya-study-module"); } catch (_) {}
           if (window.caches && caches.keys) {
-            caches.keys().then(function (names) {
+            Promise.race([
+              caches.keys(),
+              new Promise(function (resolve) { setTimeout(function () { resolve([]); }, 3000); })
+            ]).then(function (names) {
               return Promise.all(names.filter(function (n) {
                 return n.indexOf("kotiya-study-module-") === 0 ||
                   n.indexOf("kotiya-anki-offline-") === 0;
@@ -648,6 +662,9 @@
   KotiyaAnkiApp.prototype._applyGaokaoPreset = function (silent, newPerDay, allPresets) {
     try {
       var res = this.backend.call("get_deck_configs_for_update", { did: this.currentDeckId || 1 });
+      if (!res || !res.allConfig || !res.allConfig.length) {
+        throw new Error("没有可用的牌组预设，参数未修改");
+      }
       if (res && res.allConfig && res.allConfig.length) {
         var activeConfigId = res.currentDeck && res.currentDeck.configId;
         var curWrap = res.allConfig.find(function (x) { return x.config && x.config.id === activeConfigId; }) || res.allConfig[0];
@@ -683,7 +700,7 @@
       this.prefs.timeboxMins = 30;
       savePrefs(this.prefs);
       if (!silent) {
-        this.toast("已套用推荐参数：FSRS / 保留率 90% / 新卡 " + (newPerDay || 12) + "/天 / 最大间隔 90 天 / 两键");
+        this.toast("已套用到全部预设：FSRS / 保留率 90% / 新卡 " + (newPerDay || 12) + "/天 / 最大间隔 90 天 / 两键");
         this.render();
       }
     } catch (e) {
@@ -722,18 +739,29 @@
     window.addEventListener("keydown", function (e) {
       var tag = (e.target && e.target.tagName || "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.target && e.target.isContentEditable) return;
+      if (e.isComposing || e.keyCode === 229) return;
+      // A modal owns the keyboard: never grade/flip the card behind it.
+      if (document.querySelector(".ka-modal-backdrop")) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
-        self.undo();
+        if (e.shiftKey) self.redo(); else self.undo();
         return;
       }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat) return;
       if (self.tab === "overview" && (e.code === "Space" || e.key === "Enter")) {
         e.preventDefault();
         self.selectDeckAndStudy(self.currentDeckId, self.currentDeckName);
         return;
       }
       if (self.tab !== "study") return;
-      if (!self.cur) return;
+      if (!self.cur) {
+        if (e.key === "ArrowLeft") { e.preventDefault(); self.goPrevCard(); }
+        return;
+      }
+      var focusTag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+      if ((focusTag === "button" || focusTag === "a") && (e.code === "Space" || e.key === "Enter")) return;
       if (e.code === "Space" || e.key === "Enter") {
         e.preventDefault();
         if (!self.flipped) self.flipCard();
@@ -780,6 +808,11 @@
       this._navHistory = [];
       this._navFuture = [];
       this._skippedCardIds = {};
+      this._answeredCardIds = {};
+    }
+    if (!this.sessionStartAt || Date.now() - this.sessionStartAt > 30 * 60000) {
+      this.sessionStartAt = Date.now();
+      this.timeboxNotified = false;
     }
     this.loadQueue();
     this.render();
@@ -796,9 +829,23 @@
     if (unskipped.length && unskipped.length < this.queue.length) {
       var skipped = this.queue.filter(function (e) { return this._skippedCardIds[e.card.id]; }.bind(this));
       this.queue = unskipped.concat(skipped);
-    } else if (!unskipped.length) {
-      this._skippedCardIds = {};
+    } else if (!unskipped.length && this.queue.length) {
+      // First window all skipped: check beyond it before resurrecting skipped.
+      try {
+        var wide = this.backend.call("get_queued_cards", { fetchLimit: 100, intradayLearningOnly: false });
+        var wideCards = (wide && wide.cards) || [];
+        var wideUnskipped = wideCards.filter(function (e) { return !this._skippedCardIds[e.card.id]; }.bind(this));
+        if (wideUnskipped.length) {
+          var wideSkipped = wideCards.filter(function (e) { return this._skippedCardIds[e.card.id]; }.bind(this));
+          this.queue = wideUnskipped.concat(wideSkipped);
+        } else {
+          this._skippedCardIds = {};
+        }
+      } catch (_) {
+        this._skippedCardIds = {};
+      }
     }
+    this._navFuture = [];
     this.cur = this.queue[0] || null;
     // A card the scheduler presents again (learning step due, undo, new
     // session) must be gradeable again; read-only only applies when
@@ -822,9 +869,10 @@
   // due and returns in a later queue. Answered cards can be revisited
   // read-only (grade buttons are replaced) so they cannot be graded twice.
   KotiyaAnkiApp.prototype._navToCard = function (entry) {
+    if (this.cur) this.cur._typedAnswer = this.typedAnswer;
     this.cur = entry;
     this.flipped = false;
-    this.typedAnswer = "";
+    this.typedAnswer = entry._typedAnswer || "";
     this.cardStartAt = Date.now();
     try {
       this.nextLabels = this.backend.call("describe_next_states", entry.states) || ["重来", "困难", "良好", "简单"];
@@ -835,8 +883,8 @@
   };
 
   KotiyaAnkiApp.prototype.goPrevCard = function () {
-    if (!this.cur || !this._navHistory.length) { this.toast("没有上一张了"); return; }
-    this._navFuture.push(this.cur);
+    if (!this._navHistory.length) { this.toast("没有上一张了"); return; }
+    if (this.cur) this._navFuture.push(this.cur);
     this._navToCard(this._navHistory.pop());
   };
 
@@ -847,21 +895,27 @@
       this._navToCard(this._navFuture.pop());
       return;
     }
-    if (this.queue.length <= 1) {
-      // Refill beyond the first fetch window, excluding cards already seen.
+    // Drop current card from queue wherever it sits (never blind-shift).
+    var curIdx = this.queue.findIndex(function (e) { return e.card.id === this.cur.card.id; }.bind(this));
+    var restQueue = this.queue.filter(function (e) { return e.card.id !== this.cur.card.id; }.bind(this));
+    if (!restQueue.length) {
+      // Refill beyond the fetch window; skipped cards wrap back when nothing
+      // unskipped remains, answered cards never do.
       try {
-        var seen = {};
-        this._navHistory.forEach(function (e) { seen[e.card.id] = 1; });
-        seen[this.cur.card.id] = 1;
         var q = this.backend.call("get_queued_cards", { fetchLimit: 100, intradayLearningOnly: false });
-        var rest = (q.cards || []).filter(function (e) { return !seen[e.card.id]; });
-        if (rest.length) this.queue = [this.cur].concat(rest);
+        var candidates = (q.cards || []).filter(function (e) {
+          return e.card.id !== this.cur.card.id && !this._answeredCardIds[e.card.id] && !e._readOnly;
+        }.bind(this));
+        var fresh = candidates.filter(function (e) { return !this._skippedCardIds[e.card.id]; }.bind(this));
+        restQueue = fresh.length ? fresh : candidates;
       } catch (_) {}
     }
-    if (this.queue.length <= 1) { this.toast("已经是最后一张了"); return; }
-    if (!this._answeredCardIds[this.cur.card.id]) this._skippedCardIds[this.cur.card.id] = 1;
+    if (!restQueue.length) { this.toast("已经是最后一张了"); return; }
+    if (!this._answeredCardIds[this.cur.card.id] && !this.cur._readOnly) {
+      this._skippedCardIds[this.cur.card.id] = 1;
+    }
     this._navHistory.push(this.cur);
-    this.queue.shift();
+    this.queue = restQueue;
     this._navToCard(this.queue[0]);
   };
 
@@ -881,23 +935,37 @@
 
   KotiyaAnkiApp.prototype.answer = function (ease) {
     if (!this.cur) return;
+    if ([1, 2, 3, 4].indexOf(ease) < 0) return;
+    if (!this.flipped) { this.flipCard(); return; }
+    if (this.cur._readOnly) { this.toast("这张已经评过分了"); return; }
     var stateMap = { 1: this.cur.states.again, 2: this.cur.states.hard, 3: this.cur.states.good, 4: this.cur.states.easy };
     var nextState = stateMap[ease] || this.cur.states.good;
     var elapsed = Math.min(60000, Math.max(200, Date.now() - this.cardStartAt));
     var cid = this.cur.card.id;
     if (this._answeredCardIds[cid]) { this.toast("这张已经评过分了"); return; }
     this._answeredCardIds[cid] = 1;
+    this.cur._readOnly = true;
     delete this._skippedCardIds[cid];
-    this._navHistory.push(this.cur);
+    var lastHist = this._navHistory[this._navHistory.length - 1];
+    var pushedHist = !(lastHist && lastHist.card.id === cid);
+    if (pushedHist) this._navHistory.push(this.cur);
     this._navFuture = [];
-    this.backend.call("answer_card", {
-      cardId: cid,
-      currentState: this.cur.states.current,
-      newState: nextState,
-      rating: ease,
-      answeredAtMillis: Date.now(),
-      millisecondsTaken: elapsed
-    });
+    try {
+      this.backend.call("answer_card", {
+        cardId: cid,
+        currentState: this.cur.states.current,
+        newState: nextState,
+        rating: ease,
+        answeredAtMillis: Date.now(),
+        millisecondsTaken: elapsed
+      });
+    } catch (err) {
+      delete this._answeredCardIds[cid];
+      this.cur._readOnly = false;
+      if (pushedHist) this._navHistory.pop();
+      this.toast("评分失败：" + (err && err.message ? err.message : String(err)));
+      return;
+    }
     if (this.pyHost) this.pyHost.fireAnswerHook(cid, ease);
 
     var mins = (Date.now() - this.sessionStartAt) / 60000;
@@ -915,6 +983,7 @@
       var st = this.backend.call("get_undo_status");
       if (!st.undo) { this.toast("没有可撤销的操作"); return; }
       this.backend.call("undo");
+      this._navFuture = [];
       this.toast("已撤销：" + st.undo);
       if (this.tab === "study") this.loadQueue();
       this.render();
@@ -928,6 +997,7 @@
       var st = this.backend.call("get_undo_status");
       if (!st.redo) { this.toast("没有可重做的操作"); return; }
       this.backend.call("redo");
+      this._navFuture = [];
       this.toast("已重做：" + st.redo);
       if (this.tab === "study") this.loadQueue();
       this.render();
@@ -1057,15 +1127,25 @@
   };
 
   KotiyaAnkiApp.prototype._renderTypeDiff = function (typed, expected) {
-    var exp = expected.replace(/<[^>]+>/g, "").trim();
-    var got = (typed || "").trim();
+    var exp = String(expected || "")
+      .replace(/\{\{c\d+::([^:}]+)(?:::[^}]*)?\}\}/g, "$1")
+      .replace(/\[sound:[^\]]+\]/g, "")
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')
+      .trim().normalize("NFC");
+    var got = (typed || "").trim().normalize("NFC");
+    var expArr = Array.from(exp);
+    var gotArr = Array.from(got);
     var html = '<div class="ka-type-diff">';
-    var max = Math.max(exp.length, got.length);
+    var max = Math.max(expArr.length, gotArr.length);
     for (var i = 0; i < max; i++) {
-      var ec = exp[i], gc = got[i];
-      if (ec === gc) html += '<span class="ka-type-ok">' + escHtml(ec) + '</span>';
+      var ec = expArr[i], gc = gotArr[i];
+      if (ec !== undefined && ec === gc) html += '<span class="ka-type-ok">' + escHtml(ec) + '</span>';
       else if (gc !== undefined && ec !== undefined) html += '<span class="ka-type-bad">' + escHtml(gc) + '</span>';
       else if (ec !== undefined) html += '<span class="ka-type-miss">' + escHtml(ec) + '</span>';
+      else if (gc !== undefined) html += '<span class="ka-type-bad">' + escHtml(gc) + '</span>';
     }
     html += '<div style="margin-top:6px;font-size:13px;color:var(--ka-muted)">标准答案：' + escHtml(exp) + '</div></div>';
     return html;
@@ -1074,6 +1154,10 @@
   // ---------- Card / Note Actions ----------
   KotiyaAnkiApp.prototype.buryOrSuspend = function (cardIds, mode) {
     this.backend.call("bury_or_suspend_cards", { cardIds: cardIds, noteIds: [], mode: mode });
+    // Buried/suspended cards revisited via prev/next must not be gradeable.
+    var self = this;
+    (cardIds || []).forEach(function (cid) { self._answeredCardIds[cid] = 1; });
+    this._navFuture = [];
     this.toast("操作已生效");
     if (this.tab === "study") this.loadQueue();
     this.render();
@@ -1082,8 +1166,8 @@
   KotiyaAnkiApp.prototype.setCardFlag = function (cardId, flag) {
     this.backend.call("set_flag", { cardIds: [cardId], flag: flag });
     this.toast("旗标已更新");
-    if (this.tab === "study") this.loadQueue();
-    this.render();
+    if (this.tab === "study") this.renderStudy();
+    else this.render();
   };
 
   KotiyaAnkiApp.prototype.toggleMark = function (noteId) {
@@ -1172,8 +1256,11 @@
       fsBtn.classList.toggle("active", active);
     }
     // Keep reviewer card nightMode class synced with active theme
-    var cardBox = rootEl.querySelector(".ka-card-body");
-    if (cardBox) cardBox.classList.toggle("nightMode", isDarkTheme(this.prefs.theme));
+    var darkNow = isDarkTheme(this.prefs.theme);
+    rootEl.querySelectorAll(".ka-card-scope, .ka-card-scope > .card").forEach(function (el) {
+      el.classList.toggle("nightMode", darkNow);
+      el.classList.toggle("night_mode", darkNow);
+    });
   };
 
   KotiyaAnkiApp.prototype._toggleFullscreen = function () {
@@ -1537,8 +1624,13 @@
     bottom.querySelector("#kaNewDeckBtn").onclick = function () {
       var name = window.prompt("新建牌组名称（支持 父::子 层级）：");
       if (!name || !name.trim()) return;
-      self.getOrCreateDeck(name.trim());
-      self.render();
+      try {
+        self.getOrCreateDeck(name.trim());
+        self.vfs.flush().catch(function () {});
+        self.render();
+      } catch (err) {
+        self.toast("创建牌组失败：" + (err && err.message ? err.message : String(err)));
+      }
     };
     bottom.querySelector("#kaFilteredBtn").onclick = function () { self._openFilteredDeckModal(); };
     bottom.querySelector("#kaBottomExportBtn").onclick = function () { self.exportColpkg(); };
@@ -1612,13 +1704,36 @@
     bottom.querySelector("#kaOvRenameBarBtn").onclick = function () {
       var n = window.prompt("新名称：", deckName);
       if (n && n.trim()) {
-        self.backend.call("rename_deck", { deckId: self.currentDeckId, newName: n.trim() });
-        self.currentDeckName = n.trim();
-        self.render();
+        try {
+          self._renameDeckKeepParent(self.currentDeckId, n);
+          self.vfs.flush().catch(function () {});
+          self.render();
+        } catch (err) {
+          self.toast("重命名失败：" + (err && err.message ? err.message : String(err)));
+        }
       }
     };
     bottom.querySelector("#kaOvDecksBarBtn").onclick = function () { self.tab = "decks"; self.render(); };
     if (shell) shell.appendChild(bottom);
+  };
+
+  KotiyaAnkiApp.prototype._renameDeckKeepParent = function (deckId, input) {
+    var name = String(input || "").trim();
+    if (!name) return null;
+    var fullName = name;
+    try {
+      var all = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true }) || [];
+      var cur = all.find(function (d) { return d.id === deckId; });
+      if (cur && cur.name && name.indexOf("::") < 0) {
+        var cut = cur.name.lastIndexOf("::");
+        fullName = (cut >= 0 ? cur.name.slice(0, cut + 2) : "") + name;
+      }
+    } catch (_) {}
+    this.backend.call("rename_deck", { deckId: deckId, newName: fullName });
+    if (this.currentDeckId === deckId) {
+      this.currentDeckName = fullName.split("::").pop();
+    }
+    return fullName;
   };
 
   KotiyaAnkiApp.prototype._openMoveDeckModal = function (node) {
@@ -1731,13 +1846,14 @@
   KotiyaAnkiApp.prototype._openConfirmDeleteDeckModal = function (node) {
     var self = this;
     var cardCount = 0;
+    var countFailed = false;
     try {
       var allDecks = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true }) || [];
       var cur = allDecks.find(function (d) { return d.id === node.deckId; });
       var fullName = (cur && cur.name) || node.name;
       var cids = this.backend.call("search_cards", { search: '"deck:' + fullName.replace(/"/g, '\\"') + '"', order: { none: {} } }) || [];
       cardCount = cids.length;
-    } catch (_) {}
+    } catch (_) { countFailed = true; }
 
     var isDefault = node.deckId === 1;
     this._openModal(isDefault ? "🗑 清空牌组" : "🗑 确认删除牌组", function (body, close) {
@@ -1746,7 +1862,7 @@
       warn.innerHTML = isDefault
         ? '系统默认牌组不能删除，但可以清空里面全部 <b>' + cardCount + '</b> 张卡片。确定清空吗？此操作无法撤销。'
         : '确定要删除牌组 <b>' + escHtml(node.name) + '</b>' +
-          (cardCount > 0 ? '（含 <b>' + cardCount + '</b> 张卡片及其子牌组）' : '') +
+          (countFailed ? '（卡片数量统计失败，数量未知）' : (cardCount > 0 ? '（含 <b>' + cardCount + '</b> 张卡片及其子牌组）' : '')) +
           ' 吗？此操作无法撤销。';
       body.appendChild(warn);
 
@@ -1783,7 +1899,13 @@
             return;
           }
           self.backend.call("remove_decks", { dids: [node.deckId] });
-          if (self.currentDeckId === node.deckId) {
+          try {
+            var remain = self.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true }) || [];
+            if (!remain.some(function (d) { return d.id === self.currentDeckId; })) {
+              self.currentDeckId = remain.length ? remain[0].id : 1;
+              self.currentDeckName = remain.length ? remain[0].name.split("::").pop() : "默认";
+            }
+          } catch (_) {
             self.currentDeckId = 1;
             self.currentDeckName = "默认";
           }
@@ -1812,9 +1934,14 @@
         ["重命名牌组", function () {
           var n = window.prompt("新名称：", node.name);
           if (n && n.trim()) {
-            self.backend.call("rename_deck", { deckId: node.deckId, newName: n.trim() });
-            close();
-            self.render();
+            try {
+              self._renameDeckKeepParent(node.deckId, n);
+              self.vfs.flush().catch(function () {});
+              close();
+              self.render();
+            } catch (err) {
+              self.toast("重命名失败：" + (err && err.message ? err.message : String(err)));
+            }
           }
         }],
         ["导出此牌组 (.apkg)", function () {
@@ -1882,9 +2009,12 @@
         '<div class="ka-row" style="justify-content:center">' +
         '<button class="ka-btn primary" id="kaCustomStudyBtn">自定义学习</button>' +
         '<button class="ka-btn" id="kaBackDecksBtn">返回牌组</button>' +
+        (self._navHistory.length ? '<button class="ka-btn" id="kaDonePrevBtn">← 上一张</button>' : '') +
         '</div></div>';
       doneWrap.querySelector("#kaCustomStudyBtn").onclick = function () { self._openCustomStudyModal(self.currentDeckId, self.currentDeckName); };
       doneWrap.querySelector("#kaBackDecksBtn").onclick = function () { self.tab = "decks"; self.render(); };
+      var donePrev = doneWrap.querySelector("#kaDonePrevBtn");
+      if (donePrev) donePrev.onclick = function () { self.goPrevCard(); };
       wrap.appendChild(doneWrap);
       host.appendChild(wrap);
       return;
@@ -1916,14 +2046,13 @@
     stage.appendChild(content);
 
     // Interactive type box binding
-    var typeBox = stage.querySelector(".ka-type-box");
-    if (typeBox) {
+    stage.querySelectorAll(".ka-type-box").forEach(function (typeBox) {
       typeBox.onclick = function (e) { e.stopPropagation(); };
       typeBox.oninput = function () { self.typedAnswer = typeBox.value; };
       typeBox.onkeydown = function (e) {
         if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); self.flipCard(); }
       };
-    }
+    });
 
     // Sound buttons inside card
     stage.querySelectorAll(".ka-sound-btn").forEach(function (btn) {
@@ -1937,19 +2066,31 @@
     this._attachIoMasksIfAny(stage, this.cur.card.noteId);
 
     // Flip on tap + swipe gesture
-    var ptrX = null;
-    stage.addEventListener("pointerdown", function (e) { ptrX = e.clientX; });
+    var ptr = null;
+    stage.addEventListener("pointerdown", function (e) {
+      if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) { ptr = null; return; }
+      if (e.target.closest("button,a,input,summary,details,.ka-io-box")) { ptr = null; return; }
+      ptr = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    stage.addEventListener("pointercancel", function () { ptr = null; });
     stage.addEventListener("pointerup", function (e) {
-      if (ptrX !== null && self.prefs.swipeScore && self.flipped) {
-        var dx = e.clientX - ptrX;
-        ptrX = null;
-        if (dx > 85) { self.answer(3); return; }
-        if (dx < -85) { self.answer(1); return; }
+      if (ptr && e.pointerId === ptr.id && self.prefs.swipeScore && self.flipped) {
+        var dx = e.clientX - ptr.x;
+        var dy = e.clientY - ptr.y;
+        ptr = null;
+        var sel = window.getSelection && String(window.getSelection() || "");
+        if (sel) return;
+        if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          self.answer(dx > 0 ? 3 : 1);
+          return;
+        }
       }
-      ptrX = null;
+      ptr = null;
     });
     stage.onclick = function (e) {
       if (e.target.closest("button,a,input,summary,details,.ka-io-box")) return;
+      var sel2 = window.getSelection && String(window.getSelection() || "");
+      if (sel2) return;
       if (!self.flipped) self.flipCard();
     };
     wrap.appendChild(stage);
@@ -2024,6 +2165,7 @@
     }
     canvas.addEventListener("pointerdown", function (ev) {
       drawing = true;
+      try { canvas.setPointerCapture(ev.pointerId); } catch (_) {}
       var p = canvasPos(ev);
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
@@ -2039,7 +2181,8 @@
       ctx.lineTo(p.x, p.y);
       ctx.stroke();
     });
-    window.addEventListener("pointerup", function () { drawing = false; });
+    canvas.addEventListener("pointerup", function () { drawing = false; });
+    canvas.addEventListener("pointercancel", function () { drawing = false; });
     wrap.appendChild(morePanel);
 
     // Classic Official Anki Desktop Bottom Action Bar: Edit | Show Answer or Grades | More ▾
@@ -2058,7 +2201,7 @@
 
     var revCenter = document.createElement("div");
     revCenter.className = "ka-reviewer-center";
-    if (this._answeredCardIds[this.cur.card.id]) {
+    if (this.cur._readOnly || this._answeredCardIds[this.cur.card.id]) {
       var doneBtn = document.createElement("button");
       doneBtn.type = "button";
       doneBtn.className = "ka-btn primary ka-show-answer-btn";
@@ -2134,8 +2277,10 @@
     prevBtn.onclick = function () { self.goPrevCard(); };
     var posEl = document.createElement("span");
     posEl.style.cssText = "font-size:12px;color:var(--ka-muted)";
-    var posTotal = this._navHistory.length + 1 + this._navFuture.length + Math.max(0, this.queue.length - 1);
-    posEl.textContent = "第 " + (this._navHistory.length + 1) + " / " + posTotal + " 张 · 跳过不影响排期";
+    var dueLeft = this.queueCounts
+      ? (this.queueCounts.newCount + this.queueCounts.learningCount + this.queueCounts.reviewCount)
+      : Math.max(0, this.queue.length - 1);
+    posEl.textContent = "已看 " + (this._navHistory.length + 1) + " 张 · 今日剩余约 " + dueLeft + " 张 · 跳过不影响排期";
     var nextBtn = document.createElement("button");
     nextBtn.type = "button";
     nextBtn.className = "ka-btn sm";
@@ -2190,12 +2335,16 @@
   KotiyaAnkiApp.prototype._renderAddNote = function (host) {
     var self = this;
     var decks = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true });
-    var nts = this.backend.call("get_notetype_names");
-    if (!this.addNotetypeId && nts.length) {
+    var nts = this.backend.call("get_notetype_names") || [];
+    if (!nts.length) {
+      host.innerHTML = '<div class="ka-card"><h3>添加笔记</h3><p style="color:var(--ka-muted)">牌库里还没有笔记类型，请先导入牌组或在工具里创建笔记类型。</p></div>';
+      return;
+    }
+    if (!this.addNotetypeId || !nts.some(function (x) { return x.id === this.addNotetypeId; }.bind(this))) {
       var defNt = nts.find(function (x) { return x.name === "问答题"; }) || nts[0];
       this.addNotetypeId = defNt.id;
     }
-    var ntObj = this.backend.call("get_notetype", { ntid: this.addNotetypeId });
+    var ntObj = this.backend.call("get_notetype", { ntid: this.addNotetypeId }) || {};
     var fieldDefs = ntObj.fields || [];
     while (this.addFields.length < fieldDefs.length) this.addFields.push("");
 
@@ -2548,6 +2697,9 @@
 
     var list = document.createElement("div");
     list.className = "ka-browser-list";
+    if (!this.browserIds.length) {
+      list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--ka-muted);font-size:13px">没有匹配的卡片，换个关键词或检查搜索语法。</div>';
+    }
     this.browserIds.slice(0, 120).forEach(function (cid) {
       var rowData = self.browserRows.get(cid);
       if (!rowData) {
@@ -3559,6 +3711,36 @@
   // ---------- Import / Export / Sync ----------
   KotiyaAnkiApp.prototype.handlePackageImport = function (file) {
     var self = this;
+    if (this._syncBusy) { this.toast("正在同步中，请等同步完成后再导入"); return; }
+    if (!file || !file.size) { this.toast("文件为空，无法导入"); return; }
+    if (!/\.(apkg|colpkg|txt|csv|tsv)$/i.test(file.name)) {
+      this.toast("不支持的文件类型，仅支持 .apkg / .colpkg / .txt / .csv / .tsv");
+      return;
+    }
+    if (/\.colpkg$/i.test(file.name) && !this._colpkgImportConfirmed) {
+      this._openModal("⚠ 导入 .colpkg 将替换整个牌库", function (body, close) {
+        var warn = document.createElement("div");
+        warn.className = "ka-sync-warn";
+        warn.innerHTML = "文件 <b>" + escHtml(file.name) + "</b> 是完整牌库包，导入会<b>完全替换</b>当前本地全部卡片与媒体，无法撤销。建议先导出一份本地备份。";
+        body.appendChild(warn);
+        var row = document.createElement("div");
+        row.className = "ka-row";
+        row.style.marginTop = "8px";
+        row.innerHTML =
+          '<button class="ka-btn danger" id="kaColpkgImportOk">确认替换导入</button>' +
+          '<button class="ka-btn" id="kaColpkgImportBackup">💾 先导本地备份</button>' +
+          '<button class="ka-btn" id="kaColpkgImportCancel">取消</button>';
+        row.querySelector("#kaColpkgImportOk").onclick = function () {
+          close();
+          self._colpkgImportConfirmed = true;
+          try { self.handlePackageImport(file); } finally { self._colpkgImportConfirmed = false; }
+        };
+        row.querySelector("#kaColpkgImportBackup").onclick = function () { self.exportColpkg(); };
+        row.querySelector("#kaColpkgImportCancel").onclick = close;
+        body.appendChild(row);
+      });
+      return;
+    }
     var path = "/tmp/" + Date.now() + "-" + file.name.replace(/[^\w.\-]/g, "_");
     var isColpkg = /\.colpkg$/i.test(file.name);
     var ui = this._openSyncProgressModal("📥 正在导入文件", [
@@ -3601,8 +3783,9 @@
             summaryMsg = "导入成功：新增/更新笔记 " + n + " 条。";
             ui.setStep(1, "done", "笔记 " + n + " 条");
           } else {
-            var nts = self.backend.call("get_notetype_names");
+            var nts = self.backend.call("get_notetype_names") || [];
             var basicNt = nts.find(function (x) { return x.name === "问答题"; }) || nts[0];
+            if (!basicNt) throw new Error("牌库里没有笔记类型，无法导入文本");
             var meta = self.backend.call("get_csv_metadata", { path: path, delimiter: 0, notetypeId: basicNt.id, deckId: self.currentDeckId || 1, isHtml: false });
             var res = self.backend.call("import_csv", { path: path, metadata: meta });
             var cn = res.log ? res.log.foundNotes : 0;
@@ -3829,6 +4012,12 @@
         opt.textContent = d.name;
         deckSel.appendChild(opt);
       });
+      deckSel.value = String(state.deckVal || "all");
+      if (deckSel.value !== String(state.deckVal || "all")) {
+        state.deckVal = "all";
+        deckSel.value = "all";
+        saveExportPrefs();
+      }
       deckField.appendChild(deckLabel);
       deckField.appendChild(deckSel);
       form.appendChild(deckField);
@@ -3992,6 +4181,10 @@
               manualA.download = filename;
               manualA.rel = "noopener";
               manualA.textContent = "⬇ 立即下载文件（" + sizeText + "）";
+              manualA.onclick = function (ev) {
+                ev.preventDefault();
+                self._downloadBlob(bytes, filename, mime, 10 * 60 * 1000);
+              };
               manualRow.appendChild(manualA);
               var summaryEl = wrap.querySelector(".ka-sync-summary");
               if (summaryEl && summaryEl.parentNode) {
@@ -4058,31 +4251,39 @@
     var ownUid = this._decodeJwtSub(u.token);
     if (!ownUid) return Promise.resolve(null);
     var cached = this._syncSpaceCache();
-    if (cached && cached.forUid === ownUid && cached.spaceUid) {
+    if (cached && cached.forUid === ownUid && cached.spaceUid && cached.spaceName) {
       return Promise.resolve(cached);
     }
-    return this._fetchWithTimeout(SUPABASE_URL + "/rest/v1/rpc/my_sync_space", {
-      method: "POST",
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + u.token,
-        "Content-Type": "application/json"
-      },
-      body: "{}"
-    }, 10000).then(function (r) {
-      if (!r.ok) return null;
+    // No usable cache: the space MUST be confirmed before any sync touches
+    // the bucket. Falling back to the login uid silently forked the shared
+    // space when the RPC failed (expired token / network blip), so refresh
+    // the token first and abort the sync if the RPC still fails.
+    return this._ensureFreshSyncAuth(120).then(function (auth) {
+      return self._fetchWithTimeout(SUPABASE_URL + "/rest/v1/rpc/my_sync_space", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + auth.token,
+          "Content-Type": "application/json"
+        },
+        body: "{}"
+      }, 10000);
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function (rows) {
       var row = Array.isArray(rows) ? rows[0] : rows;
-      if (!row || !row.space_uid) return null;
-      var space = {
-        forUid: ownUid,
-        spaceUid: row.space_uid,
-        spaceName: row.space_name || u.name
-      };
+      if (!row || typeof row.space_uid !== "string" || !row.space_uid ||
+          typeof row.space_name !== "string" || !row.space_name) {
+        throw new Error("同步空间返回不完整");
+      }
+      var space = { forUid: ownUid, spaceUid: row.space_uid, spaceName: row.space_name };
       try { localStorage.setItem("kotiya-sync-space", JSON.stringify(space)); } catch (_) {}
       return space;
-    }).catch(function () { return null; });
+    }).catch(function (err) {
+      throw new Error("无法确认同步空间（" + (err && err.message ? err.message : "网络错误") +
+        "），已停止同步以防写错账号，请检查网络后重试");
+    });
   };
 
   KotiyaAnkiApp.prototype._getSyncAccount = function () {
@@ -4120,7 +4321,7 @@
     var ownUid = this._decodeJwtSub(u.token);
     if (!ownUid) return null;
     var cached = this._syncSpaceCache();
-    var uid = (cached && cached.forUid === ownUid && cached.spaceUid) ? cached.spaceUid : ownUid;
+    var uid = (cached && cached.forUid === ownUid && cached.spaceUid && cached.spaceName) ? cached.spaceUid : ownUid;
     return { name: u.name, token: u.token, uid: uid, ownUid: ownUid, prefix: uid + "/anki/" };
   };
 
@@ -4177,7 +4378,7 @@
       var fresh = self._getSyncAuth();
       if (!fresh) throw new Error("登录状态已失效，请重新登录主站后再同步");
       var fexp = self._jwtExpMs(fresh.token);
-      if (fexp && fexp - Date.now() <= 30000) {
+      if (fexp && fexp - Date.now() <= Math.max(30000, needMs - 30000)) {
         throw new Error("登录令牌刷新失败，请重新登录主站后再同步");
       }
       return fresh;
@@ -4229,31 +4430,69 @@
   KotiyaAnkiApp.prototype._listCloudAnkiFiles = function (auth) {
     var self = this;
     var a = auth || this._requireSyncAuth();
-    return this._fetchWithTimeout(SUPABASE_DRIVE_LIST, {
-      method: "POST",
-      headers: this._getSyncHeaders({ "Content-Type": "application/json" }, a),
-      body: JSON.stringify({
-        prefix: a.uid + "/anki",
-        limit: 100,
-        offset: 0,
-        sortBy: { column: "name", order: "asc" }
-      })
-    }, 12000).then(function (r) {
-      if (r.status === 404 || r.status === 400) {
-        return self._isStorageNotFound(r).then(function (nf) {
-          if (nf) return [];
-          throw new Error("列出云端文件失败 (" + r.status + ")，已停止同步以防误覆盖");
+    var all = [];
+    function page(offset) {
+      return self._fetchWithTimeout(SUPABASE_DRIVE_LIST, {
+        method: "POST",
+        headers: self._getSyncHeaders({ "Content-Type": "application/json" }, a),
+        body: JSON.stringify({
+          prefix: a.uid + "/anki",
+          limit: 100,
+          offset: offset,
+          sortBy: { column: "name", order: "asc" }
+        })
+      }, 12000).then(function (r) {
+        if (r.status === 404 || r.status === 400) {
+          return self._isStorageNotFound(r).then(function (nf) {
+            if (nf) return all;
+            throw new Error("列出云端文件失败 (" + r.status + ")，已停止同步以防误覆盖");
+          });
+        }
+        if (!r.ok) {
+          return r.text().catch(function () { return ""; }).then(function (txt) {
+            throw new Error("列出云端文件失败 (" + r.status + (txt ? ": " + txt.slice(0, 120) : "") + ")");
+          });
+        }
+        return r.json().then(function (arr) {
+          var rows = Array.isArray(arr) ? arr : [];
+          all = all.concat(rows);
+          // A full page may hide the target file; keep paging (cap 20 pages).
+          if (rows.length >= 100 && offset < 2000) return page(offset + 100);
+          return all;
         });
-      }
-      if (!r.ok) {
-        return r.text().catch(function () { return ""; }).then(function (txt) {
-          throw new Error("列出云端文件失败 (" + r.status + (txt ? ": " + txt.slice(0, 120) : "") + ")");
-        });
-      }
-      return r.json().then(function (arr) {
-        return Array.isArray(arr) ? arr : [];
       });
-    });
+    }
+    return page(0);
+  };
+
+  KotiyaAnkiApp.prototype._listCloudPrefix = function (auth, prefix) {
+    var self = this;
+    var a = auth || this._requireSyncAuth();
+    var all = [];
+    function page(offset) {
+      return self._fetchWithTimeout(SUPABASE_DRIVE_LIST, {
+        method: "POST",
+        headers: self._getSyncHeaders({ "Content-Type": "application/json" }, a),
+        body: JSON.stringify({
+          prefix: prefix, limit: 100, offset: offset,
+          sortBy: { column: "name", order: "asc" }
+        })
+      }, 12000).then(function (r) {
+        if (!r.ok) {
+          return self._isStorageNotFound(r).then(function (nf) {
+            if (nf) return all;
+            throw new Error("列出云端文件失败 (" + r.status + ")");
+          });
+        }
+        return r.json().then(function (arr) {
+          var rows = Array.isArray(arr) ? arr : [];
+          all = all.concat(rows);
+          if (rows.length >= 100 && offset < 5000) return page(offset + 100);
+          return all;
+        });
+      });
+    }
+    return page(0);
   };
 
   KotiyaAnkiApp.prototype._getSyncDeviceId = function () {
@@ -4389,6 +4628,12 @@
        (bytes[2] === 0x07 && bytes[3] === 0x08));
   };
 
+  KotiyaAnkiApp.prototype._isSafeMediaName = function (name) {
+    return typeof name === "string" && name.length > 0 && name.length <= 255 &&
+      name.indexOf("/") < 0 && name.indexOf("\\") < 0 &&
+      name !== "." && name !== ".." && name.indexOf("\0") < 0;
+  };
+
   KotiyaAnkiApp.prototype._restoreColpkgBytes = function (colpkgBytes, opts) {
     var self = this;
     opts = opts || {};
@@ -4417,7 +4662,12 @@
       }
 
       self.backend.openCollection();
+      if (self._mediaHashCache) self._mediaHashCache.clear();
       return self.vfs.flush();
+    }).catch(function (err) {
+      try { self.backend.openCollection(); } catch (_) {}
+      if (self._mediaHashCache) self._mediaHashCache.clear();
+      throw err;
     }).then(function () {
       if (self.pyHost && self.pyHost.py) {
         try {
@@ -4486,7 +4736,10 @@
       if (r.status === 401 || r.status === 403) throw new Error("云端鉴权失败 (" + r.status + ")，请重新登录主站");
       if (!r.ok) throw new Error("读取云端存档信息失败 (" + r.status + ")");
       return r.json().then(function (meta) {
-        if (!meta || typeof meta !== "object") return { exists: false, meta: null };
+        if (!meta || typeof meta !== "object" || Array.isArray(meta) ||
+            !isFinite(Number(meta.updatedAt)) || !isFinite(Number(meta.cardCount))) {
+          throw new Error("云端存档清单损坏，已停止同步以防误覆盖");
+        }
         return { exists: true, meta: meta };
       });
     });
@@ -4503,8 +4756,6 @@
         var sz = (found.metadata && Number(found.metadata.size)) || 0;
         return { exists: true, size: sz };
       }
-      return { exists: false, size: 0 };
-    }).catch(function () {
       return { exists: false, size: 0 };
     });
   };
@@ -4552,8 +4803,8 @@
     localBox.className = "ka-sync-box";
     localBox.innerHTML =
       '<div class="ka-sync-box-title">📱 本地当前牌库</div>' +
-      '<div>卡片数：<b>' + localStats.cardCount + '</b> 张（笔记 ' + localStats.noteCount + ' 条）</div>' +
-      '<div>今日复习：<b>' + localStats.studiedToday + '</b> 次 · 媒体 ' + localStats.mediaCount + ' 个</div>' +
+      '<div>卡片数：<b>' + (Number(localStats.cardCount) || 0) + '</b> 张（笔记 ' + (Number(localStats.noteCount) || 0) + ' 条）</div>' +
+      '<div>今日复习：<b>' + (Number(localStats.studiedToday) || 0) + '</b> 次 · 媒体 ' + (Number(localStats.mediaCount) || 0) + ' 个</div>' +
       '<div style="color:var(--ka-muted)">上次同步：' + escHtml(baseline && baseline.lastSyncedAt ? this._formatSyncTime(baseline.lastSyncedAt) : "尚未同步过") + '</div>';
 
     var cloudBox = document.createElement("div");
@@ -4561,8 +4812,8 @@
     if (cloudMeta) {
       cloudBox.innerHTML =
         '<div class="ka-sync-box-title">☁ 云端存档（增量）</div>' +
-        '<div>卡片数：<b>' + (cloudMeta.cardCount != null ? cloudMeta.cardCount : "未知") + '</b> 张（笔记 ' + (cloudMeta.noteCount != null ? cloudMeta.noteCount : "未知") + ' 条）</div>' +
-        '<div>今日复习：<b>' + (cloudMeta.studiedToday != null ? cloudMeta.studiedToday : "未知") + '</b> 次 · 体积 ' + escHtml(this._formatBytes(cloudMeta.colpkgBytes)) + '</div>' +
+        '<div>卡片数：<b>' + (isFinite(Number(cloudMeta.cardCount)) ? Number(cloudMeta.cardCount) : "未知") + '</b> 张（笔记 ' + (isFinite(Number(cloudMeta.noteCount)) ? Number(cloudMeta.noteCount) : "未知") + ' 条）</div>' +
+        '<div>今日复习：<b>' + (isFinite(Number(cloudMeta.studiedToday)) ? Number(cloudMeta.studiedToday) : "未知") + '</b> 次 · 体积 ' + escHtml(this._formatBytes(cloudMeta.colpkgBytes)) + '</div>' +
         '<div style="color:var(--ka-muted)">更新时间：' + escHtml(this._formatSyncTime(cloudMeta.updatedAt)) + '</div>';
     } else {
       cloudBox.innerHTML =
@@ -4577,7 +4828,8 @@
 
   KotiyaAnkiApp.prototype.openCloudSyncModal = function () {
     var self = this;
-    return this._resolveSyncSpace().then(function () { self._openCloudSyncModalNow(); });
+    return this._resolveSyncSpace().then(function () { self._openCloudSyncModalNow(); })
+      .catch(function (err) { self.toast(err.message, 5000); });
   };
 
   KotiyaAnkiApp.prototype._openCloudSyncModalNow = function () {
@@ -4710,7 +4962,8 @@
 
   KotiyaAnkiApp.prototype.openCloudSyncManagerModal = function () {
     var self = this;
-    return this._resolveSyncSpace().then(function () { self._openCloudSyncManagerModalNow(); });
+    return this._resolveSyncSpace().then(function () { self._openCloudSyncManagerModalNow(); })
+      .catch(function (err) { self.toast(err.message, 5000); });
   };
 
   KotiyaAnkiApp.prototype._openCloudSyncManagerModalNow = function () {
@@ -4736,8 +4989,14 @@
       return "HTTP " + detail;
     }
 
+    var pinnedUid = auth.uid;
+    var pinnedOwnUid = auth.ownUid;
     function deleteCloudFile(path) {
+      if (self._syncBusy) return Promise.reject(new Error("正在同步中，请等同步完成后再删除"));
       return self._ensureFreshSyncAuth(120).then(function (fresh) {
+        if (fresh.uid !== pinnedUid || fresh.ownUid !== pinnedOwnUid) {
+          throw new Error("登录账号已切换，已停止删除以防删错空间");
+        }
         auth = fresh;
         return self._fetchWithTimeout(self._syncObjectUrl(fresh.uid, path, false), {
           method: "DELETE",
@@ -4754,9 +5013,15 @@
     }
 
     function triggerDownload(item) {
-      var url = self._syncObjectUrl(auth.uid, item.path, true);
       self.toast("正在鉴权下载：" + item.file + "…");
-      fetch(url, { headers: self._getSyncHeaders(null, auth) }).then(function (r) {
+      self._ensureFreshSyncAuth(120).then(function (fresh) {
+        if (fresh.uid !== pinnedUid || fresh.ownUid !== pinnedOwnUid) {
+          throw new Error("登录账号已切换，已停止下载");
+        }
+        auth = fresh;
+        return fetch(self._syncObjectUrl(fresh.uid, item.path, true),
+          { headers: self._getSyncHeaders(null, fresh) });
+      }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.blob();
       }).then(function (blob) {
@@ -4963,13 +5228,16 @@
               var lm2 = (metaRes.meta && metaRes.meta.updatedAt) ? new Date(Number(metaRes.meta.updatedAt)).toISOString() : "";
               return { item: item, exists: true, size: 0, lastModified: lm2, error: "" };
             }
-            if (item.key === "colpkg" && metaRes.exists && metaRes.meta && metaRes.meta.colpkgBytes) {
-              var lm3 = metaRes.meta.updatedAt ? new Date(Number(metaRes.meta.updatedAt)).toISOString() : "";
-              return { item: item, exists: true, size: Number(metaRes.meta.colpkgBytes) || 0, lastModified: lm3, error: "" };
-            }
             return { item: item, exists: false, size: 0, lastModified: "", error: listErr };
           });
           renderList(results);
+          if (listErr) {
+            var badge2 = head.querySelector("#kaCloudMgrBadge");
+            if (badge2) badge2.textContent = "扫描失败：" + listErr;
+            var wipeBtn2 = footer.querySelector("#kaCloudMgrWipeAll");
+            if (wipeBtn2) wipeBtn2.disabled = true;
+            showNotice("云端文件列表读取失败，显示结果不可靠，已禁用清空。", true);
+          }
         });
         });
       }
@@ -5001,14 +5269,31 @@
           function () {
             var okCount = 0;
             var failMsgs = [];
-            showNotice("正在清空云端存档…", false);
-            Promise.all(targets.map(function (t) {
-              return deleteCloudFile(t.item.path).then(function () {
-                okCount++;
-              }).catch(function (err) {
-                failMsgs.push(t.item.file + "：" + (err && err.message ? err.message : "未知错误"));
+            showNotice("正在清空云端存档（含媒体分包）…", false);
+            var paths = targets.map(function (t) { return { path: t.item.path, file: t.item.file }; });
+            self._ensureFreshSyncAuth(120).then(function (fresh) {
+              return Promise.all([
+                self._listCloudPrefix(fresh, fresh.uid + "/anki/" + u.name + "/packs"),
+                self._listCloudPrefix(fresh, fresh.uid + "/anki/" + u.name + "/media")
+              ]).then(function (pair) {
+                (pair[0] || []).forEach(function (f) {
+                  if (f && f.name) paths.push({ path: enc + "/packs/" + encodeURIComponent(f.name), file: "packs/" + f.name });
+                });
+                (pair[1] || []).forEach(function (f) {
+                  if (f && f.name) paths.push({ path: enc + "/media/" + encodeURIComponent(f.name), file: "media/" + f.name });
+                });
               });
-            })).then(function () {
+            }).catch(function (err) {
+              failMsgs.push("枚举媒体分包失败：" + (err && err.message ? err.message : "网络错误"));
+            }).then(function () {
+              return Promise.all(paths.map(function (t) {
+                return deleteCloudFile(t.path).then(function () {
+                  okCount++;
+                }).catch(function (err) {
+                  failMsgs.push(t.file + "：" + (err && err.message ? err.message : "未知错误"));
+                });
+              }));
+            }).then(function () {
               if (failMsgs.length) {
                 showNotice("已删除 " + okCount + " 个，失败 " + failMsgs.length + " 个（" + failMsgs.join("；") + "）", true);
               } else {
@@ -5055,6 +5340,7 @@
       };
       row.querySelector("#kaConfForcePushBtn").onclick = function () {
         close();
+        localStats._cloudMetaSnapshot = cloudMeta || null;
         self._doUploadColpkg(u, localStats);
       };
       row.querySelector("#kaConfBackupBtn").onclick = function () {
@@ -5126,7 +5412,9 @@
       entries = (this.vfs.listDir("/data/collection.media") || []).filter(function (e) {
         return e && e.type === "file" && e.name;
       });
-    } catch (_) {}
+    } catch (err) {
+      return Promise.reject(new Error("读取本地媒体目录失败，已停止上传以防云端媒体被误删"));
+    }
 
     var files = {};
     var totalBytes = 0;
@@ -5139,7 +5427,9 @@
       var path = "/data/collection.media/" + ent.name;
       var data;
       try { data = self.vfs.readFile(path); } catch (_) { data = null; }
-      if (!data) return next();
+      if (!data) {
+        return Promise.reject(new Error("读取媒体文件失败：" + ent.name + "，已停止上传以防云端媒体被误删"));
+      }
       var size = data.byteLength;
       totalBytes += size;
       var cacheKey = ent.name + ":" + size + ":" + String(ent.mtim || "");
@@ -5162,28 +5452,31 @@
   KotiyaAnkiApp.prototype._fetchCloudMediaManifest = function (accountName) {
     var self = this;
     var auth = this._getSyncAuth();
-    if (!auth) return Promise.resolve({ exists: false, files: {} });
+    if (!auth) return Promise.reject(new Error("登录状态已失效，请重新登录主站后再同步"));
     var enc = encodeURIComponent(accountName);
     var url = this._syncObjectUrl(auth.uid, enc + ".media.json", true);
     return this._fetchWithTimeout(url, { headers: this._getSyncHeaders(null, auth) }, 20000).then(function (r) {
       if (r.status === 404 || r.status === 400) {
         return self._isStorageNotFound(r).then(function (nf) {
-          if (nf) return { exists: false, files: {} };
-          throw new Error("读取云端媒体清单失败 (" + r.status + ")，已停止恢复以防数据不一致");
+          if (nf) return { exists: false, files: {}, count: 0, totalBytes: 0 };
+          throw new Error("读取云端媒体清单失败 (" + r.status + ")，已停止同步以防数据不一致");
         });
       }
       if (r.status === 401 || r.status === 403) {
         throw new Error("云端鉴权失败 (" + r.status + ")，请重新登录主站");
       }
-      if (!r.ok) return { exists: false, files: {} };
+      if (!r.ok) throw new Error("读取云端媒体清单失败 (" + r.status + ")，已停止同步以防数据不一致");
       return r.json().then(function (data) {
-        return { exists: true, files: (data && data.files && typeof data.files === "object") ? data.files : {} };
-      }).catch(function () {
-        return { exists: false, files: {} };
+        if (!data || typeof data !== "object" || !data.files || typeof data.files !== "object") {
+          throw new Error("云端媒体清单损坏，已停止同步以防数据不一致");
+        }
+        return {
+          exists: true,
+          files: data.files,
+          count: Number(data.count) || 0,
+          totalBytes: Number(data.totalBytes) || 0
+        };
       });
-    }).catch(function (err) {
-      if (err && /已停止恢复|鉴权失败/.test(err.message || "")) throw err;
-      return { exists: false, files: {} };
     });
   };
 
@@ -5277,6 +5570,9 @@
     if (staleToast) staleToast.remove();
     var oldFloat = document.querySelector(".ka-sync-float");
     if (oldFloat) oldFloat.remove();
+    document.querySelectorAll(".ka-modal-backdrop").forEach(function (el) {
+      if (el.style.display === "none") el.remove();
+    });
 
     var host = document.getElementById("kotiyaAnkiQtModals");
     if (!host) {
@@ -5443,7 +5739,10 @@
     }
     function onKeyDown(e) {
       if (e.key === "Escape" && !closed) {
+        var all = document.querySelectorAll(".ka-modal-backdrop");
+        if (!all.length || all[all.length - 1] !== back) return;
         e.stopPropagation();
+        e.stopImmediatePropagation();
         if (finished) close();
         else setMinimized(true);
       }
@@ -5472,11 +5771,14 @@
         options.onRetry();
       }
     };
+    var downOnBack2 = false;
+    back.addEventListener("pointerdown", function (e) { downOnBack2 = e.target === back; });
     back.onclick = function (e) {
-      if (e.target === back) {
+      if (e.target === back && downOnBack2) {
         if (finished) close();
         else setMinimized(true);
       }
+      downOnBack2 = false;
     };
     document.addEventListener("keydown", onKeyDown, true);
 
@@ -5542,14 +5844,14 @@
         fFill.className = "ka-sync-bar-fill " + (ok ? "done" : "error");
         fFill.style.width = ok ? "100%" : (fFill.style.width || "100%");
         floatEl.className = "ka-sync-float " + (ok ? "done" : "error");
-        fLabel.textContent = ok ? "同步已完成" : "同步失败";
+        fLabel.textContent = ok ? "任务已完成" : "任务失败";
         fLeft.textContent = ok ? "100%" : "点击查看详情";
         fRight.textContent = "";
-        metaLeft.textContent = ok ? "同步完成" : "同步失败";
+        metaLeft.textContent = ok ? "已完成" : "失败";
         if (ok) metaRight.textContent = "100%";
         summaryBox.style.display = "block";
         summaryBox.className = "ka-sync-summary " + (ok ? "ok" : "err");
-        summaryBox.textContent = summary || (ok ? "已完成同步。" : "同步过程中出现错误。");
+        summaryBox.textContent = summary || (ok ? "已完成。" : "过程中出现错误。");
         minBtn.style.display = "none";
         bgBtn.style.display = "none";
         cancelActionBtn.style.display = "none";
@@ -5561,7 +5863,7 @@
           retryBtn.style.display = "inline-flex";
         }
         if (minimized) {
-          self.toast(ok ? "✓ 云同步完成" : "✕ 云同步失败，点击右下角查看详情", 4000);
+          self.toast(ok ? "✓ 任务完成" : "✕ 任务失败，点击右下角查看详情", 4000);
         }
       },
       minimize: function () { setMinimized(true); },
@@ -5789,6 +6091,8 @@
     this._syncCancelRequested = false;
 
     var enc = encodeURIComponent(u.name);
+    var pinnedAuth = this._getSyncAuth();
+    var cloudMetaAtStart = (localStats && localStats._cloudMetaSnapshot) || null;
     var ui = this._openSyncProgressModal("⬆ 增量上传到云端（" + u.name + "）", [
       "比对本地与云端媒体差异",
       "上传新增/变更媒体分包",
@@ -5821,6 +6125,9 @@
     function uploadSingleObject(objectPath, payload, contentType, stallMs, onProgress, labelText) {
       function attemptOnce() {
         return self._ensureFreshSyncAuth(300).then(function (auth) {
+          if (pinnedAuth && (auth.uid !== pinnedAuth.uid || auth.ownUid !== pinnedAuth.ownUid)) {
+            throw new Error("同步期间登录账号已切换，已停止上传以防写错空间");
+          }
           var targetUrl = self._syncObjectUrl(auth.uid, objectPath, false);
           var reqHeaders = self._getSyncHeaders({
             "Content-Type": contentType,
@@ -5843,7 +6150,7 @@
               throw new Error(labelText + "失败：单文件体积过大（" + self._formatBytes(payload.byteLength || payload.length) + "），超出云端单文件限制");
             }
             var err = new Error(labelText + "失败 " + self._extractHttpErrorDetail(r));
-            err._expFailed = /exp.*claim|timestamp check failed/i.test(bodyTxt);
+            err._expFailed = /exp.*claim|timestamp check failed|jwt expired|token.*expired|invalid jwt/i.test(bodyTxt);
             throw err;
           });
         });
@@ -5859,6 +6166,18 @@
         });
       }, 2, function (attempt) {
         ui.setStep(activeStep, "active", "网络波动，正在第 " + attempt + " 次重试…");
+      });
+    }
+
+    function assertCloudUnchanged() {
+      return self._fetchCloudMeta(u.name).then(function (res) {
+        var nowMeta = res.exists ? res.meta : null;
+        var a = cloudMetaAtStart, b = nowMeta;
+        var changed = (!!a !== !!b) ||
+          (a && b && (Number(a.updatedAt) !== Number(b.updatedAt) || a.deviceId !== b.deviceId));
+        if (changed) {
+          throw new Error("上传期间云端已被其他设备更新，已停止本次上传，请重新同步");
+        }
       });
     }
 
@@ -5984,6 +6303,8 @@
       });
     }).then(function () {
       if (self._syncCancelRequested) throw new Error("已取消同步");
+      return assertCloudUnchanged();
+    }).then(function () {
       activeStep = 2;
       ui.setStep(2, "active", "正在打包并上传牌库数据库…");
       var dbBytes = self._exportDbOnlyPackageBytes();
@@ -6032,14 +6353,16 @@
           mediaCount: localManifest.count,
           mediaBytes: localManifest.totalBytes
         };
-        return uploadSingleObject(
+        return assertCloudUnchanged().then(function () {
+          return uploadSingleObject(
           enc + ".meta.json",
           JSON.stringify(meta),
           "application/json",
           30000,
           null,
           "上传存档清单"
-        );
+          );
+        });
       });
     }).then(function () {
       ui.setStep(3, "done", "版本 v4 · 增量同步");
@@ -6051,7 +6374,7 @@
       if (self._syncCancelRequested) {
         self._clearSyncTempCache();
         ui.setStep(activeStep, "error", "已由用户取消");
-        ui.finish(false, "已取消上传（本地卡片与媒体未受影响，云端清单未更新）。");
+        ui.finish(false, "已取消上传（本地未受影响；云端分包/数据库可能已部分更新，重新上传即可对齐）。");
         return;
       }
       var msg = err && err.message ? err.message : "网络错误";
@@ -6065,7 +6388,8 @@
 
   KotiyaAnkiApp.prototype.syncCloudUp = function (opts) {
     var self = this;
-    return this._resolveSyncSpace().then(function () { return self._syncCloudUpNow(opts); });
+    return this._resolveSyncSpace().then(function () { return self._syncCloudUpNow(opts); })
+      .catch(function (err) { self.toast(err.message, 5000); });
   };
 
   KotiyaAnkiApp.prototype._syncCloudUpNow = function (opts) {
@@ -6077,18 +6401,39 @@
 
     var localStats = this._collectLocalSyncStats();
     var baseline = this._getSyncBaseline(u.name);
-    if (opts.force) return this._doUploadColpkg(u, localStats);
+    if (opts.force) {
+      return this._fetchCloudMeta(u.name).then(function (res) {
+        localStats._cloudMetaSnapshot = res.exists ? res.meta : null;
+        return self._doUploadColpkg(u, localStats);
+      }).catch(function () { return self._doUploadColpkg(u, localStats); });
+    }
 
     this.toast("正在检查云端存档…", 2000);
     return this._fetchCloudMeta(u.name).then(function (res) {
       if (res.exists && res.meta) {
+        localStats._cloudMetaSnapshot = res.meta;
         var reasons = self._detectUploadConflicts(localStats, res.meta, baseline);
         if (reasons.length) {
           self._openUploadConflictModal(u, localStats, baseline, res.meta, reasons);
           return;
         }
+        return self._doUploadColpkg(u, localStats);
       }
-      return self._doUploadColpkg(u, localStats);
+      // Meta missing but data objects remain (interrupted upload / deleted
+      // meta): never silently overwrite what may be the only copy.
+      var auth = self._getSyncAuth();
+      return self._listCloudAnkiFiles(auth).then(function (files) {
+        var residual = (files || []).some(function (f) {
+          return f && (f.name === u.name + ".db.colpkg" || f.name === u.name + ".media.json" ||
+            f.name === u.name + ".colpkg");
+        });
+        if (residual && !baseline) {
+          self._openUploadConflictModal(u, localStats, baseline, null,
+            ["云端有存档数据文件但缺少清单（可能是上次上传中断），本地又没有同步记录"]);
+          return;
+        }
+        return self._doUploadColpkg(u, localStats);
+      });
     }).catch(function (err) {
       self.toast("无法检查云端状态，已取消上传：" + (err && err.message ? err.message : "网络错误"));
     });
@@ -6145,6 +6490,9 @@
       var names = Object.keys(downloadedFiles || {});
       for (var i = 0; i < names.length; i++) {
         var fname = names[i];
+        if (!self._isSafeMediaName(fname)) {
+          throw new Error("云端媒体清单含非法文件名，已停止恢复：" + fname);
+        }
         self.vfs.writeFile("/data/collection.media/" + fname, downloadedFiles[fname]);
       }
       // Remove orphaned local media files no longer in cloud manifest (only when manifest loaded)
@@ -6158,7 +6506,12 @@
       }
       self._revokeMediaCache();
       self.backend.openCollection();
+      if (self._mediaHashCache) self._mediaHashCache.clear();
       return self.vfs.flush();
+    }).catch(function (err) {
+      try { self.backend.openCollection(); } catch (_) {}
+      if (self._mediaHashCache) self._mediaHashCache.clear();
+      throw err;
     }).then(function () {
       if (self.pyHost && self.pyHost.py) {
         try {
@@ -6204,7 +6557,19 @@
       this.toast("登录令牌已失效或缺失，请重新登录主站后再恢复");
       return Promise.resolve();
     }
-    var authHeaders = this._getSyncHeaders(null, auth);
+    var pinnedUid = auth.uid;
+    var pinnedOwnUid = auth.ownUid;
+    function freshDownload(objectPath, bustCache, stallMs, onProgress) {
+      return self._ensureFreshSyncAuth(300).then(function (fresh) {
+        if (fresh.uid !== pinnedUid || fresh.ownUid !== pinnedOwnUid) {
+          throw new Error("恢复期间登录账号已切换，已停止恢复以防混档");
+        }
+        return self._downloadWithProgress(
+          self._syncObjectUrl(fresh.uid, objectPath, bustCache),
+          stallMs, onProgress, self._getSyncHeaders(null, fresh)
+        );
+      });
+    }
     if (this._syncBusy) { this.toast("正在同步中，请稍候…"); return Promise.resolve(); }
     this._syncBusy = true;
 
@@ -6230,18 +6595,17 @@
       ui.setProgress(0, cloudMeta.dbBytes || 0, 0, "正在下载数据库");
 
       return self._withRetry(function () {
-        return self._downloadWithProgress(
-          self._syncObjectUrl(auth.uid, enc + ".db.colpkg", true),
-          45000,
+        return freshDownload(enc + ".db.colpkg", true, 45000,
           function (loaded, total, speedBps) {
             var eff = total || cloudMeta.dbBytes || 0;
             ui.setProgress(loaded, eff, speedBps, "正在下载数据库");
-          },
-          authHeaders
-        );
+          });
       }, 2).then(function (dl) {
         if (!dl.ok) throw new Error("下载数据库失败 (" + dl.status + ")");
         if (!self._isValidZipBytes(dl.bytes)) throw new Error("云端数据库包已损坏，已取消恢复");
+        if (cloudMeta.dbBytes && dl.bytes.byteLength !== Number(cloudMeta.dbBytes)) {
+          throw new Error("云端数据库大小与清单不一致（可能上传未完成），已取消恢复");
+        }
         dbBytes = dl.bytes;
         ui.setStep(0, "done", self._formatBytes(dbBytes.byteLength));
         activeStep = 1;
@@ -6253,7 +6617,25 @@
       }).then(function (pair) {
         cloudManifest = pair[0];
         var localManifest = pair[1];
+        if (!cloudManifest.exists && Number(cloudMeta.mediaCount) > 0) {
+          throw new Error("云端媒体清单缺失但存档显示有媒体，已取消恢复以防媒体丢失");
+        }
         var cloudFiles = cloudManifest.exists ? (cloudManifest.files || {}) : null;
+        if (cloudFiles) {
+          var manifestCount = Object.keys(cloudFiles).length;
+          if (Number(cloudMeta.mediaCount) > 0 && manifestCount !== Number(cloudMeta.mediaCount)) {
+            throw new Error("云端媒体清单与存档清单不一致（可能上传未完成），已取消恢复");
+          }
+          Object.keys(cloudFiles).forEach(function (fname) {
+            if (!self._isSafeMediaName(fname)) {
+              throw new Error("云端媒体清单含非法文件名，已取消恢复：" + fname);
+            }
+            var ci = cloudFiles[fname] || {};
+            if (ci.pack && !/^p-[a-z0-9-]+\.kmp$/i.test(ci.pack)) {
+              throw new Error("云端媒体清单含非法分包名，已取消恢复");
+            }
+          });
+        }
         var toDownload = [];
         if (cloudFiles) {
           Object.keys(cloudFiles).forEach(function (fname) {
@@ -6304,12 +6686,7 @@
           activeMap[packName] = { name: "媒体分包 (" + items.length + " 文件)", info: "下载中…" };
           renderDl();
           return self._withRetry(function () {
-            return self._downloadWithProgress(
-              self._syncObjectUrl(auth.uid, enc + "/packs/" + packName, false),
-              45000,
-              null,
-              authHeaders
-            );
+            return freshDownload(enc + "/packs/" + encodeURIComponent(packName), false, 45000, null);
           }, 2, function (attempt) {
             activeMap[packName] = { name: "媒体分包 (" + items.length + " 文件)", info: "重试 #" + attempt };
             renderDl();
@@ -6319,6 +6696,9 @@
             for (var i = 0; i < items.length; i++) {
               var it = items[i];
               var fileBytes = map.get(it.hash);
+              if (fileBytes && it.size && fileBytes.byteLength !== it.size) {
+                throw new Error("媒体文件大小校验失败：" + it.name + "，已取消恢复");
+              }
               if (fileBytes) {
                 downloadedFiles[it.name] = fileBytes;
                 doneBytes += fileBytes.byteLength;
@@ -6337,17 +6717,15 @@
             activeMap[item.name] = { name: item.name, info: "下载中…" };
             renderDl();
             return self._withRetry(function () {
-              return self._downloadWithProgress(
-                self._syncObjectUrl(auth.uid, enc + "/media/" + item.hash, false),
-                45000,
-                null,
-                authHeaders
-              );
+              return freshDownload(enc + "/media/" + encodeURIComponent(item.hash), false, 45000, null);
             }, 2, function (attempt) {
               activeMap[item.name] = { name: item.name, info: "重试 #" + attempt };
               renderDl();
             }).then(function (res) {
               if (!res.ok) throw new Error("下载媒体 " + item.name + " 失败 (" + res.status + ")");
+              if (item.size && res.bytes.byteLength !== item.size) {
+                throw new Error("媒体文件大小校验失败：" + item.name + "，已取消恢复");
+              }
               downloadedFiles[item.name] = res.bytes;
               delete activeMap[item.name];
               doneBytes += res.bytes.byteLength;
@@ -6358,6 +6736,15 @@
         }).then(function () {
           ui.setActiveFiles([]);
           ui.setStep(2, "done", "新增/更新 " + doneCount + " 个");
+          return cloudFiles;
+        });
+      }).then(function (cloudFiles) {
+        return self._fetchCloudMeta(u.name).then(function (res) {
+          var nowMeta = res.exists ? res.meta : null;
+          if (!nowMeta || Number(nowMeta.updatedAt) !== Number(cloudMeta.updatedAt) ||
+              nowMeta.deviceId !== cloudMeta.deviceId) {
+            throw new Error("恢复期间云端已被其他设备更新，已取消恢复，请重新同步");
+          }
           return cloudFiles;
         });
       }).then(function (cloudFiles) {
@@ -6385,9 +6772,7 @@
     ui.setStep(0, "active", "正在连接云端…");
     ui.setProgress(0, cloudMeta && cloudMeta.colpkgBytes ? cloudMeta.colpkgBytes : 0, 0, "正在下载 .colpkg");
 
-    return this._downloadWithProgress(
-      self._syncObjectUrl(auth.uid, enc + ".colpkg", true),
-      45000,
+    return freshDownload(enc + ".colpkg", true, 45000,
       function (loaded, total, speedBps) {
         var effTotal = total || (cloudMeta && cloudMeta.colpkgBytes) || 0;
         ui.setProgress(loaded, effTotal, speedBps, "正在下载 .colpkg");
@@ -6395,8 +6780,7 @@
         if (effTotal > 0) detail += " / " + self._formatBytes(effTotal);
         if (speedBps > 0) detail += " · " + self._formatSpeed(speedBps);
         ui.setStep(0, "active", detail);
-      },
-      authHeaders
+      }
     ).then(function (dl) {
       if (!dl.ok && dl.notFound) {
         ui.finish(true, "未找到新版 .colpkg，正在切换旧版 .json 兼容导入…");
@@ -6437,7 +6821,8 @@
 
   KotiyaAnkiApp.prototype.syncCloudDown = function (opts) {
     var self = this;
-    return this._resolveSyncSpace().then(function () { return self._syncCloudDownNow(opts); });
+    return this._resolveSyncSpace().then(function () { return self._syncCloudDownNow(opts); })
+      .catch(function (err) { self.toast(err.message, 5000); });
   };
 
   KotiyaAnkiApp.prototype._syncCloudDownNow = function (opts) {
@@ -6555,9 +6940,14 @@
     x.className = "ka-icon-btn";
     x.textContent = "✕";
     var closed = false;
+    function isTopModal() {
+      var all = document.querySelectorAll(".ka-modal-backdrop");
+      return all.length && all[all.length - 1] === back;
+    }
     function onKeyDown(e) {
-      if (e.key === "Escape" && !closed) {
+      if (e.key === "Escape" && !closed && isTopModal()) {
         e.stopPropagation();
+        e.stopImmediatePropagation();
         close();
       }
     }
@@ -6566,6 +6956,9 @@
       closed = true;
       document.removeEventListener("keydown", onKeyDown, true);
       back.remove();
+      if (!document.querySelector(".ka-modal-backdrop")) {
+        document.body.style.overflow = "";
+      }
     }
     x.onclick = close;
     head.appendChild(x);
@@ -6573,9 +6966,12 @@
     body.className = "ka-modal-body";
     card.appendChild(head);
     card.appendChild(body);
-    back.onclick = function (e) { if (e.target === back) close(); };
+    var downOnBack = false;
+    back.addEventListener("pointerdown", function (e) { downOnBack = e.target === back; });
+    back.onclick = function (e) { if (e.target === back && downOnBack) close(); downOnBack = false; };
     back.appendChild(card);
     host.appendChild(back);
+    document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKeyDown, true);
     try {
       buildFn(body, close, card);
