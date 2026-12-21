@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-21.229" />
-<meta name="kotiya-changelog" content=".229 退出按钮固定小宽度不拉伸。" />
+<meta name="kotiya-page" content="2026-12-21.230" />
+<meta name="kotiya-changelog" content=".230 退出按钮长按不选文本、可拖动。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3076,7 +3076,7 @@ body.study-fs #view-study .page{padding:0!important;max-width:none!important;mar
 body.study-fs #view-study .page>h1,body.study-fs #view-study .page>.kicker,body.study-fs #view-study .page>p{display:none!important}
 body.study-fs #view-study #studyEntry{width:100vw;max-width:100vw;margin:0}
 body.study-fs #view-study .ka-root{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;border-radius:0!important;margin:0!important}
-body.study-fs #studyFsBtn{position:fixed!important;top:50%;bottom:auto;right:12px;left:auto;width:fit-content!important;max-width:max-content!important;touch-action:none;z-index:10001;float:none;margin:0;height:38px;min-height:38px;padding:0 14px;font-size:13px}
+body.study-fs #studyFsBtn{position:fixed!important;top:50%;bottom:auto;right:12px;left:auto;width:fit-content!important;max-width:max-content!important;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:10001;float:none;margin:0;height:38px;min-height:38px;padding:0 14px;font-size:13px}
 
 
 /* .180 玻璃效果恢复：透亮+高光边+内反光 */
@@ -3383,7 +3383,7 @@ html[data-theme="dark"] body.study-fs{background:#10161a!important}
   </div>
 </main>
 
-<main class="view" id="view-study"><section class="page"><button type="button" id="studyFsBtn" class="btn study-fs-btn" aria-pressed="false">⛶ 全屏</button><p class="kicker">STUDY 2027</p><h1>学习计划</h1><p id="studyHint" hidden>画出图案解锁</p><div id="studyModuleCard" class="study-module-card" role="status" aria-live="polite"><div class="sm-badge">单独模块 · 约 9.1 MB</div><h2>学习区需要先下载</h2><p class="sm-desc">下载一次保存在本机，之后直接解锁。设置里可删除，删后需重新下载；学习数据不会删。</p><div class="sm-progress" hidden><div class="sm-bar"><i></i></div><div class="sm-meta"><span class="sm-pct">0%</span><span class="sm-speed"></span></div><p class="sm-file"></p></div><p class="sm-status">正在检查这台设备上是否已下载…</p><div class="sm-actions"><button class="btn solid" type="button" id="studyModuleDownload" disabled>下载学习区</button><button class="btn ghost" type="button" id="studyModuleCancel" hidden>取消下载</button></div></div><div id="patternLock" hidden style="display:none;grid-template-columns:repeat(5,48px);gap:14px;justify-content:center;margin:28px 0;touch-action:none;overscroll-behavior:contain"></div><div id="studyEntry" hidden><a class="btn solid" href="#/work/study-2027">进入学习计划 →</a></div></section></main>
+<main class="view" id="view-study"><section class="page"><button type="button" id="studyFsBtn" class="btn study-fs-btn" aria-pressed="false">⛶ 全屏</button><p class="kicker">STUDY 2027</p><h1>学习计划</h1><p id="studyHint" hidden>画出图案解锁</p><div id="studyModuleCard" class="study-module-card" role="status" aria-live="polite"><div class="sm-badge">单独模块 · 约 9.1 MB</div><h2>学习区需要先下载</h2><p class="sm-desc">下载一次保存在本机，之后直接解锁。设置里可删除，删后需重新下载；学习数据不会删。</p><div class="sm-progress" hidden><div class="sm-bar"><i></i></div><div class="sm-meta"><span class="sm-pct">0%</span><span class="sm-speed"></span></div><p class="sm-file"></p></div><p class="sm-status">正在检查这台设备上是否已下载…</p><div class="sm-actions"><button class="btn solid" type="button" id="studyModuleDownload" disabled>下载学习区</button><button class="btn ghost" type="button" id="studyModuleCancel" hidden>取消下载</button></div></div><div id="patternLock" hidden style="display:none;grid-template-columns:repeat(5,48px);gap:14px;justify-content:center;margin:28px 0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain"></div><div id="studyEntry" hidden><a class="btn solid" href="#/work/study-2027">进入学习计划 →</a></div></section></main>
 <main class="view" id="view-guestbook">
   <div class="page">
     <p class="kicker">Guestbook</p>
@@ -7795,7 +7795,7 @@ syncOverlayLock();syncBackTop();
    function clamp(x,y){var r=btn.getBoundingClientRect();return[Math.max(8,Math.min(innerWidth-r.width-8,x)),Math.max(8,Math.min(innerHeight-r.height-8,y))];}
    function place(x,y){var c=clamp(x,y);btn.style.left=c[0]+'px';btn.style.top=c[1]+'px';btn.style.right='auto';btn.style.bottom='auto';btn.style.transform='none';return c;}
    function restore(){try{var v=JSON.parse(localStorage.getItem('kotiya-study-fs-pos')||'null');if(v&&on())place(v[0]*innerWidth,v[1]*innerHeight);}catch(e){}}
-   btn.addEventListener('pointerdown',function(e){if(!on())return;sx=e.clientX;sy=e.clientY;var r=btn.getBoundingClientRect();ox=r.left;oy=r.top;
+   btn.addEventListener('pointerdown',function(e){if(!on())return;e.preventDefault();try{btn.setPointerCapture(e.pointerId);}catch(_e){}sx=e.clientX;sy=e.clientY;var r=btn.getBoundingClientRect();ox=r.left;oy=r.top;
      t=setTimeout(function(){drag=true;btn.style.transform='scale(1.15)';btn.style.boxShadow='0 12px 32px rgba(0,0,0,.35)';try{navigator.vibrate&&navigator.vibrate(15);}catch(_e){}},400);});
    btn.addEventListener('pointermove',function(e){if(!drag)return;e.preventDefault();place(ox+e.clientX-sx,oy+e.clientY-sy);btn.style.transform='scale(1.15)';});
    function end(){clearTimeout(t);if(drag){drag=false;_dragSuppress=true;btn.style.transform='none';btn.style.boxShadow='';var r=btn.getBoundingClientRect();try{localStorage.setItem('kotiya-study-fs-pos',JSON.stringify([r.left/innerWidth,r.top/innerHeight]));}catch(e){}setTimeout(function(){_dragSuppress=false;},50);}}
