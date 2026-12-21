@@ -119,7 +119,7 @@
   WasiVfs.prototype._openIdb = function () {
     var self = this;
     if (self.idb) return Promise.resolve(self.idb);
-    if (typeof indexedDB === "undefined") return Promise.resolve(null);
+    if (typeof indexedDB === "undefined") { self.idbUnavailable = true; return Promise.resolve(null); }
     return new Promise(function (resolve, reject) {
       var req = indexedDB.open(self.dbName, 1);
       req.onupgradeneeded = function () {
@@ -128,11 +128,22 @@
           db.createObjectStore(self.storeName);
         }
       };
+      var blockedTimer = setTimeout(function () {
+        reject(new Error("IndexedDB 被其他标签页占用，启动超时"));
+      }, 8000);
+      req.onblocked = function () {};
       req.onsuccess = function () {
+        clearTimeout(blockedTimer);
         self.idb = req.result;
+        self.idb.onclose = function () { self.idb = null; };
+        self.idb.onversionchange = function () {
+          try { self.idb.close(); } catch (_) {}
+          self.idb = null;
+        };
         resolve(self.idb);
       };
       req.onerror = function () {
+        clearTimeout(blockedTimer);
         reject(req.error);
       };
     });
@@ -149,13 +160,20 @@
         req.onsuccess = function () {
           var cursor = req.result;
           if (!cursor) return resolve();
-          var path = String(cursor.key);
-          var val = cursor.value;
-          if (val && val.type === "dir") {
-            self.ensureDir(path);
-          } else if (val && val.data) {
-            var bytes = val.data instanceof Uint8Array ? val.data : new Uint8Array(val.data);
-            self.writeFile(path, bytes, true);
+          try {
+            var path = String(cursor.key);
+            var val = cursor.value;
+            if (val && val.type === "dir") {
+              self.ensureDir(path);
+            } else if (val && val.data &&
+              (val.data instanceof Uint8Array || val.data instanceof ArrayBuffer)) {
+              var bytes = val.data instanceof Uint8Array ? val.data : new Uint8Array(val.data);
+              self.writeFile(path, bytes, true);
+            } else if (val) {
+              self.hydrateSkipped = (self.hydrateSkipped || 0) + 1;
+            }
+          } catch (_) {
+            self.hydrateSkipped = (self.hydrateSkipped || 0) + 1;
           }
           cursor.continue();
         };
@@ -168,36 +186,55 @@
 
   WasiVfs.prototype.flush = function () {
     var self = this;
+    // Serialize flushes: concurrent callers queue behind the in-flight one
+    // instead of seeing an empty dirty set and resolving early.
+    var run = function () { return self._flushOnce(); };
+    self._flushChain = (self._flushChain || Promise.resolve()).then(run, run);
+    return self._flushChain;
+  };
+
+  WasiVfs.prototype._flushOnce = function () {
+    var self = this;
     if (!self.dirty.size && !self.deleted.size) return Promise.resolve();
     var dirtyList = Array.from(self.dirty);
     var delList = Array.from(self.deleted);
     self.dirty.clear();
     self.deleted.clear();
+    var restore = function () {
+      dirtyList.forEach(function (x) { self.dirty.add(x); });
+      delList.forEach(function (x) { self.deleted.add(x); });
+    };
     return self._openIdb().then(function (db) {
-      if (!db) return;
+      if (!db) {
+        restore();
+        throw new Error("本地存储不可用（IndexedDB），数据未能保存，请勿关闭页面");
+      }
       return new Promise(function (resolve, reject) {
-        var tx = db.transaction(self.storeName, "readwrite");
-        var store = tx.objectStore(self.storeName);
-        for (var i = 0; i < delList.length; i++) {
-          store.delete(delList[i]);
+        var tx;
+        try {
+          tx = db.transaction(self.storeName, "readwrite");
+        } catch (e) {
+          self.idb = null;
+          restore();
+          reject(e);
+          return;
         }
+        var store = tx.objectStore(self.storeName);
+        for (var i = 0; i < delList.length; i++) store.delete(delList[i]);
         for (var j = 0; j < dirtyList.length; j++) {
           var p = dirtyList[j];
           var node = self.getNode(p);
           if (!node) continue;
-          if (node.type === "dir") {
-            store.put({ type: "dir", mtime: Date.now() }, p);
-          } else {
-            store.put({ type: "file", data: node.data.slice(0, node.size), mtime: Date.now() }, p);
-          }
+          if (node.type === "dir") store.put({ type: "dir", mtime: Date.now() }, p);
+          else store.put({ type: "file", data: node.data.slice(0, node.size), mtime: Date.now() }, p);
         }
         tx.oncomplete = function () { resolve(); };
-        tx.onerror = function () {
-          dirtyList.forEach(function (x) { self.dirty.add(x); });
-          delList.forEach(function (x) { self.deleted.add(x); });
-          reject(tx.error);
-        };
+        tx.onerror = function () { restore(); reject(tx.error); };
+        tx.onabort = function () { restore(); reject(tx.error || new Error("本地保存被中断")); };
       });
+    }).catch(function (e) {
+      restore();
+      throw e;
     });
   };
 
