@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-21.18";
+  var STUDY_VERSION = "2026-12-21.19";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -4936,14 +4936,18 @@
   };
 
   KotiyaAnkiApp.prototype._clearVfsDir = function (dirPath) {
-    var entries = this.vfs.listDir(dirPath) || [];
-    for (var i = 0; i < entries.length; i++) {
-      var full = dirPath + "/" + entries[i].name;
-      if (entries[i].type === "dir") {
-        this._clearVfsDir(full);
+    var stack = [dirPath];
+    var order = [];
+    while (stack.length) {
+      var dir = stack.pop();
+      var entries = this.vfs.listDir(dir) || [];
+      for (var i = 0; i < entries.length; i++) {
+        var full = dir + "/" + entries[i].name;
+        order.push(full);
+        if (entries[i].type === "dir") stack.push(full);
       }
-      this.vfs.deletePath(full);
     }
+    for (var j = order.length - 1; j >= 0; j--) this.vfs.deletePath(order[j]);
   };
 
   KotiyaAnkiApp.prototype._revokeMediaCache = function () {
@@ -4974,8 +4978,30 @@
   };
 
   KotiyaAnkiApp.prototype._snapshotLocalLibrary = function () {
+    // Iterative snapshot of DB + media for restore rollback. Bytes are
+    // referenced, not copied: vfs.writeFile copies on write and readFile
+    // returns a slice, so snapshotted buffers are never mutated in place.
+    // (v18 shipped this as an infinite self-call -> stack overflow on
+    // every incremental restore at the merge step.)
     var self = this;
-    var snapshot = this._snapshotLocalLibrary();
+    var snapshot = { files: {}, media: {} };
+    var dbPaths = ["/data/collection.anki2", "/data/collection.media.db2"];
+    for (var i = 0; i < dbPaths.length; i++) {
+      try {
+        var b = self.vfs.readFile(dbPaths[i]);
+        if (b) snapshot.files[dbPaths[i]] = b;
+      } catch (_) {}
+    }
+    try {
+      var entries = self.vfs.listDir("/data/collection.media") || [];
+      for (var j = 0; j < entries.length; j++) {
+        if (entries[j].type === "dir") continue;
+        try {
+          var mb = self.vfs.readFile("/data/collection.media/" + entries[j].name);
+          if (mb) snapshot.media[entries[j].name] = mb;
+        } catch (_) {}
+      }
+    } catch (_) {}
     return snapshot;
   };
   KotiyaAnkiApp.prototype._rollbackLocalLibrary = function (snapshot) {
@@ -6999,15 +7025,25 @@
         self.vfs.deletePath(tmpPath);
       }
 
-      // Apply only newly downloaded media files (keep unchanged existing media intact!)
+      // Apply only newly downloaded media files (keep unchanged existing
+      // media intact!), in batches with yields so 4400 files / 111MB
+      // never monopolize the main thread or the JS stack on iOS Safari.
       var names = Object.keys(downloadedFiles || {});
-      for (var i = 0; i < names.length; i++) {
-        var fname = names[i];
-        if (!self._isSafeMediaName(fname)) {
-          throw new Error("云端媒体清单含非法文件名，已停止恢复：" + fname);
+      var writeBatch = function (start) {
+        var end = Math.min(start + 200, names.length);
+        for (var i = start; i < end; i++) {
+          var fname = names[i];
+          if (!self._isSafeMediaName(fname)) {
+            throw new Error("云端媒体清单含非法文件名，已停止恢复：" + fname);
+          }
+          self.vfs.writeFile("/data/collection.media/" + fname, downloadedFiles[fname]);
         }
-        self.vfs.writeFile("/data/collection.media/" + fname, downloadedFiles[fname]);
-      }
+        if (end >= names.length) return Promise.resolve();
+        return self.vfs.flush().then(function () {
+          return new Promise(function (r) { setTimeout(r, 0); });
+        }).then(function () { return writeBatch(end); });
+      };
+      return writeBatch(0).then(function () {
       // Remove orphaned local media files no longer in cloud manifest (only when manifest loaded)
       if (cloudFilesMap) {
         var existing = self.vfs.listDir("/data/collection.media") || [];
@@ -7021,6 +7057,7 @@
       self.backend.openCollection();
       if (self._mediaHashCache) self._mediaHashCache.clear();
       return self.vfs.flush();
+      });
     }).catch(function (err) {
       // Half-restored state must never survive: roll DB + media back to
       // the pre-restore snapshot, then surface the original error.
