@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var progress: Double = 0
     @State private var splashGone = false
     @State private var webShown = false
+    @State private var downloading = false
 
     var body: some View {
         ZStack {
@@ -30,12 +31,19 @@ struct ContentView: View {
             }
             .ignoresSafeArea()
             .allowsHitTesting(false)
+            if downloading {
+                VStack { Spacer(); Button("取消下载") { NotificationCenter.default.post(name: .init("kotiyaCancelDownload"), object: nil) }
+                    .padding(.horizontal, 18).padding(.vertical, 10)
+                    .background(.ultraThinMaterial, in: Capsule()) }
+                .padding(.bottom, 28)
+            }
             if !splashGone {
                 SplashView()
                     .transition(.opacity.combined(with: .scale(scale: 1.04)))
                     .allowsHitTesting(false)
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .init("kotiyaDownloading"))) { n in downloading = (n.object as? Bool) ?? false }
         .onAppear {
             // Cross-fade: splash gently scales/fades out while the
             // page fades/scales in, instead of a hard flash.
@@ -115,12 +123,13 @@ struct SplashView: View {
                         }
                     }
                 }
-                .scaleEffect(zoomed ? 1 : 0.55)
+                .scaleEffect((zoomed ? 1 : 0.55) * (UIDevice.current.userInterfaceIdiom == .pad ? 1.6 : 1))
                 .opacity(zoomed ? 1 : 0)
             }
             .blur(radius: blurred ? 18 : 0)
             .opacity(blurred ? 0 : 1)
         }
+        
         .onAppear {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
                 zoomed = true
@@ -372,6 +381,8 @@ struct KoiWebView: UIViewRepresentable {
         var downloadActivityAny: Any?
         var downloadURL: URL?
         var downloadObservation: NSKeyValueObservation?
+        var activeDownload: WKDownload?
+        var cancelObserver: NSObjectProtocol?
         var lastReportedProgress: Double = -1
         func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
             let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -381,6 +392,8 @@ struct KoiWebView: UIViewRepresentable {
             if #available(iOS 16.1, *) {
                 downloadActivityAny = try? Activity.request(attributes: DownloadAttributes(title: "下载"), contentState: .init(progress: 0, fileName: suggestedFilename))
             }
+            activeDownload = download; NotificationCenter.default.post(name: .init("kotiyaDownloading"), object: true)
+            if cancelObserver == nil { cancelObserver = NotificationCenter.default.addObserver(forName: .init("kotiyaCancelDownload"), object: nil, queue: .main) { [weak self] _ in self?.activeDownload?.cancel { _ in } } }
             downloadObservation = download.progress.observe(\.fractionCompleted) { [weak self] prog, _ in
                 guard let self, #available(iOS 16.1, *) else { return }
                 guard prog.fractionCompleted - self.lastReportedProgress >= 0.01 || prog.fractionCompleted >= 1 else { return }
@@ -390,7 +403,7 @@ struct KoiWebView: UIViewRepresentable {
             completionHandler(dest)
         }
         func downloadDidFinish(_ download: WKDownload) {
-            downloadObservation?.invalidate(); downloadObservation = nil; lastReportedProgress = -1
+            downloadObservation?.invalidate(); downloadObservation = nil; lastReportedProgress = -1; activeDownload = nil; NotificationCenter.default.post(name: .init("kotiyaDownloading"), object: false)
             Task { if #available(iOS 16.1, *) { await (downloadActivityAny as? Activity<DownloadAttributes>)?.end(dismissalPolicy: .immediate) } }
             if let url = downloadURL {
                 let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
@@ -398,7 +411,7 @@ struct KoiWebView: UIViewRepresentable {
             }
         }
         func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-            downloadObservation?.invalidate(); downloadObservation = nil; lastReportedProgress = -1
+            downloadObservation?.invalidate(); downloadObservation = nil; lastReportedProgress = -1; activeDownload = nil; NotificationCenter.default.post(name: .init("kotiyaDownloading"), object: false)
             // Cancelled/failed: remove partial file, leave nothing local.
             if let url = downloadURL { try? FileManager.default.removeItem(at: url) }
             Task { if #available(iOS 16.1, *) { await (downloadActivityAny as? Activity<DownloadAttributes>)?.end(dismissalPolicy: .immediate) } }
