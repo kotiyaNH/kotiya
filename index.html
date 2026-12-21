@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-21.235" />
-<meta name="kotiya-changelog" content=".235 顶栏状态栏同色无断层。" />
+<meta name="kotiya-page" content="2026-12-21.236" />
+<meta name="kotiya-changelog" content=".236 九处确认弹窗换站内弹窗。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4261,6 +4261,7 @@ function syncThemeColor(){
 }
 new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','class']});
 if(document.body)new MutationObserver(syncThemeColor).observe(document.body,{attributes:true,attributeFilter:['class']});
+window.kotiyaConfirm=function(msg){return new Promise(function(res){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:16px;padding:20px;max-width:340px;width:100%"><p style="white-space:pre-line;margin:0 0 16px"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button data-kc="0">取消</button><button data-kc="1">确定</button></div></div>';o.querySelector('p').textContent=msg;o.addEventListener('click',function(e){var b=e.target.closest('[data-kc]');if(b||e.target===o){o.remove();res(!!b&&b.getAttribute('data-kc')==='1');}});document.body.appendChild(o);});};
 function applyTheme(theme){
   document.documentElement.setAttribute('data-theme', theme);
   syncThemeBtn();
@@ -5215,8 +5216,8 @@ function renderAdminList(){
         ? msgs.map(function(m){ return guestCard(m, 'data-admin-del="' + guestEscape(m.id) + '"'); }).join('')
         : '<div class="guest-empty">还没有留言。</div>';
       list.querySelectorAll('[data-admin-del]').forEach(function(btn){
-        btn.addEventListener('click', function(){
-          if (!confirm('删掉这条留言？所有人那边都会消失。')) return;
+        btn.addEventListener('click', async function(){
+          if (!(await kotiyaConfirm('删掉这条留言？所有人那边都会消失。'))) return;
           fetch(SUPABASE_URL + '/rest/v1/guestbook?id=eq.' + btn.getAttribute('data-admin-del'), {
             method: 'DELETE',
             headers: sbHeaders({ 'Authorization': 'Bearer ' + adminToken() })
@@ -6006,7 +6007,7 @@ var pond = (function(){
 
   var downInfo = null;
   section.addEventListener('pointerdown', function(e){
-    if(e.target.closest('a, button')) return;
+    if(e.target.closest('a, button'))) return;
     var p = localPos(e);
     downInfo = { x:p.x, y:p.y, t:performance.now() };
     pointer.x = p.x; pointer.y = p.y; pointer.active = true;
@@ -6376,7 +6377,7 @@ var el=document.getElementById('profileBody'); if(!el) return;
  var list=document.getElementById('adminDriveList'); if(!list) return;
  function load(){fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/list/drive',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Content-Type':'application/json'},body:JSON.stringify({prefix:'',limit:100})}).then(function(r){return r.json()}).then(function(files){
   files=(files||[]).filter(function(f){return f&&f.id&&f.metadata&&f.name!=='gate.mp4'&&f.name!=='gate-v2.mp4'&&f.name!=='gate-v3.mp4'}); function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})} list.innerHTML=files.length?files.map(function(f){return '<div class="guest-card"><p>'+esc(f.name)+'</p><button class="btn ghost" data-drive-del="'+esc(f.name)+'">删除</button></div>'}).join(''):'<p class="hint">网盘暂无文件</p>';
-  list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=function(){if(!confirm('删除 '+b.getAttribute('data-drive-del')+'？'))return;fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/drive/'+encodeURIComponent(b.getAttribute('data-drive-del')),{method:'DELETE',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||'')}}).then(function(r){if(r.ok)load();else alert('删除失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('删除失败，网络可能不太好。')})}});
+  list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){if(!(await kotiyaConfirm('删除 '+b.getAttribute('data-drive-del')+'？')))return;fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/drive/'+encodeURIComponent(b.getAttribute('data-drive-del')),{method:'DELETE',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||'')}}).then(function(r){if(r.ok)load();else alert('删除失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('删除失败，网络可能不太好。')})}});
  }).catch(function(){list.innerHTML='<p class="hint">读取失败</p>'})}
  window.__kotiyaLoadAdminDrive=load; if(localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))load();
  var go=document.getElementById('drivePermGo');
@@ -6678,8 +6679,8 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       a.download='kotiya-log.txt';document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
     };
-    document.getElementById('ksClearLog').onclick=function(){
-      if(!confirm('清空这台设备上的全部日志？'))return;
+    document.getElementById('ksClearLog').onclick=async function(){
+      if(!(await kotiyaConfirm('清空这台设备上的全部日志？')))return;
       if(window.__kotiyaLogClear)window.__kotiyaLogClear();
       showLog();
     };
@@ -6727,15 +6728,15 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       }
       body.innerHTML=html;
       var all=document.getElementById('ksClearAll');
-      if(all)all.onclick=function(){
-        if(!confirm('清空全部缓存文件？\n登录、设置和学习数据全部保留。'))return;
+      if(all)all.onclick=async function(){
+        if(!(await kotiyaConfirm('清空全部缓存文件？\n登录、设置和学习数据全部保留。')))return;
         Promise.all(infos.map(function(i){return caches.delete(i.name);}))
           .then(showCache).catch(function(){alert('缓存清除失败，请重试。');});
       };
       body.querySelectorAll('[data-clear-cache]').forEach(function(btn){
-        btn.onclick=function(){
+        btn.onclick=async function(){
           var n=btn.getAttribute('data-clear-cache');
-          if(!confirm('清除缓存「'+n+'」？'))return;
+          if(!(await kotiyaConfirm('清除缓存「'+n+'」？')))return;
           caches.delete(n).then(showCache).catch(function(){alert('缓存清除失败，请重试。');});
         };
       });
@@ -7143,13 +7144,13 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       if(studyBtn)studyBtn.disabled=!size&&!oldSize&&!a[0];
     });
   }
-  function deleteGateVideo(){
-    if(!confirm("删除这台设备上的开屏视频？\n再次看开屏（重看或还没看过）时要重新下载约 34 MB。已看记录和播放进度保留。"))return;
+  async function deleteGateVideo(){
+    if(!(await kotiyaConfirm("删除这台设备上的开屏视频？\n再次看开屏（重看或还没看过）时要重新下载约 34 MB。已看记录和播放进度保留。")))return;
     var done=function(){log("gate video cache deleted");refreshSettings();alert("开屏视频已删除。下次看开屏时重新下载。");};
     if(hasCaches())caches.delete(GATE_CACHE).then(done,done);else done();
   }
-  function deleteStudyModule(){
-    if(!confirm("删除这台设备上的学习区模块（约 "+fmtMB(TOTAL)+"）？\n再次进入学习区要重新下载。学习数据（牌组和复习记录）、登录和设置都保留。"))return;
+  async function deleteStudyModule(){
+    if(!(await kotiyaConfirm("删除这台设备上的学习区模块（约 "+fmtMB(TOTAL)+"）？\n再次进入学习区要重新下载。学习数据（牌组和复习记录）、登录和设置都保留。")))return;
     memStore={};
     try{localStorage.removeItem("kotiya-study-module");}catch(e){}
     var jobs=[unregisterStudySW()];
@@ -8148,10 +8149,10 @@ syncOverlayLock();syncBackTop();
     if(search&&!search.__bound){search.__bound=true;search.addEventListener('input',render);}
     var list=document.getElementById('adminUsersList');
     if(list&&!list.__permBound){list.__permBound=true;
-      list.addEventListener('click',function(e){
+      list.addEventListener('click',async function(e){
         var del=e.target.closest('[data-delete-user]');
         if(del){var acc2=del.getAttribute('data-delete-user');
-          if(!confirm('确定删除用户 '+acc2+'？账号和权限会被永久删除。'))return;
+          if(!(await kotiyaConfirm('确定删除用户 '+acc2+'？账号和权限会被永久删除。')))return;
           del.disabled=true;
           freshAdminToken().then(function(tok){if(!tok)throw new Error('expired');
             return fetch(SB+'/rest/v1/rpc/admin_delete_user',{method:'POST',
@@ -8557,7 +8558,7 @@ syncOverlayLock();syncBackTop();
     nav.style.removeProperty('backdrop-filter');
     nav.style.removeProperty('-webkit-backdrop-filter');
   }
-  if(nav.querySelector('.kotiya-lens')) return;
+  if(nav.querySelector('.kotiya-lens'))) return;
   var ref=nav.firstChild;
   ['base','band','edge'].forEach(function(k){
     var d=document.createElement('div');
