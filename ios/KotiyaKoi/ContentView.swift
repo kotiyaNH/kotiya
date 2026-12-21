@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var splashGone = false
     @State private var webShown = false
     @State private var downloading = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         ZStack {
@@ -43,6 +44,7 @@ struct ContentView: View {
                     .allowsHitTesting(false)
             }
         }
+        .onChange(of: colorScheme) { scheme in NotificationCenter.default.post(name: .init("kotiyaAppearance"), object: scheme == .dark) }
         .onReceive(NotificationCenter.default.publisher(for: .init("kotiyaDownloading"))) { n in downloading = (n.object as? Bool) ?? false }
         .onAppear {
             // Cross-fade: splash gently scales/fades out while the
@@ -209,6 +211,7 @@ struct KoiWebView: UIViewRepresentable {
                       ],
             modifiedSince: .distantPast) {}
         let webView = WKWebView(frame: .zero, configuration: configuration)
+        context.coordinator.webViewRef = webView
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
@@ -388,6 +391,10 @@ struct KoiWebView: UIViewRepresentable {
         var downloadObservation: NSKeyValueObservation?
         var activeDownload: WKDownload?
         var cancelObserver: NSObjectProtocol?
+        var appearanceObserver: NSObjectProtocol?
+        weak var webViewRef: WKWebView? {
+            didSet { if appearanceObserver == nil { appearanceObserver = NotificationCenter.default.addObserver(forName: .init("kotiyaAppearance"), object: nil, queue: .main) { [weak self] n in let dark = (n.object as? Bool) ?? false; self?.webViewRef?.evaluateJavaScript("window.__kotiyaSystemDark=\(dark);document.documentElement.setAttribute('data-theme','\(dark ? "dark" : "light")');if(typeof applySettings==='function')applySettings();") } } }
+        }
         var lastReportedProgress: Double = -1
         func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
             let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
