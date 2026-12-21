@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-21.243" />
-<meta name="kotiya-changelog" content=".243 学习区.19恢复修复，缓存v21。" />
+<meta name="kotiya-page" content="2026-12-21.244" />
+<meta name="kotiya-changelog" content=".244 开屏日志脱敏、播放与页面可见性修复，学习区.19，缓存v21。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3189,6 +3189,17 @@ body.study-fs{background:#f7f5ec!important}
 html[data-theme="dark"] body.study-fs{background:#10161a!important}
 .kotiya-sheet{background:var(--pond)!important}
 
+
+/* .244 修复批：页面可见性兜底 / 初始配色 / Cookie 安全区 / 开屏瑞士海报风 */
+#view-work.active>*,#view-study.active>*{animation:none!important;opacity:1!important;transform:none!important}
+.view.active{opacity:1!important}
+html[data-theme="light"] .nav{color:#13233f}
+html[data-theme="light"] .menu-list a{color:#13233f}
+body:has(.cookie-bar){padding-bottom:132px}
+#videoGate{background:#f2f0ea!important}
+#gateHint{color:#141414!important}
+#gateBar{background:#141414!important}
+#gateLog{color:#3c3c38!important;background:rgba(20,20,20,.06)!important;border:1px solid rgba(20,20,20,.14);border-radius:0!important}
 </style>
 </head>
 <body>
@@ -6435,8 +6446,8 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
       sub=document.getElementById('gateHintSub'),started=false,failed=false,
       logEl=document.getElementById('gateLog'),logT0=Date.now(),logLines=[];
   function vstate(){return 'rs='+vid.readyState+' ns='+vid.networkState+' t='+vid.currentTime.toFixed(1)+'/'+(isFinite(vid.duration)?vid.duration.toFixed(1):'?')+' '+vid.videoWidth+'x'+vid.videoHeight+' muted='+vid.muted+' paused='+vid.paused;}
-  function glog(m){logLines.push(((Date.now()-logT0)/1000).toFixed(1)+'s '+m);if(logLines.length>14)logLines.shift();if(logEl)logEl.textContent=logLines.join('\n');try{console.log('[gate]',m);}catch(e){}}
-  glog('gate init ua='+navigator.userAgent.slice(0,90));
+  function glog(m){m=String(m).replace(/https?:\/\/\S+/g,'[asset]').replace(/ua=\S+/g,'').replace(/user=\S+/g,'user=account').replace(/src=\S+/g,'src=[asset]');logLines.push(((Date.now()-logT0)/1000).toFixed(1)+'s '+m);if(logLines.length>14)logLines.shift();if(logEl)logEl.textContent=logLines.join('\n');try{console.log('[gate]',m);}catch(e){}}
+  glog('kotiya boot');glog('version 2026-12-21.244');glog('gate asset check');
   var SB=window.__KOTIYA_SB__.url,SBKEY=window.__KOTIYA_SB__.key;
   var uname='';try{var _u=JSON.parse(localStorage.getItem('kotiya-user'));if(_u&&_u.name)uname=_u.name;}catch(e){}
   var replay=!!localStorage.getItem('kotiya-gate-replay');
@@ -6493,7 +6504,7 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
   ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','waiting','stalled','suspend','abort','emptied'].forEach(function(ev){vid.addEventListener(ev,function(){glog(ev+' '+vstate());if(ev==='loadedmetadata'||ev==='canplay')applyResume();});});
   vid.addEventListener('timeupdate',function(){saveProgress(false);var pb=document.getElementById('gatePlayBar');if(pb&&isFinite(vid.duration)&&vid.duration>0)pb.style.width=(vid.currentTime/vid.duration*100)+'%';});
   vid.addEventListener('playing',function(){started=true;hint.style.display='none';glog('playing '+vstate());});
-  vid.addEventListener('pause',function(){glog('pause '+vstate());saveProgress(true);if(started&&!vid.ended&&!document.hidden)tryPlay();});
+  vid.addEventListener('pause',function(){glog('pause '+vstate());saveProgress(true);});
   vid.addEventListener('ended',function(){glog('ended');enter(true);});
   vid.addEventListener('error',function(){if(!window.__gateDirect){window.__gateDirect=1;seekDone=false;vid.src=window.__KOTIYA_SB__.url+'/storage/v1/object/public/assets/gate-v3.mp4';vid.load();tryPlay();return;}glog('VIDEO ERROR code='+(vid.error?vid.error.code:'?')+' msg='+(vid.error?vid.error.message:'')+' '+vstate()+' src='+(vid.currentSrc||'').slice(0,60));
     if(started)return;failed=true;
@@ -6549,7 +6560,7 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
           }
           vid.src=URL.createObjectURL(blob);glog('blob src set, load()');vid.load();
           txt.textContent=fromCache?'缓存读取完成':'下载完成';sub.textContent=resumeAt>3?('从上次 '+fmtT(resumeAt)+' 继续播放'):'马上播放';
-          setTimeout(function(){tryPlay();},600);setTimeout(function(){if(!started&&!failed){glog('2.5s not started, muted retry '+vstate());vid.muted=true;tryPlay();}},2500);setTimeout(function(){if(!started&&!failed){failed=true;glog('8s timeout not started '+vstate()+' err='+(vid.error?vid.error.code:'none'));showTap('视频播放不出来','点一下进入',function(){enter(false);});}},8000);return;
+          showTap('点一下播放',resumeAt>3?('从上次 '+fmtT(resumeAt)+' 继续 · 看完才能进入'):'下载完成 · 看完才能进入',function(){hint.style.display='none';tryPlay();setTimeout(function(){if(!started&&!failed){glog('2.5s not started, muted retry');vid.muted=true;tryPlay();}},2500);setTimeout(function(){if(!started&&!failed){failed=true;glog('8s timeout not started');showTap('视频播放不出来','点一下进入',function(){enter(false);});}},8000);});return;
         }
         chunks.push(x.value);got+=x.value.length;
         var pct=total?Math.round(got/total*100):0;
