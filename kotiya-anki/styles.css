@@ -2429,3 +2429,115 @@ body.study-fs .ka-card-stage,
 /* Long names in reviewer meta / overview */
 .ka-reviewer-meta { min-width: 0; }
 .ka-reviewer-meta > * { min-width: 0; }
+
+/* ---- v18 audit fixes (2026-12-21) ---- */
+/* Accent-as-text semantic color: --ka-accent is a fill color (terminal
+   yellow #ffd900 on light = 1.3:1 as text). Text uses --ka-accent-text,
+   >= 4.5:1 on surface and accent-soft in every style, light and dark. */
+:root { --ka-accent-text: #0b63ce; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ka-theme="light"]):not([data-theme="light"]):not([data-style]) { --ka-accent-text: #7db8ff; }
+}
+:root[data-ka-theme="dark"]:not([data-style]),
+html[data-theme="dark"]:not([data-style]) { --ka-accent-text: #7db8ff; }
+html[data-style="koi"] #view-study .ka-root,
+html[data-style="koi"] #kotiyaAnkiQtModals,
+html[data-theme="light"]:not([data-style]) #view-study .ka-root,
+html[data-theme="light"]:not([data-style]) #kotiyaAnkiQtModals { --ka-accent-text: #173fcf; }
+html[data-style="koi"][data-theme="dark"] #view-study .ka-root,
+html[data-style="koi"][data-theme="dark"] #kotiyaAnkiQtModals,
+html[data-theme="dark"]:not([data-style]) #view-study .ka-root,
+html[data-theme="dark"]:not([data-style]) #kotiyaAnkiQtModals { --ka-accent-text: #9db1ff; }
+html[data-style="terminal"] #view-study .ka-root,
+html[data-style="terminal"] #kotiyaAnkiQtModals { --ka-accent-text: #7a5c00; }
+html[data-style="terminal"][data-theme="dark"] #view-study .ka-root,
+html[data-style="terminal"][data-theme="dark"] #kotiyaAnkiQtModals { --ka-accent-text: #ffd900; }
+html[data-style="poster"] #view-study .ka-root,
+html[data-style="poster"] #kotiyaAnkiQtModals { --ka-accent-text: #e8e8e8; }
+html[data-style="poster"][data-theme="light"] #view-study .ka-root,
+html[data-style="poster"][data-theme="light"] #kotiyaAnkiQtModals { --ka-accent-text: #141414; }
+.ka-menu-item.active, .ka-tab-btn.active, .ka-pill,
+.ka-card-stage .cloze, .ka-sound-btn:hover, .ka-sound-btn.is-playing {
+  color: var(--ka-accent-text, var(--ka-accent));
+}
+.ka-root a { color: var(--ka-accent-text, var(--ka-accent)); }
+
+/* Menubar overflow: wide = inline items, narrow = one 菜单 dropdown,
+   menubar never wraps to 2-3 rows. */
+.ka-menu-overflow { position: relative; display: flex; align-items: center; }
+.ka-menu-more-btn { display: none; }
+.ka-menu-overflow-items { display: flex; align-items: center; gap: 2px; }
+.ka-readonly-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 14px; font-size: 13px;
+  background: var(--ka-accent-soft); color: var(--ka-text);
+  border-bottom: 1px solid var(--ka-border);
+}
+@media (max-width: 767px) {
+  .ka-menubar { flex-wrap: nowrap; overflow: visible; padding: 4px 8px; gap: 4px; }
+  .ka-menubar-group { flex-wrap: nowrap; min-width: 0; }
+  .ka-menu-item { white-space: nowrap; padding: 3px 7px; }
+  .ka-brand-tag { display: none; }
+  .ka-menu-more-btn { display: inline-flex; }
+  .ka-menu-overflow-items {
+    display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 9600;
+    flex-direction: column; align-items: stretch; min-width: 168px; padding: 6px;
+    background: var(--ka-surface); border: 1px solid var(--ka-border);
+    border-radius: 10px; box-shadow: var(--ka-shadow);
+  }
+  .ka-menu-overflow.open .ka-menu-overflow-items { display: flex; }
+  .ka-menu-overflow-items .ka-menu-item {
+    min-height: 42px; padding: 8px 12px; font-size: 14px; justify-content: flex-start;
+  }
+  .ka-toolbar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding: 6px 8px; }
+  .ka-tab-btn { white-space: nowrap; padding: 6px 12px; }
+}
+/* 641-767px gap: tablet-ish widths get roomier chrome, still one row. */
+@media (min-width: 641px) and (max-width: 767px) {
+  .ka-menubar { font-size: 13px; padding: 5px 12px; }
+  .ka-toolbar { justify-content: center; gap: 8px; }
+  .ka-tab-btn { font-size: 14px; padding: 7px 16px; }
+  .ka-main { padding: 16px; }
+  .ka-card-stage { font-size: 22px; }
+}
+/* Short landscape (phones rotated): compress chrome, keep grades visible. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .ka-menubar { padding: 2px 8px; font-size: 11px; }
+  .ka-menu-item { min-height: 30px; padding: 2px 7px; }
+  .ka-toolbar { padding: 3px 8px; }
+  .ka-tab-btn { padding: 4px 12px; font-size: 13px; min-height: 32px; }
+  .ka-card-stage { padding: 12px 20px; min-height: 0; }
+  .ka-reviewer-bar { padding-top: 6px; }
+  .ka-whiteboard { height: 110px; max-height: 26dvh; }
+  .ka-more-panel { max-height: 42dvh; }
+}
+/* Reviewer bar: prev/next + position merged into the grade row. */
+.ka-reviewer-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+}
+.ka-reviewer-left, .ka-reviewer-right { flex: 0 0 auto; }
+.ka-reviewer-center { flex: 1 1 220px; min-width: 0; }
+.ka-reviewer-pos {
+  flex: 0 0 auto; font-size: 11px; color: var(--ka-muted); white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .ka-reviewer-bar { padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+  .ka-nav-btn { padding: 6px 8px; font-size: 12px; }
+  .ka-reviewer-center { flex-basis: 160px; }
+  .ka-reviewer-pos { order: 4; flex-basis: 100%; text-align: center; }
+  .ka-show-answer-btn { min-width: 110px; }
+}
+@media (max-width: 640px) {
+  .ka-reviewer-bar { flex-wrap: nowrap; }
+  .ka-reviewer-left, .ka-reviewer-right { gap: 4px; }
+  .ka-reviewer-center { flex: 1 1 auto; min-width: 0; }
+  .ka-nav-btn { font-size: 0; padding: 6px 10px; min-width: 38px; }
+  .ka-reviewer-left .ka-nav-btn::before { content: "←"; font-size: 15px; }
+  .ka-reviewer-right .ka-nav-btn::before { content: "→"; font-size: 15px; }
+  .ka-reviewer-pos { display: none; }
+  .ka-grade-group { gap: 6px; }
+}
+@media (max-width: 640px) {
+  .ka-reviewer-bar .ka-nav-btn { font-size: 0; }
+  .ka-reviewer-bar .ka-btn.sm { padding: 6px 8px; }
+}

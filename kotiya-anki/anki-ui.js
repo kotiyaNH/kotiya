@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-21.17";
+  var STUDY_VERSION = "2026-12-21.18";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -38,6 +38,40 @@
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Unified fetch with timeout + optional external abort signal (cancel).
+  // Every network call goes through here so a dead connection can never
+  // hang the UI forever; timeout and user-cancel are told apart.
+  function fetchWithTimeout(url, options, timeoutMs) {
+    options = options || {};
+    var ms = timeoutMs || 15000;
+    if (typeof AbortController === "undefined") return fetch(url, options);
+    var ctrl = new AbortController();
+    var ext = options.signal || null;
+    var opts = Object.assign({}, options, { signal: ctrl.signal });
+    var timedOut = false;
+    var timer = setTimeout(function () {
+      timedOut = true;
+      try { ctrl.abort(); } catch (_) {}
+    }, ms);
+    var onExtAbort = function () { try { ctrl.abort(); } catch (_) {} };
+    if (ext) {
+      if (ext.aborted) onExtAbort();
+      else if (ext.addEventListener) ext.addEventListener("abort", onExtAbort);
+    }
+    function done() {
+      clearTimeout(timer);
+      if (ext && ext.removeEventListener) ext.removeEventListener("abort", onExtAbort);
+    }
+    return fetch(url, opts).then(function (resp) { done(); return resp; }, function (err) {
+      done();
+      if (err && err.name === "AbortError") {
+        if (ext && ext.aborted) { var ce = new Error("已取消"); ce._kaCancelled = true; throw ce; }
+        if (timedOut) throw new Error("请求超时（超过 " + Math.round(ms / 1000) + " 秒），请检查网络后重试");
+      }
+      throw err;
+    });
   }
 
   function loadPrefs() {
@@ -428,7 +462,7 @@
   KotiyaAnkiApp.prototype._checkStudyUpdate = function () {
     var self = this;
     var url = this.baseUrl + "version.json?t=" + Date.now();
-    return fetch(url, { cache: "no-store" }).then(function (r) {
+    return fetchWithTimeout(url, { cache: "no-store" }, 8000).then(function (r) {
       if (!r.ok) return null;
       return r.json();
     }).then(function (info) {
@@ -510,14 +544,15 @@
         if (document.visibilityState === "hidden") flushNow();
       });
     }
+    this._installTabGuard();
     this.mount.innerHTML = '<div class="ka-root"><div class="ka-card" style="margin:24px;text-align:center"><h3>正在启动 Anki WASM 内核…</h3><p style="color:var(--ka-muted)">首次加载约 7.8MB（gzip 2.8MB），之后离线秒开。</p></div></div>';
 
     return Promise.all([
-      fetch(this.baseUrl + "anki_wasm.wasm").then(function (r) {
+      fetchWithTimeout(this.baseUrl + "anki_wasm.wasm", {}, 60000).then(function (r) {
         if (!r.ok) throw new Error("WASM 加载失败: " + r.status);
         return r.arrayBuffer();
       }),
-      fetch(this.baseUrl + "anki-schema.json").then(function (r) {
+      fetchWithTimeout(this.baseUrl + "anki-schema.json", {}, 30000).then(function (r) {
         if (!r.ok) throw new Error("Schema 加载失败: " + r.status);
         return r.json();
       })
@@ -598,32 +633,68 @@
     });
   };
 
-  KotiyaAnkiApp.prototype._ensureInitialSetup = function () {
-    var allCards = this.backend.call("search_cards", { search: "", order: { none: {} } });
-    if (allCards.length === 0 && !localStorage.getItem("kotiya-anki-wasm-migrated")) {
-      // Enable FSRS-6 & apply Gaokao Japanese defaults (12 new/day, 90% retention, 10m step, 90d max ivl)
-      this._applyGaokaoPreset(true);
-      var legacy = [];
-      try { legacy = JSON.parse(localStorage.getItem("kotiya-anki-v1") || "[]"); } catch (_) {}
-      var nts = this.backend.call("get_notetype_names");
-      var basic = nts.find(function (x) { return x.name === "问答题"; }) || nts[0];
-      var clozeNt = nts.find(function (x) { return x.name === "填空题"; }) || basic;
-
-      if (legacy && legacy.length) {
-        this._migrateLegacyCards(legacy, basic, clozeNt);
-        this.toast("已将原有 " + legacy.length + " 张卡片迁移至 Anki WASM 牌库");
-      } else {
-        for (var i = 0; i < STARTER_CARDS.length; i++) {
-          var note = this.backend.call("new_note", { ntid: basic.id });
-          note.fields = [STARTER_CARDS[i][0], STARTER_CARDS[i][1]];
-          note.tags = ["五十音", "入门"];
-          this.backend.call("add_note", { note: note, deckId: 1 });
+  // Create a minimal Basic notetype when the collection has none (e.g.
+  // restored empty library). Tries known kernel calls; returns the new
+  // notetype entry or null so callers can show guidance instead of crashing.
+  KotiyaAnkiApp.prototype._ensureBasicNotetype = function () {
+    var nts = [];
+    try { nts = this.backend.call("get_notetype_names") || []; } catch (_) {}
+    if (nts.length) return nts.find(function (x) { return x.name === "问答题"; }) || nts[0];
+    var created = null;
+    try {
+      var nt = this.backend.call("new_notetype", { name: "问答题" });
+      if (nt) {
+        nt.name = "问答题";
+        if (!nt.fields || !nt.fields.length) {
+          nt.fields = [{ name: "正面" }, { name: "背面" }];
         }
+        if (!nt.templates || !nt.templates.length) {
+          nt.templates = [{ name: "卡片 1", config: { qFormat: "{{正面}}", aFormat: "{{FrontSide}}<hr id=answer>{{背面}}" } }];
+        }
+        created = this.backend.call("add_notetype", nt) || nt;
       }
-      localStorage.setItem("kotiya-anki-wasm-migrated", "1");
-      this.vfs.flush().catch(function () {});
+    } catch (_) { created = null; }
+    try { nts = this.backend.call("get_notetype_names") || []; } catch (_) {}
+    if (nts.length) return nts.find(function (x) { return x.name === "问答题"; }) || nts[0];
+    return created && created.id ? created : null;
+  };
+
+  KotiyaAnkiApp.prototype._ensureInitialSetup = function () {
+    var allCards = [];
+    try { allCards = this.backend.call("search_cards", { search: "", order: { none: {} } }) || []; } catch (_) {}
+    // No notetype at all (empty/restored library): create one up front so
+    // add/import/starter cards never dereference undefined and brick start.
+    var basicNt = this._ensureBasicNotetype();
+    if (allCards.length === 0 && !localStorage.getItem("kotiya-anki-wasm-migrated")) {
+      if (!basicNt) {
+        // Kernel refused to create a notetype: stay usable (decks/sync/
+        // import still work) and tell the user how to recover.
+        this._noNotetype = true;
+        this.toast("牌库里没有笔记类型：可先导入 .apkg/.colpkg 牌组，或从云端恢复，之后即可添加卡片", 6000);
+      } else {
+        this._applyGaokaoPreset(true);
+        var legacy = [];
+        try { legacy = JSON.parse(localStorage.getItem("kotiya-anki-v1") || "[]"); } catch (_) {}
+        var nts = this.backend.call("get_notetype_names") || [];
+        var basic = nts.find(function (x) { return x.name === "问答题"; }) || basicNt;
+        var clozeNt = nts.find(function (x) { return x.name === "填空题"; }) || basic;
+        if (legacy && legacy.length) {
+          this._migrateLegacyCards(legacy, basic, clozeNt);
+          this.toast("已将原有 " + legacy.length + " 张卡片迁移至 Anki WASM 牌库");
+        } else {
+          for (var i = 0; i < STARTER_CARDS.length; i++) {
+            var note = this.backend.call("new_note", { ntid: basic.id });
+            note.fields = [STARTER_CARDS[i][0], STARTER_CARDS[i][1]];
+            note.tags = ["五十音", "入门"];
+            this.backend.call("add_note", { note: note, deckId: 1 });
+          }
+        }
+        localStorage.setItem("kotiya-anki-wasm-migrated", "1");
+        this.vfs.flush().catch(function () {});
+      }
     }
-    var decks = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true });
+    var decks = [];
+    try { decks = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true }) || []; } catch (_) {}
     if (decks && decks.length) {
       this.currentDeckId = decks[0].id;
       this.currentDeckName = decks[0].name;
@@ -675,18 +746,18 @@
   };
 
   KotiyaAnkiApp.prototype._applyGaokaoPreset = function (silent, newPerDay, allPresets) {
+    if (!silent && !this._guardEdit()) return;
     try {
       var res = this.backend.call("get_deck_configs_for_update", { did: this.currentDeckId || 1 });
       if (!res || !res.allConfig || !res.allConfig.length) {
         throw new Error("没有可用的牌组预设，参数未修改");
       }
-      if (res && res.allConfig && res.allConfig.length) {
-        var activeConfigId = res.currentDeck && res.currentDeck.configId;
-        var curWrap = res.allConfig.find(function (x) { return x.config && x.config.id === activeConfigId; }) || res.allConfig[0];
-        var targets = allPresets
-          ? res.allConfig.map(function (x) { return x.config.config; })
-          : [curWrap.config.config];
-        targets.forEach(function (targetCfg) {
+      var activeConfigId = res.currentDeck && res.currentDeck.configId;
+      var curWrap = res.allConfig.find(function (x) { return x.config && x.config.id === activeConfigId; }) || res.allConfig[0];
+      var targets = allPresets
+        ? res.allConfig.map(function (x) { return x.config.config; })
+        : [curWrap.config.config];
+      targets.forEach(function (targetCfg) {
         targetCfg.newPerDay = newPerDay || 12;
         targetCfg.reviewsPerDay = 200;
         targetCfg.learnSteps = [10];
@@ -696,30 +767,78 @@
         targetCfg.capAnswerTimeToSecs = 60;
         targetCfg.buryNew = true;
         targetCfg.buryReviews = true;
-        });
-        this.backend.call("update_deck_configs", {
-          targetDeckId: this.currentDeckId || 1,
-          configs: res.allConfig.map(function (x) { return x.config; }),
-          removedConfigIds: [],
-          mode: 0,
-          cardStateCustomizer: res.cardStateCustomizer || "",
-          limits: (res.currentDeck && res.currentDeck.limits) || {},
-          newCardsIgnoreReviewLimit: res.newCardsIgnoreReviewLimit !== false,
-          fsrs: true,
-          applyAllParentLimits: !!res.applyAllParentLimits,
-          fsrsReschedule: false,
-          fsrsHealthCheck: res.fsrsHealthCheck !== false
-        });
+      });
+      this.backend.call("update_deck_configs", {
+        targetDeckId: this.currentDeckId || 1,
+        configs: res.allConfig.map(function (x) { return x.config; }),
+        removedConfigIds: [],
+        mode: 0,
+        cardStateCustomizer: res.cardStateCustomizer || "",
+        limits: {},
+        newCardsIgnoreReviewLimit: res.newCardsIgnoreReviewLimit !== false,
+        fsrs: true,
+        applyAllParentLimits: !!res.applyAllParentLimits,
+        fsrsReschedule: false,
+        fsrsHealthCheck: res.fsrsHealthCheck !== false
+      });
+      // Deck-level limits (per-deck desiredRetention / new / review caps)
+      // override presets, so one-click must clear them on EVERY deck or
+      // the preset values silently do not apply there. Failures are
+      // collected and reported by name — never fake success.
+      var notCleared = [];
+      var clearedDecks = 0;
+      if (allPresets) {
+        var decks = [];
+        try { decks = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true }) || []; } catch (_) {}
+        for (var di = 0; di < decks.length; di++) {
+          var deck = decks[di];
+          if (deck.id === (this.currentDeckId || 1)) { clearedDecks++; continue; }
+          try {
+            var dres = this.backend.call("get_deck_configs_for_update", { did: deck.id });
+            var lim = (dres && dres.currentDeck && dres.currentDeck.limits) || {};
+            var hasOverride = lim.desiredRetention != null || lim.new != null ||
+              lim.review != null || lim.newPerDay != null || lim.reviewsPerDay != null;
+            if (!hasOverride) { clearedDecks++; continue; }
+            this.backend.call("update_deck_configs", {
+              targetDeckId: deck.id,
+              configs: (dres.allConfig || []).map(function (x) { return x.config; }),
+              removedConfigIds: [],
+              mode: 0,
+              cardStateCustomizer: dres.cardStateCustomizer || "",
+              limits: {},
+              newCardsIgnoreReviewLimit: dres.newCardsIgnoreReviewLimit !== false,
+              fsrs: true,
+              applyAllParentLimits: !!dres.applyAllParentLimits,
+              fsrsReschedule: false,
+              fsrsHealthCheck: dres.fsrsHealthCheck !== false
+            });
+            // Verify the override is really gone.
+            var verify = this.backend.call("get_deck_configs_for_update", { did: deck.id });
+            var vlim = (verify && verify.currentDeck && verify.currentDeck.limits) || {};
+            if (vlim.desiredRetention != null && Number(vlim.desiredRetention) !== 0.9) {
+              notCleared.push(deck.name + "（保留率仍为 " + Math.round(Number(vlim.desiredRetention) * 100) + "%）");
+            } else clearedDecks++;
+          } catch (deckErr) {
+            notCleared.push(deck.name + "（" + (deckErr && deckErr.message ? deckErr.message : "内核拒绝") + "）");
+          }
+        }
       }
       this.prefs.twoButtons = true;
       this.prefs.timeboxMins = 30;
       savePrefs(this.prefs);
       if (!silent) {
-        this.toast("已套用到全部预设：FSRS / 保留率 90% / 新卡 " + (newPerDay || 12) + "/天 / 最大间隔 90 天 / 两键");
+        var msg = "已套用到全部预设：FSRS / 保留率 90% / 新卡 " + (newPerDay || 12) +
+          "/天 / 最大间隔 90 天 / 两键，已清 " + clearedDecks + " 个牌组的单独覆盖";
+        if (notCleared.length) {
+          msg += "；以下牌组覆盖未能清除，需手动改：" + notCleared.join("、");
+          this.toast(msg, 7000);
+        } else this.toast(msg);
         this.render();
       }
+      return { notCleared: notCleared, clearedDecks: clearedDecks };
     } catch (e) {
       if (!silent) this.toast("设置失败: " + e.message);
+      return null;
     }
   };
 
@@ -842,6 +961,92 @@
   };
   KotiyaAnkiApp.prototype._releaseOp = function (name) {
     if (this._opBusy === name) this._opBusy = null;
+  };
+  // Edit lock: while sync/import/restore runs (even minimized to the
+  // floating widget) grading/editing/deleting would race the snapshot
+  // being uploaded or replaced, so mutations are refused with a clear
+  // message. Browsing, flipping and prev/next stay available.
+  KotiyaAnkiApp.prototype._editLockReason = function () {
+    if (this._tabReadOnly) return "学习区已在另一个标签页打开，本页只读（可点顶部横幅接管）";
+    if (this._syncBusy || this._opBusy) return "同步/导入进行中，为防数据不一致暂时不能评分或编辑，完成后自动解锁";
+    return null;
+  };
+  KotiyaAnkiApp.prototype._guardEdit = function () {
+    var reason = this._editLockReason();
+    if (reason) { this.toast(reason, 3500); return false; }
+    return true;
+  };
+  // Multi-tab single-writer: the whole library lives in IndexedDB and is
+  // flushed as one image, so two writable tabs would last-writer-wins.
+  // First tab leads (heartbeat in localStorage + BroadcastChannel);
+  // later tabs are read-only until they explicitly take over.
+  KotiyaAnkiApp.prototype._installTabGuard = function () {
+    var self = this;
+    if (this._tabGuardInstalled) return;
+    this._tabGuardInstalled = true;
+    this._tabId = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    this._tabReadOnly = false;
+    var KEY = "kotiya-anki-tab-leader";
+    function readLeader() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) { return null; }
+    }
+    function claim() {
+      try { localStorage.setItem(KEY, JSON.stringify({ id: self._tabId, at: Date.now() })); } catch (_) {}
+      self._tabReadOnly = false;
+    }
+    var leader = readLeader();
+    if (!leader || leader.id === this._tabId || Date.now() - (leader.at || 0) > 4000) claim();
+    else this._tabReadOnly = true;
+    this._tabClaim = claim;
+    this._tabHeartbeat = setInterval(function () {
+      var cur = readLeader();
+      if (!self._tabReadOnly && cur && cur.id === self._tabId) claim();
+      else if (self._tabReadOnly && (!cur || Date.now() - (cur.at || 0) > 4000)) {
+        claim();
+        self.toast("原标签页已关闭，本页已恢复可编辑");
+        self.render();
+      }
+    }, 1500);
+    var bc = null;
+    try { bc = new BroadcastChannel("kotiya-anki-tab"); } catch (_) {}
+    this._tabBc = bc;
+    if (bc) {
+      bc.onmessage = function (ev) {
+        var m = ev.data || {};
+        if (m.from === self._tabId) return;
+        if (m.type === "takeover" && !self._tabReadOnly) {
+          self._tabReadOnly = true;
+          self.toast("学习区已被另一个标签页接管，本页改为只读", 4000);
+          self.render();
+        } else if (m.type === "release" && self._tabReadOnly) {
+          claim();
+          self.render();
+        }
+      };
+    }
+    window.addEventListener("storage", function (e) {
+      if (e.key !== KEY) return;
+      var cur = readLeader();
+      if (cur && cur.id !== self._tabId && !self._tabReadOnly) {
+        // Another tab claimed (takeover without BroadcastChannel).
+        self._tabReadOnly = true;
+        self.render();
+      }
+    });
+    window.addEventListener("pagehide", function () {
+      var cur = readLeader();
+      if (cur && cur.id === self._tabId) {
+        try { localStorage.removeItem(KEY); } catch (_) {}
+        if (bc) { try { bc.postMessage({ type: "release", from: self._tabId }); } catch (_) {} }
+      }
+    });
+  };
+  KotiyaAnkiApp.prototype._takeOverTab = function () {
+    if (this._tabClaim) this._tabClaim();
+    this._tabReadOnly = false;
+    if (this._tabBc) { try { this._tabBc.postMessage({ type: "takeover", from: this._tabId }); } catch (_) {} }
+    this.toast("已接管学习区，本页可编辑（另一标签页改为只读）");
+    this.render();
   };
   KotiyaAnkiApp.prototype._resetNavState = function () {
     this._navHistory = [];
@@ -977,6 +1182,7 @@
   };
 
   KotiyaAnkiApp.prototype.answer = function (ease) {
+    if (!this._guardEdit()) return;
     if (!this.cur) return;
     if ([1, 2, 3, 4].indexOf(ease) < 0) return;
     if (!this.flipped) { this.flipCard(); return; }
@@ -1023,6 +1229,7 @@
   };
 
   KotiyaAnkiApp.prototype.undo = function () {
+    if (!this._guardEdit()) return;
     try {
       var st = this.backend.call("get_undo_status");
       if (!st.undo) { this.toast("没有可撤销的操作"); return; }
@@ -1037,6 +1244,7 @@
   };
 
   KotiyaAnkiApp.prototype.redo = function () {
+    if (!this._guardEdit()) return;
     try {
       var st = this.backend.call("get_undo_status");
       if (!st.redo) { this.toast("没有可重做的操作"); return; }
@@ -1197,6 +1405,7 @@
 
   // ---------- Card / Note Actions ----------
   KotiyaAnkiApp.prototype.buryOrSuspend = function (cardIds, mode) {
+    if (!this._guardEdit()) return;
     this.backend.call("bury_or_suspend_cards", { cardIds: cardIds, noteIds: [], mode: mode });
     // Buried/suspended cards revisited via prev/next must not be gradeable.
     var self = this;
@@ -1208,6 +1417,7 @@
   };
 
   KotiyaAnkiApp.prototype.setCardFlag = function (cardId, flag) {
+    if (!this._guardEdit()) return;
     this.backend.call("set_flag", { cardIds: [cardId], flag: flag });
     this.toast("旗标已更新");
     if (this.tab === "study") this.renderStudy();
@@ -1215,6 +1425,7 @@
   };
 
   KotiyaAnkiApp.prototype.toggleMark = function (noteId) {
+    if (!this._guardEdit()) return;
     var note = this.backend.call("get_note", { nid: noteId });
     var tags = note.tags || [];
     var idx = tags.indexOf("marked");
@@ -1237,6 +1448,19 @@
 
     rootEl.appendChild(this._buildMenubar());
     rootEl.appendChild(this._buildToolbar());
+    if (this._tabReadOnly) {
+      var selfRO = this;
+      var roBar = document.createElement("div");
+      roBar.className = "ka-readonly-bar";
+      roBar.innerHTML = "<span>学习区已在另一个标签页打开，本页只读，避免两边互相覆盖。</span>";
+      var takeBtn = document.createElement("button");
+      takeBtn.type = "button";
+      takeBtn.className = "ka-btn sm primary";
+      takeBtn.textContent = "在本页接管";
+      takeBtn.onclick = function () { selfRO._takeOverTab(); };
+      roBar.appendChild(takeBtn);
+      rootEl.appendChild(roBar);
+    }
 
     var shell = document.createElement("div");
     shell.className = "ka-shell";
@@ -1407,6 +1631,34 @@
     brand.textContent = "Anki";
     left.appendChild(brand);
 
+    // Narrow screens: import/export/addons/tools collapse into one
+    // "菜单" dropdown so the menubar stays a single row.
+    var overflowWrap = document.createElement("div");
+    overflowWrap.className = "ka-menu-overflow";
+    var moreMenuBtn = document.createElement("button");
+    moreMenuBtn.type = "button";
+    moreMenuBtn.className = "ka-menu-item ka-menu-more-btn";
+    moreMenuBtn.textContent = "☰ 菜单";
+    moreMenuBtn.setAttribute("aria-haspopup", "true");
+    moreMenuBtn.setAttribute("aria-expanded", "false");
+    var overflowItems = document.createElement("div");
+    overflowItems.className = "ka-menu-overflow-items";
+    moreMenuBtn.onclick = function (e) {
+      e.stopPropagation();
+      var open = overflowWrap.classList.toggle("open");
+      moreMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    overflowItems.addEventListener("click", function () {
+      overflowWrap.classList.remove("open");
+      moreMenuBtn.setAttribute("aria-expanded", "false");
+    });
+    document.addEventListener("click", function (e) {
+      if (!overflowWrap.contains(e.target)) overflowWrap.classList.remove("open");
+    });
+    overflowWrap.appendChild(moreMenuBtn);
+    overflowWrap.appendChild(overflowItems);
+    left.appendChild(overflowWrap);
+
     var impLabel = document.createElement("label");
     impLabel.className = "ka-menu-item";
     impLabel.innerHTML = '导入<input type="file" accept=".apkg,.colpkg,.txt,.csv,.tsv" hidden>';
@@ -1415,28 +1667,28 @@
       if (f) self.handlePackageImport(f);
       e.target.value = "";
     };
-    left.appendChild(impLabel);
+    overflowItems.appendChild(impLabel);
 
     var expBtn = document.createElement("button");
     expBtn.type = "button";
     expBtn.className = "ka-menu-item";
     expBtn.textContent = "导出";
     expBtn.onclick = function () { self.openExportModal(); };
-    left.appendChild(expBtn);
+    overflowItems.appendChild(expBtn);
 
     var addonBtn = document.createElement("button");
     addonBtn.type = "button";
     addonBtn.className = "ka-menu-item" + (this.tab === "addons" ? " active" : "");
     addonBtn.textContent = "插件";
     addonBtn.onclick = function () { self.tab = "addons"; self.render(); };
-    left.appendChild(addonBtn);
+    overflowItems.appendChild(addonBtn);
 
     var optBtn = document.createElement("button");
     optBtn.type = "button";
     optBtn.className = "ka-menu-item" + (this.tab === "more" ? " active" : "");
     optBtn.textContent = "工具与偏好";
     optBtn.onclick = function () { self.tab = "more"; self.render(); };
-    left.appendChild(optBtn);
+    overflowItems.appendChild(optBtn);
 
     if (this.toolsMenuActions.length) {
       var toolsBtn = document.createElement("button");
@@ -1444,7 +1696,7 @@
       toolsBtn.className = "ka-menu-item";
       toolsBtn.textContent = "插件菜单 (" + this.toolsMenuActions.length + ")";
       toolsBtn.onclick = function () { self._openToolsMenuModal(); };
-      left.appendChild(toolsBtn);
+      overflowItems.appendChild(toolsBtn);
     }
 
     var right = document.createElement("div");
@@ -1784,6 +2036,7 @@
   };
 
   KotiyaAnkiApp.prototype._renameDeckKeepParent = function (deckId, input) {
+    if (!this._guardEdit()) return null;
     var name = String(input || "").trim();
     if (!name) return null;
     var fullName = name;
@@ -1910,6 +2163,7 @@
   };
 
   KotiyaAnkiApp.prototype._openConfirmDeleteDeckModal = function (node) {
+    if (!this._guardEdit()) return;
     var self = this;
     var cardCount = 0;
     var countFailed = false;
@@ -2354,30 +2608,32 @@
     revBar.appendChild(revCenter);
     revBar.appendChild(revRight);
 
-    var navRow = document.createElement("div");
-    navRow.className = "ka-row";
-    navRow.style.cssText = "justify-content:space-between;align-items:center;margin-top:8px";
+    // Prev/next merged into the grade bar: one row, no extra height.
     var prevBtn = document.createElement("button");
     prevBtn.type = "button";
-    prevBtn.className = "ka-btn sm";
+    prevBtn.className = "ka-btn sm ka-nav-btn";
     prevBtn.textContent = "← 上一张";
+    prevBtn.title = "上一张（不影响排期）";
     prevBtn.disabled = !this._navHistory.length;
     prevBtn.onclick = function () { self.goPrevCard(); };
+    revLeft.insertBefore(prevBtn, revLeft.firstChild);
+
+    var nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "ka-btn sm ka-nav-btn";
+    nextBtn.textContent = "下一张 →";
+    nextBtn.title = "下一张（跳过不影响排期）";
+    nextBtn.onclick = function () { self.goNextCard(); };
+    revRight.appendChild(nextBtn);
+
     var posEl = document.createElement("span");
-    posEl.style.cssText = "font-size:12px;color:var(--ka-muted)";
+    posEl.className = "ka-reviewer-pos";
     var dueLeft = this.queueCounts
       ? (this.queueCounts.newCount + this.queueCounts.learningCount + this.queueCounts.reviewCount)
       : Math.max(0, this.queue.length - 1);
-    posEl.textContent = "已看 " + (this._navHistory.length + 1) + " 张 · 今日剩余约 " + dueLeft + " 张 · 跳过不影响排期";
-    var nextBtn = document.createElement("button");
-    nextBtn.type = "button";
-    nextBtn.className = "ka-btn sm";
-    nextBtn.textContent = "下一张 →";
-    nextBtn.onclick = function () { self.goNextCard(); };
-    navRow.appendChild(prevBtn);
-    navRow.appendChild(posEl);
-    navRow.appendChild(nextBtn);
-    wrap.appendChild(navRow);
+    posEl.textContent = "已看 " + (this._navHistory.length + 1) + " · 剩约 " + dueLeft;
+    posEl.title = "已看 " + (this._navHistory.length + 1) + " 张 · 今日剩余约 " + dueLeft + " 张 · 跳过不影响排期";
+    revBar.appendChild(posEl);
     wrap.appendChild(revBar);
 
     host.appendChild(wrap);
@@ -2425,7 +2681,12 @@
     var decks = this.backend.call("get_deck_names", { skipEmptyDefault: false, includeFiltered: true });
     var nts = this.backend.call("get_notetype_names") || [];
     if (!nts.length) {
-      host.innerHTML = '<div class="ka-card"><h3>添加笔记</h3><p style="color:var(--ka-muted)">牌库里还没有笔记类型，请先导入牌组或在工具里创建笔记类型。</p></div>';
+      var createdNt = self._ensureBasicNotetype();
+      if (createdNt) { self.render(); return; }
+      host.innerHTML = '<div class="ka-card"><h3>添加笔记</h3><p style="color:var(--ka-muted)">牌库里还没有笔记类型，自动创建失败。可先导入 .apkg/.colpkg 牌组，或从云端恢复，之后即可添加卡片。</p>' +
+        '<div class="ka-row"><button class="ka-btn primary" id="kaNoNtSync">从云端恢复</button></div></div>';
+      var syncBtn = host.querySelector("#kaNoNtSync");
+      if (syncBtn) syncBtn.onclick = function () { self.openCloudSyncModal(); };
       return;
     }
     if (!this.addNotetypeId || !nts.some(function (x) { return x.id === this.addNotetypeId; }.bind(this))) {
@@ -3570,7 +3831,7 @@
 
           // Fetch through window.fetch so main-site Cache Storage interceptor can serve fsrs-worker.js offline
           if (typeof fetch === "function" && typeof Blob === "function" && typeof URL === "function" && URL.createObjectURL) {
-            fetch(workerUrl).then(function (r) {
+            fetchWithTimeout(workerUrl, {}, 20000).then(function (r) {
               if (!r.ok) throw new Error("Worker 脚本加载失败: " + r.status);
               return r.text();
             }).then(function (code) {
@@ -3804,6 +4065,7 @@
   // ---------- Import / Export / Sync ----------
   KotiyaAnkiApp.prototype.handlePackageImport = function (file) {
     var self = this;
+    if (this._tabReadOnly) { this.toast("本页只读，请在原标签页导入或点顶部横幅接管", 3500); return; }
     if (this._syncBusy || this._opBusy) { this.toast("正在同步/导入中，请等当前操作完成后再导入"); return; }
     if (!file || !file.size) { this.toast("文件为空，无法导入"); return; }
     if (!/\.(apkg|colpkg|txt|csv|tsv)$/i.test(file.name)) {
@@ -4693,25 +4955,7 @@
   };
 
   KotiyaAnkiApp.prototype._fetchWithTimeout = function (url, options, timeoutMs) {
-    var ms = timeoutMs || 12000;
-    if (typeof AbortController === "undefined") {
-      return fetch(url, options || {});
-    }
-    var ctrl = new AbortController();
-    var opts = Object.assign({}, options || {}, { signal: ctrl.signal });
-    var timer = setTimeout(function () {
-      try { ctrl.abort(); } catch (_) {}
-    }, ms);
-    return fetch(url, opts).then(function (resp) {
-      clearTimeout(timer);
-      return resp;
-    }, function (err) {
-      clearTimeout(timer);
-      if (err && err.name === "AbortError") {
-        throw new Error("请求超时（超过 " + Math.round(ms / 1000) + " 秒），请检查网络后重试");
-      }
-      throw err;
-    });
+    return fetchWithTimeout(url, options || {}, timeoutMs || 12000);
   };
 
   KotiyaAnkiApp.prototype._isValidZipBytes = function (bytes) {
@@ -4727,6 +4971,31 @@
     return typeof name === "string" && name.length > 0 && name.length <= 255 &&
       name.indexOf("/") < 0 && name.indexOf("\\") < 0 &&
       name !== "." && name !== ".." && name.indexOf("\0") < 0;
+  };
+
+  KotiyaAnkiApp.prototype._snapshotLocalLibrary = function () {
+    var self = this;
+    var snapshot = this._snapshotLocalLibrary();
+    return snapshot;
+  };
+  KotiyaAnkiApp.prototype._rollbackLocalLibrary = function (snapshot) {
+    var self = this;
+    try {
+      Object.keys(snapshot.files).forEach(function (fp) {
+        self.vfs.writeFile(fp, snapshot.files[fp]);
+      });
+      self._clearVfsDir("/data/collection.media");
+      Object.keys(snapshot.media).forEach(function (name) {
+        self.vfs.writeFile("/data/collection.media/" + name, snapshot.media[name]);
+      });
+      self.vfs.deletePath("/data/collection.anki2.lock");
+      self.vfs.deletePath("/data/collection.anki2-wal");
+      self.vfs.deletePath("/data/collection.anki2-shm");
+      self._revokeMediaCache();
+      return self.vfs.flush();
+    } catch (_) {
+      return Promise.resolve();
+    }
   };
 
   KotiyaAnkiApp.prototype._restoreColpkgBytes = function (colpkgBytes, opts) {
@@ -4778,17 +5047,7 @@
       if (self._mediaHashCache) self._mediaHashCache.clear();
       return self.vfs.flush();
     }).catch(function (err) {
-      // Roll back DB + media from the pre-restore snapshot.
-      try {
-        Object.keys(snapshot.files).forEach(function (fp) {
-          self.vfs.writeFile(fp, snapshot.files[fp]);
-        });
-        self._clearVfsDir("/data/collection.media");
-        Object.keys(snapshot.media).forEach(function (name) {
-          self.vfs.writeFile("/data/collection.media/" + name, snapshot.media[name]);
-        });
-        self.vfs.flush().catch(function () {});
-      } catch (_) {}
+      self._rollbackLocalLibrary(snapshot).catch(function () {});
       try { self.backend.openCollection(); } catch (_) {}
       if (self._mediaHashCache) self._mediaHashCache.clear();
       throw new Error("恢复失败，已回滚到恢复前的本地数据：" + (err && err.message ? err.message : err));
@@ -4906,16 +5165,78 @@
     });
   };
 
-  KotiyaAnkiApp.prototype._detectUploadConflicts = function (localStats, cloudMeta, baseline) {
+  // Conflict matrix (upload direction). extra: {residual:boolean} when
+  // meta is missing but data objects remain in the cloud.
+  KotiyaAnkiApp.prototype._detectUploadConflicts = function (localStats, cloudMeta, baseline, extra) {
     var reasons = [];
-    if (!cloudMeta) return reasons;
-    if (!baseline || !baseline.lastSyncedAt) {
-      reasons.push("当前设备还没有该账号的同步记录（可能是新设备或清过浏览器数据）");
-    } else if (cloudMeta.updatedAt && Number(cloudMeta.updatedAt) > Number(baseline.lastSyncedAt)) {
+    extra = extra || {};
+    if (!cloudMeta) {
+      if (extra.residual) {
+        reasons.push(baseline && baseline.lastSyncedAt
+          ? "云端清单缺失但仍有存档数据文件（可能是上次上传中断或清单被删），直接上传会覆盖这份残留存档"
+          : "云端有存档数据文件但缺少清单（可能是上次上传中断），本地又没有同步记录");
+      }
+      return reasons;
+    }
+    var cloudAt = Number(cloudMeta.updatedAt) || 0;
+    var baseAt = baseline && Number(baseline.lastSyncedAt) || 0;
+    var cloudNewer = !!(baseAt && cloudAt > baseAt);
+    // Local changed since baseline? Baseline stores counts at last sync.
+    var localChanged = false;
+    if (baseline) {
+      if (Number(baseline.cardCount) !== Number(localStats.cardCount) ||
+          Number(baseline.noteCount) !== Number(localStats.noteCount) ||
+          (baseline.mediaCount != null && Number(baseline.mediaCount) !== Number(localStats.mediaCount)) ||
+          Number(localStats.studiedToday) > 0) localChanged = true;
+    }
+    if (!baseline || !baseAt) {
+      reasons.push("当前设备还没有该账号的同步记录（可能是新设备或清过浏览器数据），无法判断本地与云端谁更新");
+    } else if (cloudNewer && localChanged) {
+      reasons.push("云端和本地在上次同步后都改动过（云端 " + this._formatSyncTime(cloudAt) +
+        " 更新，本地卡数/复习也有变化），上传会丢掉另一边的进度");
+    } else if (cloudNewer) {
       reasons.push("云端存档比你上次同步更新（可能有其他设备上传的新进度）");
+    } else if (baseAt && cloudAt && cloudAt < baseAt) {
+      reasons.push("云端存档比本地同步记录还旧（云端可能被回滚、删除后重建，或换了同步空间）");
+    }
+    if (baseline && baseline.deviceId && cloudMeta.deviceId &&
+        baseline.deviceId !== cloudMeta.deviceId && cloudNewer) {
+      reasons.push("云端最后一次上传来自另一台设备");
     }
     if (typeof cloudMeta.cardCount === "number" && localStats.cardCount < cloudMeta.cardCount) {
       reasons.push("本地总卡数（" + localStats.cardCount + " 张）少于云端（" + cloudMeta.cardCount + " 张）");
+    }
+    if (typeof cloudMeta.noteCount === "number" && localStats.noteCount < cloudMeta.noteCount) {
+      reasons.push("本地笔记数（" + localStats.noteCount + " 条）少于云端（" + cloudMeta.noteCount + " 条）");
+    }
+    if (typeof cloudMeta.mediaCount === "number" && localStats.mediaCount < cloudMeta.mediaCount) {
+      reasons.push("本地媒体数（" + localStats.mediaCount + " 个）少于云端（" + cloudMeta.mediaCount + " 个）");
+    }
+    if (localStats.cardCount === 0 && Number(cloudMeta.cardCount) > 0) {
+      reasons.push("本地是空牌库，上传会清空云端存档");
+    }
+    return reasons;
+  };
+  // Download direction: warn when local has unsynced changes that a
+  // restore would overwrite.
+  KotiyaAnkiApp.prototype._detectDownloadConflicts = function (localStats, cloudMeta, baseline) {
+    var reasons = [];
+    if (!cloudMeta) return reasons;
+    var baseAt = baseline && Number(baseline.lastSyncedAt) || 0;
+    var localChanged = false;
+    if (baseline) {
+      if (Number(baseline.cardCount) !== Number(localStats.cardCount) ||
+          Number(baseline.noteCount) !== Number(localStats.noteCount) ||
+          Number(localStats.studiedToday) > 0) localChanged = true;
+    }
+    if (localChanged && baseAt && Number(cloudMeta.updatedAt) <= baseAt) {
+      reasons.push("本地在上次同步后有新进度，而云端并不比上次同步更新，恢复会丢掉本地新进度");
+    } else if (localChanged && baseAt) {
+      reasons.push("本地和云端在上次同步后都改动过，恢复会丢掉本地这边的进度");
+    }
+    if (!baseAt && localStats.cardCount > 0 &&
+        Number(localStats.cardCount) !== Number(cloudMeta.cardCount)) {
+      reasons.push("本机没有同步记录且本地卡数与云端不同，恢复会完全替换本地牌库");
     }
     return reasons;
   };
@@ -5137,15 +5458,34 @@
       });
     }
 
-    function triggerDownload(item) {
+    function triggerDownload(item, btn) {
       self.toast("正在鉴权下载：" + item.file + "…");
+      if (btn) {
+        btn.textContent = "✕ 取消下载";
+        btn.onclick = function () {
+          if (item._dlCtrl) { item._dlCtrl._kaCancelled = true; try { item._dlCtrl.abort(); } catch (_) {} }
+        };
+      }
       self._ensureFreshSyncAuth(120).then(function (fresh) {
         if (fresh.uid !== pinnedUid || fresh.ownUid !== pinnedOwnUid) {
           throw new Error("登录账号已切换，已停止下载");
         }
         auth = fresh;
-        return fetch(self._syncObjectUrl(fresh.uid, item.path, true),
-          { headers: self._getSyncHeaders(null, fresh) });
+        var dlCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+        if (dlCtrl) {
+          if (!self._activeSyncDownloads) self._activeSyncDownloads = new Set();
+          self._activeSyncDownloads.add(dlCtrl);
+          item._dlCtrl = dlCtrl;
+        }
+        return fetchWithTimeout(self._syncObjectUrl(fresh.uid, item.path, true),
+          { headers: self._getSyncHeaders(null, fresh), signal: dlCtrl ? dlCtrl.signal : undefined },
+          120000).then(function (r) {
+            if (dlCtrl && self._activeSyncDownloads) self._activeSyncDownloads.delete(dlCtrl);
+            return r;
+          }, function (err) {
+            if (dlCtrl && self._activeSyncDownloads) self._activeSyncDownloads.delete(dlCtrl);
+            throw err;
+          });
       }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.blob();
@@ -5162,7 +5502,10 @@
         }, 1000);
         self.toast("下载完成：" + item.file);
       }).catch(function (err) {
-        self.toast("下载失败：" + (err && err.message ? err.message : "网络错误"));
+        self.toast(err && err._kaCancelled ? "已取消下载：" + item.file
+          : "下载失败：" + (err && err.message ? err.message : "网络错误"));
+      }).then(function () {
+        if (btn) { btn.textContent = "⬇ 下载"; btn.onclick = function () { triggerDownload(item, btn); }; }
       });
     }
 
@@ -5279,7 +5622,7 @@
               dlBtn.type = "button";
               dlBtn.className = "ka-btn sm";
               dlBtn.textContent = "⬇ 下载";
-              dlBtn.onclick = function () { triggerDownload(res.item); };
+              dlBtn.onclick = function () { triggerDownload(res.item, dlBtn); };
               actDiv.appendChild(dlBtn);
             }
             var delBtn = document.createElement("button");
@@ -5356,6 +5699,15 @@
             return { item: item, exists: false, size: 0, lastModified: "", error: listErr };
           });
           renderList(results);
+          var hasMeta = results.some(function (r) { return r.item.key === "meta" && r.exists; });
+          var hasData = results.some(function (r) {
+            return r.exists && (r.item.key === "dbColpkg" || r.item.key === "mediaJson" || r.item.key === "colpkg");
+          });
+          if (!listErr && hasData && !hasMeta) {
+            showNotice("⚠ 云端有存档数据但清单缺失（可能是上次上传中断的混合集）。恢复会因校验失败被拦下；请在有完整牌库的设备重新上传对齐，或确认无用后再清空。", true);
+          } else if (!listErr && hasMeta && !hasData) {
+            showNotice("⚠ 云端只有清单、没有数据库包（上传未完成）。请在有完整牌库的设备重新上传。", true);
+          }
           if (listErr) {
             var badge2 = head.querySelector("#kaCloudMgrBadge");
             if (badge2) badge2.textContent = "扫描失败：" + listErr;
@@ -5639,6 +5991,13 @@
         try { xhr.abort(); } catch (_) {}
       });
       this._activeSyncXhrs.clear();
+    }
+    if (this._activeSyncDownloads) {
+      this._activeSyncDownloads.forEach(function (ctrl) {
+        ctrl._kaCancelled = true;
+        try { ctrl.abort(); } catch (_) {}
+      });
+      this._activeSyncDownloads.clear();
     }
     this._clearSyncTempCache();
   };
@@ -6071,13 +6430,23 @@
   };
 
   KotiyaAnkiApp.prototype._downloadWithProgress = function (url, stallTimeoutMs, onProgress, headers) {
+    var self = this;
+    if (this._syncCancelRequested) {
+      var ce = new Error("已取消同步"); ce._kaCancelled = true;
+      return Promise.reject(ce);
+    }
     var stallMs = stallTimeoutMs || 45000;
     var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    if (ctrl) {
+      if (!this._activeSyncDownloads) this._activeSyncDownloads = new Set();
+      this._activeSyncDownloads.add(ctrl);
+    }
     var opts = ctrl ? { signal: ctrl.signal } : {};
     if (headers) opts.headers = headers;
     var stallTimer = null;
     function clearStall() {
       if (stallTimer) { clearTimeout(stallTimer); stallTimer = null; }
+      if (ctrl && self._activeSyncDownloads) self._activeSyncDownloads.delete(ctrl);
     }
     function armStall() {
       clearStall();
@@ -6149,6 +6518,10 @@
     }).catch(function (err) {
       clearStall();
       if (err && err.name === "AbortError") {
+        if ((ctrl && ctrl._kaCancelled) || self._syncCancelRequested) {
+          var ce2 = new Error("已取消同步"); ce2._kaCancelled = true;
+          throw ce2;
+        }
         throw new Error("连续 " + Math.round(stallMs / 1000) + " 秒无下载进度，网络可能已中断");
       }
       throw err;
@@ -6512,6 +6885,7 @@
   };
 
   KotiyaAnkiApp.prototype.syncCloudUp = function (opts) {
+    if (this._tabReadOnly) { this.toast("本页只读，请在原标签页同步或点顶部横幅接管", 3500); return Promise.resolve(); }
     var self = this;
     if (!this._acquireOp("sync")) { this.toast("正在同步/导入中，请稍候…"); return Promise.resolve(); }
     return this._resolveSyncSpace().then(function () { return self._syncCloudUpNow(opts); })
@@ -6554,9 +6928,9 @@
           return f && (f.name === u.name + ".db.colpkg" || f.name === u.name + ".media.json" ||
             f.name === u.name + ".colpkg");
         });
-        if (residual && !baseline) {
+        if (residual) {
           self._openUploadConflictModal(u, localStats, baseline, null,
-            ["云端有存档数据文件但缺少清单（可能是上次上传中断），本地又没有同步记录"]);
+            self._detectUploadConflicts(localStats, null, baseline, { residual: true }));
           return;
         }
         return self._doUploadColpkg(u, localStats);
@@ -6594,6 +6968,18 @@
     if (!this._isValidZipBytes(dbBytes)) {
       return Promise.reject(new Error("云端数据库包无效或已损坏，已保留本地数据"));
     }
+    // Validate every incoming media name/size BEFORE touching local data.
+    var dlNames = Object.keys(downloadedFiles || {});
+    for (var vi = 0; vi < dlNames.length; vi++) {
+      if (!this._isSafeMediaName(dlNames[vi])) {
+        return Promise.reject(new Error("云端媒体清单含非法文件名，已停止恢复（本地未改动）：" + dlNames[vi]));
+      }
+      var expect = cloudFilesMap && cloudFilesMap[dlNames[vi]];
+      if (expect && expect.size && downloadedFiles[dlNames[vi]].byteLength !== Number(expect.size)) {
+        return Promise.reject(new Error("媒体文件大小校验失败：" + dlNames[vi] + "，已停止恢复（本地未改动）"));
+      }
+    }
+    var snapshot = this._snapshotLocalLibrary();
     var tmpPath = "/tmp/restore-inc-" + Date.now() + ".colpkg";
     this.vfs.writeFile(tmpPath, dbBytes);
 
@@ -6636,10 +7022,16 @@
       if (self._mediaHashCache) self._mediaHashCache.clear();
       return self.vfs.flush();
     }).catch(function (err) {
-      try { self.backend.openCollection(); } catch (_) {}
-      if (self._mediaHashCache) self._mediaHashCache.clear();
-      throw err;
+      // Half-restored state must never survive: roll DB + media back to
+      // the pre-restore snapshot, then surface the original error.
+      return self._rollbackLocalLibrary(snapshot).then(function () {
+        try { self.backend.openCollection(); } catch (_) {}
+        if (self._mediaHashCache) self._mediaHashCache.clear();
+        throw new Error("恢复失败，已回滚到恢复前的本地数据：" +
+          (err && err.message ? err.message : err));
+      });
     }).then(function () {
+      self._resetNavState();
       if (self.pyHost && self.pyHost.py) {
         try {
           self.pyHost.py.runPython(
@@ -6699,6 +7091,7 @@
     }
     if (this._syncBusy) { this.toast("正在同步中，请稍候…"); return Promise.resolve(); }
     this._syncBusy = true;
+    this._syncCancelRequested = false;
 
     var enc = encodeURIComponent(u.name);
     var isIncremental = !!(cloudMeta && (cloudMeta.syncMode === "incremental" || cloudMeta.version >= 4));
@@ -6708,6 +7101,8 @@
         ? ["下载牌库数据库 (.db.colpkg)", "比对本地与云端媒体差异", "并发下载缺失/变更媒体", "合并写入本地牌库并刷新"]
         : ["下载 " + u.name + ".colpkg", "校验压缩包完整性（ZIP 文件头）", "替换本地牌库与媒体并持久化", "更新本地同步基线与界面"],
       {
+        cancelLabel: "取消恢复",
+        onCancel: function () { self.cancelActiveSync(); },
         onRetry: function () { self._doDownloadColpkg(u, cloudMeta); }
       }
     );
@@ -6818,7 +7213,11 @@
             activeMap[packName] = { name: "媒体分包 (" + items.length + " 文件)", info: "重试 #" + attempt };
             renderDl();
           }).then(function (res) {
-            if (!res.ok) throw new Error("下载媒体分包 " + packName + " 失败 (" + res.status + ")");
+            if (!res.ok) {
+              throw new Error(res.notFound
+                ? "云端媒体分包缺失：" + packName + "（可能上次上传中断），已取消恢复且本地未改动；请在有完整牌库的设备重新上传后再恢复，或点重试"
+                : "下载媒体分包 " + packName + " 失败 (" + res.status + ")，可点重试");
+            }
             var map = self._decodeMediaPack(res.bytes);
             for (var i = 0; i < items.length; i++) {
               var it = items[i];
@@ -6849,7 +7248,11 @@
               activeMap[item.name] = { name: item.name, info: "重试 #" + attempt };
               renderDl();
             }).then(function (res) {
-              if (!res.ok) throw new Error("下载媒体 " + item.name + " 失败 (" + res.status + ")");
+              if (!res.ok) {
+                throw new Error(res.notFound
+                  ? "云端媒体缺失：" + item.name + "（可能上次上传中断），已取消恢复且本地未改动；请在有完整牌库的设备重新上传后再恢复，或点重试"
+                  : "下载媒体 " + item.name + " 失败 (" + res.status + ")，可点重试");
+              }
               if (item.size && res.bytes.byteLength !== item.size) {
                 throw new Error("媒体文件大小校验失败：" + item.name + "，已取消恢复");
               }
@@ -6887,11 +7290,17 @@
         ui.finish(true, "增量恢复完成（" + stats.cardCount + " 张卡，媒体 " + stats.mediaCount + " 个，跳过已有 " + skippedCount + " 个）");
         return stats;
       }).catch(function (err) {
+        if (self._syncCancelRequested || (err && err._kaCancelled)) {
+          ui.setStep(activeStep, "error", "已由用户取消");
+          ui.finish(false, "已取消恢复，本地数据未改动。可随时重新从云端恢复。");
+          return;
+        }
         var msg = err && err.message ? err.message : "网络错误";
         ui.setStep(activeStep, "error", msg);
         ui.finish(false, "恢复失败：" + msg);
       }).finally(function () {
         self._syncBusy = false;
+        self._syncCancelRequested = false;
       });
     }
 
@@ -6938,15 +7347,22 @@
         return stats;
       });
     }).catch(function (err) {
+      if (self._syncCancelRequested || (err && err._kaCancelled)) {
+        ui.setStep(activeStep, "error", "已由用户取消");
+        ui.finish(false, "已取消恢复，本地数据未改动。可随时重新从云端恢复。");
+        return;
+      }
       var msg = err && err.message ? err.message : "网络错误";
       ui.setStep(activeStep, "error", msg);
       ui.finish(false, "恢复失败：" + msg);
     }).finally(function () {
       self._syncBusy = false;
+      self._syncCancelRequested = false;
     });
   };
 
   KotiyaAnkiApp.prototype.syncCloudDown = function (opts) {
+    if (this._tabReadOnly) { this.toast("本页只读，请在原标签页同步或点顶部横幅接管", 3500); return Promise.resolve(); }
     var self = this;
     if (!this._acquireOp("sync")) { this.toast("正在同步/导入中，请稍候…"); return Promise.resolve(); }
     return this._resolveSyncSpace().then(function () { return self._syncCloudDownNow(opts); })
@@ -6971,7 +7387,9 @@
         self._openModal("⬇ 确认从云端恢复完整牌库", function (body, close) {
           var warn = document.createElement("div");
           warn.className = "ka-sync-warn";
-          warn.innerHTML = '<b>注意：全量恢复会完全替换当前本地牌库和媒体文件。</b>如本地有尚未上传的复习进度，建议先点下方按钮导出一份本地 <code>.colpkg</code> 备份。';
+          var dlReasons = self._detectDownloadConflicts(localStats, metaRes.meta, baseline);
+          warn.innerHTML = '<b>注意：全量恢复会完全替换当前本地牌库和媒体文件。</b>如本地有尚未上传的复习进度，建议先点下方按钮导出一份本地 <code>.colpkg</code> 备份。' +
+            (dlReasons.length ? "<ul>" + dlReasons.map(function (r) { return "<li>" + escHtml(r) + "</li>"; }).join("") + "</ul>" : "");
           body.appendChild(warn);
 
           body.appendChild(self._renderSyncCompareGrid(localStats, baseline, metaRes.meta));
@@ -7195,6 +7613,7 @@
   };
 
   KotiyaAnkiApp.prototype.openEditNoteModal = function (noteId) {
+    if (!this._guardEdit()) return;
     var self = this;
     var note = this.backend.call("get_note", { nid: noteId });
     var nt = this.backend.call("get_notetype", { ntid: note.notetypeId });
