@@ -195,6 +195,11 @@ struct KoiWebView: UIViewRepresentable {
                              forMainFrameOnly: true))
         }
 
+        // Follow system light/dark: stored manual theme must not
+        // override the device appearance in the app.
+        let themeJS = "(function(){try{var k='kotiya-settings';var o=JSON.parse(localStorage.getItem(k)||'{}');o.theme='auto';localStorage.setItem(k,JSON.stringify(o));}catch(e){}})();"
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: themeJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // Keep the app cache small: drop HTTP/disk caches each
         // launch (login and study data live in local storage,
         // which is untouched).
