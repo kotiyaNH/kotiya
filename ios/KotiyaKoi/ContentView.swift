@@ -493,6 +493,22 @@ enum HotUpdate {
         return html.suffix(512).lowercased().contains("</html>")
     }
 
+    /// Parse kotiya-page marker "2026-12-22.254" into a comparable
+    /// Int (yyyymmdd * 100000 + n); -1 when absent.
+    private static func pageVersion(_ data: Data) -> Int {
+        guard let head = String(data: data.prefix(4096), encoding: .utf8),
+            let re = try? NSRegularExpression(
+                pattern: "kotiya-page\" content=\"(\\d{4})-(\\d{2})-(\\d{2})\\.(\\d+)\""),
+            let m = re.firstMatch(in: head, range: NSRange(head.startIndex..., in: head)),
+            m.numberOfRanges == 5
+        else { return -1 }
+        func num(_ i: Int) -> Int {
+            guard let r = Range(m.range(at: i), in: head) else { return 0 }
+            return Int(head[r]) ?? 0
+        }
+        return (num(1) * 10000 + num(2) * 100 + num(3)) * 100000 + num(4)
+    }
+
     private static func sha256Hex(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
@@ -533,6 +549,7 @@ enum HotUpdate {
                 if let bundled = bundledFile,
                     let bundledData = try? Data(contentsOf: bundled),
                     isValidPage(bundledData),
+                    pageVersion(bundledData) >= pageVersion(cached),
                     sha256Hex(bundledData) != sha256Hex(cached)
                 {
                     install(bundledData)

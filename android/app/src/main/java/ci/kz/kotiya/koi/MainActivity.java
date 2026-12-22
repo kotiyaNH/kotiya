@@ -432,6 +432,23 @@ public class MainActivity extends Activity {
         return tail.contains("</html>");
     }
 
+    /** Parse kotiya-page marker "2026-12-22.254" into a comparable
+     *  long (yyyymmdd * 100000 + n); -1 when absent. */
+    private static long pageVersion(byte[] bytes) {
+        try {
+            String head = new String(bytes, 0, Math.min(bytes.length, 4096), "UTF-8");
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("kotiya-page\" content=\"(\d{4})-(\d{2})-(\d{2})\.(\d+)\"")
+                    .matcher(head);
+            if (!m.find()) return -1;
+            long date = Long.parseLong(m.group(1)) * 10000
+                    + Long.parseLong(m.group(2)) * 100 + Long.parseLong(m.group(3));
+            return date * 100000 + Long.parseLong(m.group(4));
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
     private static String sha256Hex(byte[] bytes) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
@@ -490,6 +507,7 @@ public class MainActivity extends Activity {
                 if (seenVersion != version) {
                     byte[] bundled = readBundledPage();
                     if (isValidPage(bundled)
+                            && pageVersion(bundled) >= pageVersion(cached)
                             && !sha256Hex(bundled).equals(sha256Hex(cached))) {
                         installPage(bundled);
                     }
