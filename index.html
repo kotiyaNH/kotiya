@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.0.257" />
-<meta name="kotiya-changelog" content=".257 学习区.21：回滚失败如实报错、模块哈希校验、持久存储申请，缓存v23。" />
+<meta name="kotiya-page" content="26.1.0.258" />
+<meta name="kotiya-changelog" content="26.1.0.258 网页修复：更新单调校验、雪引擎非首页暂停、公告去误导指针、后台网盘递归列表、权限过期续期。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1434,7 +1434,7 @@
   body.home-lock .hero{min-height:100dvh;padding-top:96px;padding-bottom:110px}
   body.home-lock .pond{min-height:100dvh}
 
-  .announce{cursor:pointer;position:fixed;top:76px;left:16px;right:16px;z-index:50;background:rgba(255,138,138,.14);border-radius:999px;padding:10px 18px;overflow:hidden;white-space:nowrap}
+  .announce{cursor:default;position:fixed;top:76px;left:16px;right:16px;z-index:50;background:rgba(255,138,138,.14);border-radius:999px;padding:10px 18px;overflow:hidden;white-space:nowrap}
   .announce span{display:inline-block;animation:annScroll 14s linear infinite}
   @keyframes annScroll{from{transform:translateX(60%)}to{transform:translateX(-100%)}}
 
@@ -3462,6 +3462,9 @@ body:has(.cookie-bar){padding-bottom:132px}
         <input id="announceText" type="text" maxlength="120" placeholder="公告横幅文字（留空 = 不显示）">
         <div class="row"><button class="btn solid" type="submit">发布公告</button>
         <span class="hint" id="announceHint"></span></div>
+        <div class="row"><input id="announceScheduleAt" type="datetime-local" aria-label="定时发布时间">
+        <button class="btn" type="button" id="announceScheduleBtn">定时发布</button></div>
+        <div id="announceScheduleList" class="hint"></div>
       </form>
             <form class="guest-form" id="inviteForm">
         <p class="hint">网盘不再用邀请码。谁能进网盘、谁能上传、谁能进学习区，都在「全部用户」里点开那个用户逐个开关。</p>
@@ -5220,6 +5223,7 @@ function loadAdmin(){
   status.textContent = '已登录。删留言或改公告后，所有访客那边同步生效。';
   loginForm.hidden = true; panel.hidden = false;
   renderAdminList();
+  loadScheduledAnnouncements();
   if (window.__kotiyaLoadAdminDrive) window.__kotiyaLoadAdminDrive();
   fetch(SUPABASE_URL + "/rest/v1/site_config?select=value&key=eq.announcement",
         { headers: sbHeaders() })
@@ -5281,6 +5285,32 @@ document.getElementById('adminLogout').addEventListener('click', function(){
   sessionStorage.removeItem('kotiya-admin-token');localStorage.removeItem('kotiya-admin-token');
   sessionStorage.removeItem('kotiya-admin-refresh');localStorage.removeItem('kotiya-admin-refresh');
   loadAdmin();
+});
+/* 定时公告服务端统一：三端只写 scheduled_announcements，Supabase pg_cron 到点发布。 */
+function schedHeaders(extra){ return sbHeaders(Object.assign({'Authorization':'Bearer '+adminToken()}, extra||{})); }
+function loadScheduledAnnouncements(){
+  var box=document.getElementById('announceScheduleList'); if(!box||!adminToken())return;
+  fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?select=id,text,publish_at&status=eq.pending&order=publish_at.asc&limit=50',{headers:schedHeaders()})
+    .then(function(r){return r.ok?r.json():[];})
+    .then(function(rows){
+      box.innerHTML=rows.length?rows.map(function(r){
+        return '<div>'+guestEscape(new Date(r.publish_at).toLocaleString())+' 发布「'+guestEscape(r.text||'撤下公告')+'」 <button type="button" data-sched-cancel="'+guestEscape(r.id)+'">取消</button></div>';
+      }).join(''):'暂无待发布定时公告。';
+      box.querySelectorAll('[data-sched-cancel]').forEach(function(b){b.addEventListener('click',function(){
+        fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?id=eq.'+b.getAttribute('data-sched-cancel')+'&status=eq.pending',
+          {method:'PATCH',headers:schedHeaders({'Content-Type':'application/json'}),body:JSON.stringify({status:'cancelled'})})
+          .then(function(){loadScheduledAnnouncements();});
+      });});
+    }).catch(function(){box.textContent='定时公告列表加载失败。';});
+}
+document.getElementById('announceScheduleBtn').addEventListener('click',function(){
+  var at=document.getElementById('announceScheduleAt').value, hint=document.getElementById('announceHint');
+  if(!at||new Date(at)<=new Date()){hint.textContent='定时时间要在未来。';return;}
+  fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements',{method:'POST',
+    headers:schedHeaders({'Content-Type':'application/json'}),
+    body:JSON.stringify({text:document.getElementById('announceText').value.trim(),publish_at:new Date(at).toISOString(),status:'pending'})})
+    .then(function(r){hint.textContent=r.ok?'已安排服务端定时发布。':'定时失败，重新登录再试。';loadScheduledAnnouncements();})
+    .catch(function(){hint.textContent='定时失败，网络异常。';});
 });
 document.getElementById('announceForm').addEventListener('submit', function(e){
   e.preventDefault();
@@ -5443,11 +5473,12 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape') updateDia
 updateDialog.addEventListener('click', function(e){
   if (e.target === updateDialog) updateDialog.classList.remove('open');
 });
+function kotiyaVerCmp(a,b){var pa=String(a||'').split('.'),pb=String(b||'').split('.');for(var i=0;i<Math.max(pa.length,pb.length);i++){var x=parseInt(pa[i],10)||0,y=parseInt(pb[i],10)||0;if(x!==y)return x-y}return 0}
 window.__kotiyaUpdateResult = function(status, version, changelog){
   var btn = document.getElementById('setCheckUpdate');
   btn.textContent = '检查更新';
   var cur = (document.querySelector('meta[name="kotiya-page"]') || {}).content || '';
-  if (status === 'updated' && version && version === cur) status = 'latest';
+  if (status === 'updated' && (!version || kotiyaVerCmp(version,cur)<=0)) status = 'latest';
   if (status === 'updated') {
     showUpdateDialog('发现新版本', '当前 ' + cur + ' → 新版 ' + (version || ''),
       changelog || '有新的网页内容可用。', true);
@@ -5475,7 +5506,7 @@ document.getElementById('setCheckUpdate').addEventListener('click', function(){
       var log = (html.match(/name="kotiya-changelog" content="([^"]+)"/) || [])[1] || '';
       var cur = (document.querySelector('meta[name="kotiya-page"]') || {}).content || '';
       btn.textContent = '检查更新';
-      if (v && v !== cur) window.__kotiyaUpdateResult('updated', v, log);
+      if (v && kotiyaVerCmp(v,cur)>0) window.__kotiyaUpdateResult('updated', v, log);
       else window.__kotiyaUpdateResult('latest', v, log);
     })
     .catch(function(){ window.__kotiyaUpdateResult('failed'); });
@@ -6398,10 +6429,35 @@ var el=document.getElementById('profileBody'); if(!el) return;
 ;
 (function(){
  var list=document.getElementById('adminDriveList'); if(!list) return;
- function load(){fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/list/drive',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||''),'Content-Type':'application/json'},body:JSON.stringify({prefix:'',limit:100})}).then(function(r){return r.json()}).then(function(files){
-  files=(files||[]).filter(function(f){return f&&f.id&&f.metadata});function prot(n){return n==='gate.mp4'||n==='gate-v2.mp4'||n==='gate-v3.mp4'||n.indexOf('anki/')===0||n.indexOf('avatars/')===0||n.indexOf('/anki/')>=0||n.indexOf('/avatars/')>=0} function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})} list.innerHTML=files.length?files.map(function(f){return '<div class="guest-card"><p>'+esc(f.name)+(prot(f.name)?'（受保护）':'')+'</p>'+(prot(f.name)?'':'<button class="btn ghost" data-drive-del="'+esc(f.name)+'">移入回收站</button>')+'</div>'}).join(''):'<p class="hint">网盘暂无文件</p>';
-  list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){var dn=b.getAttribute('data-drive-del');if(prot(dn)){alert('受保护文件，不能删除。');return}if(!(await kotiyaConfirm('把 '+dn+' 移入回收站？')))return;fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/move',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||''),'Content-Type':'application/json'},body:JSON.stringify({bucketId:'drive',sourceKey:dn,destinationKey:'trash/'+Date.now()+'__'+dn.replace(/\//g,'_')})}).then(function(r){if(r.ok)load();else alert('移入回收站失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('移入回收站失败，网络可能不太好。')});}});
- }).catch(function(){list.innerHTML='<p class="hint">读取失败</p>'})}
+ function tok(){return (localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||''}
+ function hdr(t){return {'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+t,'Content-Type':'application/json'}}
+ function prot(n){return n==='gate.mp4'||n==='gate-v2.mp4'||n==='gate-v3.mp4'||n.indexOf('anki/')===0||n.indexOf('avatars/')===0||n.indexOf('/anki/')>=0||n.indexOf('/avatars/')>=0}
+ function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+ async function listAll(t){
+  var out=[],queue=[''],seen=0;
+  while(queue.length&&out.length<500&&seen<200){
+   var prefix=queue.shift();seen++;
+   var r=await fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/list/drive',{method:'POST',headers:hdr(t),body:JSON.stringify({prefix:prefix,limit:100,offset:0,sortBy:{column:'name',order:'asc'}})});
+   if(!r.ok)throw new Error('list '+r.status);
+   var items=await r.json();
+   (items||[]).forEach(function(f){
+    if(!f||!f.name)return;
+    var path=prefix?prefix+'/'+f.name:f.name;
+    if(f.id&&f.metadata)out.push({name:path});
+    else if(path.indexOf('trash/')!==0)queue.push(path);
+   });
+  }
+  return out;
+ }
+ async function load(){
+  try{
+   var t=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():tok();
+   if(!t){list.innerHTML='<p class="hint">登录已过期，重新登录后台再看网盘。</p>';return}
+   var files=await listAll(t);
+   list.innerHTML=files.length?files.map(function(f){return '<div class="guest-card"><p>'+esc(f.name)+(prot(f.name)?'（受保护）':'')+'</p>'+(prot(f.name)?'':'<button class="btn ghost" data-drive-del="'+esc(f.name)+'">移入回收站</button>')+'</div>'}).join(''):'<p class="hint">网盘暂无文件</p>';
+   list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){var dn=b.getAttribute('data-drive-del');if(prot(dn)){alert('受保护文件，不能删除。');return}if(!(await kotiyaConfirm('把 '+dn+' 移入回收站？')))return;var t2=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():tok();fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/move',{method:'POST',headers:hdr(t2),body:JSON.stringify({bucketId:'drive',sourceKey:dn,destinationKey:'trash/'+Date.now()+'__'+dn.replace(/\//g,'_')})}).then(function(r){if(r.ok)load();else alert('移入回收站失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('移入回收站失败，网络可能不太好。')});}});
+  }catch(e){list.innerHTML='<p class="hint">读取失败</p>'}
+ }
  window.__kotiyaLoadAdminDrive=load; if(localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))load();
  var go=document.getElementById('drivePermGo');
  if(go)go.addEventListener('click',function(){var b=document.querySelector('[data-mod="users"]');if(b)b.click();});
@@ -7898,7 +7954,8 @@ syncOverlayLock();syncBackTop();
     else repaint();
   });
   document.addEventListener('visibilitychange',function(){
-    if(!document.hidden){
+    var homeOn=document.querySelector('#view-home.active')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!document.hidden&&homeOn){
       if(document.body.classList.contains('study-fs')&&!pseudo&&!nativeFs())cleanup(true);
       else repaint();
     }
@@ -7989,8 +8046,10 @@ syncOverlayLock();syncBackTop();
   var cache=null,cacheAt=0;
   /* 返回 {state:'admin'|'guest'|'ok'|'not-deployed'|'error', perms:{...}} */
   window.__kotiyaMyPerms=function(force){
-    if(adminToken()){var ap={is_admin:true,drive:true,drive_upload:true,study:true};
-      window.__kotiyaPermsCache=ap;return Promise.resolve({state:'admin',perms:ap});}
+    if(adminToken()){return freshAdminToken().then(function(t){
+      if(t){var ap={is_admin:true,drive:true,drive_upload:true,study:true};
+        window.__kotiyaPermsCache=ap;return {state:'admin',perms:ap};}
+      return {state:'guest',perms:null};});}
     var u=userObj();
     if(!u||!u.token)return Promise.resolve({state:'guest',perms:null});
     if(!force&&cache&&Date.now()-cacheAt<30000)return Promise.resolve(cache);
@@ -8835,6 +8894,7 @@ function tick(now){
    if(f.y>1.02){f.y=-.02;f.x=Math.random()}if(f.x>1.05)f.x=-.05;if(f.x<-.05)f.x=1.05;
    x.beginPath();x.arc(f.x*W,f.y*H,f.r,0,6.29);x.fill()}
  }
+ else if(!homeOn){x.clearRect(0,0,W,H)}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();</script></body>
 </html>

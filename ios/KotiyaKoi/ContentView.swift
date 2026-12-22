@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import WebKit
 import ActivityKit
+import CryptoKit
 
 struct ContentView: View {
     @State private var progress: Double = 0
@@ -370,11 +371,15 @@ struct KoiWebView: UIViewRepresentable {
             alert.addAction(UIAlertAction(title: "稍后", style: .cancel) {
                 [weak self] _ in
                 self?.updatePromptShowing = false
+                HotUpdate.clearPending()
                 // Reset the settings button; the page has no
                 // "declined" status.
                 if force { self?.reportToPage("latest", version, changelog) }
             })
             presenter.present(alert, animated: true)
+            // Record only now that the prompt is actually on screen;
+            // if the process died before this, it prompts again.
+            UserDefaults.standard.set(version, forKey: "promptedVersion")
         }
 
         func webView(
@@ -485,10 +490,50 @@ struct KoiWebView: UIViewRepresentable {
 /// Android shell. The page is not bundled; only the cache is used.
 enum HotUpdate {
     private static let pageURL = URL(string: "https://kotiya.kz.ci/")!
+    // Cross-source integrity: the page from one source must match the
+    // sha256 manifest (page-manifest.json, pushed with every webpage
+    // update) fetched from the OTHER source, so hijacking only the
+    // site or only GitHub cannot push a page into the app.
+    private static let sources: [(page: URL, manifest: URL)] = [
+        (URL(string: "https://kotiya.kz.ci/")!,
+         URL(string: "https://kotiya.kz.ci/page-manifest.json")!),
+        (URL(string:
+            "https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html")!,
+         URL(string:
+            "https://raw.githubusercontent.com/kotiyaNH/kotiya/main/page-manifest.json")!),
+    ]
+    private static let allowedHosts: Set<String> = [
+        "kotiya.kz.ci", "raw.githubusercontent.com",
+    ]
     private static let maxPageBytes = 2 * 1024 * 1024
     private static let minPageBytes = 10 * 1024
     private static let throttle: TimeInterval = 5 * 60
     private static var busy = false
+    // Page bytes already downloaded+verified during the check; the
+    // confirm path installs these instead of downloading again.
+    private static var pendingPage: Data?
+
+    static func clearPending() { pendingPage = nil }
+
+    /// Blocks redirects off the allowlisted https hosts.
+    private final class RedirectGuard: NSObject, URLSessionTaskDelegate {
+        func urlSession(
+            _ session: URLSession, task: URLSessionTask,
+            willPerformHTTPRedirection response: HTTPURLResponse,
+            newRequest request: URLRequest,
+            completionHandler: @escaping (URLRequest?) -> Void
+        ) {
+            if let url = request.url, url.scheme == "https",
+                let host = url.host, allowedHosts.contains(host)
+            {
+                completionHandler(request)
+            } else {
+                completionHandler(nil)
+            }
+        }
+    }
+
+    private static var redirectGuard: RedirectGuard?
 
     /// First launch with no cache and no network: explicit retry page,
     /// never a blank screen.
@@ -513,6 +558,18 @@ enum HotUpdate {
         let dir = base.appendingPathComponent("hotupdate", isDirectory: true)
         try? FileManager.default.createDirectory(
             at: dir, withIntermediateDirectories: true)
+        // Keep the cache (and, best-effort, WebKit data holding
+        // localStorage tokens) out of iCloud/device backups.
+        var dirValues = URLResourceValues()
+        dirValues.isExcludedFromBackup = true
+        var mutableDir = dir
+        try? mutableDir.setResourceValues(dirValues)
+        if let library = FileManager.default.urls(
+            for: .libraryDirectory, in: .userDomainMask).first
+        {
+            var webkit = library.appendingPathComponent("WebKit")
+            try? webkit.setResourceValues(dirValues)
+        }
         return dir
     }
 
@@ -621,47 +678,82 @@ enum HotUpdate {
     }
 
     /// Fetch and validate the online page; nil on any failure.
+    /// Each source's page must match the sha256 manifest from the
+    /// other source (fail closed: no manifest, no update).
     /// Completion runs on the main queue.
     private static func fetchPage(completion: @escaping (Data?) -> Void) {
+        fetchCombo(index: 0, completion: completion)
+    }
+
+    private static func fetchCombo(
+        index: Int, completion: @escaping (Data?) -> Void
+    ) {
+        guard index < sources.count else {
+            DispatchQueue.main.async { completion(nil) }
+            return
+        }
+        fetchBytes(sources[index].page, accept: "text/html") { page in
+            guard let page = page, isValidPage(page) else {
+                fetchCombo(index: index + 1, completion: completion)
+                return
+            }
+            fetchBytes(sources[1 - index].manifest,
+                       accept: "application/json") { raw in
+                if let raw = raw, verify(page, manifest: raw) {
+                    DispatchQueue.main.async { completion(page) }
+                } else {
+                    fetchCombo(index: index + 1, completion: completion)
+                }
+            }
+        }
+    }
+
+    private static func verify(_ page: Data, manifest raw: Data) -> Bool {
+        guard let obj = try? JSONSerialization.jsonObject(with: raw)
+                as? [String: Any],
+            let wantHash = obj["sha256"] as? String,
+            let wantVersion = obj["version"] as? String
+        else { return false }
+        let head = String(data: page.prefix(8192), encoding: .utf8) ?? ""
+        guard metaContent(head, "kotiya-page") == wantVersion
+        else { return false }
+        let digest = SHA256.hash(data: page)
+            .map { String(format: "%02x", $0) }.joined()
+        return digest == wantHash.lowercased()
+    }
+
+    private static func fetchBytes(
+        _ url: URL, accept: String,
+        completion: @escaping (Data?) -> Void
+    ) {
         var request = URLRequest(
-            url: pageURL, cachePolicy: .reloadIgnoringLocalCacheData,
+            url: url, cachePolicy: .reloadIgnoringLocalCacheData,
             timeoutInterval: 30)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
-        request.setValue("text/html", forHTTPHeaderField: "Accept")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
         request.setValue("KotiyaKoi/1.10.14 (iOS)",
                          forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
         config.timeoutIntervalForResource = 60
-        URLSession(configuration: config).dataTask(with: request) {
-            data, response, _ in
-            var result: Data? = nil
-            if let http = response as? HTTPURLResponse,
-                http.statusCode == 200,
-                ["text/html", "text/plain"].contains(http.mimeType ?? "text/html"),
-                let data = data, isValidPage(data)
-            {
-                result = data
-            }
-            if result == nil, request.url == pageURL {
-                var mirror = request
-                mirror.url = URL(string:
-                    "https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html")
-                URLSession(configuration: config).dataTask(with: mirror) {
-                    data, response, _ in
-                    var fallback: Data? = nil
-                    if let http = response as? HTTPURLResponse,
-                        http.statusCode == 200,
-                        let data = data, isValidPage(data)
-                    {
-                        fallback = data
-                    }
-                    DispatchQueue.main.async { completion(fallback) }
-                }.resume()
-                return
-            }
-            DispatchQueue.main.async { completion(result) }
-        }.resume()
+        let guardDelegate = RedirectGuard()
+        redirectGuard = guardDelegate
+        URLSession(configuration: config, delegate: guardDelegate,
+                   delegateQueue: nil)
+            .dataTask(with: request) { data, response, _ in
+                var result: Data? = nil
+                if let http = response as? HTTPURLResponse,
+                    http.statusCode == 200,
+                    let finalURL = http.url, finalURL.scheme == "https",
+                    let host = finalURL.host, allowedHosts.contains(host),
+                    ["text/html", "text/plain", "application/json"]
+                        .contains(http.mimeType ?? "text/html"),
+                    let data = data, data.count <= maxPageBytes
+                {
+                    result = data
+                }
+                completion(result)
+            }.resume()
     }
 
     /// Background version check. Anti-loop rules: attempts (successful
@@ -719,17 +811,19 @@ enum HotUpdate {
                 completion("latest", version, changelog)
                 return
             }
-            defaults.set(version, forKey: "promptedVersion")
+            pendingPage = data
             completion("available", version, changelog)
         }
     }
 
-    /// Only runs after the user confirms the prompt: download again,
-    /// re-check monotonicity, swap the cache. No follow-up check.
+    /// Only runs after the user confirms the prompt: install the
+    /// bytes downloaded during the check (no second download, so the
+    /// prompted version is the installed version), re-check
+    /// monotonicity, swap the cache. No follow-up check.
     static func downloadAndInstall(completion: @escaping (Bool) -> Void) {
         guard !busy else { completion(false); return }
         busy = true
-        fetchPage { data in
+        let finish: (Data?) -> Void = { data in
             busy = false
             var ok = false
             if let data = data {
@@ -744,7 +838,13 @@ enum HotUpdate {
                 UserDefaults.standard.set(
                     Date().timeIntervalSince1970, forKey: "lastHotCheck")
             }
-            completion(ok)
+            DispatchQueue.main.async { completion(ok) }
+        }
+        if let pending = pendingPage {
+            pendingPage = nil
+            finish(pending)
+        } else {
+            fetchPage { data in finish(data) }
         }
     }
 }

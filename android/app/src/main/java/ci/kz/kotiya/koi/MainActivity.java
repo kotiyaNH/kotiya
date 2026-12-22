@@ -71,6 +71,17 @@ public class MainActivity extends Activity {
             "https://kotiya.kz.ci/",
             "https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html"
     };
+    // Cross-source integrity: the page from one source must match the
+    // sha256 manifest (page-manifest.json, pushed with every webpage
+    // update) fetched from the OTHER source, so hijacking only the
+    // site or only GitHub cannot push a page into the app.
+    private static final String[] MANIFEST_URLS = {
+            "https://kotiya.kz.ci/page-manifest.json",
+            "https://raw.githubusercontent.com/kotiyaNH/kotiya/main/page-manifest.json"
+    };
+    private static final String[] ALLOWED_HOSTS = {
+            "kotiya.kz.ci", "raw.githubusercontent.com"
+    };
     private static final int MAX_PAGE_BYTES = 2 * 1024 * 1024;
     private static final int MIN_PAGE_BYTES = 10 * 1024;
     private static final long HOT_UPDATE_THROTTLE_MS = 5L * 60L * 1000L;
@@ -90,6 +101,10 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private String pendingVersion = "";
     private String pendingChangelog = "";
+    // Page bytes already downloaded+verified during the check; the
+    // confirm path installs these instead of downloading again, so
+    // what was prompted is exactly what gets installed.
+    private byte[] pendingPage = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -671,7 +686,7 @@ public class MainActivity extends Activity {
                 prefs.getString("promptedVersion", ""))) {
             return;
         }
-        prefs.edit().putString("promptedVersion", pendingVersion).apply();
+        pendingPage = remote;
         runOnUiThread(new Runnable() {
             @Override
             public void run() { showUpdatePrompt(force); }
@@ -701,6 +716,7 @@ public class MainActivity extends Activity {
                             public void onClick(
                                     android.content.DialogInterface d, int w) {
                                 updatePromptShowing = false;
+                                pendingPage = null;
                                 // Reset the settings button; the page
                                 // has no "declined" status.
                                 if (force) reportUpdateResult("latest");
@@ -712,15 +728,22 @@ public class MainActivity extends Activity {
                             public void onCancel(
                                     android.content.DialogInterface d) {
                                 updatePromptShowing = false;
+                                pendingPage = null;
                                 if (force) reportUpdateResult("latest");
                             }
                         })
                 .show();
+        // Record only now that the prompt is actually on screen; if
+        // the process died before this, the version prompts again.
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putString("promptedVersion", pendingVersion).apply();
     }
 
-    /** Only runs after the user confirms the prompt: download again,
-     *  re-check monotonicity, swap the cache, reload. No follow-up
-     *  version check is triggered afterwards. */
+    /** Only runs after the user confirms the prompt: install the
+     *  bytes downloaded during the check (no second download, so the
+     *  prompted version is the installed version), re-check
+     *  monotonicity, swap the cache, reload. No follow-up version
+     *  check is triggered afterwards. */
     private void downloadAndInstallUpdate(final boolean force) {
         synchronized (this) {
             if (hotCheckRunning) return;
@@ -731,7 +754,9 @@ public class MainActivity extends Activity {
             public void run() {
                 boolean ok = false;
                 try {
-                    byte[] remote = fetchRemotePage();
+                    byte[] remote = pendingPage != null
+                            ? pendingPage : fetchRemotePage();
+                    pendingPage = null;
                     byte[] cached = readFileBytes(currentPageFile());
                     if (remote != null
                             && (!isValidPage(cached)
@@ -788,43 +813,113 @@ public class MainActivity extends Activity {
         return m.find() ? m.group(1) : "";
     }
 
-    /** Fetch and validate the online page; null on any failure. */
+    /** Fetch and validate the online page; null on any failure.
+     *  Each source's page must match the sha256 manifest from the
+     *  other source (fail closed: no manifest, no update). */
     private byte[] fetchRemotePage() {
-        for (String url : HOT_UPDATE_URLS) {
-            byte[] bytes = fetchPageFrom(url);
-            if (bytes != null) return bytes;
+        for (int i = 0; i < HOT_UPDATE_URLS.length; i++) {
+            byte[] bytes = fetchPageFrom(HOT_UPDATE_URLS[i]);
+            if (bytes != null && verifyAgainstManifest(bytes, 1 - i)) {
+                return bytes;
+            }
         }
         return null;
     }
 
-    private byte[] fetchPageFrom(String url) {
-        HttpsURLConnection conn = null;
-        try {
-            conn = (HttpsURLConnection) new URL(url).openConnection();
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(30000);
-            conn.setRequestProperty("Cache-Control", "no-cache");
-            conn.setRequestProperty("Accept", "text/html");
-            conn.setRequestProperty("User-Agent", "KotiyaKoi/1.10.14 (Android)");
-            if (conn.getResponseCode() != HttpsURLConnection.HTTP_OK) return null;
-            String type = conn.getContentType();
-            if (type != null && !type.toLowerCase().contains("text/html")
-                    && !type.toLowerCase().contains("text/plain")) {
-                return null;
-            }
-            InputStream in = conn.getInputStream();
-            byte[] bytes;
-            try {
-                bytes = readAll(in, MAX_PAGE_BYTES);
-            } finally {
-                in.close();
-            }
-            return isValidPage(bytes) ? bytes : null;
-        } catch (Exception e) {
-            return null;
-        } finally {
-            if (conn != null) conn.disconnect();
+    private boolean verifyAgainstManifest(byte[] page, int manifestIdx) {
+        byte[] raw = fetchBytes(MANIFEST_URLS[manifestIdx], 64 * 1024,
+                "application/json");
+        if (raw == null) return false;
+        String json = new String(raw, StandardCharsets.UTF_8);
+        String wantHash = jsonField(json, "sha256");
+        String wantVersion = jsonField(json, "version");
+        if (wantHash.isEmpty() || wantVersion.isEmpty()) return false;
+        String head = new String(page, 0,
+                Math.min(page.length, 8192), StandardCharsets.UTF_8);
+        if (!wantVersion.equals(metaContent(head, "kotiya-page"))) {
+            return false;
         }
+        return wantHash.equalsIgnoreCase(sha256Hex(page));
+    }
+
+    private static String jsonField(String json, String name) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+            "\"" + name + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
+        return m.find() ? m.group(1) : "";
+    }
+
+    private static String sha256Hex(byte[] bytes) {
+        try {
+            byte[] digest = java.security.MessageDigest
+                    .getInstance("SHA-256").digest(bytes);
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static boolean isAllowedUrl(URL url) {
+        if (!"https".equals(url.getProtocol())) return false;
+        for (String host : ALLOWED_HOSTS) {
+            if (host.equalsIgnoreCase(url.getHost())) return true;
+        }
+        return false;
+    }
+
+    private byte[] fetchPageFrom(String url) {
+        byte[] bytes = fetchBytes(url, MAX_PAGE_BYTES, "text/html");
+        return isValidPage(bytes) ? bytes : null;
+    }
+
+    /** GET with manual redirect handling: every hop (and the final
+     *  URL) must stay https on an allowlisted host. */
+    private byte[] fetchBytes(String url, int maxBytes, String accept) {
+        String current = url;
+        for (int hop = 0; hop <= 3; hop++) {
+            HttpsURLConnection conn = null;
+            try {
+                URL target = new URL(current);
+                if (!isAllowedUrl(target)) return null;
+                conn = (HttpsURLConnection) target.openConnection();
+                conn.setInstanceFollowRedirects(false);
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(30000);
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                conn.setRequestProperty("Accept", accept);
+                conn.setRequestProperty("User-Agent",
+                        "KotiyaKoi/1.10.14 (Android)");
+                int code = conn.getResponseCode();
+                if (code == 301 || code == 302 || code == 303
+                        || code == 307 || code == 308) {
+                    String location = conn.getHeaderField("Location");
+                    if (location == null) return null;
+                    current = new URL(target, location).toString();
+                    continue;
+                }
+                if (code != HttpsURLConnection.HTTP_OK) return null;
+                if (!isAllowedUrl(conn.getURL())) return null;
+                String type = conn.getContentType();
+                if (type != null
+                        && !type.toLowerCase().contains("text/html")
+                        && !type.toLowerCase().contains("text/plain")
+                        && !type.toLowerCase().contains("application/json")) {
+                    return null;
+                }
+                InputStream in = conn.getInputStream();
+                try {
+                    return readAll(in, maxBytes);
+                } finally {
+                    in.close();
+                }
+            } catch (Exception e) {
+                return null;
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------
