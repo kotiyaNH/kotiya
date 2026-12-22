@@ -8,7 +8,7 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-22.254" />
+<meta name="kotiya-page" content="2026-12-22.255" />
 <meta name="kotiya-changelog" content=".254 学习区.20恢复硬化，缓存v22大小校验，旧模块自动重下。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
@@ -6399,8 +6399,8 @@ var el=document.getElementById('profileBody'); if(!el) return;
 (function(){
  var list=document.getElementById('adminDriveList'); if(!list) return;
  function load(){fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/list/drive',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||''),'Content-Type':'application/json'},body:JSON.stringify({prefix:'',limit:100})}).then(function(r){return r.json()}).then(function(files){
-  files=(files||[]).filter(function(f){return f&&f.id&&f.metadata&&f.name!=='gate.mp4'&&f.name!=='gate-v2.mp4'&&f.name!=='gate-v3.mp4'}); function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})} list.innerHTML=files.length?files.map(function(f){return '<div class="guest-card"><p>'+esc(f.name)+'</p><button class="btn ghost" data-drive-del="'+esc(f.name)+'">删除</button></div>'}).join(''):'<p class="hint">网盘暂无文件</p>';
-  list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){if(!(await kotiyaConfirm('删除 '+b.getAttribute('data-drive-del')+'？')))return;fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/drive/'+encodeURIComponent(b.getAttribute('data-drive-del')),{method:'DELETE',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||'')}}).then(function(r){if(r.ok)load();else alert('删除失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('删除失败，网络可能不太好。')})}});
+  files=(files||[]).filter(function(f){return f&&f.id&&f.metadata});function prot(n){return n==='gate.mp4'||n==='gate-v2.mp4'||n==='gate-v3.mp4'||n.indexOf('anki/')===0||n.indexOf('avatars/')===0||n.indexOf('/anki/')>=0||n.indexOf('/avatars/')>=0} function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})} list.innerHTML=files.length?files.map(function(f){return '<div class="guest-card"><p>'+esc(f.name)+(prot(f.name)?'（受保护）':'')+'</p>'+(prot(f.name)?'':'<button class="btn ghost" data-drive-del="'+esc(f.name)+'">移入回收站</button>')+'</div>'}).join(''):'<p class="hint">网盘暂无文件</p>';
+  list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){var dn=b.getAttribute('data-drive-del');if(prot(dn)){alert('受保护文件，不能删除。');return}if(!(await kotiyaConfirm('把 '+dn+' 移入回收站？')))return;fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/move',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||''),'Content-Type':'application/json'},body:JSON.stringify({bucketId:'drive',sourceKey:dn,destinationKey:'trash/'+Date.now()+'__'+dn.replace(/\//g,'_')})}).then(function(r){if(r.ok)load();else alert('移入回收站失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('移入回收站失败，网络可能不太好。')});}});
  }).catch(function(){list.innerHTML='<p class="hint">读取失败</p>'})}
  window.__kotiyaLoadAdminDrive=load; if(localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))load();
  var go=document.getElementById('drivePermGo');
