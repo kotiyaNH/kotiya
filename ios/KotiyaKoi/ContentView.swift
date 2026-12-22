@@ -731,7 +731,7 @@ enum HotUpdate {
             timeoutInterval: 30)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue(accept, forHTTPHeaderField: "Accept")
-        request.setValue("KotiyaKoi/1.10.14 (iOS)",
+        request.setValue("KotiyaKoi/1.10.15 (iOS)",
                          forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30

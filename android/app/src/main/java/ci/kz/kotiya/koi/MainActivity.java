@@ -889,7 +889,7 @@ public class MainActivity extends Activity {
                 conn.setRequestProperty("Cache-Control", "no-cache");
                 conn.setRequestProperty("Accept", accept);
                 conn.setRequestProperty("User-Agent",
-                        "KotiyaKoi/1.10.14 (Android)");
+                        "KotiyaKoi/1.10.15 (Android)");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303
                         || code == 307 || code == 308) {

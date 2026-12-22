@@ -11,8 +11,8 @@ android {
         applicationId "ci.kz.kotiya.koi"
         minSdk 26
         targetSdk 35
-        versionCode 72
-        versionName "1.10.14"
+        versionCode 73
+        versionName "1.10.15"
     }
 
     buildTypes {
@@ -45,3 +45,43 @@ tasks.register("cleanBundledPage", Delete) {
     delete("src/main/assets/index.html")
 }
 preBuild.dependsOn("copySite", "cleanBundledPage")
+
+// Launcher icon = exact images/icon-512.png artwork (white KO / pink TIYA).
+// PNGs cannot be pushed via push-files, so the source travels as base64 text
+// (android/icon-512.png.b64) and is decoded/scaled here before every build.
+tasks.register("generateLauncherIcons") {
+    def b64File = file("../icon-512.png.b64")
+    inputs.file(b64File)
+    def resDir = file("src/main/res")
+    outputs.files(["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"].collectMany { d ->
+        [new File(resDir, "mipmap-${d}/ic_launcher.png"),
+         new File(resDir, "mipmap-${d}/ic_launcher_round.png")]
+    } + [new File(resDir, "drawable-nodpi/ic_launcher_fg.png")])
+    doLast {
+        def bytes = java.util.Base64.decoder.decode(b64File.text.replaceAll("\\s", ""))
+        def src = javax.imageio.ImageIO.read(new ByteArrayInputStream(bytes))
+        assert src != null && src.width == 512 && src.height == 512
+        def writePng = { java.awt.image.BufferedImage img, File out ->
+            out.parentFile.mkdirs()
+            javax.imageio.ImageIO.write(img, "png", out)
+        }
+        def scaled = { int size ->
+            def img = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            def g = img.createGraphics()
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                    java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR)
+            g.drawImage(src, 0, 0, size, size, null)
+            g.dispose()
+            img
+        }
+        // Legacy launcher PNGs (pre-adaptive / fallback).
+        [mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192].each { density, size ->
+            writePng(scaled(size), new File(resDir, "mipmap-${density}/ic_launcher.png"))
+            writePng(scaled(size), new File(resDir, "mipmap-${density}/ic_launcher_round.png"))
+        }
+        // Adaptive-icon foreground: full-bleed original (its #232323 ground
+        // matches the background layer; artwork sits inside the safe zone).
+        writePng(src, new File(resDir, "drawable-nodpi/ic_launcher_fg.png"))
+    }
+}
+preBuild.dependsOn("generateLauncherIcons")
