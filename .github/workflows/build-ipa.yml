@@ -8,6 +8,8 @@ on:
     paths:
       - "ios/**"
       - "index.html"
+      - "kotiya-anki/**"
+      - "images/**"
       - ".github/workflows/build-ipa.yml"
   workflow_dispatch:
 
