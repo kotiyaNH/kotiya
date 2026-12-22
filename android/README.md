@@ -41,3 +41,5 @@ gradle assembleDebug   # 或用 Android Studio 打开本目录
 正式分发版用自己的 keystore 签名 `assembleRelease`。
 注意：不同签名的 APK 不能覆盖安装，换签名时需先卸载旧版。
 keystore 文件不要提交到仓库（`.gitignore` 已忽略 `*.keystore`）。
+
+<!-- v1.10.12 build: page .254, study .20 -->
