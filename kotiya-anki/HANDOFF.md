@@ -25,7 +25,7 @@
 | `anki_wasm.wasm` | ~8.14 MB | 官方 Anki 26.11 `rslib` 编译的 `wasm32-wasip1` 核心二进制（gzip 约 2.8 MB）。 |
 | `pyodide-host.js` | 614 行 | Python 插件宿主 `KotiyaPyodideHost`：挂载 `__kotiyaAnkiWasmBridge` / `__kotiyaQtBridge`（L31–108）、Qt JSON 控件树转 DOM 弹窗（L132–385）、`/addons21` 与 Pyodide FS 双向同步（L387–437）、插件导入/启停/配置/钩子分发（L474–606）。 |
 | `pylib-anki.zip` | ~418 KB | 打包的真实 `pylib/anki`、`*_pb2.py`、纯 Python `google.protobuf`、`aqt` / `PyQt6` / `PyQt5` 网页替身与 `addon_converter.py`。 |
-| `sw.js` & `index.html` | 64 行 / 20 行 | 离线缓存 Service Worker（`kotiya-anki-offline-v5`）与无需解锁门的独立调试入口页。 |
+| `sw.js` & `index.html` | 64 行 / 20 行 | 离线缓存 Service Worker（`kotiya-anki-offline-v21`）与无需解锁门的独立调试入口页。 |
 
 ---
 

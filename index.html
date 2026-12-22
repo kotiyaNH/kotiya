@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-22.245" />
-<meta name="kotiya-changelog" content=".245 优化批：删控制台日志、定时器隐藏暂停，学习区.19，缓存v21。" />
+<meta name="kotiya-page" content="2026-12-22.246" />
+<meta name="kotiya-changelog" content=".246 修复批：开屏上报版本动态读取、删死代码与全局泄漏，学习区.19，缓存v21。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -6441,13 +6441,13 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
 ;
 
 (function(){
-  var gate=document.getElementById('videoGate');if(location.search.indexOf('admin-preview=1')>-1||location.search.indexOf('preview=1')>-1){gate.remove();return;}var _g=vid=document.getElementById('gateVid'),
+  var gate=document.getElementById('videoGate');if(location.search.indexOf('admin-preview=1')>-1||location.search.indexOf('preview=1')>-1){gate.remove();return;}var vid=document.getElementById('gateVid'),
       hint=document.getElementById('gateHint'),txt=document.getElementById('gateHintText'),
       sub=document.getElementById('gateHintSub'),started=false,failed=false,
       logEl=document.getElementById('gateLog'),logT0=Date.now(),logLines=[];
   function vstate(){return 'rs='+vid.readyState+' ns='+vid.networkState+' t='+vid.currentTime.toFixed(1)+'/'+(isFinite(vid.duration)?vid.duration.toFixed(1):'?')+' '+vid.videoWidth+'x'+vid.videoHeight+' muted='+vid.muted+' paused='+vid.paused;}
   function glog(m){m=String(m).replace(/https?:\/\/\S+/g,'[asset]').replace(/ua=\S+/g,'').replace(/user=\S+/g,'user=account').replace(/src=\S+/g,'src=[asset]');logLines.push(((Date.now()-logT0)/1000).toFixed(1)+'s '+m);if(logLines.length>14)logLines.shift();if(logEl)logEl.textContent=logLines.join('\n');}
-  glog('kotiya boot');glog('version 2026-12-22.245');glog('gate asset check');
+  glog('kotiya boot');glog('version 2026-12-22.246');glog('gate asset check');
   var SB=window.__KOTIYA_SB__.url,SBKEY=window.__KOTIYA_SB__.key;
   var uname='';try{var _u=JSON.parse(localStorage.getItem('kotiya-user'));if(_u&&_u.name)uname=_u.name;}catch(e){}
   var replay=!!localStorage.getItem('kotiya-gate-replay');
@@ -6477,7 +6477,7 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
   document.addEventListener('visibilitychange',function(){if(document.hidden)saveProgress(true);else if(started&&!vid.ended&&vid.paused)tryPlay();});
   window.addEventListener('pagehide',function(){saveProgress(true);});
   function markSeenLocal(){try{localStorage.setItem('kotiya-gate-seen','1');if(uname)localStorage.setItem('kotiya-gate-seen-'+uname,'1');}catch(e){}}
-  function uploadMarker(){if(!uname)return;fetch(SB+'/storage/v1/object/drive/gate-seen/'+encodeURIComponent(uname)+'.json',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({name:uname,seen_at:new Date().toISOString(),page:'2026-12-18.125'})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
+  function uploadMarker(){if(!uname)return;fetch(SB+'/storage/v1/object/drive/gate-seen/'+encodeURIComponent(uname)+'.json',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({name:uname,seen_at:new Date().toISOString(),page:(document.querySelector('meta[name="kotiya-page"]')||{}).content||''})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
   if(replay){var sk=document.createElement('button');sk.textContent='跳过';sk.style.cssText='position:absolute;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));right:calc(20px + env(safe-area-inset-right,0px));z-index:2;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:12px 24px;font-size:15px;min-height:44px';sk.onclick=function(){localStorage.removeItem('kotiya-gate-replay');removeGate();};gate.appendChild(sk);}
   gate.addEventListener('contextmenu',function(e){e.preventDefault();});
   /* 开屏滚动锁：只在开屏真正显示（startGate）时才加，进站/跳过必解。
@@ -6559,7 +6559,6 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
             }).catch(function(e){glog('cache store fail '+(e&&e.name)+' '+(e&&e.message));});
           }
           vid.src=URL.createObjectURL(blob);glog('blob src set, load()');vid.load();
-          txt.textContent=fromCache?'缓存读取完成':'下载完成';sub.textContent=resumeAt>3?('从上次 '+fmtT(resumeAt)+' 继续播放'):'马上播放';
           showTap('点一下播放',resumeAt>3?('从上次 '+fmtT(resumeAt)+' 继续 · 看完才能进入'):'下载完成 · 看完才能进入',function(){hint.style.display='none';tryPlay();setTimeout(function(){if(!started&&!failed){glog('2.5s not started, muted retry');vid.muted=true;tryPlay();}},2500);setTimeout(function(){if(!started&&!failed){failed=true;glog('8s timeout not started');showTap('视频播放不出来','点一下进入',function(){enter(false);});}},8000);});return;
         }
         chunks.push(x.value);got+=x.value.length;
