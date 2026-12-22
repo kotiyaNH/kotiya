@@ -496,17 +496,19 @@ enum HotUpdate {
     /// Parse kotiya-page marker "2026-12-22.254" into a comparable
     /// Int (yyyymmdd * 100000 + n); -1 when absent.
     private static func pageVersion(_ data: Data) -> Int {
-        guard let head = String(data: data.prefix(4096), encoding: .utf8),
-            let re = try? NSRegularExpression(
-                pattern: "kotiya-page\" content=\"(\\d{4})-(\\d{2})-(\\d{2})\\.(\\d+)\""),
-            let m = re.firstMatch(in: head, range: NSRange(head.startIndex..., in: head)),
-            m.numberOfRanges == 5
-        else { return -1 }
-        func num(_ i: Int) -> Int {
-            guard let r = Range(m.range(at: i), in: head) else { return 0 }
-            return Int(head[r]) ?? 0
+        guard let head = String(data: data.prefix(4096), encoding: .utf8) else { return -1 }
+        func grab(_ pattern: String, _ group: Int) -> Int? {
+            guard let re = try? NSRegularExpression(pattern: pattern),
+                let m = re.firstMatch(in: head, range: NSRange(head.startIndex..., in: head)),
+                m.numberOfRanges > group,
+                let r = Range(m.range(at: group), in: head)
+            else { return nil }
+            return Int(head[r])
         }
-        return (num(1) * 10000 + num(2) * 100 + num(3)) * 100000 + num(4)
+        if let total = grab("kotiya-page\" content=\"\\d+\\.\\d+\\.\\d+\\.(\\d+)\"", 1) {
+            return 100000000 + total
+        }
+        return grab("kotiya-page\" content=\"\\d{4}-\\d{2}-\\d{2}\\.(\\d+)\"", 1) ?? -1
     }
 
     private static func sha256Hex(_ data: Data) -> String {
