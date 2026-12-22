@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-21.19";
+  var STUDY_VERSION = "2026-12-22.20";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -4977,14 +4977,21 @@
       name !== "." && name !== ".." && name.indexOf("\0") < 0;
   };
 
-  KotiyaAnkiApp.prototype._snapshotLocalLibrary = function () {
-    // Iterative snapshot of DB + media for restore rollback. Bytes are
-    // referenced, not copied: vfs.writeFile copies on write and readFile
-    // returns a slice, so snapshotted buffers are never mutated in place.
+  KotiyaAnkiApp.prototype._snapshotLocalLibrary = function (mediaNames) {
+    // Iterative snapshot for restore rollback. Bytes are referenced, not
+    // copied: vfs.writeFile copies on write and readFile returns a slice,
+    // so snapshotted buffers are never mutated in place.
     // (v18 shipped this as an infinite self-call -> stack overflow on
     // every incremental restore at the merge step.)
+    // mediaNames == null: full media snapshot (legacy full restore wipes
+    // the media dir, so rollback needs every file).
+    // Otherwise only the named files the restore may overwrite/delete are
+    // snapshotted; names that do not exist yet are recorded in `added` so
+    // rollback can remove them. Incremental restore touches a handful of
+    // files, so copying all ~4400 media (~111MB) here was pure waste and
+    // a memory spike on tablet WebViews.
     var self = this;
-    var snapshot = { files: {}, media: {} };
+    var snapshot = { files: {}, media: {}, added: [], fullMedia: mediaNames == null };
     var dbPaths = ["/data/collection.anki2", "/data/collection.media.db2"];
     for (var i = 0; i < dbPaths.length; i++) {
       try {
@@ -4992,16 +4999,29 @@
         if (b) snapshot.files[dbPaths[i]] = b;
       } catch (_) {}
     }
-    try {
-      var entries = self.vfs.listDir("/data/collection.media") || [];
-      for (var j = 0; j < entries.length; j++) {
-        if (entries[j].type === "dir") continue;
-        try {
-          var mb = self.vfs.readFile("/data/collection.media/" + entries[j].name);
-          if (mb) snapshot.media[entries[j].name] = mb;
-        } catch (_) {}
+    if (snapshot.fullMedia) {
+      try {
+        var entries = self.vfs.listDir("/data/collection.media") || [];
+        for (var j = 0; j < entries.length; j++) {
+          if (entries[j].type === "dir") continue;
+          try {
+            var mb = self.vfs.readFile("/data/collection.media/" + entries[j].name);
+            if (mb) snapshot.media[entries[j].name] = mb;
+          } catch (_) {}
+        }
+      } catch (_) {}
+    } else {
+      var seen = {};
+      for (var k = 0; k < mediaNames.length; k++) {
+        var name = mediaNames[k];
+        if (!name || seen[name]) continue;
+        seen[name] = true;
+        var bytes = null;
+        try { bytes = self.vfs.readFile("/data/collection.media/" + name); } catch (_) {}
+        if (bytes) snapshot.media[name] = bytes;
+        else snapshot.added.push(name);
       }
-    } catch (_) {}
+    }
     return snapshot;
   };
   KotiyaAnkiApp.prototype._rollbackLocalLibrary = function (snapshot) {
@@ -5010,9 +5030,14 @@
       Object.keys(snapshot.files).forEach(function (fp) {
         self.vfs.writeFile(fp, snapshot.files[fp]);
       });
-      self._clearVfsDir("/data/collection.media");
+      if (snapshot.fullMedia) {
+        self._clearVfsDir("/data/collection.media");
+      }
       Object.keys(snapshot.media).forEach(function (name) {
         self.vfs.writeFile("/data/collection.media/" + name, snapshot.media[name]);
+      });
+      (snapshot.added || []).forEach(function (name) {
+        self.vfs.deletePath("/data/collection.media/" + name);
       });
       self.vfs.deletePath("/data/collection.anki2.lock");
       self.vfs.deletePath("/data/collection.anki2-wal");
@@ -5032,24 +5057,9 @@
     }
     var tmpPath = "/tmp/restore-" + Date.now() + ".colpkg";
     this.vfs.writeFile(tmpPath, colpkgBytes);
-    // Snapshot local DB + media so a corrupt package cannot destroy them:
-    // import replaces in place, so roll back from this snapshot on failure.
-    var snapshot = { files: {}, media: {} };
-    ["/data/collection.anki2", "/data/collection.media.db2"].forEach(function (fp) {
-      try {
-        var b = self.vfs.readFile(fp);
-        if (b) snapshot.files[fp] = new Uint8Array(b);
-      } catch (_) {}
-    });
-    try {
-      (self.vfs.listDir("/data/collection.media") || []).forEach(function (e) {
-        if (e.type === "dir") return;
-        try {
-          var mb = self.vfs.readFile("/data/collection.media/" + e.name);
-          if (mb) snapshot.media[e.name] = new Uint8Array(mb);
-        } catch (_) {}
-      });
-    } catch (_) {}
+    // Snapshot local DB + ALL media so a corrupt package cannot destroy
+    // them: full import wipes the media dir, so rollback needs everything.
+    var snapshot = this._snapshotLocalLibrary(null);
 
     return this.backend.closeCollection(false).then(function () {
       try {
@@ -7005,9 +7015,29 @@
         return Promise.reject(new Error("媒体文件大小校验失败：" + dlNames[vi] + "，已停止恢复（本地未改动）"));
       }
     }
-    var snapshot = this._snapshotLocalLibrary();
+    // Slim snapshot: DB + only media this restore may overwrite (downloaded)
+    // or delete (orphans absent from the cloud manifest). Everything else
+    // is untouched, so rollback never needs the whole media library.
+    var snapshot;
     var tmpPath = "/tmp/restore-inc-" + Date.now() + ".colpkg";
-    this.vfs.writeFile(tmpPath, dbBytes);
+    try {
+      var touchNames = dlNames.slice();
+      if (cloudFilesMap) {
+        var existingNow = this.vfs.listDir("/data/collection.media") || [];
+        for (var oi = 0; oi < existingNow.length; oi++) {
+          if (existingNow[oi].type === "file" && !cloudFilesMap[existingNow[oi].name]) {
+            touchNames.push(existingNow[oi].name);
+          }
+        }
+      }
+      snapshot = this._snapshotLocalLibrary(touchNames);
+      this.vfs.writeFile(tmpPath, dbBytes);
+    } catch (prepErr) {
+      // Nothing local has been modified yet; say so instead of surfacing
+      // a bare engine error (e.g. stack overflow) with no context.
+      return Promise.reject(new Error("恢复准备失败（本地未改动）：" +
+        (prepErr && prepErr.message ? prepErr.message : prepErr)));
+    }
 
     return this.backend.closeCollection(false).then(function () {
       try {

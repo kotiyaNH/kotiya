@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-22.253" />
-<meta name="kotiya-changelog" content=".253 引擎残留清理、按钮锚底、雪色随主题，学习区.19，缓存v21。" />
+<meta name="kotiya-page" content="2026-12-22.254" />
+<meta name="kotiya-changelog" content=".254 学习区.20恢复硬化，缓存v22大小校验，旧模块自动重下。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -6875,7 +6875,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
 
 /* 学习区单独下载模块（只改主站，不动 kotiya-anki/ 内部）：
    - 不再无条件加载 kotiya-anki.js；进 #/study 时先查本机缓存，未下载只显示下载卡、不拉学习区文件。
-   - 下载 = 10 个模块文件逐个 fetch（带进度/速度）存入 Cache Storage kotiya-study-module-v21（约 9.0MB）；旧版模块与旧离线缓存按前缀自动清理，升级后重新下载一次（IndexedDB 学习数据不动）。
+   - 下载 = 10 个模块文件逐个 fetch（带进度/速度）存入 Cache Storage kotiya-study-module-v22（约 9.0MB）；旧版模块与旧离线缓存按前缀自动清理，升级后重新下载一次（IndexedDB 学习数据不动）。
    - 进入时 JS/CSS 从缓存 blob 预加载，wasm/schema/pylib 由 fetch 拦截从缓存供数，大文件不再走网络。
    - 设置里可删除开屏视频（kotiya-gate 缓存）与学习区模块（模块缓存+旧离线缓存+注销学习区 SW），
      删学习区后刷新页面，再次进入必须重新下载；学习数据在 IndexedDB，不随模块删除。
@@ -6888,14 +6888,14 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     {name:"wasi-vfs.js",size:29206,type:"text/javascript"},
     {name:"anki-backend.js",size:15921,type:"text/javascript"},
     {name:"pyodide-host.js",size:23076,type:"text/javascript"},
-    {name:"anki-ui.js",size:371669,type:"text/javascript"},
+    {name:"anki-ui.js",size:373214,type:"text/javascript"},
     {name:"anki-schema.json",size:130076,type:"application/json"},
     {name:"pylib-anki.zip",size:418398,type:"application/zip"},
     {name:"anki_wasm.wasm",size:8140019,type:"application/wasm"},
     {name:"fsrs-worker.js",size:11048,type:"text/javascript"}
   ];
   var TOTAL=FILES.reduce(function(a,f){return a+f.size;},0);
-  var MODULE_CACHE="kotiya-study-module-v21",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-",GATE_CACHE="kotiya-gate";
+  var MODULE_CACHE="kotiya-study-module-v22",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-",GATE_CACHE="kotiya-gate";
   var BASE;
   try{BASE=new URL("./kotiya-anki/",location.href).href;}catch(e){BASE="./kotiya-anki/";}
   var origFetch=window.fetch.bind(window);
@@ -6935,8 +6935,15 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     }).catch(function(){return null;});
   }
   function checkModule(){
-    return Promise.all(FILES.map(function(f){return cacheMatch(f.name);})).then(function(resps){
-      var ok=resps.every(function(r){return !!r;});
+    /* 存在性不够：旧模块文件在缓存里也会被误判已下载，学习区更新永远到不了。
+       逐个校验大小与清单一致，不符视为未下载，走重新下载覆盖。 */
+    return Promise.all(FILES.map(function(f){
+      return cacheMatch(f.name).then(function(r){
+        if(!r)return false;
+        return r.blob().then(function(b){return b.size===f.size;}).catch(function(){return false;});
+      });
+    })).then(function(flags){
+      var ok=flags.every(function(x){return !!x;});
       state.downloaded=ok;state.checked=true;
       return ok;
     });
@@ -8216,7 +8223,7 @@ syncOverlayLock();syncBackTop();
    disabled，点了同样没反馈。改站内确认弹窗 + 按钮常可点、没下载明确提示。 */
 (function(){
   "use strict";
-  var GATE_CACHE="kotiya-gate",MODULE_CACHE="kotiya-study-module-v21",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-";
+  var GATE_CACHE="kotiya-gate",MODULE_CACHE="kotiya-study-module-v22",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-";
   function $(id){return document.getElementById(id);}
   function hasCaches(){return !!(window.caches&&caches.open);}
   function toast(m){try{alert(m);}catch(e){}}
