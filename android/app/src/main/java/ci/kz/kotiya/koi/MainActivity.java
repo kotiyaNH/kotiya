@@ -438,7 +438,7 @@ public class MainActivity extends Activity {
         try {
             String head = new String(bytes, 0, Math.min(bytes.length, 4096), "UTF-8");
             java.util.regex.Matcher m = java.util.regex.Pattern
-                    .compile("kotiya-page\" content=\"(\d{4})-(\d{2})-(\d{2})\.(\d+)\"")
+                    .compile("kotiya-page\" content=\"(\\d{4})-(\\d{2})-(\\d{2})\\.(\\d+)\"")
                     .matcher(head);
             if (!m.find()) return -1;
             long date = Long.parseLong(m.group(1)) * 10000
