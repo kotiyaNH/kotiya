@@ -1,20 +1,31 @@
 package ci.kz.kotiya.koi;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
+import android.webkit.MimeTypeMap;
+import android.webkit.URLUtil;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -23,35 +34,29 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.webkit.RenderProcessGoneDetail;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import javax.net.ssl.HttpsURLConnection;
 
 /**
- * Minimal shell around the single-file website (index.html, copied from
- * the repository root into assets at build time) so the koi pond works
- * fully offline on phones and tablets, portrait and landscape.
- *
- * Hot update: the page itself can update over the network without
- * reinstalling the APK. On launch (and on returning to the foreground,
- * throttled) the shell downloads https://kotiya.kz.ci/ , validates it
- * (HTTPS, size cap, kotiya-app marker), and atomically swaps it into
- * the app-private cache, keeping the previous copy as a fallback.
- * A fresh download is applied immediately only if the user has not
- * interacted yet; otherwise it takes effect on the next launch, so
- * nobody is interrupted mid-use. Offline or invalid downloads keep
- * the cached copy, and if that is unusable the bundled asset is used.
- * Only the web content hot-updates; native shell changes still need
- * a new APK.
+ * Minimal shell around the single-file website. The page is NOT bundled
+ * in the APK: first launch downloads https://kotiya.kz.ci/ into the
+ * app-private cache, later launches load the cache first and check the
+ * online version in the background (throttled to 5 minutes). A newer
+ * online page only prompts; it is downloaded and swapped in after the
+ * user confirms, never silently, and a version is prompted at most
+ * once. With no cache and no network an explicit retry page is shown
+ * instead of a blank screen.
  *
  * The activity is edge-to-edge; the status/navigation bar and display
  * cutout insets are handed to the page as the CSS variables
@@ -62,12 +67,10 @@ import javax.net.ssl.HttpsURLConnection;
  */
 public class MainActivity extends Activity {
 
-    private static final String HOME_URL = "file:///android_asset/index.html";
     private static final String HOT_UPDATE_URL = "https://kotiya.kz.ci/";
     private static final int MAX_PAGE_BYTES = 2 * 1024 * 1024;
     private static final int MIN_PAGE_BYTES = 10 * 1024;
     private static final long HOT_UPDATE_THROTTLE_MS = 5L * 60L * 1000L;
-    private static final long HOT_RELOAD_WINDOW_MS = 20L * 1000L;
     private static final String PREFS = "kotiya-shell";
 
     private WebView webView;
@@ -77,11 +80,11 @@ public class MainActivity extends Activity {
     private float topInsetCssPx = 0f;
     private float bottomInsetCssPx = 0f;
     private boolean pageLoaded = false;
-    private long launchTimeMs = 0L;
-    private boolean userInteracted = false;
-    private boolean hotReloadApplied = false;
+    private boolean showingPlaceholder = false;
     private boolean hotCheckRunning = false;
-    private boolean manualCheck = false;
+    private boolean updatePromptShowing = false;
+    private ValueCallback<Uri[]> fileChooserCallback;
+    private static final int FILE_CHOOSER_REQUEST = 1001;
     private String pendingVersion = "";
     private String pendingChangelog = "";
 
@@ -96,8 +99,6 @@ public class MainActivity extends Activity {
     }
 
     private void init(Bundle savedInstanceState) {
-        launchTimeMs = System.currentTimeMillis();
-
         boolean night = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         nightMode = night;
@@ -189,6 +190,55 @@ public class MainActivity extends Activity {
             }
         });
 
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view,
+                    ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileChooserCallback != null) {
+                    fileChooserCallback.onReceiveValue(null);
+                }
+                fileChooserCallback = callback;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                java.util.List<String> types = new java.util.ArrayList<>();
+                String[] accept = params.getAcceptTypes();
+                if (accept != null) {
+                    for (String item : accept) {
+                        if (item == null) continue;
+                        for (String part : item.split(",")) {
+                            part = part.trim();
+                            if (part.contains("/")) types.add(part);
+                        }
+                    }
+                }
+                if (types.size() == 1) {
+                    intent.setType(types.get(0));
+                } else {
+                    intent.setType("*/*");
+                    if (types.size() > 1) {
+                        intent.putExtra(Intent.EXTRA_MIME_TYPES,
+                                types.toArray(new String[0]));
+                    }
+                }
+                try {
+                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                } catch (ActivityNotFoundException e) {
+                    fileChooserCallback = null;
+                    callback.onReceiveValue(null);
+                    toast("没有可用的文件选择器");
+                }
+                return true;
+            }
+        });
+        webView.setDownloadListener(new DownloadListener() {
+            @Override
+            public void onDownloadStart(String url, String userAgent,
+                    String contentDisposition, String mimeType,
+                    long contentLength) {
+                handleDownload(url, userAgent, contentDisposition, mimeType);
+            }
+        });
+
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
@@ -230,7 +280,7 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) {
             // Page (and hash route) restored after a theme-change recreate.
         } else {
-            webView.loadUrl(prepareInitialPageUrl());
+            loadCachedOrPlaceholder();
         }
         checkForHotUpdate();
     }
@@ -293,6 +343,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void checkUpdate() {
             checkForHotUpdate(true);
+        }
+
+        /** Retry button on the offline placeholder page. */
+        @JavascriptInterface
+        public void retryLoad() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (cachedPageUrl() != null) {
+                        loadCachedOrPlaceholder();
+                    } else {
+                        checkForHotUpdate(true);
+                    }
+                }
+            });
         }
 
         /** Exact page background colour (style + theme), so the
@@ -366,18 +431,6 @@ public class MainActivity extends Activity {
     private File currentPageFile() { return new File(hotDir(), "index.html"); }
     private File previousPageFile() { return new File(hotDir(), "index.prev.html"); }
 
-    private int appVersionCode() {
-        try {
-            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                return (int) info.getLongVersionCode();
-            }
-            return info.versionCode;
-        } catch (Exception e) {
-            return -1;
-        }
-    }
-
     private static byte[] readAll(InputStream in, int maxBytes) throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
@@ -392,19 +445,6 @@ public class MainActivity extends Activity {
     private static byte[] readFileBytes(File f) {
         try {
             FileInputStream in = new FileInputStream(f);
-            try {
-                return readAll(in, MAX_PAGE_BYTES);
-            } finally {
-                in.close();
-            }
-        } catch (Exception e) {
-            return null;
-        }
-    }
-
-    private byte[] readBundledPage() {
-        try {
-            InputStream in = getAssets().open("index.html");
             try {
                 return readAll(in, MAX_PAGE_BYTES);
             } finally {
@@ -432,15 +472,27 @@ public class MainActivity extends Activity {
         return tail.contains("</html>");
     }
 
-    /** Parse kotiya-page marker "2026-12-22.254" into a comparable
-     *  long (yyyymmdd * 100000 + n); -1 when absent. */
+    /** Parse the kotiya-page marker into a monotonic long.
+     *  New format "26.1.0.256" (yy.major.minor.total, all four parts
+     *  compared): OFFSET + ((yy*10000+major)*10000+minor)*10^7+total,
+     *  about 1e17 for current values, far inside Int64.
+     *  Old format "2026-12-22.255": plain total, which is smaller than
+     *  any new-format value yet still monotonic among old pages.
+     *  -1 when absent. */
     private static long pageVersion(byte[] bytes) {
         try {
             String head = new String(bytes, 0, Math.min(bytes.length, 4096), "UTF-8");
             java.util.regex.Matcher m = java.util.regex.Pattern
                     .compile("kotiya-page\" content=\"(\\d+)\\.(\\d+)\\.(\\d+)\\.(\\d+)\"")
                     .matcher(head);
-            if (m.find()) return 100000000L + Long.parseLong(m.group(4));
+            if (m.find()) {
+                long yy = Long.parseLong(m.group(1));
+                long major = Long.parseLong(m.group(2));
+                long minor = Long.parseLong(m.group(3));
+                long total = Long.parseLong(m.group(4));
+                return 100000000000000000L
+                        + ((yy * 10000L + major) * 10000L + minor) * 10000000L + total;
+            }
             m = java.util.regex.Pattern
                     .compile("kotiya-page\" content=\"\\d{4}-\\d{2}-\\d{2}\\.(\\d+)\"")
                     .matcher(head);
@@ -448,18 +500,6 @@ public class MainActivity extends Activity {
             return Long.parseLong(m.group(1));
         } catch (Exception e) {
             return -1;
-        }
-    }
-
-    private static String sha256Hex(byte[] bytes) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] digest = md.digest(bytes);
-            StringBuilder sb = new StringBuilder();
-            for (byte b : digest) sb.append(String.format("%02x", b));
-            return sb.toString();
-        } catch (Exception e) {
-            return "";
         }
     }
 
@@ -494,74 +534,234 @@ public class MainActivity extends Activity {
         return writeAtomically(current, bytes);
     }
 
-    /** Decide what to load at startup: cached hot-updated page if it
-     *  is valid (a freshly upgraded APK's bundled page wins over a
-     *  stale cache), else the previous copy, else the bundled asset
-     *  copied into the cache so the file origin (and therefore
-     *  localStorage) stays stable across hot updates. */
-    private String prepareInitialPageUrl() {
+    /** Cached page URL, restoring the previous copy if the current one
+     *  is unusable; null when nothing usable is cached (first launch).
+     *  No bundled page exists any more. */
+    private String cachedPageUrl() {
         try {
-            SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-            int version = appVersionCode();
-            int seenVersion = prefs.getInt("seenVersionCode", -1);
-            byte[] cached = readFileBytes(currentPageFile());
-            if (isValidPage(cached)) {
-                if (seenVersion != version) {
-                    byte[] bundled = readBundledPage();
-                    if (isValidPage(bundled)
-                            && pageVersion(bundled) >= pageVersion(cached)
-                            && !sha256Hex(bundled).equals(sha256Hex(cached))) {
-                        installPage(bundled);
-                    }
-                    prefs.edit().putInt("seenVersionCode", version).apply();
-                }
+            if (isValidPage(readFileBytes(currentPageFile()))) {
                 return "file://" + currentPageFile().getAbsolutePath();
             }
             byte[] previous = readFileBytes(previousPageFile());
-            if (isValidPage(previous) && writeAtomically(currentPageFile(), previous)) {
-                prefs.edit().putInt("seenVersionCode", version).apply();
+            if (isValidPage(previous)
+                    && writeAtomically(currentPageFile(), previous)) {
                 return "file://" + currentPageFile().getAbsolutePath();
             }
-            byte[] bundled = readBundledPage();
-            if (isValidPage(bundled) && writeAtomically(currentPageFile(), bundled)) {
-                prefs.edit().putInt("seenVersionCode", version).apply();
-                return "file://" + currentPageFile().getAbsolutePath();
-            }
-        } catch (Throwable ignored) {
-            // Fall through to the bundled asset below.
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private void loadCachedOrPlaceholder() {
+        String url = cachedPageUrl();
+        if (url != null) {
+            showingPlaceholder = false;
+            webView.loadUrl(url);
+        } else {
+            showOfflinePlaceholder();
         }
-        return HOME_URL;
+    }
+
+    /** First launch with no cache and no network: explicit retry page,
+     *  never a blank screen. */
+    private void showOfflinePlaceholder() {
+        showingPlaceholder = true;
+        String html = "<!doctype html><html><head><meta charset=utf-8>"
+                + "<meta name=viewport content='width=device-width,initial-scale=1'>"
+                + "<style>body{font-family:sans-serif;text-align:center;"
+                + "padding:38vh 24px 0;background:#e7f0ec;color:#223}"
+                + "@media(prefers-color-scheme:dark){body{background:#071426;color:#e8eef4}}"
+                + "button{font-size:16px;padding:10px 28px;border:0;border-radius:999px;"
+                + "background:#f28b8b;color:#fff}</style></head><body>"
+                + "<p>首次打开需要联网下载网页内容</p>"
+                + "<p>请检查网络连接后重试</p>"
+                + "<button onclick='KotiyaShell.retryLoad()'>重试</button>"
+                + "</body></html>";
+        webView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
+    }
+
+    private void toast(final String text) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(MainActivity.this, text, Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void checkForHotUpdate() { checkForHotUpdate(false); }
 
-    private synchronized void checkForHotUpdate(final boolean force) {
-        if (hotCheckRunning) {
-            if (force) reportUpdateResult("failed");
-            return;
+    /** Background version check. Anti-loop rules: attempts (successful
+     *  or not) start the 5-minute throttle, a version prompts at most
+     *  once, failures are not retried, and installing an update does
+     *  not trigger another check. `force` is a manual user action
+     *  (settings button / placeholder retry) and bypasses throttle and
+     *  the once-per-version prompt suppression. */
+    private void checkForHotUpdate(final boolean force) {
+        synchronized (this) {
+            if (hotCheckRunning) {
+                if (force) reportUpdateResult("failed");
+                return;
+            }
+            SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            if (!force && now - prefs.getLong("lastHotCheckMs", 0L)
+                    < HOT_UPDATE_THROTTLE_MS) {
+                return;
+            }
+            prefs.edit().putLong("lastHotCheckMs", now).apply();
+            hotCheckRunning = true;
         }
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        long now = System.currentTimeMillis();
-        long last = prefs.getLong("lastHotCheckMs", 0L);
-        if (!force && now - last < HOT_UPDATE_THROTTLE_MS) return;
-        hotCheckRunning = true;
-        manualCheck = force;
         new Thread(new Runnable() {
             @Override
             public void run() {
-                String status = "failed";
                 try {
-                    status = downloadHotUpdate();
+                    runHotCheck(force);
                 } catch (Throwable ignored) {
-                    // Offline / invalid page: keep the cached copy.
+                    if (force) reportUpdateResult("failed");
                 } finally {
                     synchronized (MainActivity.this) {
                         hotCheckRunning = false;
                     }
                 }
-                if (force) reportUpdateResult(status);
             }
-        }, "kotiya-hot-update").start();
+        }, "kotiya-hot-check").start();
+    }
+
+    private void runHotCheck(final boolean force) {
+        byte[] remote = fetchRemotePage();
+        if (remote == null) {
+            if (force) {
+                reportUpdateResult("failed");
+                if (cachedPageUrl() == null) toast("下载失败，请检查网络后重试");
+            }
+            return;
+        }
+        String head = new String(remote, 0,
+                Math.min(remote.length, 8192), StandardCharsets.UTF_8);
+        pendingVersion = metaContent(head, "kotiya-page");
+        pendingChangelog = metaContent(head, "kotiya-changelog");
+        byte[] cached = readFileBytes(currentPageFile());
+        if (!isValidPage(cached)) {
+            // First launch: nothing to compare or prompt against, so
+            // install directly and show the page.
+            if (installPage(remote)) {
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                        .putLong("lastHotCheckMs", System.currentTimeMillis())
+                        .apply();
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() { loadCachedOrPlaceholder(); }
+                });
+            } else if (force) {
+                reportUpdateResult("failed");
+            }
+            return;
+        }
+        // Monotonic guard: never prompt for / install an older or
+        // equal page over the cache.
+        if (pageVersion(remote) <= pageVersion(cached)) {
+            if (force) reportUpdateResult("latest");
+            return;
+        }
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (!force && pendingVersion.equals(
+                prefs.getString("promptedVersion", ""))) {
+            return;
+        }
+        prefs.edit().putString("promptedVersion", pendingVersion).apply();
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() { showUpdatePrompt(force); }
+        });
+    }
+
+    private void showUpdatePrompt(final boolean force) {
+        if (updatePromptShowing || isFinishing()) return;
+        updatePromptShowing = true;
+        String message = "网页新版 v" + pendingVersion + " 可用。";
+        if (!pendingChangelog.isEmpty()) message += "\n" + pendingChangelog;
+        new AlertDialog.Builder(this)
+                .setTitle("发现新版网页")
+                .setMessage(message)
+                .setPositiveButton("现在更新",
+                        new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(
+                                    android.content.DialogInterface d, int w) {
+                                updatePromptShowing = false;
+                                downloadAndInstallUpdate(force);
+                            }
+                        })
+                .setNegativeButton("稍后",
+                        new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(
+                                    android.content.DialogInterface d, int w) {
+                                updatePromptShowing = false;
+                                // Reset the settings button; the page
+                                // has no "declined" status.
+                                if (force) reportUpdateResult("latest");
+                            }
+                        })
+                .setOnCancelListener(
+                        new android.content.DialogInterface.OnCancelListener() {
+                            @Override
+                            public void onCancel(
+                                    android.content.DialogInterface d) {
+                                updatePromptShowing = false;
+                                if (force) reportUpdateResult("latest");
+                            }
+                        })
+                .show();
+    }
+
+    /** Only runs after the user confirms the prompt: download again,
+     *  re-check monotonicity, swap the cache, reload. No follow-up
+     *  version check is triggered afterwards. */
+    private void downloadAndInstallUpdate(final boolean force) {
+        synchronized (this) {
+            if (hotCheckRunning) return;
+            hotCheckRunning = true;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                boolean ok = false;
+                try {
+                    byte[] remote = fetchRemotePage();
+                    byte[] cached = readFileBytes(currentPageFile());
+                    if (remote != null
+                            && (!isValidPage(cached)
+                                || pageVersion(remote) > pageVersion(cached))
+                            && installPage(remote)) {
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                                .putLong("lastHotCheckMs",
+                                        System.currentTimeMillis()).apply();
+                        ok = true;
+                    }
+                } catch (Throwable ignored) {}
+                synchronized (MainActivity.this) {
+                    hotCheckRunning = false;
+                }
+                if (ok) {
+                    toast("网页已更新到 v" + pendingVersion);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (webView == null) return;
+                            if (showingPlaceholder) {
+                                loadCachedOrPlaceholder();
+                            } else {
+                                webView.reload();
+                            }
+                        }
+                    });
+                } else {
+                    toast("下载失败，已保留当前版本");
+                    if (force) reportUpdateResult("failed");
+                }
+            }
+        }, "kotiya-hot-download").start();
     }
 
     private void reportUpdateResult(final String status) {
@@ -585,18 +785,21 @@ public class MainActivity extends Activity {
         return m.find() ? m.group(1) : "";
     }
 
-    private String downloadHotUpdate() throws Exception {
-        HttpsURLConnection conn =
-                (HttpsURLConnection) new URL(HOT_UPDATE_URL).openConnection();
-        conn.setConnectTimeout(8000);
-        conn.setReadTimeout(8000);
-        conn.setRequestProperty("Cache-Control", "no-cache");
-        conn.setRequestProperty("Accept", "text/html");
-        conn.setRequestProperty("User-Agent", "KotiyaKoi/1.4.2 (Android)");
+    /** Fetch and validate the online page; null on any failure. */
+    private byte[] fetchRemotePage() {
+        HttpsURLConnection conn = null;
         try {
-            if (conn.getResponseCode() != HttpsURLConnection.HTTP_OK) return "failed";
+            conn = (HttpsURLConnection) new URL(HOT_UPDATE_URL).openConnection();
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            conn.setRequestProperty("Accept", "text/html");
+            conn.setRequestProperty("User-Agent", "KotiyaKoi/1.10.13 (Android)");
+            if (conn.getResponseCode() != HttpsURLConnection.HTTP_OK) return null;
             String type = conn.getContentType();
-            if (type != null && !type.toLowerCase().contains("text/html")) return "failed";
+            if (type != null && !type.toLowerCase().contains("text/html")) {
+                return null;
+            }
             InputStream in = conn.getInputStream();
             byte[] bytes;
             try {
@@ -604,36 +807,106 @@ public class MainActivity extends Activity {
             } finally {
                 in.close();
             }
-            if (!isValidPage(bytes)) return "failed";
-            String html = new String(bytes, "UTF-8");
-            pendingVersion = metaContent(html, "kotiya-page");
-            pendingChangelog = metaContent(html, "kotiya-changelog");
-            // Only a successful check starts the throttle window, so a
-            // failed attempt (offline, captive portal) retries soon.
-            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                .putLong("lastHotCheckMs", System.currentTimeMillis()).apply();
-            byte[] cached = readFileBytes(currentPageFile());
-            if (cached != null && sha256Hex(bytes).equals(sha256Hex(cached))) {
-                return "latest";
-            }
-            if (!installPage(bytes)) return "failed";
-            // Apply immediately only during the quiet startup window;
-            // if the user is already using the page, the new copy
-            // takes effect on the next launch instead of interrupting.
-            boolean quietStartup = !manualCheck && !userInteracted && !hotReloadApplied
-                    && System.currentTimeMillis() - launchTimeMs < HOT_RELOAD_WINDOW_MS;
-            if (quietStartup) {
-                hotReloadApplied = true;
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (webView != null) webView.reload();
-                    }
-                });
-            }
-            return "updated";
+            return isValidPage(bytes) ? bytes : null;
+        } catch (Exception e) {
+            return null;
         } finally {
-            conn.disconnect();
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Downloads triggered by the page
+    // ---------------------------------------------------------------
+
+    private void handleDownload(String url, String userAgent,
+            String contentDisposition, String mimeType) {
+        if (url == null) return;
+        if (url.startsWith("http://") || url.startsWith("https://")) {
+            try {
+                String filename = URLUtil.guessFileName(
+                        url, contentDisposition, mimeType);
+                DownloadManager.Request request =
+                        new DownloadManager.Request(Uri.parse(url));
+                if (mimeType != null) request.setMimeType(mimeType);
+                if (userAgent != null) {
+                    request.addRequestHeader("User-Agent", userAgent);
+                }
+                String cookie = CookieManager.getInstance().getCookie(url);
+                if (cookie != null) request.addRequestHeader("Cookie", cookie);
+                request.setNotificationVisibility(
+                        DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                request.setDestinationInExternalPublicDir(
+                        Environment.DIRECTORY_DOWNLOADS, filename);
+                DownloadManager manager = (DownloadManager)
+                        getSystemService(DOWNLOAD_SERVICE);
+                manager.enqueue(request);
+                toast("已开始下载：" + filename);
+            } catch (Exception e) {
+                toast("下载失败：" + e.getMessage());
+            }
+        } else if (url.startsWith("data:")) {
+            saveDataUrl(url, mimeType);
+        } else {
+            // blob: URLs only exist inside the page; the shell cannot
+            // read them, so say so instead of failing silently.
+            toast("该文件由页面内生成，无法直接保存，请在页面内导出或分享");
+        }
+    }
+
+    private void saveDataUrl(String url, String mimeType) {
+        try {
+            int comma = url.indexOf(',');
+            if (comma < 0) throw new Exception("bad data url");
+            String header = url.substring(5, comma);
+            String payload = url.substring(comma + 1);
+            String type = mimeType;
+            if (type == null && header.contains("/")) {
+                type = header.split(";")[0];
+            }
+            byte[] bytes = header.contains("base64")
+                    ? Base64.decode(payload, Base64.DEFAULT)
+                    : Uri.decode(payload).getBytes(StandardCharsets.UTF_8);
+            String ext = type == null ? null
+                    : MimeTypeMap.getSingleton().getExtensionFromMimeType(type);
+            String filename = "kotiya-download." + (ext == null ? "bin" : ext);
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                toast("当前系统版本不支持直接保存该文件");
+                return;
+            }
+            ContentValues values = new ContentValues();
+            values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+            if (type != null) values.put(MediaStore.Downloads.MIME_TYPE, type);
+            values.put(MediaStore.Downloads.RELATIVE_PATH,
+                    Environment.DIRECTORY_DOWNLOADS);
+            Uri dest = getContentResolver().insert(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+            if (dest == null) throw new Exception("no destination");
+            OutputStream out = getContentResolver().openOutputStream(dest);
+            try {
+                out.write(bytes);
+            } finally {
+                out.close();
+            }
+            toast("已保存到下载目录：" + filename);
+        } catch (Exception e) {
+            toast("保存失败：" + e.getMessage());
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode,
+            Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CHOOSER_REQUEST
+                && fileChooserCallback != null) {
+            Uri[] result = null;
+            if (resultCode == RESULT_OK && data != null
+                    && data.getData() != null) {
+                result = new Uri[] { data.getData() };
+            }
+            fileChooserCallback.onReceiveValue(result);
+            fileChooserCallback = null;
         }
     }
 
@@ -721,13 +994,11 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onUserInteraction() {
-        super.onUserInteraction();
-        userInteracted = true;
-    }
-
-    @Override
     protected void onDestroy() {
+        if (fileChooserCallback != null) {
+            fileChooserCallback.onReceiveValue(null);
+            fileChooserCallback = null;
+        }
         if (webView != null) {
             webView.destroy();
         }

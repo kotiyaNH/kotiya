@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-22.20";
+  var STUDY_VERSION = "2026-12-22.21";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -534,6 +534,13 @@
 
   KotiyaAnkiApp.prototype.start = function () {
     var self = this;
+    // Ask the browser to keep IndexedDB/Cache Storage from eviction under
+    // storage pressure; best-effort only, denial changes nothing.
+    try {
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(function () {});
+      }
+    } catch (_) {}
     if (!this._pagehideFlushInstalled) {
       this._pagehideFlushInstalled = true;
       var flushNow = function () {
@@ -5000,13 +5007,26 @@
       } catch (_) {}
     }
     if (snapshot.fullMedia) {
+      // Reference, do not copy: readFile() slices, so snapshotting ~4400
+      // media files duplicated ~111MB on top of the VFS copy. Full restore
+      // clears the media dir before import, so the old nodes leave the
+      // tree and nothing can mutate their buffers in place (writeFile
+      // copies on write; rollback writeFile copies again). Holding the
+      // subarray keeps the bytes alive for rollback at zero extra copy.
+      // DB files above stay copied: import may overwrite them in place.
       try {
         var entries = self.vfs.listDir("/data/collection.media") || [];
         for (var j = 0; j < entries.length; j++) {
           if (entries[j].type === "dir") continue;
+          var mpath = "/data/collection.media/" + entries[j].name;
           try {
-            var mb = self.vfs.readFile("/data/collection.media/" + entries[j].name);
-            if (mb) snapshot.media[entries[j].name] = mb;
+            var node = self.vfs.getNode ? self.vfs.getNode(mpath) : null;
+            if (node && node.type === "file" && node.data) {
+              snapshot.media[entries[j].name] = node.data.subarray(0, node.size);
+            } else {
+              var mb = self.vfs.readFile(mpath);
+              if (mb) snapshot.media[entries[j].name] = mb;
+            }
           } catch (_) {}
         }
       } catch (_) {}
@@ -5025,28 +5045,37 @@
     return snapshot;
   };
   KotiyaAnkiApp.prototype._rollbackLocalLibrary = function (snapshot) {
+    // Best-effort per step (one bad file must not skip the rest), but any
+    // failure rejects: callers must never report "已回滚" on a rollback
+    // that did not actually land (incl. the final IndexedDB flush).
     var self = this;
-    try {
-      Object.keys(snapshot.files).forEach(function (fp) {
-        self.vfs.writeFile(fp, snapshot.files[fp]);
-      });
-      if (snapshot.fullMedia) {
-        self._clearVfsDir("/data/collection.media");
-      }
-      Object.keys(snapshot.media).forEach(function (name) {
+    var firstErr = null;
+    var attempt = function (fn) {
+      try { fn(); } catch (e) { if (!firstErr) firstErr = e; }
+    };
+    Object.keys(snapshot.files).forEach(function (fp) {
+      attempt(function () { self.vfs.writeFile(fp, snapshot.files[fp]); });
+    });
+    if (snapshot.fullMedia) {
+      attempt(function () { self._clearVfsDir("/data/collection.media"); });
+    }
+    Object.keys(snapshot.media).forEach(function (name) {
+      attempt(function () {
         self.vfs.writeFile("/data/collection.media/" + name, snapshot.media[name]);
       });
-      (snapshot.added || []).forEach(function (name) {
-        self.vfs.deletePath("/data/collection.media/" + name);
-      });
-      self.vfs.deletePath("/data/collection.anki2.lock");
-      self.vfs.deletePath("/data/collection.anki2-wal");
-      self.vfs.deletePath("/data/collection.anki2-shm");
-      self._revokeMediaCache();
-      return self.vfs.flush();
-    } catch (_) {
-      return Promise.resolve();
-    }
+    });
+    (snapshot.added || []).forEach(function (name) {
+      attempt(function () { self.vfs.deletePath("/data/collection.media/" + name); });
+    });
+    attempt(function () { self.vfs.deletePath("/data/collection.anki2.lock"); });
+    attempt(function () { self.vfs.deletePath("/data/collection.anki2-wal"); });
+    attempt(function () { self.vfs.deletePath("/data/collection.anki2-shm"); });
+    attempt(function () { self._revokeMediaCache(); });
+    return self.vfs.flush().then(function () {
+      if (firstErr) throw firstErr;
+    }, function (flushErr) {
+      throw firstErr || flushErr;
+    });
   };
 
   KotiyaAnkiApp.prototype._restoreColpkgBytes = function (colpkgBytes, opts) {
@@ -5083,11 +5112,19 @@
       if (self._mediaHashCache) self._mediaHashCache.clear();
       return self.vfs.flush();
     }).catch(function (err) {
-      self._rollbackLocalLibrary(snapshot).catch(function () {});
-      try { self.backend.openCollection(); } catch (_) {}
-      if (self._mediaHashCache) self._mediaHashCache.clear();
-      throw new Error("恢复失败，已回滚到恢复前的本地数据：" + (err && err.message ? err.message : err));
+      var origMsg = err && err.message ? err.message : err;
+      return self._rollbackLocalLibrary(snapshot).then(function () {
+        try { self.backend.openCollection(); } catch (_) {}
+        if (self._mediaHashCache) self._mediaHashCache.clear();
+        throw new Error("恢复失败，已回滚到恢复前的本地数据：" + origMsg);
+      }, function (rbErr) {
+        try { self.backend.openCollection(); } catch (_) {}
+        if (self._mediaHashCache) self._mediaHashCache.clear();
+        throw new Error("恢复失败，且回滚失败，本地数据可能不完整，请重新从云端恢复。原错误：" +
+          origMsg + "；回滚错误：" + (rbErr && rbErr.message ? rbErr.message : rbErr));
+      });
     }).then(function () {
+      snapshot = null; // release pre-restore media refs promptly
       self._resetNavState();
       if (self.pyHost && self.pyHost.py) {
         try {
@@ -7091,13 +7128,19 @@
     }).catch(function (err) {
       // Half-restored state must never survive: roll DB + media back to
       // the pre-restore snapshot, then surface the original error.
+      var origMsg = err && err.message ? err.message : err;
       return self._rollbackLocalLibrary(snapshot).then(function () {
         try { self.backend.openCollection(); } catch (_) {}
         if (self._mediaHashCache) self._mediaHashCache.clear();
-        throw new Error("恢复失败，已回滚到恢复前的本地数据：" +
-          (err && err.message ? err.message : err));
+        throw new Error("恢复失败，已回滚到恢复前的本地数据：" + origMsg);
+      }, function (rbErr) {
+        try { self.backend.openCollection(); } catch (_) {}
+        if (self._mediaHashCache) self._mediaHashCache.clear();
+        throw new Error("恢复失败，且回滚失败，本地数据可能不完整，请重新从云端恢复。原错误：" +
+          origMsg + "；回滚错误：" + (rbErr && rbErr.message ? rbErr.message : rbErr));
       });
     }).then(function () {
+      snapshot = null;
       self._resetNavState();
       if (self.pyHost && self.pyHost.py) {
         try {

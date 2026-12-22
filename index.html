@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.0.256" />
-<meta name="kotiya-changelog" content=".254 学习区.20恢复硬化，缓存v22大小校验，旧模块自动重下。" />
+<meta name="kotiya-page" content="26.1.0.257" />
+<meta name="kotiya-changelog" content=".257 学习区.21：回滚失败如实报错、模块哈希校验、持久存储申请，缓存v23。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -6875,27 +6875,28 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
 
 /* 学习区单独下载模块（只改主站，不动 kotiya-anki/ 内部）：
    - 不再无条件加载 kotiya-anki.js；进 #/study 时先查本机缓存，未下载只显示下载卡、不拉学习区文件。
-   - 下载 = 10 个模块文件逐个 fetch（带进度/速度）存入 Cache Storage kotiya-study-module-v22（约 9.0MB）；旧版模块与旧离线缓存按前缀自动清理，升级后重新下载一次（IndexedDB 学习数据不动）。
+   - 下载 = 10 个模块文件逐个 fetch（带进度/速度）存入 Cache Storage kotiya-study-module-v23（约 9.0MB）；旧版模块与旧离线缓存按前缀自动清理，升级后重新下载一次（IndexedDB 学习数据不动）。
    - 进入时 JS/CSS 从缓存 blob 预加载，wasm/schema/pylib 由 fetch 拦截从缓存供数，大文件不再走网络。
    - 设置里可删除开屏视频（kotiya-gate 缓存）与学习区模块（模块缓存+旧离线缓存+注销学习区 SW），
      删学习区后刷新页面，再次进入必须重新下载；学习数据在 IndexedDB，不随模块删除。
    - 学习区自带 SW 的 activate 会删掉其它全部缓存（含开屏视频），主站拦截其注册，避免缓存互删。 */
 (function(){
   "use strict";
+  /* 清单 size+sha256 必须与 kotiya-anki/ 实际文件一致：改任一模块文件后用脚本重算同步（见 kotiya-anki/HANDOFF.md 同步点）。 */
   var FILES=[
-    {name:"kotiya-anki.js",size:5484,type:"text/javascript"},
-    {name:"styles.css",size:65066,type:"text/css"},
-    {name:"wasi-vfs.js",size:29206,type:"text/javascript"},
-    {name:"anki-backend.js",size:15921,type:"text/javascript"},
-    {name:"pyodide-host.js",size:23076,type:"text/javascript"},
-    {name:"anki-ui.js",size:373214,type:"text/javascript"},
-    {name:"anki-schema.json",size:130076,type:"application/json"},
-    {name:"pylib-anki.zip",size:418398,type:"application/zip"},
-    {name:"anki_wasm.wasm",size:8140019,type:"application/wasm"},
-    {name:"fsrs-worker.js",size:11048,type:"text/javascript"}
+    {name:"kotiya-anki.js",size:5484,sha256:"0442e2dd3c125a311918bf9de2f3c6d12ea45992a4eabf55ffb6cc2bf51fbfbd",type:"text/javascript"},
+    {name:"styles.css",size:65066,sha256:"87343d3180b7069614b769d732f1a98bdc364b72a8a1cd829921e9bfebd088b0",type:"text/css"},
+    {name:"wasi-vfs.js",size:29206,sha256:"a58e71ad5ea5aa7b8763984e5aafc833ddd0670dfe58f1cf239cf17ce5c9ab2e",type:"text/javascript"},
+    {name:"anki-backend.js",size:15921,sha256:"23e23355e2ed94737bd20877ac77aacaaae65a2dad82419daddb74ae27cf7a42",type:"text/javascript"},
+    {name:"pyodide-host.js",size:23076,sha256:"065dd6e99064729c6612be943b88fd679167bc0ea25f7689691de631f12f3958",type:"text/javascript"},
+    {name:"anki-ui.js",size:375810,sha256:"4283c152adb4d653363cda06341f0fa99143430bc145f0b5c1f882fcf4bbfa79",type:"text/javascript"},
+    {name:"anki-schema.json",size:130076,sha256:"927d600d573c09166530b4ccfbf5e9874ebff53d4c7b784912552f4cfd1d462a",type:"application/json"},
+    {name:"pylib-anki.zip",size:418398,sha256:"6af84d8153e15e7a1b1f7d6a51cf815a0ace01a213a4ad5fae4fd19b34cb9726",type:"application/zip"},
+    {name:"anki_wasm.wasm",size:8140019,sha256:"7e373c53bbbd2d48731ce8b2151b913e32671e358840dfa857b49511ef812aca",type:"application/wasm"},
+    {name:"fsrs-worker.js",size:11048,sha256:"21b2fcf2eaf763f5489808bd7a1ea83a9d6182a9e36d39904af832a9447175fa",type:"text/javascript"}
   ];
   var TOTAL=FILES.reduce(function(a,f){return a+f.size;},0);
-  var MODULE_CACHE="kotiya-study-module-v22",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-",GATE_CACHE="kotiya-gate";
+  var MODULE_CACHE="kotiya-study-module-v23",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-",GATE_CACHE="kotiya-gate";
   var BASE;
   try{BASE=new URL("./kotiya-anki/",location.href).href;}catch(e){BASE="./kotiya-anki/";}
   var origFetch=window.fetch.bind(window);
@@ -6934,16 +6935,39 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       return caches.open(MODULE_CACHE).then(function(c){return c.match(BASE+name);});
     }).catch(function(){return null;});
   }
+  function sha256Hex(buf){
+    if(!(window.crypto&&crypto.subtle&&crypto.subtle.digest))return Promise.resolve(null);
+    return crypto.subtle.digest("SHA-256",buf).then(function(h){
+      return Array.prototype.map.call(new Uint8Array(h),function(x){
+        return ("0"+x.toString(16)).slice(-2);
+      }).join("");
+    }).catch(function(){return null;});
+  }
+  function verifyBlob(f,blob){
+    /* 大小先行（便宜）；哈希防同大小的旧版/损坏文件蒙混。crypto.subtle
+       不可用（非安全上下文等）时回退只比大小，不把用户锁在门外。 */
+    if(!blob||blob.size!==f.size)return Promise.resolve(false);
+    if(!f.sha256)return Promise.resolve(true);
+    return blob.arrayBuffer().then(sha256Hex).then(function(hex){
+      return hex===null?true:hex===f.sha256;
+    }).catch(function(){return false;});
+  }
   function checkModule(){
     /* 存在性不够：旧模块文件在缓存里也会被误判已下载，学习区更新永远到不了。
-       逐个校验大小与清单一致，不符视为未下载，走重新下载覆盖。 */
-    return Promise.all(FILES.map(function(f){
-      return cacheMatch(f.name).then(function(r){
-        if(!r)return false;
-        return r.blob().then(function(b){return b.size===f.size;}).catch(function(){return false;});
+       逐个（顺序，控内存峰值：最大单文件 wasm 约 8.1MB）校验大小+sha256
+       与清单一致，不符视为未下载，走重新下载覆盖。 */
+    var chain=Promise.resolve(true);
+    FILES.forEach(function(f){
+      chain=chain.then(function(ok){
+        if(!ok)return false;
+        return cacheMatch(f.name).then(function(r){
+          if(!r)return false;
+          return r.blob().then(function(b){return verifyBlob(f,b);})
+            .catch(function(){return false;});
+        });
       });
-    })).then(function(flags){
-      var ok=flags.every(function(x){return !!x;});
+    });
+    return chain.then(function(ok){
       state.downloaded=ok;state.checked=true;
       return ok;
     });
@@ -7047,9 +7071,12 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
             }
             return pump();
           }).then(function(blob){
-            var resp=new Response(blob,{headers:{"Content-Type":f.type}});
-            if(cache)return cache.put(BASE+f.name,resp);
-            memStore[f.name]=resp;
+            return verifyBlob(f,blob).then(function(ok){
+              if(!ok)throw new Error(f.name+" 校验失败（大小/哈希与清单不符），请重试");
+              var resp=new Response(blob,{headers:{"Content-Type":f.type}});
+              if(cache)return cache.put(BASE+f.name,resp);
+              memStore[f.name]=resp;
+            });
           });
         });
       });
@@ -8223,7 +8250,7 @@ syncOverlayLock();syncBackTop();
    disabled，点了同样没反馈。改站内确认弹窗 + 按钮常可点、没下载明确提示。 */
 (function(){
   "use strict";
-  var GATE_CACHE="kotiya-gate",MODULE_CACHE="kotiya-study-module-v22",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-";
+  var GATE_CACHE="kotiya-gate",MODULE_CACHE="kotiya-study-module-v23",MODULE_PREFIX="kotiya-study-module-",LEGACY_PREFIX="kotiya-anki-offline-";
   function $(id){return document.getElementById(id);}
   function hasCaches(){return !!(window.caches&&caches.open);}
   function toast(m){try{alert(m);}catch(e){}}

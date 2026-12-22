@@ -42,4 +42,4 @@ gradle assembleDebug   # 或用 Android Studio 打开本目录
 注意：不同签名的 APK 不能覆盖安装，换签名时需先卸载旧版。
 keystore 文件不要提交到仓库（`.gitignore` 已忽略 `*.keystore`）。
 
-<!-- v1.10.12 build: page .254, study .20 -->
+<!-- v1.10.13 build: page 26.1.0.257, study .21, no bundled page -->

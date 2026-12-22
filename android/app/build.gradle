@@ -11,8 +11,8 @@ android {
         applicationId "ci.kz.kotiya.koi"
         minSdk 26
         targetSdk 35
-        versionCode 70
-        versionName "1.10.12"
+        versionCode 71
+        versionName "1.10.13"
     }
 
     buildTypes {
@@ -27,10 +27,9 @@ android {
     }
 }
 
-// Bundle the repository-root website into the APK (offline). The copied
-// file is a build artifact and is git-ignored.
+// Bundle only static assets (images + study area). The web page itself
+// is NOT bundled: first launch downloads it, then the cache is used.
 tasks.register("copySite", Copy) {
-    from("../../index.html")
     from("../../images") {
         into("images")
         exclude("icon-512.png", "og.jpg")
@@ -41,4 +40,8 @@ tasks.register("copySite", Copy) {
     }
     into("src/main/assets")
 }
-preBuild.dependsOn("copySite")
+// Drop a stale bundled page left by pre-1.10.13 local builds.
+tasks.register("cleanBundledPage", Delete) {
+    delete("src/main/assets/index.html")
+}
+preBuild.dependsOn("copySite", "cleanBundledPage")

@@ -125,3 +125,18 @@
 6. **避坑：WASM 内存扩容后 `ArrayBuffer` 失效 & Service Worker 缓存**
    - 任何 WASM 调用都可能触发 `memory.grow` 导致旧 `Uint8Array` 视图失效，读写 WASM 内存必须每次调用 `backend._mem()`，不可跨调用缓存视图。
    - `sw.js` 对 `.js`/`.css` 为网络优先（断网回退缓存），若调整了缓存文件列表，记得同步递增 `sw.js` 中的 `CACHE_NAME`。
+
+---
+
+## 6. 学习区发版同步点（.21 起，2026-12-22）
+
+每次学习区发版必须同批同步以下各处，漏一处就会旧模块蒙混或更新提示打转：
+
+1. `kotiya-anki/version.json`：`version` 升号（如 `2026-12-22.21`）+ `updatedAt` + `changelog`。
+2. `kotiya-anki/anki-ui.js` 顶部 `STUDY_VERSION`：与 version.json 完全一致。
+3. `kotiya-anki/sw.js`：`CACHE_NAME` 的 `kotiya-anki-offline-vNN` 升号。
+4. 主站 `index.html` 学习区模块段：`MODULE_CACHE` 的 `kotiya-study-module-vNN` 两处（模块段 + 设置删除段）与 sw.js 同号升。
+5. 主站 `index.html` 的 `FILES` 清单：任一模块文件改动后，用脚本按实际文件重算该文件的 `size` 与 `sha256` 同步（`checkModule` 顺序校验大小+哈希，`crypto.subtle` 不可用时回退只比大小；下载时同样校验后才入缓存）。
+6. 主站 `index.html` meta `kotiya-page` 补丁号 +1、`kotiya-changelog` 一句话。
+
+注：纯静态站无构建步骤，清单无法自动生成；哈希清单靠发版脚本重算 + 自查核对（脚本解析 FILES 与实际文件比 size/sha256）。

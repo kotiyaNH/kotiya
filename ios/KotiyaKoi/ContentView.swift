@@ -1,4 +1,3 @@
-import CryptoKit
 import SwiftUI
 import UIKit
 import WebKit
@@ -150,22 +149,14 @@ struct SplashView: View {
     }
 }
 
-/// Loads the single-file website (`index.html`, copied from the
-/// repository root into the bundle by CI) so the koi pond works fully
-/// offline. Links to http(s) pages and other apps are handed to the
-/// system instead of navigating away from the local page.
-///
-/// Hot update: the page itself can update over the network without
-/// reinstalling the app. On launch (and on returning to the
-/// foreground, throttled) the shell downloads https://kotiya.kz.ci/ ,
-/// validates it (HTTPS, size cap, kotiya-app marker), and atomically
-/// swaps it into the app-private cache, keeping the previous copy as
-/// a fallback. A fresh download is applied immediately only if the
-/// user has not interacted yet; otherwise it takes effect on the next
-/// launch, so nobody is interrupted mid-use. Offline or invalid
-/// downloads keep the cached copy, and if that is unusable the
-/// bundled copy is used. Only the web content hot-updates; native
-/// shell changes still need a new IPA.
+/// Loads the single-file website. The page is NOT bundled in the app:
+/// first launch downloads https://kotiya.kz.ci/ into the app-private
+/// cache, later launches load the cache first and check the online
+/// version in the background (throttled to 5 minutes). A newer online
+/// page only prompts; it is downloaded and swapped in after the user
+/// confirms, never silently, and a version is prompted at most once.
+/// With no cache and no network an explicit retry page is shown.
+/// Links to http(s) pages and other apps are handed to the system.
 struct KoiWebView: UIViewRepresentable {
     @Binding var progress: Double
     func makeCoordinator() -> Coordinator {
@@ -224,7 +215,7 @@ struct KoiWebView: UIViewRepresentable {
         }
         context.coordinator.attach(to: webView)
 
-        if let pageURL = HotUpdate.prepareInitialPageURL() {
+        if let pageURL = HotUpdate.cachedPageURL() {
             // Load with an https base URL so embedded YouTube
             // players send Referer: https://kotiya.kz.ci/
             // (Google refuses playback without it).
@@ -239,10 +230,7 @@ struct KoiWebView: UIViewRepresentable {
                 )
             }
         } else {
-            webView.loadHTMLString(
-                "<html><body style=\"font-family:-apple-system;text-align:center;padding-top:40vh\">index.html 未打包进 App</body></html>",
-                baseURL: nil
-            )
+            webView.loadHTMLString(HotUpdate.offlineHTML, baseURL: nil)
         }
         context.coordinator.checkForHotUpdate()
         return webView
@@ -251,28 +239,16 @@ struct KoiWebView: UIViewRepresentable {
     func updateUIView(_ webView: WKWebView, context: Context) {}
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate,
-        UIGestureRecognizerDelegate, WKScriptMessageHandler
+        WKScriptMessageHandler
     {
         private weak var webView: WKWebView?
-        private let launchTime = Date()
-        private var userInteracted = false
-        private var hotReloadApplied = false
+        private var updatePromptShowing = false
         private var foregroundObserver: NSObjectProtocol?
         private var progressObservation: NSKeyValueObservation?
         var onProgress: ((Double) -> Void)?
 
         func attach(to webView: WKWebView) {
             self.webView = webView
-            // Notice the first touch/scroll without stealing it, so a
-            // hot update never reloads the page from under the user.
-            let tap = UITapGestureRecognizer(
-                target: self, action: #selector(markInteracted))
-            tap.cancelsTouchesInView = false
-            tap.delegate = self
-            webView.addGestureRecognizer(tap)
-            webView.scrollView.panGestureRecognizer.addTarget(
-                self, action: #selector(markInteracted))
-
             progressObservation = webView.observe(
                 \.estimatedProgress, options: [.new]
             ) { [weak self] view, _ in
@@ -299,57 +275,106 @@ struct KoiWebView: UIViewRepresentable {
         ) {
             if (message.body as? String) == "checkUpdate" {
                 checkForHotUpdate(force: true)
+            } else if (message.body as? String) == "retryLoad" {
+                if HotUpdate.cachedPageURL() != nil {
+                    reloadPage()
+                } else {
+                    checkForHotUpdate(force: true)
+                }
             }
         }
 
         func reloadPage() {
-            guard let webView = webView,
-                let pageURL = HotUpdate.prepareInitialPageURL(),
-                let html = try? String(contentsOf: pageURL,
-                                       encoding: .utf8)
-            else { webView?.reload(); return }
-            webView.loadHTMLString(
-                html, baseURL: URL(string: "https://kotiya.kz.ci/"))
+            guard let webView = webView else { return }
+            if let pageURL = HotUpdate.cachedPageURL(),
+                let html = try? String(contentsOf: pageURL, encoding: .utf8)
+            {
+                webView.loadHTMLString(
+                    html, baseURL: URL(string: "https://kotiya.kz.ci/"))
+            } else {
+                webView.loadHTMLString(HotUpdate.offlineHTML, baseURL: nil)
+            }
         }
 
-        @objc private func markInteracted() {
-            userInteracted = true
+        private func reportToPage(_ status: String, _ version: String,
+                                  _ changelog: String) {
+            let esc = { (v: String) in
+                v.replacingOccurrences(of: "\\", with: "\\\\")
+                 .replacingOccurrences(of: "'", with: "\\'")
+                 .replacingOccurrences(of: "\n", with: " ")
+            }
+            webView?.evaluateJavaScript(
+                "window.__kotiyaUpdateResult && __kotiyaUpdateResult('"
+                    + status + "','" + esc(version) + "','"
+                    + esc(changelog) + "')")
         }
 
-        func gestureRecognizer(
-            _ gestureRecognizer: UIGestureRecognizer,
-            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
-        ) -> Bool {
-            true
+        private func topViewController() -> UIViewController? {
+            var vc = UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }.first?
+                .windows.first?.rootViewController
+            while let presented = vc?.presentedViewController {
+                vc = presented
+            }
+            return vc
         }
 
         func checkForHotUpdate(force: Bool = false) {
             HotUpdate.check(force: force) { [weak self] status, version, changelog in
                 guard let self = self else { return }
-                if force {
-                    let esc = { (v: String) in
-                        v.replacingOccurrences(of: "\\", with: "\\\\")
-                         .replacingOccurrences(of: "'", with: "\\'")
-                         .replacingOccurrences(of: "\n", with: " ")
-                    }
-                    self.webView?.evaluateJavaScript(
-                        "window.__kotiyaUpdateResult && __kotiyaUpdateResult('"
-                            + status + "','" + esc(version) + "','"
-                            + esc(changelog) + "')")
-                    return
-                }
-                guard status == "updated" else { return }
-                // Apply immediately only during the quiet startup
-                // window; if the user is already using the page, the
-                // new copy takes effect on the next launch instead.
-                let quietStartup = !self.userInteracted
-                    && !self.hotReloadApplied
-                    && Date().timeIntervalSince(self.launchTime) < 20
-                if quietStartup {
-                    self.hotReloadApplied = true
+                switch status {
+                case "installedFirst":
                     self.reloadPage()
+                case "available":
+                    self.showUpdatePrompt(force: force, version: version,
+                                          changelog: changelog)
+                default:  // latest / failed: only manual checks report
+                    if force {
+                        self.reportToPage(status, version, changelog)
+                    }
                 }
             }
+        }
+
+        private func showUpdatePrompt(force: Bool, version: String,
+                                      changelog: String) {
+            guard !updatePromptShowing,
+                let presenter = topViewController() else { return }
+            updatePromptShowing = true
+            var message = "网页新版 v\(version) 可用。"
+            if !changelog.isEmpty { message += "\n" + changelog }
+            let alert = UIAlertController(
+                title: "发现新版网页", message: message,
+                preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "现在更新", style: .default) {
+                [weak self] _ in
+                self?.updatePromptShowing = false
+                HotUpdate.downloadAndInstall { ok in
+                    guard let self = self else { return }
+                    if ok {
+                        self.reloadPage()
+                    } else {
+                        if force {
+                            self.reportToPage("failed", version, changelog)
+                        }
+                        let fail = UIAlertController(
+                            title: "下载失败",
+                            message: "已保留当前版本，请检查网络后重试。",
+                            preferredStyle: .alert)
+                        fail.addAction(UIAlertAction(
+                            title: "好", style: .default))
+                        self.topViewController()?.present(fail, animated: true)
+                    }
+                }
+            })
+            alert.addAction(UIAlertAction(title: "稍后", style: .cancel) {
+                [weak self] _ in
+                self?.updatePromptShowing = false
+                // Reset the settings button; the page has no
+                // "declined" status.
+                if force { self?.reportToPage("latest", version, changelog) }
+            })
+            presenter.present(alert, animated: true)
         }
 
         func webView(
@@ -417,9 +442,21 @@ struct KoiWebView: UIViewRepresentable {
         func downloadDidFinish(_ download: WKDownload) {
             downloadObservation?.invalidate(); downloadObservation = nil; lastReportedProgress = -1; activeDownload = nil; NotificationCenter.default.post(name: .init("kotiyaDownloading"), object: false)
             Task { if #available(iOS 16.1, *) { await (downloadActivityAny as? Activity<DownloadAttributes>)?.end(dismissalPolicy: .immediate) } }
-            if let url = downloadURL {
+            if let url = downloadURL,
+                let presenter = topViewController()
+            {
                 let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-                UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.windows.first?.rootViewController?.present(vc, animated: true)
+                // iPad presents this as a popover and crashes without
+                // an anchor.
+                if let popover = vc.popoverPresentationController {
+                    popover.sourceView = presenter.view
+                    popover.sourceRect = CGRect(
+                        x: presenter.view.bounds.midX,
+                        y: presenter.view.bounds.midY,
+                        width: 1, height: 1)
+                    popover.permittedArrowDirections = []
+                }
+                presenter.present(vc, animated: true)
             }
         }
         func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
@@ -444,17 +481,30 @@ struct KoiWebView: UIViewRepresentable {
     }
 }
 
-/// Downloads, validates and caches hot-updated copies of index.html.
-/// Mirrors the Android shell's behaviour.
+/// Downloads, validates and caches copies of the web page. Mirrors the
+/// Android shell. The page is not bundled; only the cache is used.
 enum HotUpdate {
-    private static let pageURLs = [
-        URL(string: "https://kotiya.kz.ci/")!,
-        // Mainland-reachable mirror of the same file on main.
-        URL(string: "https://cdn.jsdelivr.net/gh/kotiyaNH/kotiya@main/index.html")!,
-    ]
+    private static let pageURL = URL(string: "https://kotiya.kz.ci/")!
     private static let maxPageBytes = 2 * 1024 * 1024
     private static let minPageBytes = 10 * 1024
     private static let throttle: TimeInterval = 5 * 60
+    private static var busy = false
+
+    /// First launch with no cache and no network: explicit retry page,
+    /// never a blank screen.
+    static let offlineHTML = """
+        <!doctype html><html><head><meta charset=utf-8>
+        <meta name=viewport content='width=device-width,initial-scale=1'>
+        <style>body{font-family:-apple-system;text-align:center;
+        padding:38vh 24px 0;background:#e7f0ec;color:#223}
+        @media(prefers-color-scheme:dark){body{background:#071426;color:#e8eef4}}
+        button{font-size:16px;padding:10px 28px;border:0;border-radius:999px;
+        background:#f28b8b;color:#fff}</style></head><body>
+        <p>首次打开需要联网下载网页内容</p>
+        <p>请检查网络连接后重试</p>
+        <button onclick="webkit.messageHandlers.kotiya.postMessage('retryLoad')">重试</button>
+        </body></html>
+        """
 
     private static var cacheDir: URL? {
         guard let base = FileManager.default.urls(
@@ -474,10 +524,6 @@ enum HotUpdate {
         cacheDir?.appendingPathComponent("index.prev.html")
     }
 
-    private static var bundledFile: URL? {
-        Bundle.main.url(forResource: "index", withExtension: "html")
-    }
-
     /// A page is only trusted if it carries the kotiya-app marker
     /// that index.html ships in its <head> (guards against error
     /// pages, captive portals and hijacked responses being cached).
@@ -493,26 +539,38 @@ enum HotUpdate {
         return html.suffix(512).lowercased().contains("</html>")
     }
 
-    /// Parse kotiya-page marker "2026-12-22.254" into a comparable
-    /// Int (yyyymmdd * 100000 + n); -1 when absent.
+    /// Parse the kotiya-page marker into a monotonic Int (64-bit).
+    /// New format "26.1.0.256" (yy.major.minor.total, all four parts
+    /// compared): OFFSET + ((yy*10000+major)*10000+minor)*10^7+total,
+    /// about 1e17 for current values, far inside Int64.
+    /// Old format "2026-12-22.255": plain total, smaller than any
+    /// new-format value yet monotonic among old pages. -1 if absent.
     private static func pageVersion(_ data: Data) -> Int {
-        guard let head = String(data: data.prefix(4096), encoding: .utf8) else { return -1 }
-        func grab(_ pattern: String, _ group: Int) -> Int? {
+        guard let head = String(data: data.prefix(4096), encoding: .utf8)
+        else { return -1 }
+        func groups(_ pattern: String) -> [Int]? {
             guard let re = try? NSRegularExpression(pattern: pattern),
-                let m = re.firstMatch(in: head, range: NSRange(head.startIndex..., in: head)),
-                m.numberOfRanges > group,
-                let r = Range(m.range(at: group), in: head)
+                let m = re.firstMatch(
+                    in: head, range: NSRange(head.startIndex..., in: head))
             else { return nil }
-            return Int(head[r])
+            var out: [Int] = []
+            for i in 1..<m.numberOfRanges {
+                guard let r = Range(m.range(at: i), in: head),
+                    let v = Int(head[r]) else { return nil }
+                out.append(v)
+            }
+            return out
         }
-        if let total = grab("kotiya-page\" content=\"\\d+\\.\\d+\\.\\d+\\.(\\d+)\"", 1) {
-            return 100000000 + total
+        if let g = groups(
+            "kotiya-page\" content=\"(\\d+)\\.(\\d+)\\.(\\d+)\\.(\\d+)\""),
+            g.count == 4
+        {
+            return 100_000_000_000_000_000
+                + ((g[0] * 10000 + g[1]) * 10000 + g[2]) * 10_000_000 + g[3]
         }
-        return grab("kotiya-page\" content=\"\\d{4}-\\d{2}-\\d{2}\\.(\\d+)\"", 1) ?? -1
-    }
-
-    private static func sha256Hex(_ data: Data) -> String {
-        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        return groups(
+            "kotiya-page\" content=\"\\d{4}-\\d{2}-\\d{2}\\.(\\d+)\"")?
+            .first ?? -1
     }
 
     /// Swap in a validated new page, keeping the old one as fallback.
@@ -534,47 +592,22 @@ enum HotUpdate {
         }
     }
 
-    /// Decide what to load at startup: cached hot-updated page if it
-    /// is valid (a freshly upgraded app's bundled page wins over a
-    /// stale cache), else the previous copy, else the bundled copy
-    /// copied into the cache so the file origin (and therefore
-    /// localStorage) stays stable across hot updates.
-    static func prepareInitialPageURL() -> URL? {
-        let defaults = UserDefaults.standard
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""
-        let seenBuild = defaults.string(forKey: "seenBuild") ?? ""
-
+    /// Cached page, restoring the previous copy if the current one is
+    /// unusable; nil when nothing usable is cached (first launch).
+    /// No bundled page exists any more.
+    static func cachedPageURL() -> URL? {
         if let current = currentFile,
             let cached = try? Data(contentsOf: current), isValidPage(cached)
         {
-            if seenBuild != build {
-                if let bundled = bundledFile,
-                    let bundledData = try? Data(contentsOf: bundled),
-                    isValidPage(bundledData),
-                    pageVersion(bundledData) >= pageVersion(cached),
-                    sha256Hex(bundledData) != sha256Hex(cached)
-                {
-                    install(bundledData)
-                }
-                defaults.set(build, forKey: "seenBuild")
-            }
             return current
         }
         if let previous = previousFile,
             let previousData = try? Data(contentsOf: previous),
             isValidPage(previousData), install(previousData)
         {
-            defaults.set(build, forKey: "seenBuild")
             return currentFile
         }
-        if let bundled = bundledFile,
-            let bundledData = try? Data(contentsOf: bundled),
-            isValidPage(bundledData), install(bundledData)
-        {
-            defaults.set(build, forKey: "seenBuild")
-            return currentFile
-        }
-        return bundledFile
+        return nil
     }
 
     private static func metaContent(_ html: String, _ name: String) -> String {
@@ -587,58 +620,114 @@ enum HotUpdate {
         return String(html[r])
     }
 
-    /// Throttled update check. Calls back on the main queue with
-    /// `true` only when a new page was actually installed.
-    static func check(force: Bool = false, sourceIndex: Int = 0,
-                      completion: @escaping (String, String, String) -> Void) {
-        let defaults = UserDefaults.standard
-        let now = Date().timeIntervalSince1970
-        let last = defaults.double(forKey: "lastHotCheck")
-        guard force || now - last >= throttle else {
-            completion("latest", "", "")
-            return
-        }
-
+    /// Fetch and validate the online page; nil on any failure.
+    /// Completion runs on the main queue.
+    private static func fetchPage(completion: @escaping (Data?) -> Void) {
         var request = URLRequest(
-            url: pageURLs[min(sourceIndex, pageURLs.count - 1)], cachePolicy: .reloadIgnoringLocalCacheData,
+            url: pageURL, cachePolicy: .reloadIgnoringLocalCacheData,
             timeoutInterval: 15)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue("text/html", forHTTPHeaderField: "Accept")
-        request.setValue("KotiyaKoi/1.4.2 (iOS)", forHTTPHeaderField: "User-Agent")
-
+        request.setValue("KotiyaKoi/1.10.13 (iOS)",
+                         forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 15
         config.timeoutIntervalForResource = 25
-        let session = URLSession(configuration: config)
-        session.dataTask(with: request) { data, response, _ in
-            var status = "failed"
-            var version = ""
-            var changelog = ""
+        URLSession(configuration: config).dataTask(with: request) {
+            data, response, _ in
+            var result: Data? = nil
             if let http = response as? HTTPURLResponse,
                 http.statusCode == 200,
                 (http.mimeType ?? "text/html") == "text/html",
                 let data = data, isValidPage(data)
             {
-                if let html = String(data: data, encoding: .utf8) {
-                    version = metaContent(html, "kotiya-page")
-                    changelog = metaContent(html, "kotiya-changelog")
-                }
-                // Only a successful check starts the throttle window.
-                defaults.set(Date().timeIntervalSince1970,
-                             forKey: "lastHotCheck")
-                let cached = currentFile.flatMap { try? Data(contentsOf: $0) }
-                if let cached = cached, sha256Hex(data) == sha256Hex(cached) {
-                    status = "latest"
-                } else if install(data) {
-                    status = "updated"
-                }
+                result = data
             }
-            if status == "failed", sourceIndex + 1 < pageURLs.count {
-                check(force: force, sourceIndex: sourceIndex + 1,
-                      completion: completion)
+            DispatchQueue.main.async { completion(result) }
+        }.resume()
+    }
+
+    /// Background version check. Anti-loop rules: attempts (successful
+    /// or not) start the 5-minute throttle, a version prompts at most
+    /// once, failures are not retried, and installing an update does
+    /// not trigger another check. `force` is a manual user action and
+    /// bypasses throttle and once-per-version suppression.
+    /// Status: "installedFirst" (no cache, page installed),
+    /// "available" (newer page, prompt the user), "latest", "failed".
+    static func check(force: Bool = false,
+                      completion: @escaping (String, String, String) -> Void) {
+        let defaults = UserDefaults.standard
+        let now = Date().timeIntervalSince1970
+        guard !busy else {
+            if force { completion("failed", "", "") }
+            return
+        }
+        guard force || now - defaults.double(forKey: "lastHotCheck")
+                >= throttle else {
+            completion("latest", "", "")
+            return
+        }
+        defaults.set(now, forKey: "lastHotCheck")
+        busy = true
+        fetchPage { data in
+            busy = false
+            guard let data = data else {
+                completion("failed", "", "")
                 return
             }
-            DispatchQueue.main.async { completion(status, version, changelog) }
-        }.resume()
+            let head = String(data: data.prefix(8192), encoding: .utf8) ?? ""
+            let version = metaContent(head, "kotiya-page")
+            let changelog = metaContent(head, "kotiya-changelog")
+            let cached = currentFile.flatMap { try? Data(contentsOf: $0) }
+            guard let cached = cached, isValidPage(cached) else {
+                // First launch: nothing to compare or prompt against.
+                if install(data) {
+                    defaults.set(Date().timeIntervalSince1970,
+                                 forKey: "lastHotCheck")
+                    completion("installedFirst", version, changelog)
+                } else {
+                    completion("failed", version, changelog)
+                }
+                return
+            }
+            // Monotonic guard: never prompt for / install an older or
+            // equal page over the cache.
+            guard pageVersion(data) > pageVersion(cached) else {
+                completion("latest", version, changelog)
+                return
+            }
+            if !force,
+                defaults.string(forKey: "promptedVersion") == version
+            {
+                completion("latest", version, changelog)
+                return
+            }
+            defaults.set(version, forKey: "promptedVersion")
+            completion("available", version, changelog)
+        }
+    }
+
+    /// Only runs after the user confirms the prompt: download again,
+    /// re-check monotonicity, swap the cache. No follow-up check.
+    static func downloadAndInstall(completion: @escaping (Bool) -> Void) {
+        guard !busy else { completion(false); return }
+        busy = true
+        fetchPage { data in
+            busy = false
+            var ok = false
+            if let data = data {
+                let cached = currentFile.flatMap { try? Data(contentsOf: $0) }
+                if cached == nil || !isValidPage(cached)
+                    || pageVersion(data) > pageVersion(cached!)
+                {
+                    ok = install(data)
+                }
+            }
+            if ok {
+                UserDefaults.standard.set(
+                    Date().timeIntervalSince1970, forKey: "lastHotCheck")
+            }
+            completion(ok)
+        }
     }
 }
