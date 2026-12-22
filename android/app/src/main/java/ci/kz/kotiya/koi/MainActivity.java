@@ -67,7 +67,10 @@ import javax.net.ssl.HttpsURLConnection;
  */
 public class MainActivity extends Activity {
 
-    private static final String HOT_UPDATE_URL = "https://kotiya.kz.ci/";
+    private static final String[] HOT_UPDATE_URLS = {
+            "https://kotiya.kz.ci/",
+            "https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html"
+    };
     private static final int MAX_PAGE_BYTES = 2 * 1024 * 1024;
     private static final int MIN_PAGE_BYTES = 10 * 1024;
     private static final long HOT_UPDATE_THROTTLE_MS = 5L * 60L * 1000L;
@@ -787,17 +790,26 @@ public class MainActivity extends Activity {
 
     /** Fetch and validate the online page; null on any failure. */
     private byte[] fetchRemotePage() {
+        for (String url : HOT_UPDATE_URLS) {
+            byte[] bytes = fetchPageFrom(url);
+            if (bytes != null) return bytes;
+        }
+        return null;
+    }
+
+    private byte[] fetchPageFrom(String url) {
         HttpsURLConnection conn = null;
         try {
-            conn = (HttpsURLConnection) new URL(HOT_UPDATE_URL).openConnection();
-            conn.setConnectTimeout(8000);
-            conn.setReadTimeout(8000);
+            conn = (HttpsURLConnection) new URL(url).openConnection();
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
             conn.setRequestProperty("Cache-Control", "no-cache");
             conn.setRequestProperty("Accept", "text/html");
-            conn.setRequestProperty("User-Agent", "KotiyaKoi/1.10.13 (Android)");
+            conn.setRequestProperty("User-Agent", "KotiyaKoi/1.10.14 (Android)");
             if (conn.getResponseCode() != HttpsURLConnection.HTTP_OK) return null;
             String type = conn.getContentType();
-            if (type != null && !type.toLowerCase().contains("text/html")) {
+            if (type != null && !type.toLowerCase().contains("text/html")
+                    && !type.toLowerCase().contains("text/plain")) {
                 return null;
             }
             InputStream in = conn.getInputStream();

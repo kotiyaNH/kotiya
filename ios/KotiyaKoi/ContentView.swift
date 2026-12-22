@@ -625,23 +625,40 @@ enum HotUpdate {
     private static func fetchPage(completion: @escaping (Data?) -> Void) {
         var request = URLRequest(
             url: pageURL, cachePolicy: .reloadIgnoringLocalCacheData,
-            timeoutInterval: 15)
+            timeoutInterval: 30)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue("text/html", forHTTPHeaderField: "Accept")
-        request.setValue("KotiyaKoi/1.10.13 (iOS)",
+        request.setValue("KotiyaKoi/1.10.14 (iOS)",
                          forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 15
-        config.timeoutIntervalForResource = 25
+        config.timeoutIntervalForRequest = 30
+        config.timeoutIntervalForResource = 60
         URLSession(configuration: config).dataTask(with: request) {
             data, response, _ in
             var result: Data? = nil
             if let http = response as? HTTPURLResponse,
                 http.statusCode == 200,
-                (http.mimeType ?? "text/html") == "text/html",
+                ["text/html", "text/plain"].contains(http.mimeType ?? "text/html"),
                 let data = data, isValidPage(data)
             {
                 result = data
+            }
+            if result == nil, request.url == pageURL {
+                var mirror = request
+                mirror.url = URL(string:
+                    "https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html")
+                URLSession(configuration: config).dataTask(with: mirror) {
+                    data, response, _ in
+                    var fallback: Data? = nil
+                    if let http = response as? HTTPURLResponse,
+                        http.statusCode == 200,
+                        let data = data, isValidPage(data)
+                    {
+                        fallback = data
+                    }
+                    DispatchQueue.main.async { completion(fallback) }
+                }.resume()
+                return
             }
             DispatchQueue.main.async { completion(result) }
         }.resume()
