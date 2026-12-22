@@ -11,8 +11,8 @@ android {
         applicationId "ci.kz.kotiya.koi"
         minSdk 26
         targetSdk 35
-        versionCode 10
-        versionName "1.4.5"
+        versionCode 69
+        versionName "1.10.11"
     }
 
     buildTypes {
@@ -31,6 +31,14 @@ android {
 // file is a build artifact and is git-ignored.
 tasks.register("copySite", Copy) {
     from("../../index.html")
+    from("../../images") {
+        into("images")
+        exclude("icon-512.png", "og.jpg")
+    }
+    from("../../kotiya-anki") {
+        into("kotiya-anki")
+        exclude("HANDOFF.md", "README.md", "version.json")
+    }
     into("src/main/assets")
 }
 preBuild.dependsOn("copySite")
