@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-22.252" />
-<meta name="kotiya-changelog" content=".252 公告高光降噪+可隐藏，学习区.19，缓存v21。" />
+<meta name="kotiya-page" content="2026-12-22.253" />
+<meta name="kotiya-changelog" content=".253 引擎残留清理、按钮锚底、雪色随主题，学习区.19，缓存v21。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1788,20 +1788,13 @@
 [data-style="poster"][data-theme="light"] .switch input:checked + .track{background:var(--ink)!important}
 [data-style="poster"][data-theme="light"] .switch input:checked + .track::after{background:var(--paper)!important}
 
-/* .251 背景板乱转+圣诞雪 */
-50%{transform:rotate(-6deg) scale(1.27) translate(-30px,12px)}75%{transform:rotate(4deg) scale(1.36) translate(46px,-6px)}100%{transform:rotate(-4deg) scale(1.3) translateX(-46px)}}
-100%{transform:rotate(-9deg) translate(-16px,4px)}}
-100%{transform:rotate(8deg) translate(26px,-6px)}}
-100%{transform:rotate(-4deg) translate(10px,5px)}}
-100%{transform:rotate(10deg) translate(-24px,-4px)}}
-100%{transform:rotate(-11deg) translate(22px,6px)}}
-100%{transform:rotate(5deg) translate(-12px,0)}}
+/* .251 背景板乱转+圣诞雪 */100%{transform:rotate(-4deg) scale(1.3) translateX(-46px)}}
 html[data-style="koi"] #view-home .big-name{position:fixed;inset:-12% -18%;width:auto;margin:0;z-index:0;opacity:.42;pointer-events:none}
 html[data-style="koi"] #view-home .big-name>span{display:flex;flex-direction:column;justify-content:space-between;height:100%;width:100%}
 html[data-style="koi"] #view-home .marquee-row{width:140%}
 html[data-style="koi"] #view-home .hero-cta{margin-top:auto;justify-content:space-between;width:100%}
 #snowCanvas{position:fixed;inset:0;z-index:60;pointer-events:none}
-#announceBar{opacity:.78;box-shadow:none!important}#announceBar .ann-close{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:rgba(127,127,127,.25);color:inherit;font-size:15px;line-height:1;cursor:pointer;z-index:2}/* 公告让位 */html[data-style="koi"] #view-home .big-name{font-size:clamp(3rem,min(19vw,10.5svh),12rem)}html[data-style="koi"] #view-home .hero-cta{margin-top:16px}body.has-announce #view-home .hero{padding-top:calc(132px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))}html[data-style="koi"] #view-home .hero{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}body.has-announce .page{padding-top:calc(172px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))}@media(max-width:900px){body.has-announce .page{padding-top:calc(168px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))}}
+#announceBar{opacity:.78;box-shadow:none!important}#announceBar .ann-close{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:rgba(127,127,127,.25);color:inherit;font-size:15px;line-height:1;cursor:pointer;z-index:2}/* 公告让位 */html[data-style="koi"] #view-home .big-name{font-size:clamp(3rem,min(19vw,10.5svh),12rem)}body.has-announce #view-home .hero{padding-top:calc(132px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))}html[data-style="koi"] #view-home .hero{padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}body.has-announce .page{padding-top:calc(172px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))}@media(max-width:900px){body.has-announce .page{padding-top:calc(168px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))}}
 /* 个人页背景固定层（iOS 不支持 background-attachment:fixed） */#view-profile::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--profile-bg);background-repeat:no-repeat;pointer-events:none}
 
 /* 日志 / 缓存管理页：站内全屏页，带返回按钮（以前日志只有下载、缓存只有弹窗） */
@@ -8798,10 +8791,11 @@ function tick(now){
   step(B,dt,1.1,.55);
   if(board&&document.documentElement.dataset.style==='koi')
    board.style.transform='rotate('+B.a.toFixed(2)+'deg) scale(1.3) translate('+B.x.toFixed(1)+'px,'+B.y.toFixed(1)+'px)';
+  var koi=document.documentElement.dataset.style==='koi';
   for(var j=0;j<R.length;j++){step(R[j],dt,2.2,.7);
-   rows[j].style.transform='rotate('+R[j].a.toFixed(2)+'deg) translate('+R[j].x.toFixed(1)+'px,'+R[j].y.toFixed(1)+'px)'}
+   rows[j].style.transform=koi?('rotate('+R[j].a.toFixed(2)+'deg) translate('+R[j].x.toFixed(1)+'px,'+R[j].y.toFixed(1)+'px)'):''}
   /* snow */
-  x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.9)';
+  x.clearRect(0,0,W,H);x.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(120,150,190,.75)':'rgba(255,255,255,.9)';
   for(var i=0;i<flakes.length;i++){var f=flakes[i];
    f.vx+=(wind*.00012-f.vx*.4)*dt*8;f.p+=dt*1.4;f.x+=f.vx+Math.sin(f.p)*.00012;f.y+=f.vy*(1+dt*8);
    if(f.y>1.02){f.y=-.02;f.x=Math.random()}if(f.x>1.05)f.x=-.05;if(f.x<-.05)f.x=1.05;
