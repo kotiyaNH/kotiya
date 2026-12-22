@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-22.246" />
-<meta name="kotiya-changelog" content=".246 修复批：开屏上报版本动态读取、删死代码与全局泄漏，学习区.19，缓存v21。" />
+<meta name="kotiya-page" content="2026-12-22.247" />
+<meta name="kotiya-changelog" content=".247 开屏黑底深字修复、可见性兜底扩嵌套，学习区.19，缓存v21。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1927,7 +1927,7 @@ html.kotiya-gate-lock:has(#videoGate),html.kotiya-gate-lock:has(#videoGate) body
 
 
 /* iOS 快捷方式 / 分享 / 画中画对接（主站覆盖层） */
-#gatePipBtn{position:absolute;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));left:calc(20px + env(safe-area-inset-left,0px));z-index:4;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-size:15px;min-height:44px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#gatePipBtn{position:absolute;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));left:calc(20px + env(safe-area-inset-left,0px));z-index:4;background:rgba(20,20,20,.08);color:#141414;border:0;border-radius:999px;padding:12px 20px;font-size:15px;min-height:44px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #gatePipBtn[hidden]{display:none!important}
 #shareStatus{min-height:1.2em}
 
@@ -3191,10 +3191,10 @@ html[data-theme="dark"] body.study-fs{background:#10161a!important}
 
 
 /* .244 修复批：页面可见性兜底 / 初始配色 / Cookie 安全区 / 开屏瑞士海报风 */
-#view-work.active>*,#view-study.active>*{animation:none!important;opacity:1!important;transform:none!important}
+#view-work.active>*,#view-study.active>*,#view-work.active .kicker,#view-work.active h1,#view-work.active .work-controls,#view-work.active .work-viewport{animation:none!important;opacity:1!important;transform:none!important}
 .view.active{opacity:1!important}
-html[data-theme="light"] .nav{color:#13233f}
-html[data-theme="light"] .menu-list a{color:#13233f}
+html[data-theme="light"] .nav{color:#13233f!important}
+html[data-theme="light"] .menu-list a{color:#13233f!important}
 body:has(.cookie-bar){padding-bottom:132px}
 #videoGate{background:#f2f0ea!important}
 #gateHint{color:#141414!important}
@@ -3712,11 +3712,11 @@ body:has(.cookie-bar){padding-bottom:132px}
 
 
 
-<div id="videoGate" style="position:fixed;inset:0;z-index:999;background:#000">
-<video id="gateVid" playsinline webkit-playsinline preload="auto" style="width:100vw;height:100dvh;object-fit:contain;background:#000;pointer-events:none;display:block"></video>
+<div id="videoGate" style="position:fixed;inset:0;z-index:10002;background:#f2f0ea">
+<video id="gateVid" playsinline webkit-playsinline preload="auto" style="width:100vw;height:100dvh;object-fit:contain;background:#f2f0ea;pointer-events:none;display:block"></video>
 <div id="gateHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
 <div style="font-size:13px;letter-spacing:.35em;opacity:.55">KO.TIYA.</div>
-<div id="gateHintText" style="font-size:22px;font-weight:600">点一下下载资源</div><div style="width:220px;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden"><div id="gateBar" style="width:0;height:100%;background:#fff;transition:width .2s"></div></div>
+<div id="gateHintText" style="font-size:22px;font-weight:600">点一下下载资源</div><div style="width:220px;height:6px;background:rgba(20,20,20,.15);border-radius:3px;overflow:hidden"><div id="gateBar" style="width:0;height:100%;background:#fff;transition:width .2s"></div></div>
 <div id="gateHintSub" style="font-size:13px;opacity:.55"></div>
 </div><div id="gatePlayBar" style="position:absolute;left:0;bottom:0;height:3px;width:0;background:#ff3b2f;z-index:3;pointer-events:none;transition:width .3s linear"></div><div id="gateLog" style="position:absolute;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:2;color:#9fe8a9;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:8px;pointer-events:none;max-height:40vh;overflow:hidden;text-align:left"></div></div>
 
@@ -6447,7 +6447,7 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
       logEl=document.getElementById('gateLog'),logT0=Date.now(),logLines=[];
   function vstate(){return 'rs='+vid.readyState+' ns='+vid.networkState+' t='+vid.currentTime.toFixed(1)+'/'+(isFinite(vid.duration)?vid.duration.toFixed(1):'?')+' '+vid.videoWidth+'x'+vid.videoHeight+' muted='+vid.muted+' paused='+vid.paused;}
   function glog(m){m=String(m).replace(/https?:\/\/\S+/g,'[asset]').replace(/ua=\S+/g,'').replace(/user=\S+/g,'user=account').replace(/src=\S+/g,'src=[asset]');logLines.push(((Date.now()-logT0)/1000).toFixed(1)+'s '+m);if(logLines.length>14)logLines.shift();if(logEl)logEl.textContent=logLines.join('\n');}
-  glog('kotiya boot');glog('version 2026-12-22.246');glog('gate asset check');
+  glog('kotiya boot');glog('version 2026-12-22.247');glog('gate asset check');
   var SB=window.__KOTIYA_SB__.url,SBKEY=window.__KOTIYA_SB__.key;
   var uname='';try{var _u=JSON.parse(localStorage.getItem('kotiya-user'));if(_u&&_u.name)uname=_u.name;}catch(e){}
   var replay=!!localStorage.getItem('kotiya-gate-replay');
@@ -6478,7 +6478,7 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
   window.addEventListener('pagehide',function(){saveProgress(true);});
   function markSeenLocal(){try{localStorage.setItem('kotiya-gate-seen','1');if(uname)localStorage.setItem('kotiya-gate-seen-'+uname,'1');}catch(e){}}
   function uploadMarker(){if(!uname)return;fetch(SB+'/storage/v1/object/drive/gate-seen/'+encodeURIComponent(uname)+'.json',{method:'POST',headers:{'apikey':SBKEY,'Content-Type':'application/json'},body:JSON.stringify({name:uname,seen_at:new Date().toISOString(),page:(document.querySelector('meta[name="kotiya-page"]')||{}).content||''})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
-  if(replay){var sk=document.createElement('button');sk.textContent='跳过';sk.style.cssText='position:absolute;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));right:calc(20px + env(safe-area-inset-right,0px));z-index:2;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;padding:12px 24px;font-size:15px;min-height:44px';sk.onclick=function(){localStorage.removeItem('kotiya-gate-replay');removeGate();};gate.appendChild(sk);}
+  if(replay){var sk=document.createElement('button');sk.textContent='跳过';sk.style.cssText='position:absolute;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));right:calc(20px + env(safe-area-inset-right,0px));z-index:2;background:rgba(20,20,20,.08);color:#141414;border:0;border-radius:999px;padding:12px 24px;font-size:15px;min-height:44px';sk.onclick=function(){localStorage.removeItem('kotiya-gate-replay');removeGate();};gate.appendChild(sk);}
   gate.addEventListener('contextmenu',function(e){e.preventDefault();});
   /* 开屏滚动锁：只在开屏真正显示（startGate）时才加，进站/跳过必解。
      .137 起无条件加锁、但已看过/后台关闭等快速通道只 gate.remove() 没解锁，
