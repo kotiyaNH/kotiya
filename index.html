@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="2026-12-21.244" />
-<meta name="kotiya-changelog" content=".244 开屏日志脱敏、播放与页面可见性修复，学习区.19，缓存v21。" />
+<meta name="kotiya-page" content="2026-12-22.245" />
+<meta name="kotiya-changelog" content=".245 优化批：删控制台日志、定时器隐藏暂停，学习区.19，缓存v21。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -6446,8 +6446,8 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
       sub=document.getElementById('gateHintSub'),started=false,failed=false,
       logEl=document.getElementById('gateLog'),logT0=Date.now(),logLines=[];
   function vstate(){return 'rs='+vid.readyState+' ns='+vid.networkState+' t='+vid.currentTime.toFixed(1)+'/'+(isFinite(vid.duration)?vid.duration.toFixed(1):'?')+' '+vid.videoWidth+'x'+vid.videoHeight+' muted='+vid.muted+' paused='+vid.paused;}
-  function glog(m){m=String(m).replace(/https?:\/\/\S+/g,'[asset]').replace(/ua=\S+/g,'').replace(/user=\S+/g,'user=account').replace(/src=\S+/g,'src=[asset]');logLines.push(((Date.now()-logT0)/1000).toFixed(1)+'s '+m);if(logLines.length>14)logLines.shift();if(logEl)logEl.textContent=logLines.join('\n');try{console.log('[gate]',m);}catch(e){}}
-  glog('kotiya boot');glog('version 2026-12-21.244');glog('gate asset check');
+  function glog(m){m=String(m).replace(/https?:\/\/\S+/g,'[asset]').replace(/ua=\S+/g,'').replace(/user=\S+/g,'user=account').replace(/src=\S+/g,'src=[asset]');logLines.push(((Date.now()-logT0)/1000).toFixed(1)+'s '+m);if(logLines.length>14)logLines.shift();if(logEl)logEl.textContent=logLines.join('\n');}
+  glog('kotiya boot');glog('version 2026-12-22.245');glog('gate asset check');
   var SB=window.__KOTIYA_SB__.url,SBKEY=window.__KOTIYA_SB__.key;
   var uname='';try{var _u=JSON.parse(localStorage.getItem('kotiya-user'));if(_u&&_u.name)uname=_u.name;}catch(e){}
   var replay=!!localStorage.getItem('kotiya-gate-replay');
@@ -6896,7 +6896,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   function $(id){return document.getElementById(id);}
   function fmtMB(n){return (n/1000000).toFixed(1)+" MB";}
   function hasCaches(){return !!(window.caches&&caches.open);}
-  function log(m){try{console.log("[study-module] "+m);}catch(e){}}
+  function log(m){}
 
   /* 拦截学习区 SW 注册：它的 activate 会删光其它缓存（含开屏视频与本模块） */
   try{
@@ -7191,7 +7191,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   document.addEventListener("click",function(e){
     if(e.target.closest&&e.target.closest("[data-open-settings],#setAdminLink,.settings-open"))setTimeout(refreshSettings,60);
   });
-  setInterval(function(){
+  setInterval(function(){if(document.hidden)return;
     var row=$("setModulesRow");
     if(row&&row.offsetParent!==null)refreshSettings();
   },2500);
@@ -7230,7 +7230,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     if(lock){lock.hidden=true;lock.style.display='none';}
     if(hint){hint.hidden=false;hint.textContent='已验证，直接进入学习区';}
     if(entry)entry.hidden=false; /* 学习区脚本监听 hidden 变化自动启动 */
-    try{console.log('[study-pattern] skip, verified once');}catch(e){}
+    
   }
   var checking=false;
   function maybeSkip(){
@@ -7244,7 +7244,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       if(req>t){try{localStorage.removeItem(okKey());}catch(e){}
         var hint=document.getElementById('studyHint');
         if(hint){hint.hidden=false;hint.textContent='管理员要求再次验证，请画出图案解锁';}
-        try{console.log('[study-pattern] reverify required by admin');}catch(e){}
+        
         return;}
       /* 等模块下载卡流程把图案显示出来后再跳过，避免和它抢 DOM */
       var tries=0;(function wait(){
@@ -7261,7 +7261,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     new MutationObserver(function(){
       if(!entry.hidden&&!okTime()){
         try{localStorage.setItem(okKey(),String(Date.now()));}catch(e){}
-        try{console.log('[study-pattern] verified, remembered for '+account());}catch(e){}
+        
       }
     }).observe(entry,{attributes:true,attributeFilter:['hidden']});
   }
@@ -7820,7 +7820,7 @@ syncOverlayLock();syncBackTop();
    function end(){clearTimeout(t);if(drag){drag=false;_dragSuppress=true;btn.style.transform='none';btn.style.boxShadow='';var r=btn.getBoundingClientRect();try{localStorage.setItem('kotiya-study-fs-pos',JSON.stringify([r.left/innerWidth,r.top/innerHeight]));}catch(e){}setTimeout(function(){_dragSuppress=false;},50);}}
    btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);
    window.addEventListener('resize',function(){if(on()){var r=btn.getBoundingClientRect();if(btn.style.left)place(r.left,r.top);}});
-   setInterval(restore,2000);
+   setInterval(function(){if(!document.hidden)restore();},2000);
   })();
   document.addEventListener('click',function(e){
     if(!e.target.closest||!e.target.closest('#studyFsBtn'))return;
@@ -8335,7 +8335,7 @@ syncOverlayLock();syncBackTop();
     if(g)deleteGate(g);else deleteStudy(s);
   },true);
   /* 按钮常可点：未下载时点了也有明确提示，不再 disabled 没反应 */
-  setInterval(function(){
+  setInterval(function(){if(document.hidden)return;
     ["setDelGateVideo","setDelStudyModule"].forEach(function(id){
       var b=$(id);
       if(b&&!b.dataset.kdBusy&&b.disabled)b.disabled=false;
@@ -8754,7 +8754,7 @@ syncOverlayLock();syncBackTop();
 (function(){
   function ready(){try{return !!localStorage.getItem('kotiya-study-module');}catch(e){return false;}}
   function sync(){document.body.classList.toggle('kotiya-study-ready',ready());}
-  sync(); setInterval(sync,2000);
+  sync(); setInterval(function(){if(!document.hidden)sync();},2000);
 })();
 
 </script>
