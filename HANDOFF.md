@@ -1,10 +1,10 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-23，网页 26.1.2.285。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-23，网页 26.1.2.286。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.285`（`page-manifest.json` 同步，sha256 见 manifest）。
-- 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置抽屉 `#setStyle` 切换，`data-style` 驱动。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.286`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
 - 学习区 .21 / 缓存 v23；主 App v1.10.15（热更新跟随网页）；管理 App 2.8.16，**包永不公开，只私发**。
@@ -29,6 +29,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-23 23:18 .286 档案设置改原仓库终端模态（居中930×786/sticky顶栏/SYSTEM SETTINGS/方形开关，进300出200ms），不再抽屉；密度/对比/过渡/性能优化批。
 - 2026-12-23 23:05 .285 乱闪二批：档案首页父级动画关、滚动恢复 instant、pond start 幂等、focus 不抢滚动、滚动条占位。
 - 2026-12-23 22:58 .284 修切换乱闪：wipe 两段式盖抽屉后换肤、切换期抑制 transition、路由入场不从透明重播、主题去 reload、档案 sync 去重。
 - 2026-12-23 22:47 .283 档案抽屉去旧元素全档案化；治卡（常驻 rAF 停机/卡片 transition/视差直写/去 backdrop）。

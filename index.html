@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.285" />
-<meta name="kotiya-changelog" content="26.1.2.285 切换乱闪二批：档案首页父级动画关、滚动恢复 instant 不再回顶再滑、pond start 幂等不清空画布、focus 不抢滚动、滚动条占位稳定。" />
+<meta name="kotiya-page" content="26.1.2.286" />
+<meta name="kotiya-changelog" content="26.1.2.286 档案设置改 RhineLabUI 终端模态：居中面板非抽屉、sticky 顶栏、CLOSE、SYSTEM SETTINGS、发丝线列表、方形开关；密度/对比/过渡/性能优化。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3304,18 +3304,44 @@ html[data-style="archive"] .panel-index,
 html[data-style="archive"] .steps li::before{color:var(--arch-gold-text)!important}
 
 
-/* .283 档案抽屉：全档案元素，无旧风格残留 */
-html[data-style="archive"] .settings-drawer .drawer-backdrop{
-  background:rgba(var(--arch-paper-rgb),.72)!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+/* .286 档案设置：RhineLabUI 终端模态（非抽屉）
+   原仓库 src/style.css .modal-backdrop/.terminal-modal/.settings-modal：
+   居中 930x786、纸色 backdrop blur、sticky modal-top、SYSTEM SETTINGS、
+   发丝线列表、50x24 方形开关、modal-bottom；进300ms/出200ms translateY。 */
+html[data-style="archive"] .settings-drawer{
+  display:flex;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  transition:visibility 0s linear .2s;
 }
+html[data-style="archive"] .settings-drawer.open{transition-delay:0s}
+html[data-style="archive"] .settings-drawer .drawer-backdrop{
+  background:rgba(var(--arch-paper-rgb),.45)!important;
+  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+  transition:opacity .2s var(--arch-ease-exit)!important;
+}
+html[data-style="archive"] .settings-drawer.open .drawer-backdrop{transition-duration:.3s!important;transition-timing-function:var(--arch-ease-enter)!important}
+html[data-style="archive"][data-theme="dark"] .settings-drawer .drawer-backdrop{background:rgba(var(--arch-paper-rgb),.6)!important}
 html[data-style="archive"] .settings-drawer .drawer-panel{
-  width:min(420px,88vw);border-radius:0!important;
-  background:var(--arch-paper)!important;color:var(--arch-ink)!important;
-  border-left:1px solid var(--arch-line)!important;box-shadow:none!important;
+  position:relative;top:auto;right:auto;bottom:auto;left:auto;
+  width:min(930px,100%)!important;max-width:100%!important;
+  height:min(786px,100%);max-height:100%;
+  padding:0 53px 35px!important;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;touch-action:pan-y;contain:layout paint;
+  background:rgba(237,235,228,.97)!important;color:var(--arch-ink)!important;
+  border:1px solid #f7f5ee!important;border-radius:0!important;
+  box-shadow:0 26px 95px rgba(99,81,58,.13)!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-  transition:transform .3s var(--arch-ease-enter)!important;
+  opacity:0;transform:translateY(12px);
+  transition:opacity .2s var(--arch-ease-exit),transform .2s var(--arch-ease-exit)!important;
   scrollbar-width:thin;scrollbar-color:var(--arch-line) transparent;
+}
+html[data-style="archive"][data-theme="dark"] .settings-drawer .drawer-panel{
+  background:var(--arch-panel)!important;border-color:var(--arch-line)!important;
+  box-shadow:0 26px 95px rgba(0,0,0,.2)!important;
+}
+html[data-style="archive"] .settings-drawer.open .drawer-panel{
+  opacity:1;transform:translateY(0);
+  transition:opacity .3s var(--arch-ease-enter),transform .3s var(--arch-ease-enter)!important;
 }
 html[data-style="archive"] .settings-drawer .drawer-panel *,
 html[data-style="archive"] .settings-drawer .drawer-panel *::before,
@@ -3324,19 +3350,42 @@ html[data-style="archive"] .settings-drawer .drawer-panel *::after{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
 html[data-style="archive"] .settings-drawer .drawer-head{
-  border-bottom:1px solid var(--arch-line);padding-bottom:16px;margin-bottom:4px;
+  position:sticky;top:0;z-index:3;display:grid;align-items:center;
+  grid-template-columns:1fr auto;grid-template-areas:"kicker close" "title title";
+  column-gap:24px;margin:0;padding:35px 0 0;
+  background:var(--arch-panel);
+  background-image:linear-gradient(var(--arch-line),var(--arch-line));
+  background-size:100% 1px;background-repeat:no-repeat;background-position:0 74px;
 }
+html[data-style="archive"] .settings-drawer .drawer-head>div{display:contents}
 html[data-style="archive"] .settings-drawer .drawer-head .kicker{
-  color:var(--arch-gold-text)!important;letter-spacing:.28em;text-transform:uppercase;font-size:11px;
+  grid-area:kicker;margin:0;padding-bottom:20px;
+  font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--arch-ink)!important;
 }
+html[data-style="archive"] .settings-drawer .drawer-head .kicker::before{content:none}
 html[data-style="archive"] .settings-drawer .drawer-head h2{
-  font-weight:700;letter-spacing:.04em;color:var(--arch-ink)!important;
+  grid-area:title;margin:32px 0 29px;font-size:33px;font-weight:400;
+  letter-spacing:-.6px;line-height:1.15;color:var(--arch-ink)!important;
+}
+html[data-style="archive"] .settings-drawer[data-kind="settings"] .drawer-head h2::after{
+  content:"终端偏好设置";margin-left:23px;font-size:15px;letter-spacing:2px;color:var(--arch-muted);
+}
+html[data-style="archive"] .settings-drawer[data-kind="about"] .drawer-head h2::after{
+  content:"关于本站";margin-left:23px;font-size:15px;letter-spacing:2px;color:var(--arch-muted);
 }
 html[data-style="archive"] .settings-drawer .drawer-close{
-  border:1px solid var(--arch-line)!important;background:transparent!important;color:var(--arch-ink)!important;
+  grid-area:close;align-self:start;width:auto;height:34px;min-width:44px;margin:0;padding:0 0 20px;
+  display:flex;align-items:center;gap:24px;border:0!important;background:transparent!important;
+  color:var(--arch-ink)!important;font-size:10px;letter-spacing:1px;line-height:1;cursor:pointer;
 }
-html[data-style="archive"] .settings-drawer .drawer-close:hover{
-  background:var(--arch-ink)!important;color:var(--arch-paper)!important;border-color:var(--arch-ink)!important;
+html[data-style="archive"] .settings-drawer .drawer-close::before{content:"CLOSE"}
+html[data-style="archive"] .settings-drawer .drawer-close:hover{background:transparent!important;color:var(--arch-gold-text)!important}
+html[data-style="archive"] .settings-drawer[data-kind="settings"] #drawerSlot::before{
+  content:"KOTIYA  ·  SESSION AUTHORIZED";display:block;margin:0 0 34px;
+  font-size:10px;letter-spacing:1px;color:var(--arch-muted);
+}
+html[data-style="archive"] .settings-drawer .settings-list{
+  margin:0;max-width:none;gap:0;border-top:1px solid var(--arch-line);
 }
 html[data-style="archive"] .settings-drawer.open .setting-row{animation:none!important}
 html[data-style="archive"] .settings-drawer .setting-row,
@@ -3345,10 +3394,59 @@ html[data-style="archive"] .settings-drawer .panel{
   background:transparent!important;border:0!important;
   border-bottom:1px solid var(--arch-line)!important;color:var(--arch-ink)!important;
 }
-html[data-style="archive"] .settings-drawer .setting-row small,
-html[data-style="archive"] .settings-drawer .setting-row p{color:var(--arch-muted)!important}
-html[data-style="archive"] .settings-drawer input[type="range"]{accent-color:var(--arch-gold)}
-html[data-style="archive"] .settings-drawer :focus-visible{outline:1px solid var(--arch-focus);outline-offset:3px}
+html[data-style="archive"] .settings-drawer .setting-row{
+  padding:27px 0;gap:20px;align-items:center;min-height:44px;
+}
+html[data-style="archive"] .settings-drawer .setting-row h2{
+  font-size:12px;letter-spacing:.8px;font-weight:400;margin:0;color:var(--arch-ink)!important;
+}
+html[data-style="archive"] .settings-drawer .setting-row p,
+html[data-style="archive"] .settings-drawer .setting-row small{
+  font-size:12px;line-height:1.7;margin-top:9px;color:var(--arch-muted)!important;
+}
+html[data-style="archive"] .settings-drawer .switch{flex:none;min-width:60px;min-height:44px;display:grid;place-items:center;cursor:pointer}
+html[data-style="archive"] .settings-drawer .switch .track{
+  width:50px;height:24px;border:0!important;background:#d3ccbf!important;transition:background .3s!important;
+}
+html[data-style="archive"][data-theme="dark"] .settings-drawer .switch .track{background:var(--arch-field)!important}
+html[data-style="archive"] .settings-drawer .switch .track::after{
+  width:16px;height:16px;left:4px;top:4px;background:#f5f2e9!important;transition:transform .3s!important;
+}
+html[data-style="archive"] .settings-drawer .switch input:checked + .track{background:#565c46!important}
+html[data-style="archive"][data-theme="dark"] .settings-drawer .switch input:checked + .track{background:var(--arch-gold)!important}
+html[data-style="archive"] .settings-drawer .switch input:checked + .track::after{transform:translateX(26px)}
+html[data-style="archive"] .settings-drawer .segmented{border:1px solid var(--arch-line)!important;background:transparent!important;padding:0;gap:0}
+html[data-style="archive"] .settings-drawer .segmented button{min-height:40px;padding:0 14px;color:var(--arch-muted)!important;background:transparent!important}
+html[data-style="archive"] .settings-drawer .segmented button[aria-pressed="true"]{background:var(--arch-ink)!important;color:var(--arch-paper)!important}
+html[data-style="archive"] .settings-drawer .btn{
+  min-height:44px;border:1px solid var(--arch-line)!important;background:transparent!important;
+  color:var(--arch-ink)!important;letter-spacing:.8px;
+}
+html[data-style="archive"] .settings-drawer .btn:hover:not(:disabled){background:var(--arch-ink)!important;color:var(--arch-paper)!important}
+html[data-style="archive"] .settings-drawer input[type="range"]{accent-color:var(--arch-gold);min-height:44px}
+html[data-style="archive"] .settings-drawer :focus-visible{outline:2px solid var(--arch-focus);outline-offset:4px}
+html[data-style="archive"] .settings-drawer .drawer-panel::after{
+  content:"KOTIYA ARCHIVE · PERSONAL TERMINAL\00a0\00a0\00a0\00a0POWERED BY KOTIYA";
+  display:block;margin-top:32px;padding-top:18px;border-top:1px solid var(--arch-line);
+  font-size:9px;letter-spacing:1px;color:var(--arch-muted);
+}
+@media (max-width:760px){
+  html[data-style="archive"] .settings-drawer{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+  html[data-style="archive"] .settings-drawer .drawer-backdrop{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+  html[data-style="archive"] .settings-drawer .drawer-panel{width:100%!important;height:100%;max-height:850px;padding:0 20px 16px!important}
+  html[data-style="archive"] .settings-drawer .drawer-head{padding-top:16px;background-position:0 55px}
+  html[data-style="archive"] .settings-drawer .drawer-head .kicker{padding-bottom:12px;font-size:9px}
+  html[data-style="archive"] .settings-drawer .drawer-close{min-height:44px;padding-bottom:12px;gap:12px}
+  html[data-style="archive"] .settings-drawer .drawer-head h2{font-size:25px;margin:18px 0;flex-wrap:wrap}
+  html[data-style="archive"] .settings-drawer .drawer-head h2::after{font-size:12px;margin-left:12px}
+  html[data-style="archive"] .settings-drawer .setting-row{padding:20px 0;gap:16px}
+  html[data-style="archive"] .settings-drawer .segmented{flex-wrap:wrap}
+  html[data-style="archive"] .settings-drawer .segmented button{flex:1 1 auto}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-style="archive"] .settings-drawer .drawer-panel,
+  html[data-style="archive"] .settings-drawer .drawer-backdrop{transition:none!important;transform:none}
+}
 /* .283 性能：卡片 transition 只留主题色，opacity/transform 由 JS 逐帧写 */
 #archiveHall .arch-card{transition:background-color .45s var(--arch-ease-theme),color .28s var(--arch-ease-theme)}
 #archArray.dragging .arch-card,#archArray.raf .arch-card{transition:none}
@@ -4119,7 +4217,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.285</span>
+          <span>Page 26.1.2.286</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5809,8 +5907,10 @@ function openPageDrawer(kind){
   document.getElementById('drawerSlot').appendChild(el);
   drawerKind = kind; drawerMovedEl = el; drawerMovedHome = home;
   var head = settingsDrawer.querySelector('.drawer-head');
-  head.querySelector('.kicker').textContent = kind === 'about' ? 'About kotiya' : 'Settings';
-  head.querySelector('h2').textContent = kind === 'about' ? '关于' : '设置';
+  settingsDrawer.setAttribute('data-kind', kind);
+  var _arch = document.documentElement.getAttribute('data-style') === 'archive';
+  head.querySelector('.kicker').textContent = _arch ? (kind === 'about' ? 'KOTIYA / ABOUT' : 'KOTIYA / SYSTEM PREFERENCES') : (kind === 'about' ? 'About kotiya' : 'Settings');
+  head.querySelector('h2').textContent = _arch ? (kind === 'about' ? 'ABOUT' : 'SYSTEM SETTINGS') : (kind === 'about' ? '关于' : '设置');
   settingsDrawer.querySelector('.drawer-panel').setAttribute('aria-label', kind === 'about' ? '关于' : '设置');
   settingsDrawer.classList.add('open');
   settingsDrawer.setAttribute('aria-hidden', 'false');
@@ -5851,7 +5951,7 @@ document.addEventListener('keydown', function(e){
   panel.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
   panel.addEventListener('touchend', function(e){
     var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (dx < -70 && Math.abs(dy) < 60) closeSettingsDrawer();
+    if (document.documentElement.getAttribute('data-style') !== 'archive' && dx < -70 && Math.abs(dy) < 60) closeSettingsDrawer();
   }, {passive:true});
 })();
 
@@ -9983,8 +10083,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.285",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.285"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.286",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.286"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -9993,7 +10093,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.285、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.286、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
