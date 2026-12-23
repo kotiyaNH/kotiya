@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.269" />
-<meta name="kotiya-changelog" content="26.1.2.269 宽屏适配：平板/电脑大字铺满视口行距压缩、底部按钮完整显示、内容放宽多列网格；手机不变。" />
+<meta name="kotiya-page" content="26.1.2.270" />
+<meta name="kotiya-changelog" content="26.1.2.270 电脑端专属布局：大字横幅限高、声明页脚完整显示、顶栏横排、内容1280居中、按钮限宽居中、页脚横排。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3245,7 +3245,7 @@ html[data-style="koi"][data-theme] .settings-drawer .segmented,html[data-style="
 /* 5 雪花降到内容下层 */
 #snowCanvas{z-index:2!important;pointer-events:none!important}
 #announceBar{z-index:70!important}
-/* 26.1.2.269 公告关闭热区放大置顶 */
+/* 26.1.2.270 公告关闭热区放大置顶 */
 #announceBar .ann-close{width:44px!important;height:44px!important;right:2px!important;z-index:5!important;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* 6 SETTINGS 中性灰 */
 html[data-style="koi"][data-theme] .settings-drawer .drawer-head .kicker,html[data-style="koi"][data-theme] .settings-drawer .page .kicker{color:rgba(128,140,155,.9)!important}
@@ -3362,7 +3362,7 @@ html[data-style="koi"][data-theme="light"] .btn.solid,html.has-default-bg[data-s
 html[data-style="koi"][data-theme="light"] .btn.ghost{background:rgba(251,249,242,.72)!important;color:#2e3a36!important;border:0!important;box-shadow:0 6px 18px rgba(95,113,104,.12)!important;backdrop-filter:blur(14px) saturate(130%)!important;-webkit-backdrop-filter:blur(14px) saturate(130%)!important}
 html[data-style="koi"][data-theme="light"] .btn.ghost:hover{background:rgba(251,249,242,.92)!important;color:#26332e!important}
 
-/* ===== 26.1.2.269 宽屏适配（平板/电脑，手机不变） ===== */
+/* ===== 26.1.2.270 宽屏适配（平板/电脑，手机不变） ===== */
 @media(min-width:901px){
   /* hero 用满视口：dvh 扣顶栏+公告，底部按钮完整显示不贴边 */
   body.home-lock #view-home .hero,html[data-style] #view-home .hero{min-height:100dvh!important;max-width:none!important;box-sizing:border-box!important;padding-top:calc(132px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;padding-bottom:calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;padding-left:clamp(32px,4vw,64px)!important;padding-right:clamp(32px,4vw,64px)!important;justify-content:flex-start!important}
@@ -3390,6 +3390,27 @@ html[data-style="koi"][data-theme="light"] .btn.ghost:hover{background:rgba(251,
   .gallery{grid-template-columns:repeat(5,1fr)!important}
   .admin-modules{grid-template-columns:repeat(4,1fr)!important}
   html[data-style] #view-home .big-name{font-size:clamp(6rem,min(14vw,13dvh),15rem)!important}
+}
+
+/* ===== 26.1.2.270 电脑端专属布局（≥901，与手机明显区分） ===== */
+@media(min-width:901px){
+  /* 首页不再锁满屏挤掉声明：可滚动，大字横幅带限高 */
+  body.home-lock{overflow:auto!important;height:auto!important}
+  #view-home.active{display:flex!important;flex-direction:column}
+  body.home-lock #view-home .hero,html[data-style] #view-home .hero{min-height:0!important;height:auto!important;width:100%!important;max-width:1280px!important;margin:0 auto!important;padding-top:calc(140px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;padding-bottom:28px!important;justify-content:flex-start!important}
+  body:not(.has-announce) #view-home .hero{padding-top:calc(100px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important}
+  html[data-style] #view-home .big-name{flex:none!important;height:min(54dvh,560px)!important;overflow:hidden!important;font-size:clamp(5rem,min(11vw,9.5dvh),11rem)!important}
+  /* 按钮行限宽居中，不再满屏拉伸 */
+  #view-home .hero-cta{width:min(960px,100%)!important;margin:28px auto 0!important;justify-content:center!important}
+  #view-home .hero-cta .btn{flex:1 1 0!important;min-height:54px!important;font-size:15px!important}
+  /* 声明/页脚进文档流，完整显示在按钮下方 */
+  #view-home .pond-hud{position:static!important;order:3;width:min(1280px,100%)!important;margin:18px auto 0!important;padding:0 clamp(32px,4vw,64px) calc(28px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;flex-direction:row!important;justify-content:space-between!important;align-items:center!important}
+  /* 顶栏横排完整导航 */
+  header.nav{padding-left:clamp(32px,4vw,64px)!important;padding-right:clamp(32px,4vw,64px)!important}
+  header.nav nav{display:flex!important;flex-direction:row!important;gap:6px!important;align-items:center!important}
+  /* 内容1280居中 + 页脚横排 */
+  .view .page{max-width:1280px!important;margin-left:auto!important;margin-right:auto!important}
+  html[data-style="koi"][data-theme] .view .foot,html[data-style="koi"][data-theme] footer.foot{flex-direction:row!important;justify-content:center!important;gap:18px!important;flex-wrap:wrap!important}
 }
 </style>
 </head>
@@ -9043,7 +9064,7 @@ syncOverlayLock();syncBackTop();
 
 ;
 
-/* .176 每行大小/透明度错开；26.1.2.269 速度 .5/1.6/.7/2.2/.9/2.4 倍，相邻行至少2倍速差，一眼看出 */
+/* .176 每行大小/透明度错开；26.1.2.270 速度 .5/1.6/.7/2.2/.9/2.4 倍，相邻行至少2倍速差，一眼看出 */
 (function(){
   var rows=document.querySelectorAll('#view-home .marquee-row');
   var scale=[1,.8,1.14,.88,1.06,.74], op=[1,.92,.78,.62,.45,.3], spd=[.5,1.6,.7,2.2,.9,2.4], dur=spd.map(function(v){return (16/v).toFixed(1)});
