@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.293" />
-<meta name="kotiya-changelog" content="26.1.2.293 档案管理后台换终端语言（发丝线编号列表/方形开关/去emoji圆角卡）；模糊提速：解密3.25s→1.95s、模态blur半径与过渡缩短、主题过渡.45→.28s。" />
+<meta name="kotiya-page" content="26.1.2.294" />
+<meta name="kotiya-changelog" content="26.1.2.294 档案全站同步：子页/浮层/动态模块去老样式残留（蓝橙变量/圆角胶囊/圆形头像/玻璃阴影），学习区档案深浅跟随站点主题。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4222,6 +4222,178 @@ html[data-style="archive"] #view-admin :focus-visible{outline:2px solid var(--ar
   html[data-style="archive"] #view-admin .admin-mod,
   html[data-style="archive"] #view-admin .admin-mod::after{transition:none}
 }
+
+/* .294 档案全站同步：子页/浮层/动态模块去老样式残留 + 学习区深浅跟随
+   残留根因：--cobalt/--orange/--art-bg 未在档案下覆写（蓝橙泄漏）、
+   多数子页组件只有基础层圆角胶囊样式、学习区 styles.css 无 archive 变量组。 */
+html[data-style="archive"]{
+  --cobalt:var(--arch-gold-text);--cobalt-deep:var(--arch-gold-text);
+  --cobalt-soft:var(--arch-sel);--orange:var(--arch-gold-text);
+  --orange-text:var(--arch-gold-text);--art-bg:var(--arch-field);
+  --signal:var(--arch-gold);scrollbar-color:var(--arch-line) transparent;
+}
+html[data-style="archive"] :focus-visible{outline:2px solid var(--arch-focus)!important;outline-offset:3px;border-radius:0!important}
+/* 子页与浮层：方形、去阴影/玻璃（档案大厅不在此列） */
+html[data-style="archive"] body:not(.route-home) .view *,
+html[data-style="archive"] body:not(.route-home) .view *::before,
+html[data-style="archive"] body:not(.route-home) .view *::after,
+html[data-style="archive"] .auth-overlay *,html[data-style="archive"] .calc-overlay *,
+html[data-style="archive"] .lightbox *,html[data-style="archive"] #privacyOverlay *,
+html[data-style="archive"] .update-dialog *,html[data-style="archive"] .kotiya-sheet *,
+html[data-style="archive"] .menu-overlay *,html[data-style="archive"] #kotiyaAnnounce *,
+html[data-style="archive"] .kd-back *,html[data-style="archive"] .cookie-bar,
+html[data-style="archive"] .kotiya-toast{
+  border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-style="archive"] .lede,html[data-style="archive"] .hint,
+html[data-style="archive"] .filing-note,html[data-style="archive"] .menu-foot{color:var(--arch-muted)!important}
+html[data-style="archive"] .mono{color:var(--arch-gold-text)!important;letter-spacing:.08em}
+html[data-style="archive"] .foot a{color:var(--arch-gold-text)!important}
+html[data-style="archive"] .serif-i{font-style:normal!important;letter-spacing:.04em}
+/* 作品/项目详情 */
+html[data-style="archive"] .work-counter,html[data-style="archive"] .work-hint{color:var(--arch-muted)!important;letter-spacing:.1em}
+html[data-style="archive"] .work-progress .seg span{background:var(--arch-line)!important}
+html[data-style="archive"] .work-progress .seg.on span{background:var(--arch-gold)!important}
+html[data-style="archive"] .panel-art,html[data-style="archive"] .lb-art{background:var(--arch-field)!important;border-bottom:1px solid var(--arch-line)}
+html[data-style="archive"] .panel-meta,html[data-style="archive"] .lb-meta,
+html[data-style="archive"] .meta-list dt{color:var(--arch-gold-text)!important;letter-spacing:.14em}
+html[data-style="archive"] .panel-link{color:var(--arch-gold-text)!important;letter-spacing:.06em}
+html[data-style="archive"] .meta-list div{border-top:1px solid var(--arch-line)!important}
+html[data-style="archive"] .next-project .np-label{color:var(--arch-muted)!important;letter-spacing:.14em}
+/* 关于/工具箱/设置页本体 */
+html[data-style="archive"] .services li{border-top:1px solid var(--arch-line)!important}
+html[data-style="archive"] .services h3 .mono{color:var(--arch-gold-text)!important}
+html[data-style="archive"] .tools-list{gap:0!important}
+html[data-style="archive"] .tools-list .setting-row,html[data-style="archive"] #view-settings .setting-row,
+html[data-style="archive"] #view-settings .module-item{
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--arch-line)!important;color:var(--arch-ink)!important;
+}
+html[data-style="archive"] #view-settings .settings-list{border-top:1px solid var(--arch-line)}
+html[data-style="archive"] .module-main span{color:var(--arch-muted)!important}
+html[data-style="archive"] .module-del{color:#b3402e!important}
+html[data-style="archive"][data-theme="dark"] .module-del{color:#e08a76!important}
+html[data-style="archive"] input[type="range"]{accent-color:var(--arch-gold)!important}
+html[data-style="archive"] .scribble-btn{background:transparent!important;border:1px solid var(--arch-line)!important;color:var(--arch-ink)!important}
+html[data-style="archive"] .scribble-btn svg{display:none!important}
+/* 个人页/导航用户/头像：方形 */
+html[data-style="archive"] .profile-avatar,html[data-style="archive"] .auth-avatar img,
+html[data-style="archive"] .nav-user img,html[data-style="archive"] .nav-guest-avatar,
+html[data-style="archive"] .admin-user-ava{background:var(--arch-field)!important;border:1px solid var(--arch-line)}
+html[data-style="archive"] .profile-head{border-bottom:1px solid var(--arch-line);padding-bottom:24px}
+html[data-style="archive"] .profile-name{font-weight:400;letter-spacing:-.01em;color:var(--arch-ink)}
+html[data-style="archive"] .profile-sub{color:var(--arch-muted)!important;opacity:1!important;letter-spacing:.06em}
+html[data-style="archive"] .nav-user-name,html[data-style="archive"] .nav-guest-name{color:var(--arch-ink)!important;letter-spacing:.04em}
+/* 留言板 */
+html[data-style="archive"] .guest-meta{color:var(--arch-muted)!important;letter-spacing:.06em}
+html[data-style="archive"] .guest-meta a{color:var(--arch-gold-text)!important}
+html[data-style="archive"] .guest-del{color:var(--arch-muted)!important;min-height:44px}
+html[data-style="archive"] .guest-del:hover{color:#b3402e!important}
+html[data-style="archive"] textarea,html[data-style="archive"] select,
+html[data-style="archive"] input[type="email"],html[data-style="archive"] input[type="search"],
+html[data-style="archive"] input[type="number"],html[data-style="archive"] input[type="datetime-local"]{
+  background:var(--arch-field)!important;color:var(--arch-ink)!important;border:1px solid var(--arch-line)!important;
+}
+html[data-style="archive"] input[type="checkbox"],html[data-style="archive"] input[type="radio"]{accent-color:var(--arch-gold)}
+/* 登录/注册浮层 */
+html[data-style="archive"] .auth-overlay,html[data-style="archive"] .calc-overlay,
+html[data-style="archive"] .lightbox,html[data-style="archive"] #privacyOverlay,
+html[data-style="archive"] .update-dialog{
+  background:rgba(var(--arch-paper-rgb),.55)!important;
+}
+html[data-style="archive"] .auth-card,html[data-style="archive"] .calc-card,
+html[data-style="archive"] .lb-card,html[data-style="archive"] .privacy-card,
+html[data-style="archive"] .update-card,html[data-style="archive"] .kd-card,
+html[data-style="archive"] #kotiyaAnnounce .ka-card{
+  background:var(--arch-panel)!important;color:var(--arch-ink)!important;border:1px solid var(--arch-line)!important;
+}
+html[data-style="archive"] .auth-primary{background:var(--arch-ink)!important;color:var(--arch-paper)!important;letter-spacing:.08em}
+html[data-style="archive"] .auth-primary:hover{background:var(--arch-gold)!important}
+html[data-style="archive"] .auth-ghost{background:transparent!important;color:var(--arch-ink)!important;border:1px solid var(--arch-line)!important}
+html[data-style="archive"] .auth-avatar label{border:1px solid var(--arch-line)!important;color:var(--arch-ink)!important;letter-spacing:.06em}
+html[data-style="archive"] .auth-msg{color:var(--arch-muted)!important}
+html[data-style="archive"] #authHint{color:var(--arch-muted)!important}
+/* 计算器 */
+html[data-style="archive"] .calc-display{background:var(--arch-field)!important;border:1px solid var(--arch-line)!important;color:var(--arch-ink)}
+html[data-style="archive"] .calc-preview,html[data-style="archive"] .calc-history li button{color:var(--arch-muted)!important}
+html[data-style="archive"] .calc-preview.error,html[data-style="archive"] .calc-key.fn{color:var(--arch-gold-text)!important}
+html[data-style="archive"] .calc-head .calc-sub{color:var(--arch-gold-text)!important}
+html[data-style="archive"] .calc-history li button{border-top:1px solid var(--arch-line)!important}
+html[data-style="archive"] .calc-key{border:1px solid var(--arch-line)!important;background:transparent!important;color:var(--arch-ink)!important}
+html[data-style="archive"] .calc-key.eq{background:var(--arch-ink)!important;color:var(--arch-paper)!important}
+html[data-style="archive"] .calc-key.op{color:var(--arch-gold-text)!important}
+/* 网盘 */
+html[data-style="archive"] .drive-picker{border:1px dashed var(--arch-gold)!important;background:transparent!important;color:var(--arch-ink)}
+html[data-style="archive"] .drive-picker:active{background:var(--arch-field)!important}
+html[data-style="archive"] .drive-picker-hint{color:var(--arch-muted)!important}
+html[data-style="archive"] #driveList>*,html[data-style="archive"] #driveUsage>*{border-color:var(--arch-line)!important}
+/* 灯箱 */
+html[data-style="archive"] .lb-note,html[data-style="archive"] .lb-count{color:var(--arch-muted)!important}
+/* 隐私协议 */
+html[data-style="archive"] .privacy-shield{background:transparent!important;border:1px solid var(--arch-gold);animation:none!important}
+html[data-style="archive"] .privacy-shield path.shield{stroke:var(--arch-gold)!important}
+html[data-style="archive"] .privacy-progress{background:var(--arch-field)!important}
+html[data-style="archive"] .privacy-progress i{background:var(--arch-gold)!important}
+html[data-style="archive"] .privacy-warn{border:1px solid var(--arch-gold)!important;background:transparent!important;color:var(--arch-ink)}
+html[data-style="archive"] .privacy-foot .row button{background:var(--arch-ink)!important;color:var(--arch-paper)!important;letter-spacing:.08em}
+html[data-style="archive"] .privacy-foot .row button:active{transform:none!important}
+html[data-style="archive"] .privacy-link{color:var(--arch-gold-text)!important}
+/* 日志/缓存 sheet、确认框、toast、cookie、公告条、更新框 */
+html[data-style="archive"] .kotiya-sheet{background:var(--arch-paper)!important;color:var(--arch-ink)!important}
+html[data-style="archive"] .ks-head{border-bottom:1px solid var(--arch-line)}
+html[data-style="archive"] .ks-title{letter-spacing:.06em;font-weight:400}
+html[data-style="archive"] .ks-btn{background:transparent!important;border:1px solid var(--arch-line)!important;color:var(--arch-ink)!important;letter-spacing:.06em}
+html[data-style="archive"] .ks-btn.danger{color:#b3402e!important;border-color:#b3402e!important}
+html[data-style="archive"] .ks-row,html[data-style="archive"] .ks-log{background:transparent!important;border:1px solid var(--arch-line)!important;color:var(--arch-ink)}
+html[data-style="archive"] .ks-row-sub,html[data-style="archive"] .ks-note,html[data-style="archive"] .ks-empty{color:var(--arch-muted)!important}
+html[data-style="archive"] .kd-card p{color:var(--arch-muted)!important}
+html[data-style="archive"] .kd-ok{background:var(--arch-ink)!important;color:var(--arch-paper)!important}
+html[data-style="archive"] .kd-cancel{background:transparent!important;border:1px solid var(--arch-line)!important;color:var(--arch-ink)!important}
+html[data-style="archive"] .kotiya-toast{background:var(--arch-ink)!important;color:var(--arch-paper)!important;border:1px solid var(--arch-ink)!important}
+html[data-style="archive"] .cookie-bar{background:var(--arch-panel)!important;color:var(--arch-ink)!important;border:1px solid var(--arch-line)!important}
+html[data-style="archive"] #announceBar{background:var(--arch-panel)!important;color:var(--arch-ink)!important;border:1px solid var(--arch-line)!important}
+html[data-style="archive"] #announceBar .ann-close{background:transparent!important;color:var(--arch-muted)!important}
+html[data-style="archive"] .update-card .u-ver,html[data-style="archive"] .update-card .u-log{color:var(--arch-muted)!important}
+/* 学习区入口卡/图案锁/全屏钮 */
+html[data-style="archive"] .sm-badge{background:transparent!important;border:1px solid var(--arch-gold);color:var(--arch-gold-text)!important;letter-spacing:.1em}
+html[data-style="archive"] .sm-desc,html[data-style="archive"] .sm-status,html[data-style="archive"] .sm-file{color:var(--arch-muted)!important}
+html[data-style="archive"] .sm-bar{background:var(--arch-field)!important;border:1px solid var(--arch-line)}
+html[data-style="archive"] .sm-bar i{background:var(--arch-gold)!important}
+html[data-style="archive"] .sm-meta{color:var(--arch-muted)!important;font-variant-numeric:tabular-nums}
+html[data-style="archive"] #view-study .study-fs-btn{background:transparent!important;color:var(--arch-ink)!important;border:1px solid var(--arch-line)!important}
+html[data-style="archive"] #studyHint{color:var(--arch-muted)!important;letter-spacing:.14em;text-align:center}
+html[data-style="archive"] #patternLock>*{border-radius:0!important;border:1px solid var(--arch-line)!important;background:var(--arch-field)!important;box-shadow:none!important}
+/* 学习区本体：档案深浅变量组（主站覆盖，免模块重下；!important 压模块后加载样式）
+   深浅由 html[data-theme] 驱动，与站点主题按钮/设置同步切换。 */
+html[data-style="archive"] #view-study .ka-root,
+html[data-style="archive"] #kotiyaAnkiQtModals{
+  --ka-bg:#e8e5e1!important;--ka-chrome:#e7e3d9!important;--ka-surface:#edebe4!important;
+  --ka-surface-2:#e7e3d9!important;--ka-hover:#e2dccf!important;--ka-text:#080a08!important;
+  --ka-muted:#655f52!important;--ka-border:#aaa59a!important;--ka-divider:#c9c3b6!important;
+  --ka-accent:#9b7247!important;--ka-accent-soft:#e2dccf!important;--ka-on-accent:#f4f1e8!important;
+  --ka-accent-text:#7f5a33!important;--ka-switch-off:#d3ccbf!important;--ka-switch-on:#565c46!important;
+  --ka-switch-thumb:#f5f2e9!important;--ka-switch-on-thumb:#f5f2e9!important;
+  --ka-shadow:none!important;--ka-radius:0px!important;color-scheme:light;
+}
+html[data-style="archive"][data-theme="dark"] #view-study .ka-root,
+html[data-style="archive"][data-theme="dark"] #kotiyaAnkiQtModals{
+  --ka-bg:#101611!important;--ka-chrome:#141d16!important;--ka-surface:#1c261e!important;
+  --ka-surface-2:#263327!important;--ka-hover:#2c3a2e!important;--ka-text:#e0e3dc!important;
+  --ka-muted:#a9b5a4!important;--ka-border:#526153!important;--ka-divider:#39463a!important;
+  --ka-accent:#c5a16b!important;--ka-accent-soft:#263327!important;--ka-on-accent:#101611!important;
+  --ka-accent-text:#c5a16b!important;--ka-switch-off:#263327!important;--ka-switch-on:#c5a16b!important;
+  --ka-switch-thumb:#e0e3dc!important;--ka-switch-on-thumb:#101611!important;
+  --ka-shadow:none!important;--ka-radius:0px!important;color-scheme:dark;
+}
+html[data-style="archive"] #view-study .ka-root{border:1px solid var(--arch-line)}
+html[data-style="archive"] #view-study .ka-root *,html[data-style="archive"] #kotiyaAnkiQtModals *{
+  border-radius:0!important;box-shadow:none!important;
+}
+html[data-style="archive"] body.study-fs{background:var(--arch-paper)!important}
+html[data-style="archive"] .drive-picker-icon{background:transparent!important;border:1px solid var(--arch-gold);color:var(--arch-gold-text)!important}
+html[data-style="archive"] .drawing{background:var(--arch-panel)!important;border:1px solid var(--arch-line)!important;color:var(--arch-ink)}
+html[data-style="archive"] .calc-expr{color:var(--arch-ink)}
+html[data-style="archive"] .privacy-head h2,html[data-style="archive"] .auth-card h2{font-weight:400;letter-spacing:.02em}
 </style>
 <style id="anti-flash-284">
 /* .284 anti-flash: wipe above drawer, no mixed transitions during swap */
@@ -4412,7 +4584,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.293</span>
+          <span>Page 26.1.2.294</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -4633,7 +4805,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
     <h1>设置</h1>
     <div class="settings-list">
       <div class="setting-row">
-        <div class="s-text"><h2>风格</h2><p>档案是暖纸/深青灰五列档案终端（默认）；像素是大字背景与锦鲤；个人终端是黑白黄工业终端；瑞士海报是高对比海报排版。点导航栏按钮轮换切换。</p></div>
+        <div class="s-text"><h2>风格</h2><p>档案是暖纸/深绿五列档案终端（默认）；像素是大字背景与锦鲤；个人终端是黑白黄工业终端；瑞士海报是高对比海报排版。点导航栏按钮轮换切换。</p></div>
         <div class="segmented" role="group" aria-label="风格" id="setStyle">
           <button type="button" data-value="archive">档案</button>
           <button type="button" data-value="koi">像素</button>
@@ -10365,8 +10537,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.293",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.293"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.294",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.294"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10375,7 +10547,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.293、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.294、学习区 2026-12-22.21（v23）、主 App v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",

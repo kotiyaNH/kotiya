@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.293。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.294。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.293`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.294`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -28,6 +28,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .294 档案全站同步：查全部子页/浮层/动态模块老样式残留（--cobalt/--orange/--art-bg 蓝橙泄漏、圆角胶囊、圆形头像、玻璃阴影、蓝按钮/进度条），统一方形发丝线/金色；学习区补档案深浅变量组跟随站点 data-theme（主站覆盖免模块重下，模块仍 .21/v23）。
 - 2026-12-24 主 App v1.10.17 双端（vc75/build53）：图标前景缩小至80%（宽占比75%→60%，留安全边距防KO/TIYA贴边被裁），白KO粉TIYA基线不变；正式版+头图；删游戏模式相关（isGame属性移除，全仓无游戏模式代码）。
 - 2026-12-24 主 App v1.10.17 双端（vc74/build52）：原生顶栏固定模糊（iOS 真 material 渐变遮罩/安卓主题色渐变霜条）+20项审计批（原子写备份、render-gone 自恢复、blob 下载、下载沙箱/文件名净化、桥主帧限制、快捷方式路由、主题不强覆盖、多选文件、销毁清理等）+android/ios README 去打包网页过时文案；正式 Release 用户已批准配头图。
 - 2026-12-24 文档同步：README 改四风格（档案默认）+网页版本 .293（原三风格/像素默认/.278 过时）；HANDOFF 本就 .293。android/ios README 仍写打包网页/离线版，与现不内置设计不符，改它会触发双端 CI，随下批 App 改（不为文档单独构建）。
