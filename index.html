@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.0.258" />
-<meta name="kotiya-changelog" content="26.1.0.258 网页修复：更新单调校验、雪引擎非首页暂停、公告去误导指针、后台网盘递归列表、权限过期续期。" />
+<meta name="kotiya-page" content="26.1.0.259" />
+<meta name="kotiya-changelog" content="26.1.0.259 网页修复：首页底部三按钮一行均分不压页脚、公告条高光柔和。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3206,6 +3206,12 @@ body:has(.cookie-bar){padding-bottom:132px}
 #gateHint{color:#141414!important}
 #gateBar{background:#141414!important}
 #gateLog{color:#3c3c38!important;background:rgba(20,20,20,.06)!important;border:1px solid rgba(20,20,20,.14);border-radius:0!important}
+/* 26.1.0.259 首页底部三按钮一行均分 + 公告高光柔和 */
+#view-home .hero-cta{flex-wrap:nowrap!important;width:100%}
+#view-home .hero-cta .btn{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:clamp(12px,3.8vw,15px)}
+html[data-style="koi"] #announceBar{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.18)!important;border-color:rgba(255,255,255,.14)}
+html[data-style="koi"][data-theme="light"] #announceBar{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(10,25,60,.10)!important;border-color:rgba(19,35,63,.12)}
+html[data-style="koi"] .announce{backdrop-filter:blur(14px) saturate(160%)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)!important}
 </style>
 </head>
 <body>
