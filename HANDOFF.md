@@ -7,7 +7,7 @@
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
-- 学习区 .21 / 缓存 v23；主 App v1.10.17（热更新跟随网页）；管理 App 2.8.16，**包永不公开，只私发**。
+- 学习区 .21 / 缓存 v23；主 App iOS v1.10.18/Android v1.10.17（热更新跟随网页）；管理 App 2.8.16，**包永不公开，只私发**。
 
 ## 部署铁律
 - `[skip ci]` 会连 GitHub Pages 部署一起跳过。推 `index.html`+`page-manifest.json` 用 `[skip ci]` 后，**必须再推一个不带 `[skip ci]` 的 README 提交**触发部署，然后轮询线上 manifest 版本确认。
@@ -28,6 +28,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 主 App iOS v1.10.18（build54，仅iOS改动安卓不重构建）：开屏档案绿调（深#101611/浅暖纸，KO墨纸/TIYA金，粒子金，加载条蓝→金）、LaunchScreen颜色资产+WebView底色档案色不白闪、开屏等页面就绪才揭（最短1.35s/上限3.5s）+点按打断跳过+减少动态直达。
 - 2026-12-24 .294 档案全站同步：查全部子页/浮层/动态模块老样式残留（--cobalt/--orange/--art-bg 蓝橙泄漏、圆角胶囊、圆形头像、玻璃阴影、蓝按钮/进度条），统一方形发丝线/金色；学习区补档案深浅变量组跟随站点 data-theme（主站覆盖免模块重下，模块仍 .21/v23）。
 - 2026-12-24 主 App v1.10.17 双端（vc75/build53）：图标前景缩小至80%（宽占比75%→60%，留安全边距防KO/TIYA贴边被裁），白KO粉TIYA基线不变；正式版+头图；删游戏模式相关（isGame属性移除，全仓无游戏模式代码）。
 - 2026-12-24 主 App v1.10.17 双端（vc74/build52）：原生顶栏固定模糊（iOS 真 material 渐变遮罩/安卓主题色渐变霜条）+20项审计批（原子写备份、render-gone 自恢复、blob 下载、下载沙箱/文件名净化、桥主帧限制、快捷方式路由、主题不强覆盖、多选文件、销毁清理等）+android/ios README 去打包网页过时文案；正式 Release 用户已批准配头图。

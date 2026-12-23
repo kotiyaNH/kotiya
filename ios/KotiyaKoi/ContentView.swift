@@ -9,6 +9,20 @@ struct ContentView: View {
     @State private var splashGone = false
     @State private var webShown = false
     @State private var downloading = false
+    @State private var splashMinElapsed = false
+    @State private var splashDeadline = Date.distantFuture
+
+    private func maybeFinishSplash() {
+        guard !splashGone, splashMinElapsed else { return }
+        if progress >= 0.99 || Date() >= splashDeadline { finishSplash() }
+    }
+    private func finishSplash() {
+        guard !splashGone else { return }
+        withAnimation(.spring(response: 0.65, dampingFraction: 0.92)) {
+            splashGone = true
+            webShown = true
+        }
+    }
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -38,7 +52,7 @@ struct ContentView: View {
             VStack {
                 GeometryReader { geo in
                     Capsule()
-                        .fill(Color(red: 0.09, green: 0.25, blue: 0.81))
+                        .fill(Color(red: 0.77, green: 0.63, blue: 0.42))
                         .frame(width: geo.size.width * progress, height: 3)
                         .opacity(progress > 0 && progress < 1 ? 1 : 0)
                         .animation(.easeOut(duration: 0.25), value: progress)
@@ -57,21 +71,25 @@ struct ContentView: View {
             if !splashGone {
                 SplashView()
                     .transition(.opacity.combined(with: .scale(scale: 1.04)))
-                    .allowsHitTesting(false)
+                    .onTapGesture { finishSplash() }
             }
         }
         .onChange(of: colorScheme) { scheme in NotificationCenter.default.post(name: .init("kotiyaAppearance"), object: scheme == .dark) }
         .onReceive(NotificationCenter.default.publisher(for: .init("kotiyaDownloading"))) { n in downloading = (n.object as? Bool) ?? false }
         .onAppear {
-            // Cross-fade: splash gently scales/fades out while the
-            // page fades/scales in, instead of a hard flash.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                withAnimation(.spring(response: 0.75, dampingFraction: 0.9)) {
-                    splashGone = true
-                    webShown = true
-                }
+            // Reveal only once the page is actually there (or after a
+            // hard cap), so the splash never dissolves into a blank
+            // white web view. Tap skips instantly (interruptible).
+            splashDeadline = Date().addingTimeInterval(3.5)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
+                splashMinElapsed = true
+                maybeFinishSplash()
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) {
+                finishSplash()
             }
         }
+        .onChange(of: progress) { _ in maybeFinishSplash() }
     }
 }
 
@@ -80,6 +98,8 @@ struct ContentView: View {
 /// KO. exits upward, background dissolves into particles,
 /// then the whole overlay blurs out into the page.
 struct SplashView: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var zoomed = false
     @State private var dropping = false
     @State private var koGone = false
@@ -106,12 +126,12 @@ struct SplashView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color(red: 0.137, green: 0.137, blue: 0.137)
+                (scheme == .dark ? Color(red: 0.063, green: 0.086, blue: 0.067) : Color(red: 0.910, green: 0.898, blue: 0.882))
                     .ignoresSafeArea()
                     .opacity(scattered ? 0 : 1)
                 ForEach(particles) { pt in
                     Circle()
-                        .fill(Color(red: 1, green: 0.54, blue: 0.54))
+                        .fill(scheme == .dark ? Color(red: 0.77, green: 0.63, blue: 0.42) : Color(red: 0.61, green: 0.45, blue: 0.28))
                         .frame(width: pt.size, height: pt.size)
                         .position(x: geo.size.width * pt.x
                                     + (scattered ? pt.dx : 0),
@@ -122,16 +142,18 @@ struct SplashView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("KO.")
                         .font(.system(size: 72, weight: .black))
-                        .foregroundStyle(Color(red: 0.95, green: 0.95,
-                                               blue: 0.95))
+                        .foregroundStyle(scheme == .dark
+                            ? Color(red: 0.88, green: 0.89, blue: 0.85)
+                            : Color(red: 0.063, green: 0.086, blue: 0.067))
                         .offset(y: koGone ? -420 : 0)
                         .opacity(koGone ? 0 : 1)
                     HStack(spacing: 0) {
                         ForEach(Array("TIYA.").indices, id: \.self) { i in
                             Text(String(Array("TIYA.")[i]))
                                 .font(.system(size: 72, weight: .black))
-                                .foregroundStyle(
-                                    Color(red: 1, green: 0.54, blue: 0.54))
+                                .foregroundStyle(scheme == .dark
+                                    ? Color(red: 0.77, green: 0.63, blue: 0.42)
+                                    : Color(red: 0.61, green: 0.45, blue: 0.28))
                                 .offset(y: dropping ? 520 : 0)
                                 .opacity(dropping ? 0 : 1)
                                 .animation(
@@ -149,6 +171,7 @@ struct SplashView: View {
         }
         
         .onAppear {
+            if reduceMotion { zoomed = true; return }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
                 zoomed = true
             }
@@ -224,8 +247,13 @@ struct KoiWebView: UIViewRepresentable {
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.isOpaque = false
-        webView.backgroundColor = .systemBackground
-        webView.scrollView.backgroundColor = .systemBackground
+        let archiveBg = UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(red: 0.063, green: 0.086, blue: 0.067, alpha: 1)
+                : UIColor(red: 0.910, green: 0.898, blue: 0.882, alpha: 1)
+        }
+        webView.backgroundColor = archiveBg
+        webView.scrollView.backgroundColor = archiveBg
 
         context.coordinator.onProgress = { value in
             DispatchQueue.main.async { progress = value }
@@ -796,7 +824,7 @@ enum HotUpdate {
             timeoutInterval: 30)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue(accept, forHTTPHeaderField: "Accept")
-        request.setValue("KotiyaKoi/1.10.17 (iOS)",
+        request.setValue("KotiyaKoi/1.10.18 (iOS)",
                          forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
