@@ -18,6 +18,22 @@ struct ContentView: View {
                 .opacity(webShown ? 1 : 0)
                 .scaleEffect(webShown ? 1 : 1.03)
                 .blur(radius: webShown ? 0 : 26)
+            // Native fixed top blur: real material over the status-bar
+            // area, gradient-masked so content scrolls under it with
+            // no hard edge. Height = safe area + fade tail.
+            GeometryReader { geo in
+                VStack(spacing: 0) {
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .frame(height: geo.safeAreaInsets.top + 28)
+                        .mask(LinearGradient(
+                            colors: [.black, .black, .clear],
+                            startPoint: .top, endPoint: .bottom))
+                    Spacer()
+                }
+                .ignoresSafeArea()
+            }
+            .allowsHitTesting(false)
             // Animated loading bar along the top edge.
             VStack {
                 GeometryReader { geo in
@@ -191,7 +207,7 @@ struct KoiWebView: UIViewRepresentable {
 
         // Follow system light/dark: stored manual theme must not
         // override the device appearance in the app.
-        let themeJS = "(function(){try{var k='kotiya-settings';var o=JSON.parse(localStorage.getItem(k)||'{}');o.theme='auto';localStorage.setItem(k,JSON.stringify(o));}catch(e){}})();"
+        let themeJS = "(function(){try{var k='kotiya-settings';var o=JSON.parse(localStorage.getItem(k)||'{}');if(!o.theme){o.theme='auto';localStorage.setItem(k,JSON.stringify(o));}}catch(e){}})();"
         configuration.userContentController.addUserScript(
             WKUserScript(source: themeJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // Keep the app cache small: drop HTTP/disk caches each
@@ -255,6 +271,18 @@ struct KoiWebView: UIViewRepresentable {
             ) { [weak self] view, _ in
                 self?.onProgress?(view.estimatedProgress)
             }
+            routeObserver = NotificationCenter.default.addObserver(
+                forName: .init("kotiyaRoute"), object: nil, queue: .main
+            ) { [weak self] n in
+                if let route = n.object as? String {
+                    self?.applyRoute(route)
+                }
+            }
+            if let pending = AppDelegate.pendingRoute {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    [weak self] in self?.applyRoute(pending)
+                }
+            }
             foregroundObserver = NotificationCenter.default.addObserver(
                 forName: UIApplication.willEnterForegroundNotification,
                 object: nil,
@@ -268,12 +296,32 @@ struct KoiWebView: UIViewRepresentable {
             if let foregroundObserver = foregroundObserver {
                 NotificationCenter.default.removeObserver(foregroundObserver)
             }
+            if let cancelObserver = cancelObserver {
+                NotificationCenter.default.removeObserver(cancelObserver)
+            }
+            if let routeObserver = routeObserver {
+                NotificationCenter.default.removeObserver(routeObserver)
+            }
+            if let appearanceObserver = appearanceObserver {
+                NotificationCenter.default.removeObserver(appearanceObserver)
+            }
+            progressObservation?.invalidate()
+            downloadObservation?.invalidate()
+            webView?.configuration.userContentController
+                .removeScriptMessageHandler(forName: "kotiya")
+        }
+
+        func applyRoute(_ route: String) {
+            AppDelegate.pendingRoute = nil
+            webView?.evaluateJavaScript(
+                "location.hash='\(route)'")
         }
 
         func userContentController(
             _ userContentController: WKUserContentController,
             didReceive message: WKScriptMessage
         ) {
+            guard message.frameInfo.isMainFrame else { return }
             if (message.body as? String) == "checkUpdate" {
                 checkForHotUpdate(force: true)
             } else if (message.body as? String) == "retryLoad" {
@@ -421,6 +469,7 @@ struct KoiWebView: UIViewRepresentable {
         var downloadObservation: NSKeyValueObservation?
         var activeDownload: WKDownload?
         var cancelObserver: NSObjectProtocol?
+        var routeObserver: NSObjectProtocol?
         var appearanceObserver: NSObjectProtocol?
         weak var webViewRef: WKWebView? {
             didSet { if appearanceObserver == nil { appearanceObserver = NotificationCenter.default.addObserver(forName: .init("kotiyaAppearance"), object: nil, queue: .main) { [weak self] n in let dark = (n.object as? Bool) ?? false; self?.webViewRef?.evaluateJavaScript("window.__kotiyaSystemDark=\(dark);document.documentElement.setAttribute('data-theme','\(dark ? "dark" : "light")');if(typeof applySettings==='function')applySettings();") } } }
@@ -428,8 +477,24 @@ struct KoiWebView: UIViewRepresentable {
         var lastReportedProgress: Double = -1
         func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
             let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            let dest = dir.appendingPathComponent(suggestedFilename)
-            try? FileManager.default.removeItem(at: dest)
+            var safeName = suggestedFilename
+                .components(separatedBy: CharacterSet(charactersIn: "/\\:"))
+                .joined(separator: "_")
+            if safeName.isEmpty || safeName.hasPrefix(".") {
+                safeName = "kotiya-download"
+            }
+            var dest = dir.appendingPathComponent(safeName)
+            if FileManager.default.fileExists(atPath: dest.path) {
+                let base = dest.deletingPathExtension().lastPathComponent
+                let ext = dest.pathExtension
+                var n = 1
+                repeat {
+                    let name = ext.isEmpty ? "\(base) (\(n))"
+                        : "\(base) (\(n)).\(ext)"
+                    dest = dir.appendingPathComponent(name)
+                    n += 1
+                } while FileManager.default.fileExists(atPath: dest.path)
+            }
             downloadURL = dest
             if #available(iOS 16.1, *) {
                 downloadActivityAny = try? Activity.request(attributes: DownloadAttributes(title: "下载"), contentState: .init(progress: 0, fileName: suggestedFilename))
@@ -542,7 +607,7 @@ enum HotUpdate {
         <meta name=viewport content='width=device-width,initial-scale=1'>
         <style>body{font-family:-apple-system;text-align:center;
         padding:38vh 24px 0;background:#e7f0ec;color:#223}
-        @media(prefers-color-scheme:dark){body{background:#071426;color:#e8eef4}}
+        @media(prefers-color-scheme:dark){body{background:#101611;color:#e8eef4}}
         button{font-size:16px;padding:10px 28px;border:0;border-radius:999px;
         background:#f28b8b;color:#fff}</style></head><body>
         <p>首次打开需要联网下载网页内容</p>
@@ -731,7 +796,7 @@ enum HotUpdate {
             timeoutInterval: 30)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue(accept, forHTTPHeaderField: "Accept")
-        request.setValue("KotiyaKoi/1.10.15 (iOS)",
+        request.setValue("KotiyaKoi/1.10.16 (iOS)",
                          forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30

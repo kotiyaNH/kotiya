@@ -9,6 +9,9 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -88,6 +91,9 @@ public class MainActivity extends Activity {
     private static final String PREFS = "kotiya-shell";
 
     private WebView webView;
+    private View topFrost;
+    private int themeColor = 0;
+    private boolean renderGoneRecovered = false;
     private FrameLayout rootView;
     private boolean nightMode = false;
     private boolean pageDark = false;
@@ -196,12 +202,33 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageLoaded = true;
+                view.evaluateJavascript(
+                    "(function(){if(window.__kotiyaBlobHook)return;"
+                    + "window.__kotiyaBlobHook=1;"
+                    + "document.addEventListener('click',function(e){"
+                    + "var a=e.target.closest&&e.target.closest('a[download]');"
+                    + "if(!a||!a.href||a.href.indexOf('blob:')!==0)return;"
+                    + "e.preventDefault();"
+                    + "fetch(a.href).then(function(r){return r.blob();})"
+                    + ".then(function(b){var rd=new FileReader();"
+                    + "rd.onload=function(){var s=String(rd.result);"
+                    + "KotiyaShell.saveBase64(a.download||'kotiya-download',"
+                    + "b.type||'',s.split(',')[1]||'');};"
+                    + "rd.readAsDataURL(b);});},true);})();", null);
                 applySystemThemeToPage();
                 applyInsetsToPage();
             }
 
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (!renderGoneRecovered) {
+                    renderGoneRecovered = true;
+                    pageLoaded = false;
+                    view.post(new Runnable() {
+                        @Override public void run() { loadCachedOrPlaceholder(); }
+                    });
+                    return true;
+                }
                 showCrash(new RuntimeException(
                         "WebView render process gone, didCrash=" + detail.didCrash()));
                 return true;
@@ -217,6 +244,8 @@ public class MainActivity extends Activity {
                 }
                 fileChooserCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 java.util.List<String> types = new java.util.ArrayList<>();
                 String[] accept = params.getAcceptTypes();
@@ -260,6 +289,18 @@ public class MainActivity extends Activity {
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
+        // Native fixed top frost: gradient strip over the status-bar
+        // area only (height follows the real top inset), fading out
+        // downward so content scrolls under it without a hard edge.
+        // Android has no backdrop-blur for arbitrary views, so this is
+        // a theme-coloured gradient frost, not a sampled blur.
+        themeColor = pondColor;
+        topFrost = new View(this);
+        topFrost.setClickable(false);
+        topFrost.setFocusable(false);
+        root.addView(topFrost, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, 0));
+        updateTopFrost();
         setContentView(root);
 
         applySystemBarsAppearance();
@@ -287,6 +328,7 @@ public class MainActivity extends Activity {
                     }
                 }
                 topInsetCssPx = top / density;
+                updateTopFrostHeight(top);
                 bottomInsetCssPx = bottom / density;
                 if (pageLoaded) {
                     applyInsetsToPage();
@@ -301,6 +343,26 @@ public class MainActivity extends Activity {
             loadCachedOrPlaceholder();
         }
         checkForHotUpdate();
+    }
+
+    private void updateTopFrost() {
+        if (topFrost == null) return;
+        int c = themeColor;
+        int solid = Color.argb(235, Color.red(c), Color.green(c), Color.blue(c));
+        int mid = Color.argb(150, Color.red(c), Color.green(c), Color.blue(c));
+        GradientDrawable g = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{solid, mid, Color.TRANSPARENT});
+        topFrost.setBackground(g);
+    }
+
+    private void updateTopFrostHeight(int topInsetPx) {
+        if (topFrost == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        int h = topInsetPx + (int) (28 * density);
+        FrameLayout.LayoutParams lp =
+                (FrameLayout.LayoutParams) topFrost.getLayoutParams();
+        if (lp.height != h) { lp.height = h; topFrost.setLayoutParams(lp); }
     }
 
     /**
@@ -388,6 +450,7 @@ public class MainActivity extends Activity {
                     pageDark = dark;
                     try {
                         int color = Color.parseColor(hex);
+                        themeColor = color; updateTopFrost();
                         if (rootView != null) rootView.setBackgroundColor(color);
                         if (webView != null) webView.setBackgroundColor(color);
                         getWindow().setStatusBarColor(color);
@@ -398,6 +461,42 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Blob downloads: page reads the blob and hands base64 here
+         *  (capped), saved to Downloads via MediaStore. */
+        @JavascriptInterface
+        public void saveBase64(final String name, final String mime,
+                               final String b64) {
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        if (b64 == null || b64.length() > 28 * 1024 * 1024)
+                            throw new Exception("file too large");
+                        byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                        String safe = (name == null ? "kotiya-download" : name)
+                                .replaceAll("[\\\\/:*?\"<>|]", "_");
+                        if (safe.isEmpty() || safe.startsWith("."))
+                            safe = "kotiya-download";
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+                            throw new Exception("old android");
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+                        if (mime != null && mime.contains("/"))
+                            values.put(MediaStore.Downloads.MIME_TYPE, mime);
+                        values.put(MediaStore.Downloads.RELATIVE_PATH,
+                                Environment.DIRECTORY_DOWNLOADS);
+                        Uri dest = getContentResolver().insert(
+                                MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                        if (dest == null) throw new Exception("no destination");
+                        OutputStream out = getContentResolver().openOutputStream(dest);
+                        try { out.write(bytes); } finally { out.close(); }
+                        toast("已保存到下载目录：" + safe);
+                    } catch (Exception e) {
+                        toast("保存失败：" + e.getMessage());
+                    }
+                }
+            }, "kotiya-blob-save").start();
+        }
+
         /** Called from the page whenever its theme changes. */
         @JavascriptInterface
         public void setDarkTheme(final boolean dark) {
@@ -405,7 +504,8 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     pageDark = dark;
-                    int pondColor = Color.parseColor(dark ? "#071426" : "#e7f0ec");
+                    int pondColor = Color.parseColor(dark ? "#101611" : "#e7f0ec");
+                    themeColor = pondColor; updateTopFrost();
                     if (rootView != null) rootView.setBackgroundColor(pondColor);
                     if (webView != null) webView.setBackgroundColor(pondColor);
                     applySystemBarsAppearance();
@@ -534,8 +634,16 @@ public class MainActivity extends Activity {
             } finally {
                 out.close();
             }
-            if (target.exists() && !target.delete()) return false;
-            return tmp.renameTo(target);
+            if (tmp.renameTo(target)) return true;
+            // Some filesystems refuse rename-over: fall back, but keep
+            // a backup until the new file is in place.
+            File bak = new File(target.getParentFile(), target.getName() + ".bak");
+            bak.delete();
+            boolean hadOld = target.exists() && target.renameTo(bak);
+            if (tmp.renameTo(target)) { bak.delete(); return true; }
+            if (hadOld) bak.renameTo(target);
+            tmp.delete();
+            return false;
         } catch (Exception e) {
             tmp.delete();
             return false;
@@ -587,7 +695,7 @@ public class MainActivity extends Activity {
                 + "<meta name=viewport content='width=device-width,initial-scale=1'>"
                 + "<style>body{font-family:sans-serif;text-align:center;"
                 + "padding:38vh 24px 0;background:#e7f0ec;color:#223}"
-                + "@media(prefers-color-scheme:dark){body{background:#071426;color:#e8eef4}}"
+                + "@media(prefers-color-scheme:dark){body{background:#101611;color:#e8eef4}}"
                 + "button{font-size:16px;padding:10px 28px;border:0;border-radius:999px;"
                 + "background:#f28b8b;color:#fff}</style></head><body>"
                 + "<p>首次打开需要联网下载网页内容</p>"
@@ -889,7 +997,7 @@ public class MainActivity extends Activity {
                 conn.setRequestProperty("Cache-Control", "no-cache");
                 conn.setRequestProperty("Accept", accept);
                 conn.setRequestProperty("User-Agent",
-                        "KotiyaKoi/1.10.15 (Android)");
+                        "KotiyaKoi/1.10.16 (Android)");
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303
                         || code == 307 || code == 308) {
@@ -929,10 +1037,13 @@ public class MainActivity extends Activity {
     private void handleDownload(String url, String userAgent,
             String contentDisposition, String mimeType) {
         if (url == null) return;
-        if (url.startsWith("http://") || url.startsWith("https://")) {
+        if (url.startsWith("https://")) {
             try {
                 String filename = URLUtil.guessFileName(
-                        url, contentDisposition, mimeType);
+                        url, contentDisposition, mimeType)
+                        .replaceAll("[\\\\/:*?\"<>|]", "_");
+                if (filename.isEmpty() || filename.startsWith("."))
+                    filename = "kotiya-download";
                 DownloadManager.Request request =
                         new DownloadManager.Request(Uri.parse(url));
                 if (mimeType != null) request.setMimeType(mimeType);
@@ -952,6 +1063,8 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 toast("下载失败：" + e.getMessage());
             }
+        } else if (url.startsWith("http://")) {
+            toast("不安全的下载链接已拦截");
         } else if (url.startsWith("data:")) {
             saveDataUrl(url, mimeType);
         } else {
@@ -1008,9 +1121,15 @@ public class MainActivity extends Activity {
         if (requestCode == FILE_CHOOSER_REQUEST
                 && fileChooserCallback != null) {
             Uri[] result = null;
-            if (resultCode == RESULT_OK && data != null
-                    && data.getData() != null) {
-                result = new Uri[] { data.getData() };
+            if (resultCode == RESULT_OK && data != null) {
+                if (data.getClipData() != null
+                        && data.getClipData().getItemCount() > 0) {
+                    result = new Uri[data.getClipData().getItemCount()];
+                    for (int i = 0; i < result.length; i++)
+                        result[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (data.getData() != null) {
+                    result = new Uri[] { data.getData() };
+                }
             }
             fileChooserCallback.onReceiveValue(result);
             fileChooserCallback = null;
@@ -1107,7 +1226,13 @@ public class MainActivity extends Activity {
             fileChooserCallback = null;
         }
         if (webView != null) {
+            webView.stopLoading();
+            webView.removeJavascriptInterface("KotiyaShell");
+            webView.setWebViewClient(null);
+            webView.setWebChromeClient(null);
+            if (rootView != null) rootView.removeView(webView);
             webView.destroy();
+            webView = null;
         }
         super.onDestroy();
     }

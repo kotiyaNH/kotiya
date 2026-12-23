@@ -1,7 +1,8 @@
 # kotiya 锦鲤池 Android App
 
-把仓库根目录的单文件网站 `index.html` 打包进一个最小 WebView 套壳 App，
-离线加载；外部链接（Telegram、GitHub）用系统浏览器打开。
+最小 WebView 套壳 App。网页 `index.html` **不打包进 APK**：首次打开联网
+下载到 App 私有缓存，之后缓存优先、后台检查更新；外部链接用系统浏览器打开。
+包内只带静态资源（images + 学习区 kotiya-anki）。
 
 - App 显示名：kotiya 锦鲤池
 - 包名：`ci.kz.kotiya.koi`（与 iOS Bundle ID 相同）
@@ -15,7 +16,7 @@
   校验（大小上限 + `kotiya-app` 标记 + SHA-256 比对）通过后
   原子写入 App 私有缓存并保留上一份；刚启动未操作时无感重载
   生效，使用中则下次启动生效；无网/校验失败用缓存上一版，
-  再不行用包内离线版。只有网页内容能热更新，原生壳变化仍需
+  无缓存且无网时显示明确重试页（无包内离线版）。只有网页内容能热更新，原生壳变化仍需
   重装 APK（需要 `INTERNET` 权限）
 - 深浅主题自动跟随系统：冷启动与运行中切换系统深色/浅色都会实时生效
   （不重载页面），状态栏/导航栏图标颜色随页面主题切换；
@@ -34,12 +35,12 @@ cd android
 gradle assembleDebug   # 或用 Android Studio 打开本目录
 ```
 
-构建时会自动把根目录 `index.html` 拷进 `app/src/main/assets/`
-（该副本是构建产物，已 git-ignore，不要提交）。
+构建时只把 `images/` 与 `kotiya-anki/` 拷进 `app/src/main/assets/`
+（构建产物，已 git-ignore）；`index.html` 不进包，旧副本会被 cleanBundledPage 清掉。
 
 `assembleDebug` 产出的是 debug 签名 APK，可直接安装；
 正式分发版用自己的 keystore 签名 `assembleRelease`。
 注意：不同签名的 APK 不能覆盖安装，换签名时需先卸载旧版。
 keystore 文件不要提交到仓库（`.gitignore` 已忽略 `*.keystore`）。
 
-<!-- v1.10.13 build: page 26.1.0.257, study .21, no bundled page -->
+<!-- v1.10.16 vc74: native top frost, audit batch, no bundled page -->

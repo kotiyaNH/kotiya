@@ -7,7 +7,7 @@
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
-- 学习区 .21 / 缓存 v23；主 App v1.10.15（热更新跟随网页）；管理 App 2.8.16，**包永不公开，只私发**。
+- 学习区 .21 / 缓存 v23；主 App v1.10.16（热更新跟随网页）；管理 App 2.8.16，**包永不公开，只私发**。
 
 ## 部署铁律
 - `[skip ci]` 会连 GitHub Pages 部署一起跳过。推 `index.html`+`page-manifest.json` 用 `[skip ci]` 后，**必须再推一个不带 `[skip ci]` 的 README 提交**触发部署，然后轮询线上 manifest 版本确认。
@@ -24,11 +24,11 @@
 
 ## 待办
 - 档案风格真机验收（手机竖/横、平板、深浅）。
-- 死资源清理：`android/.../drawable/ic_launcher_background.xml`、`ic_launcher_foreground.xml`、`ic_launcher_fg_v2.xml`（grep 后随批删，不单独构建）。
-- 主 App 下一批：原生顶栏固定模糊 + 审计剩余项。
+- iOS workflow 仍 `cp index.html` 进包（与不内置设计不符）：connector 推 workflow 403，需网页编辑删 cp+改 test；本批 IPA 交付前手动剥 index.html。死图标三文件同理待删（connector delete_file 试）。
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 主 App v1.10.16 双端（vc74/build52）：原生顶栏固定模糊（iOS 真 material 渐变遮罩/安卓主题色渐变霜条）+20项审计批（原子写备份、render-gone 自恢复、blob 下载、下载沙箱/文件名净化、桥主帧限制、快捷方式路由、主题不强覆盖、多选文件、销毁清理等）+android/ios README 去打包网页过时文案；正式 Release 用户已批准配头图。
 - 2026-12-24 文档同步：README 改四风格（档案默认）+网页版本 .293（原三风格/像素默认/.278 过时）；HANDOFF 本就 .293。android/ios README 仍写打包网页/离线版，与现不内置设计不符，改它会触发双端 CI，随下批 App 改（不为文档单独构建）。
 - 2026-12-24 00:22 .293 开屏三修：档案深色蓝灰全改绿调（#101611系）、开屏文字等比（bg meet/PERMISSION字距40→12/logo字距收）、视频门禁深色绿底+视频反色不再白。
 - 2026-12-24 00:19 .292 档案管理后台换终端语言（发丝线编号列表/方形开关/去emoji圆角卡与内联按钮色）；模糊提速：解密3.25→1.95s、模态blur18→10px且过渡.3→.18s、搜索blur6→4、主题过渡.45→.28s。
