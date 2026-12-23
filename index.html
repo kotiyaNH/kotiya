@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.291" />
-<meta name="kotiya-changelog" content="26.1.2.291 打断动画二批：FLIP 时长按距离缩放且期间暂停 travel、focus 钳制防饱和瞬移、解密 frost 接续、抽屉同步解除 hidden/inert 保焦点、搜索退场可打断、离开档案停隐藏动画。" />
+<meta name="kotiya-page" content="26.1.2.292" />
+<meta name="kotiya-changelog" content="26.1.2.292 档案管理后台换终端语言（发丝线编号列表/方形开关/去emoji圆角卡）；模糊提速：解密3.25s→1.95s、模态blur半径与过渡缩短、主题过渡.45→.28s。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3317,10 +3317,10 @@ html[data-style="archive"] .settings-drawer{
 html[data-style="archive"] .settings-drawer.open{transition-delay:0s}
 html[data-style="archive"] .settings-drawer .drawer-backdrop{
   background:rgba(var(--arch-paper-rgb),.45)!important;
-  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
-  transition:opacity .2s var(--arch-ease-exit)!important;
+  backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+  transition:opacity .14s var(--arch-ease-exit)!important;
 }
-html[data-style="archive"] .settings-drawer.open .drawer-backdrop{transition-duration:.3s!important;transition-timing-function:var(--arch-ease-enter)!important}
+html[data-style="archive"] .settings-drawer.open .drawer-backdrop{transition-duration:.18s!important;transition-timing-function:var(--arch-ease-enter)!important}
 html[data-style="archive"][data-theme="dark"] .settings-drawer .drawer-backdrop{background:rgba(var(--arch-paper-rgb),.6)!important}
 html[data-style="archive"] .settings-drawer .drawer-panel{
   position:relative;top:auto;right:auto;bottom:auto;left:auto;
@@ -3333,7 +3333,7 @@ html[data-style="archive"] .settings-drawer .drawer-panel{
   box-shadow:0 26px 95px rgba(99,81,58,.13)!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   opacity:0;transform:translateY(12px);
-  transition:opacity .2s var(--arch-ease-exit),transform .2s var(--arch-ease-exit)!important;
+  transition:opacity .14s var(--arch-ease-exit),transform .14s var(--arch-ease-exit)!important;
   scrollbar-width:thin;scrollbar-color:var(--arch-line) transparent;
 }
 html[data-style="archive"][data-theme="dark"] .settings-drawer .drawer-panel{
@@ -3342,7 +3342,7 @@ html[data-style="archive"][data-theme="dark"] .settings-drawer .drawer-panel{
 }
 html[data-style="archive"] .settings-drawer.open .drawer-panel{
   opacity:1;transform:translateY(0);
-  transition:opacity .3s var(--arch-ease-enter),transform .3s var(--arch-ease-enter)!important;
+  transition:opacity .18s var(--arch-ease-enter),transform .18s var(--arch-ease-enter)!important;
 }
 html[data-style="archive"] .settings-drawer .drawer-panel *,
 html[data-style="archive"] .settings-drawer .drawer-panel *::before,
@@ -3433,7 +3433,7 @@ html[data-style="archive"] .settings-drawer .drawer-panel::after{
 }
 @media (max-width:760px){
   html[data-style="archive"] .settings-drawer{padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
-  html[data-style="archive"] .settings-drawer .drawer-backdrop{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+  html[data-style="archive"] .settings-drawer .drawer-backdrop{backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
   html[data-style="archive"] .settings-drawer .drawer-panel{width:100%!important;height:100%;max-height:850px;padding:0 20px 16px!important}
   html[data-style="archive"] .settings-drawer .drawer-head{padding-top:16px;background-position:0 55px}
   html[data-style="archive"] .settings-drawer .drawer-head .kicker{padding-bottom:12px;font-size:9px}
@@ -3449,7 +3449,7 @@ html[data-style="archive"] .settings-drawer .drawer-panel::after{
   html[data-style="archive"] .settings-drawer .drawer-backdrop{transition:none!important;transform:none}
 }
 /* .283 性能：卡片 transition 只留主题色，opacity/transform 由 JS 逐帧写 */
-#archiveHall .arch-card{transition:background-color .45s var(--arch-ease-theme),color .28s var(--arch-ease-theme)}
+#archiveHall .arch-card{transition:background-color .28s var(--arch-ease-theme),color .2s var(--arch-ease-theme)}
 #archArray.dragging .arch-card,#archArray.raf .arch-card{transition:none}
 
 /* =====================================================================
@@ -3471,7 +3471,7 @@ html[data-style="archive"] .settings-drawer .drawer-panel::after{
   width:1920px;height:1080px;overflow:hidden;
   transform-origin:center;isolation:isolate;
   background:var(--arch-paper);
-  transition:background .42s var(--arch-ease-theme);
+  transition:background .28s var(--arch-ease-theme);
 }
 #archiveHall .arch-scene-atmo,#archiveHall .arch-atmo{
   position:absolute;inset:0;pointer-events:none;
@@ -3482,14 +3482,14 @@ html[data-style="archive"] .settings-drawer .drawer-panel::after{
     linear-gradient(180deg,var(--arch-fog),rgba(var(--arch-paper-rgb),.78) 11%,transparent 40%),
     linear-gradient(0deg,rgba(var(--arch-paper-rgb),.92),transparent 19%),
     radial-gradient(ellipse at 48% 48%,transparent 38%,rgba(var(--arch-paper-rgb),.32) 88%);
-  transition:opacity .45s var(--arch-ease-theme);
+  transition:opacity .28s var(--arch-ease-theme);
 }
 #archiveHall .arch-atmo{
   z-index:3;
   transform:translate(var(--arch-par-x,0px),var(--arch-par-y,0px));
 }
 #archiveHall .arch-atmo::before,#archiveHall .arch-atmo::after{
-  content:"";position:absolute;inset:0;transition:opacity .65s var(--arch-ease-enter);
+  content:"";position:absolute;inset:0;transition:opacity .4s var(--arch-ease-enter);
 }
 #archiveHall .arch-atmo::before{
   opacity:calc(1 - var(--arch-detail-shade,0));
@@ -3568,7 +3568,7 @@ html[data-style="archive"][data-theme="dark"] #archiveHall .arch-atmo::before{
   background:linear-gradient(180deg,rgba(255,250,240,.94),rgba(242,228,204,.95) 42%,rgba(222,201,172,.97) 78%,rgba(168,140,104,.98));
   color:var(--arch-ink);
   box-shadow:6px 10px 24px rgba(80,66,48,.12),inset 0 0 0 1px rgba(170,165,154,.45);
-  transition:background-color .45s var(--arch-ease-theme),color .28s var(--arch-ease-theme);
+  transition:background-color .28s var(--arch-ease-theme),color .2s var(--arch-ease-theme);
   contain:layout style;
 }
 #archiveHall .arch-card::before{
@@ -3885,7 +3885,7 @@ html[data-theme="dark"] #archBoot{
 #archSearchModal{
   position:fixed;left:0;right:0;top:var(--arch-modal-top,0);height:var(--arch-modal-height,100dvh);
   z-index:240;display:flex;align-items:center;justify-content:center;padding:24px;
-  background:rgba(var(--arch-paper-rgb),.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  background:rgba(var(--arch-paper-rgb),.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
 }
 #archSearchModal[hidden]{display:none}
 #archSearchModal .s-panel{
@@ -4112,6 +4112,108 @@ html[data-style="archive"]{--arch-top-edge:max(16px,env(safe-area-inset-top),var
   #archSearchModal .s-h2{font-size:24px;margin:6px 0 4px}
   #archSearchModal .s-cats button{min-height:36px}
 }
+
+/* .292 档案管理后台：终端语言（非老圆角卡）+ 模糊提速收尾 */
+html[data-style="archive"] #view-admin .page{max-width:1060px}
+html[data-style="archive"] #view-admin .kicker{letter-spacing:.22em}
+html[data-style="archive"] #view-admin .kicker::after{content:"  /  SYSTEM";color:var(--arch-muted)}
+html[data-style="archive"] #view-admin h1{font-weight:400;letter-spacing:-.02em}
+html[data-style="archive"] #view-admin .lede{color:var(--arch-muted);font-size:13px;letter-spacing:.06em}
+html[data-style="archive"] #view-admin .admin-modules{
+  display:grid;grid-template-columns:1fr 1fr;gap:0;margin:34px 0 0;
+  border-top:1px solid var(--arch-line);counter-reset:archmod;
+}
+html[data-style="archive"] #view-admin .admin-mod{
+  counter-increment:archmod;position:relative;text-align:left;cursor:pointer;
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--arch-line)!important;
+  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  color:var(--arch-ink)!important;padding:24px 44px 24px 58px;min-height:92px;
+  transition:background .18s var(--arch-ease-enter),color .18s;
+}
+html[data-style="archive"] #view-admin .admin-mod:nth-child(odd){border-right:1px solid var(--arch-line)!important}
+html[data-style="archive"] #view-admin .admin-mod::before{
+  content:"0" counter(archmod);position:absolute;left:0;top:27px;
+  font-size:11px;letter-spacing:.14em;color:var(--arch-gold-text);
+}
+html[data-style="archive"] #view-admin .admin-mod::after{
+  content:"↗";position:absolute;right:6px;top:22px;font-size:17px;color:var(--arch-muted);
+  transition:transform .18s var(--arch-ease-enter),color .18s;
+}
+html[data-style="archive"] #view-admin .admin-mod .ic{display:none!important}
+html[data-style="archive"] #view-admin .admin-mod b{display:block;font-size:17px;font-weight:500;letter-spacing:.04em}
+html[data-style="archive"] #view-admin .admin-mod p{margin:7px 0 0;color:var(--arch-muted)!important;font-size:12.5px;letter-spacing:.05em}
+html[data-style="archive"] #view-admin .admin-mod:hover{background:var(--arch-field)!important}
+html[data-style="archive"] #view-admin .admin-mod:hover::after{color:var(--arch-gold-text);transform:translate(3px,-3px)}
+html[data-style="archive"] #view-admin .admin-mod:active{transform:none;background:var(--arch-sel)!important}
+html[data-style="archive"] #view-admin .admin-mod:focus-visible{outline:2px solid var(--arch-focus);outline-offset:-2px}
+html[data-style="archive"] #view-admin .admin-back{margin:26px 0 4px}
+html[data-style="archive"] #view-admin .guest-form,
+html[data-style="archive"] #adminLoginForm{
+  background:transparent!important;border:0!important;border-top:1px solid var(--arch-line)!important;
+  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  padding:26px 0 8px!important;margin:0 0 10px;
+}
+html[data-style="archive"] #view-admin h2{font-size:15px;font-weight:500;letter-spacing:.14em;margin:30px 0 6px;color:var(--arch-ink)}
+html[data-style="archive"] #view-admin .hint{color:var(--arch-muted)!important;font-size:12.5px;line-height:1.75;letter-spacing:.03em}
+html[data-style="archive"] #view-admin input:not([type="checkbox"]):not([type="radio"]),
+html[data-style="archive"] #view-admin textarea,
+html[data-style="archive"] #view-admin select{
+  background:var(--arch-field)!important;color:var(--arch-ink)!important;
+  border:1px solid var(--arch-line)!important;border-radius:0!important;box-shadow:none!important;
+  padding:13px 15px!important;margin:0 0 12px;min-height:46px;box-sizing:border-box;
+}
+html[data-style="archive"] #view-admin input::placeholder{color:var(--arch-muted);opacity:.9}
+html[data-style="archive"] #view-admin input[type="checkbox"]{accent-color:var(--arch-gold);width:18px;height:18px}
+html[data-style="archive"] #view-admin .btn{
+  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  min-height:44px;padding:11px 22px!important;letter-spacing:.08em;font-size:13px;
+  border:1px solid var(--arch-line)!important;background:transparent!important;color:var(--arch-ink)!important;
+  transition:background .18s,color .18s,border-color .18s;
+}
+html[data-style="archive"] #view-admin .btn.solid{background:var(--arch-ink)!important;color:var(--arch-paper)!important;border-color:var(--arch-ink)!important}
+html[data-style="archive"] #view-admin .btn:hover:not(:disabled){background:var(--arch-gold)!important;border-color:var(--arch-gold)!important;color:var(--arch-paper)!important}
+html[data-style="archive"] #view-admin .guest-card,
+html[data-style="archive"] #view-admin .guest-empty{
+  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--arch-line)!important;padding:18px 2px!important;
+}
+html[data-style="archive"] #view-admin .admin-user-card{
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--arch-line)!important;
+  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  padding:18px 2px;
+}
+html[data-style="archive"] #view-admin .admin-user-ava{border-radius:0!important;background:var(--arch-ink)!important;color:var(--arch-paper)!important}
+html[data-style="archive"] #view-admin .admin-user-tag{
+  border-radius:0!important;background:transparent!important;border:1px solid var(--arch-line);
+  color:var(--arch-muted)!important;letter-spacing:.1em;font-weight:500;
+}
+html[data-style="archive"] #view-admin .admin-user-tag.admin{border-color:var(--arch-gold);color:var(--arch-gold-text)!important}
+html[data-style="archive"] #view-admin .admin-perm-panel{border-top:1px solid var(--arch-line)}
+html[data-style="archive"] #view-admin .admin-perm-row{border-top-color:var(--arch-line)}
+html[data-style="archive"] #view-admin .admin-perm-switch{width:50px;height:24px}
+html[data-style="archive"] #view-admin .admin-perm-switch i{border-radius:0!important;background:#d3ccbf!important;transition:background .18s}
+html[data-style="archive"][data-theme="dark"] #view-admin .admin-perm-switch i{background:var(--arch-field)!important}
+html[data-style="archive"] #view-admin .admin-perm-switch i::after{
+  width:16px;height:16px;top:4px;left:4px;border-radius:0!important;background:#f5f2e9!important;
+  box-shadow:none!important;transition:transform .18s var(--arch-ease-enter);
+}
+html[data-style="archive"] #view-admin .admin-perm-switch input:checked+i{background:#565c46!important}
+html[data-style="archive"][data-theme="dark"] #view-admin .admin-perm-switch input:checked+i{background:var(--arch-gold)!important}
+html[data-style="archive"] #view-admin .admin-perm-switch input:checked+i::after{transform:translateX(26px)}
+html[data-style="archive"] #view-admin .admin-section{animation:archAdminIn .22s var(--arch-ease-enter)}
+@keyframes archAdminIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html[data-style="archive"] #view-admin :focus-visible{outline:2px solid var(--arch-focus);outline-offset:3px}
+@media (max-width:760px){
+  html[data-style="archive"] #view-admin .admin-modules{grid-template-columns:1fr!important}
+  html[data-style="archive"] #view-admin .admin-mod:nth-child(odd){border-right:0!important}
+  html[data-style="archive"] #view-admin .admin-mod{padding:20px 40px 20px 50px;min-height:80px}
+  html[data-style="archive"] #view-admin .admin-mod::before{top:23px}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-style="archive"] #view-admin .admin-section{animation:none}
+  html[data-style="archive"] #view-admin .admin-mod,
+  html[data-style="archive"] #view-admin .admin-mod::after{transition:none}
+}
 </style>
 <style id="anti-flash-284">
 /* .284 anti-flash: wipe above drawer, no mixed transitions during swap */
@@ -4302,7 +4404,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.291</span>
+          <span>Page 26.1.2.292</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -4486,18 +4588,18 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
       </form>
             <form class="guest-form" id="inviteForm">
         <p class="hint">网盘不再用邀请码。谁能进网盘、谁能上传、谁能进学习区，都在「全部用户」里点开那个用户逐个开关。</p>
-        <div class="row"><button class="btn solid" type="button" id="drivePermGo" style="background:#1c2733!important;color:#fff!important">去全部用户设置权限</button>
+        <div class="row"><button class="btn solid" type="button" id="drivePermGo">去全部用户设置权限</button>
         <span class="hint" id="inviteHint"></span></div>
       </form>
       <form class="guest-form" id="gateForm">
         <p class="hint">关闭后，所有访客打开网站都不再被要求看开屏视频。已看过的账号记录会保留，重新启用后看过的人仍不用再看。设置里手动「重看开屏」不受这个开关影响。</p>
-        <div class="row"><button class="btn solid" type="button" id="gateToggle" style="background:#1c2733!important;color:#fff!important">读取中…</button>
+        <div class="row"><button class="btn solid" type="button" id="gateToggle">读取中…</button>
         <span class="hint" id="gateAdminHint"></span></div>
       </form>
       <form class="guest-form" id="studyVerifyForm">
         <p class="hint">学习区图案免验有效期 30 天，过期需重新画。选中某个账号并点「要求再次验证」后，该账号下次进入学习区必须重新画图案；重新验证通过后恢复免验。游客填 guest。</p>
         <input id="studyVerifyName" type="text" maxlength="40" placeholder="账号名（例如 kotiya）">
-        <div class="row"><button class="btn solid" type="button" id="studyVerifyBtn" style="background:#1c2733!important;color:#fff!important">要求再次验证</button>
+        <div class="row"><button class="btn solid" type="button" id="studyVerifyBtn">要求再次验证</button>
         <button class="btn ghost" type="button" id="studyVerifyClear">取消要求</button>
         <span class="hint" id="studyVerifyHint"></span></div>
         <p class="hint" id="studyVerifyList"></p>
@@ -4508,7 +4610,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
       <div class="guest-form" id="adminUsersPanel">
         <p class="hint">全部注册用户都在这。点开某个用户就能设置他的权限：网盘进入、网盘上传、学习区（邀请码已取消，不用再发码）。开关即时保存到服务端。只有管理员能读能改，密码加密保存、这里看不到。</p>
         <input id="adminUsersSearch" type="search" placeholder="搜索账号名">
-        <div class="row"><button class="btn solid" type="button" id="adminUsersRefresh" style="background:#1c2733!important;color:#fff!important">刷新列表</button>
+        <div class="row"><button class="btn solid" type="button" id="adminUsersRefresh">刷新列表</button>
         <span class="hint" id="adminUsersHint">点开本模块自动加载</span></div>
         <div id="adminUsersList" aria-live="polite"></div>
       </div>
@@ -10255,8 +10357,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.291",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.291"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.292",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.292"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10265,7 +10367,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.291、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.292、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -10848,7 +10950,7 @@ requestAnimationFrame(tick)})();</script>
     if (skipHint) skipHint.hidden = false;
     box.hidden = false; label.textContent = "DECRYPTING " + f.code; label._pct = -1;
 
-    const GATE = gateMs == null ? 480 : gateMs, DUR = 2800, TOTAL_DUR = 3250;
+    const GATE = gateMs == null ? 240 : gateMs, DUR = 1650, TOTAL_DUR = 1950;
     decryptTimer = setTimeout(() => { if (decryptTok === tok) cleanDecrypt(); }, GATE + TOTAL_DUR + 400);
 
     const GROW = [[0.0221,0],[0.0515,0.19],[0.0956,0.57],[0.1544,0.79],[0.2132,0.92],[0.2721,0.973],[0.3529,1]];
@@ -10890,10 +10992,10 @@ requestAnimationFrame(tick)})();</script>
       const edge = clarityVal * 124;
       const mask = "linear-gradient(180deg,transparent " + (edge - 24) + "%,rgba(0,0,0,.95) " + (edge - 18) + "%,rgba(0,0,0,.5) " + (edge - 12) + "%,#000 " + edge + "%)";
       frost.style.maskImage = mask; frost.style.webkitMaskImage = mask;
-      const bl = clarityVal >= 1 ? 0 : (Math.min(515, detail.clientHeight || 515) * 0.015 * Math.pow(Math.max(0, 1 - clarityVal), 1.15)).toFixed(2);
+      const bl = clarityVal >= 1 ? 0 : (Math.min(515, detail.clientHeight || 515) * 0.010 * Math.pow(Math.max(0, 1 - clarityVal), 1.15)).toFixed(2);
       frost.style.backdropFilter = "blur(" + bl + "px)"; frost.style.webkitBackdropFilter = "blur(" + bl + "px)";
       frost.style.opacity = clarityVal >= 1 ? 0 : 1;
-      const bp = clamp((el - DUR * 0.8676) / 850), count = Math.max(1, bars.length - 1);
+      const bp = clamp((el - DUR * 0.8676) / 500), count = Math.max(1, bars.length - 1);
       bars.forEach((b, i) => {
         const delay = (i / count) * 0.22, u = clamp((bp - delay) / 0.78);
         const eased = u < 0.2 ? 0.4 * (u / 0.2) ** 2 : 1 - 0.6 * ((1 - u) / 0.8) ** (16 / 3);
@@ -10955,7 +11057,7 @@ requestAnimationFrame(tick)})();</script>
       detailScroll.getAnimations().forEach(a => a.cancel());
       detailScroll.animate([{opacity: cs.opacity, transform: cs.transform === "none" ? "translateY(8px)" : cs.transform}, {opacity: 1, transform: "translateY(0)"}], {duration: 220, easing: flipEase});
     }
-    runDecryption(curFile, keep, played ? Math.max(0, dur - 120) : 240);
+    runDecryption(curFile, keep, played ? Math.max(0, dur - 90) : 140);
     if (!keep) detailScroll.focus({preventScroll: true});
   }
   function closeDetail(restoreFocus = true) {
