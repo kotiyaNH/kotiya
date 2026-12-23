@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.282" />
-<meta name="kotiya-changelog" content="26.1.2.282 接入 RhineLabUI「档案」作为第四种可切换风格并设为新访客默认；完整保留原站 11 个真实功能页与三种旧风格（像素/个人终端/瑞士海报）。" />
+<meta name="kotiya-page" content="26.1.2.283" />
+<meta name="kotiya-changelog" content="26.1.2.283 档案风格设置抽屉去旧元素全档案化；性能：常驻 rAF 停机、卡片 transition 收敛、视差直写 transform、抽屉去 backdrop。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3303,6 +3303,56 @@ html[data-style="archive"] .foot{
 html[data-style="archive"] .panel-index,
 html[data-style="archive"] .steps li::before{color:var(--arch-gold-text)!important}
 
+
+/* .283 档案抽屉：全档案元素，无旧风格残留 */
+html[data-style="archive"] .settings-drawer .drawer-backdrop{
+  background:rgba(var(--arch-paper-rgb),.72)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-style="archive"] .settings-drawer .drawer-panel{
+  width:min(420px,88vw);border-radius:0!important;
+  background:var(--arch-paper)!important;color:var(--arch-ink)!important;
+  border-left:1px solid var(--arch-line)!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  transition:transform .3s var(--arch-ease-enter)!important;
+  scrollbar-width:thin;scrollbar-color:var(--arch-line) transparent;
+}
+html[data-style="archive"] .settings-drawer .drawer-panel *,
+html[data-style="archive"] .settings-drawer .drawer-panel *::before,
+html[data-style="archive"] .settings-drawer .drawer-panel *::after{
+  border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-style="archive"] .settings-drawer .drawer-head{
+  border-bottom:1px solid var(--arch-line);padding-bottom:16px;margin-bottom:4px;
+}
+html[data-style="archive"] .settings-drawer .drawer-head .kicker{
+  color:var(--arch-gold-text)!important;letter-spacing:.28em;text-transform:uppercase;font-size:11px;
+}
+html[data-style="archive"] .settings-drawer .drawer-head h2{
+  font-weight:700;letter-spacing:.04em;color:var(--arch-ink)!important;
+}
+html[data-style="archive"] .settings-drawer .drawer-close{
+  border:1px solid var(--arch-line)!important;background:transparent!important;color:var(--arch-ink)!important;
+}
+html[data-style="archive"] .settings-drawer .drawer-close:hover{
+  background:var(--arch-ink)!important;color:var(--arch-paper)!important;border-color:var(--arch-ink)!important;
+}
+html[data-style="archive"] .settings-drawer.open .setting-row{animation:none!important}
+html[data-style="archive"] .settings-drawer .setting-row,
+html[data-style="archive"] .settings-drawer .module-item,
+html[data-style="archive"] .settings-drawer .panel{
+  background:transparent!important;border:0!important;
+  border-bottom:1px solid var(--arch-line)!important;color:var(--arch-ink)!important;
+}
+html[data-style="archive"] .settings-drawer .setting-row small,
+html[data-style="archive"] .settings-drawer .setting-row p{color:var(--arch-muted)!important}
+html[data-style="archive"] .settings-drawer input[type="range"]{accent-color:var(--arch-gold)}
+html[data-style="archive"] .settings-drawer :focus-visible{outline:1px solid var(--arch-focus);outline-offset:3px}
+/* .283 性能：卡片 transition 只留主题色，opacity/transform 由 JS 逐帧写 */
+#archiveHall .arch-card{transition:background-color .45s var(--arch-ease-theme),color .28s var(--arch-ease-theme)}
+#archArray.dragging .arch-card,#archArray.raf .arch-card{transition:none}
+
 /* =====================================================================
    SCOPED IMMERSIVE ARCHIVE HALL (#archiveHall)
    ===================================================================== */
@@ -4051,7 +4101,7 @@ html[data-theme="dark"] #archBoot{
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.282</span>
+          <span>Page 26.1.2.283</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -9782,7 +9832,7 @@ function tick(now){
    x.fillStyle=(document.documentElement.dataset.theme==='light'&&document.documentElement.dataset.style==='koi')?'rgba(255,255,255,.92)':(document.documentElement.dataset.theme==='light'?'rgba(190,210,235,.85)':'rgba(240,246,252,.92)');x.fill()}
  }
  else if(!(document.querySelector('#view-home.active')&&!reduced)){x.clearRect(0,0,W,H)}
- requestAnimationFrame(tick)}
+ if(document.documentElement.dataset.style==='archive'){setTimeout(function(){requestAnimationFrame(tick)},500)}else requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();</script>
 <div id="archToast" role="status" aria-live="polite"></div>
 
@@ -9879,8 +9929,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.282",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.282"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.283",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.283"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -9889,7 +9939,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.282、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.283、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11000,8 +11050,8 @@ requestAnimationFrame(tick)})();</script>
       if (!isHallActive() || reduced) { running = false; return; }
       const dt = Math.min(0.05, Math.max(0, (now - pt) / 1000)); pt = now;
       const k = 1 - Math.exp(-5 * dt); cx += (tx - cx) * k; cy += (ty - cy) * k;
-      stage.style.setProperty("--arch-par-x", (cx * 90).toFixed(2) + "px");
-      stage.style.setProperty("--arch-par-y", (cy * 90).toFixed(2) + "px");
+      const atmo = stage.querySelector(".arch-atmo");
+      if (atmo) atmo.style.transform = "translate(" + (cx * 90).toFixed(1) + "px," + (cy * 90).toFixed(1) + "px)";
       if (Math.abs(tx - cx) > 0.0005 || Math.abs(ty - cy) > 0.0005) requestAnimationFrame(loop);
       else running = false;
     };
@@ -11017,12 +11067,14 @@ requestAnimationFrame(tick)})();</script>
     let last = Date.now(), pt = 0, fr = 0;
     ["pointerdown", "keydown", "wheel"].forEach(ev => addEventListener(ev, () => last = Date.now(), {passive: true}));
     const tick = t => {
-      if (t - fr < 33 && idleGain > 0.01) { requestAnimationFrame(tick); return; }
+      const eligible = !document.hidden && isHallActive() && mode !== "detail" && !reduced && modal.hidden && boot.hidden;
+      if (!eligible) { idleGain = 0; pt = 0; setTimeout(() => requestAnimationFrame(tick), 500); return; }
+      if (t - fr < 50 && idleGain > 0.01) { requestAnimationFrame(tick); return; }
       fr = t; const dt = Math.min(0.05, pt ? (t - pt) / 1000 : 0.016); pt = t;
-      const on = !document.hidden && isHallActive() && mode !== "detail" && !reduced && !drag?.active && !mom && modal.hidden && boot.hidden && Date.now() - last > 2500;
+      const on = !drag?.active && !mom && Date.now() - last > 2500;
       idleGain += ((on ? 1 : 0) - idleGain) * (1 - Math.exp(-(on ? 0.8 : 4) * dt));
       idleT = t;
-      if (idleGain > 0.01 && isArchiveStyle()) renderPool();
+      if (idleGain > 0.01) renderPool();
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
