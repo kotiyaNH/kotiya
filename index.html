@@ -9,18 +9,22 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.278" />
-<meta name="kotiya-changelog" content="26.1.2.278 gate-seen 不再依赖公开 bucket：标记上传与已看检查改带登录 token 的 authenticated 请求，无 token 跳过并回退 localStorage。" />
+<meta name="kotiya-page" content="26.1.2.279" />
+<meta name="kotiya-changelog" content="26.1.2.279 外部审计修复：日志脱敏防抖、menuAuth 改 button、浅色背景不被渐变盖、去 .view will-change、回顶按钮层级、桌面首页收窄 koi、按钮/输入框规则收窄、首帧色统一。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
   var logs=[];
   try{var old=localStorage.getItem('kotiya-log');if(old)logs=old.split('\n').filter(Boolean);}catch(e){}
+  var _flushT=null;
+  function _flush(){_flushT=null;try{localStorage.setItem('kotiya-log',logs.join('\n'));}catch(e){}}
+  function _san(m){return String(m).replace(/https?:\/\/[^\s'"]+/g,function(u){try{var x=new URL(u);return x.origin+x.pathname;}catch(e){return '[url]';}}).replace(/([?&#](?:token|code|access_token|refresh_token|key|secret|password)=)[^&#\s]*/gi,'$1[redacted]');}
   window.__kotiyaLog=function(m){
-    logs.push(new Date().toISOString()+' '+m);
+    logs.push(new Date().toISOString()+' '+_san(m));
     if(logs.length>500)logs=logs.slice(-500);
-    try{localStorage.setItem('kotiya-log',logs.join('\n'));}catch(e){}
+    if(!_flushT)_flushT=setTimeout(_flush,300);
   };
+  window.addEventListener('pagehide',function(){if(_flushT){clearTimeout(_flushT);_flush();}});
   var _resSeen={};
   window.addEventListener('error',function(e){
     var t=e.target;
@@ -42,8 +46,8 @@
     try{if(arguments.length)window.__kotiyaLog('console.error '+[].map.call(arguments,function(a){return (a&&a.message)||String(a);}).join(' '));}catch(e){}
     return _ce.apply(console,arguments);
   };
-  window.__kotiyaLogClear=function(){logs=[];try{localStorage.removeItem('kotiya-log');}catch(e){}};
-  window.__kotiyaLog('page load '+location.href+' '+navigator.userAgent);
+  window.__kotiyaLogClear=function(){logs=[];if(_flushT){clearTimeout(_flushT);_flushT=null;}try{localStorage.removeItem('kotiya-log');}catch(e){}};
+  window.__kotiyaLog('page load '+location.origin+location.pathname+' '+navigator.userAgent);
 })();
 </script>
 <link rel="icon" href="images/favicon.svg?v=162" type="image/svg+xml" />
@@ -86,7 +90,7 @@
       dark = !!(window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light')document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
+    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#071426':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
     try {
       var _savedTheme = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').theme;
       if (_savedTheme === 'dark' || _savedTheme === 'light') dark = _savedTheme === 'dark';
@@ -99,7 +103,7 @@
     } catch (e) { document.documentElement.setAttribute('data-style', 'koi'); }
     /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
     var _st=document.documentElement.getAttribute('data-style');
-    var _pond=_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#10161a':'#e7f0ec');
+    var _pond=_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#071426':'#e7f0ec');
     var _tm=document.querySelector('meta[name="theme-color"]'); if(_tm)_tm.setAttribute('content',_pond);
     var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content','light dark');
     document.documentElement.style.colorScheme=dark?'dark':'light';
@@ -112,7 +116,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Silkscreen:wght@700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Silkscreen:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Silkscreen:wght@700&display=swap" rel="stylesheet" media="print" id="fontCss"><script>(function(){var l=document.getElementById('fontCss');if(!l)return;var f=function(){l.media='all';};if(l.sheet)f();else{l.addEventListener('load',f);setTimeout(f,3000);}})();</script>
 <noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@1,6..72,400&family=Silkscreen:wght@700&display=swap" rel="stylesheet"></noscript>
 <style>
 
@@ -214,7 +218,7 @@
   .theme-btn:hover{ border-color:var(--cobalt); color:var(--cobalt); }
 
   /* ---------- views ---------- */
-  .view{ display:none; will-change:transform; }
+  .view{ display:none; }
   .view.active{ display:block; animation:view-in .45s cubic-bezier(.22,.8,.3,1) backwards; }
   /* iOS-style rubber-band spring at the top/bottom scroll boundary */
   .view.spring-release{ transition:transform .85s cubic-bezier(.22,1.25,.36,1); }
@@ -1604,7 +1608,7 @@
 .cookie-bar .btn{background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important}
 [hidden]{display:none!important}
 
-[data-style="koi"] .nav nav a[aria-current="page"]{background:var(--cobalt)!important;color:#fff!important}input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea{width:100%!important}body.home-lock{overflow:auto!important;height:auto!important}
+[data-style="koi"] .nav nav a[aria-current="page"]{background:var(--cobalt)!important;color:#fff!important}:is(.auth-card,.guest-form,#view-admin,#view-settings,#view-profile,#view-guestbook,.settings-drawer,.calc-card) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),:is(.auth-card,.guest-form,#view-admin,#view-settings,#view-profile,#view-guestbook,.settings-drawer,.calc-card) textarea{width:100%!important}body.home-lock{overflow:auto!important;height:auto!important}
 
 .auth-card{border:none!important}
 [data-theme="dark"] .auth-card{color:#f2f5f9!important}
@@ -1618,7 +1622,7 @@
 [data-theme="dark"] .update-card .u-ver,[data-theme="dark"] .update-card .u-log{color:#b9c4d6!important}
 [data-theme="dark"] .update-card .btn{color:#f2f5f9!important;background:rgba(255,255,255,.12)!important}
 
-[data-theme="light"] .nav nav a,[data-theme="light"] .style-btn,[data-theme="light"] .theme-btn,[data-theme="light"] .btn.solid{color:#fff!important}[data-theme="light"] .nav nav a:not([aria-current="page"]),[data-theme="light"] .style-btn,[data-theme="light"] .theme-btn{background:rgba(255,255,255,.55)!important;color:#1c2733!important}[data-theme="light"] .btn.solid{background:var(--cobalt)!important}
+[data-theme="light"] .nav nav a,[data-theme="light"] .style-btn,[data-theme="light"] .theme-btn{color:#fff!important}[data-theme="light"] .nav nav a:not([aria-current="page"]),[data-theme="light"] .style-btn,[data-theme="light"] .theme-btn{background:rgba(255,255,255,.55)!important;color:#1c2733!important}
 [data-theme="light"] .hud-pill,[data-theme="light"] .foot{background:rgba(255,255,255,.6)!important;color:#1c2733!important}
 
 /* poster light: surfaces follow theme vars, no hardcoded near-black */
@@ -1816,7 +1820,7 @@ body.kotiya-overlay-lock{overflow:hidden!important}
 [data-style="terminal"] #kotiyaAnnounce .ka-card,[data-style="poster"] #kotiyaAnnounce .ka-card{border-radius:0}
 [data-style="terminal"] #kotiyaAnnounce .ka-ok{border-radius:0;background:var(--signal,#ffd400);color:#141414}
 [data-style="poster"] #kotiyaAnnounce .ka-ok{border-radius:0;background:var(--ink,#141414);color:var(--paper,#fff)}
-#kotiyaBackTop{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:900;width:48px;height:48px;border-radius:50%;border:1px solid var(--line,rgba(0,0,0,.15));background:var(--paper,#fff);color:var(--ink,#141414);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:19px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(12px);transition:.28s}
+#kotiyaBackTop{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:80;width:48px;height:48px;border-radius:50%;border:1px solid var(--line,rgba(0,0,0,.15));background:var(--paper,#fff);color:var(--ink,#141414);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:19px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(12px);transition:.28s}
 #kotiyaBackTop.show{opacity:1;pointer-events:auto;transform:none}
 [data-style="terminal"] #kotiyaBackTop,[data-style="poster"] #kotiyaBackTop{border-radius:0}
 body.study-fs #kotiyaBackTop{display:none}
@@ -2878,7 +2882,7 @@ html[data-style="koi"][data-theme] .drawing,html[data-style="koi"][data-theme] .
 
 /* ===== 26.1.1.267 浅色 koi 莫奈柔和（仅 light+koi） ===== */
 html[data-style="koi"][data-theme="light"]{--pond:#eef0e6;--pond-2:#e2eadf;--paper:#f7f4ea;--surface:#fbf9f2;--ink:#2e3a36;--ink-soft:#5f7168;--cobalt:#6f93a8;--cobalt-deep:#52778d;--cobalt-soft:#dde8e4;--line:rgba(95,113,104,.16);--nav-bg:#f7f4ea;--note-bg:rgba(251,249,242,.72);--art-bg:#e8eee2;--m-card:rgba(251,249,242,.80);--m-card2:rgba(143,174,155,.16);--m-ink:#2e3a36;--m-sub:#5f7168;--m-btn:#26332e;--m-btn-ink:#fbf9f2}
-html[data-style="koi"][data-theme="light"] body{background:linear-gradient(180deg,#f4f1e8,#e9efe6 55%,#eef0e6)!important}
+html[data-style="koi"][data-theme="light"]:not(.has-custom-bg):not(.has-default-bg) body{background:linear-gradient(180deg,#f4f1e8,#e9efe6 55%,#eef0e6)!important}
 /* 大字：低饱和 sage/雾蓝，降透明不刺眼 */
 html[data-style="koi"][data-theme="light"] #view-home .big-name{opacity:.30!important}
 html[data-style="koi"][data-theme="light"] .big-name .word,html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .word{color:#7fa08d!important}
@@ -2909,10 +2913,10 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
 /* ===== 26.1.2.270 宽屏适配（平板/电脑，手机不变） ===== */
 @media(min-width:901px){
   /* hero 用满视口：dvh 扣顶栏+公告，底部按钮完整显示不贴边 */
-  body.home-lock #view-home .hero,html[data-style] #view-home .hero{min-height:100dvh!important;max-width:none!important;box-sizing:border-box!important;padding-top:calc(132px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;padding-bottom:calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;padding-left:clamp(32px,4vw,64px)!important;padding-right:clamp(32px,4vw,64px)!important;justify-content:flex-start!important}
+  html[data-style="koi"] body.home-lock #view-home .hero,html[data-style="koi"] #view-home .hero{min-height:100dvh!important;max-width:none!important;box-sizing:border-box!important;padding-top:calc(132px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;padding-bottom:calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;padding-left:clamp(32px,4vw,64px)!important;padding-right:clamp(32px,4vw,64px)!important;justify-content:flex-start!important}
   /* 大字：行高按视口高均分铺满，中段不空白（6行） */
-  html[data-style] #view-home .big-name{font-size:clamp(5rem,min(15vw,12.5dvh),13rem)!important;line-height:.92!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;margin-left:calc(-1*clamp(32px,4vw,64px))!important}
-  #view-home .hero-cta{margin-top:20px!important;padding-top:0!important;flex:none!important}
+  html[data-style="koi"] #view-home .big-name{font-size:clamp(5rem,min(15vw,12.5dvh),13rem)!important;line-height:.92!important;flex:1 1 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;margin-left:calc(-1*clamp(32px,4vw,64px))!important}
+  html[data-style="koi"] #view-home .hero-cta{margin-top:20px!important;padding-top:0!important;flex:none!important}
   /* 各视图内容用满：放宽最大宽 */
   /* 多列利用空间：工具箱/留言 2列，服务列表2列 */
   #view-tools .tools-list{display:grid!important;grid-template-columns:1fr 1fr!important;max-width:none!important;gap:14px!important}
@@ -2930,7 +2934,7 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
   .services{grid-template-columns:repeat(3,1fr)!important}
   .gallery{grid-template-columns:repeat(5,1fr)!important}
   .admin-modules{grid-template-columns:repeat(4,1fr)!important}
-  html[data-style] #view-home .big-name{font-size:clamp(6rem,min(14vw,13dvh),15rem)!important}
+  html[data-style="koi"] #view-home .big-name{font-size:clamp(6rem,min(14vw,13dvh),15rem)!important}
 }
 
 /* ===== 26.1.2.270 电脑端专属布局（≥901，与手机明显区分） ===== */
@@ -2938,13 +2942,13 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
   /* 首页不再锁满屏挤掉声明：可滚动，大字横幅带限高 */
   body.home-lock{overflow:auto!important;height:auto!important}
   #view-home.active{display:flex!important;flex-direction:column}
-  body.home-lock #view-home .hero,html[data-style] #view-home .hero{min-height:0!important;height:auto!important;width:100%!important;max-width:1280px!important;margin:0 auto!important;padding-top:calc(140px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;padding-bottom:28px!important;justify-content:flex-start!important}
-  body:not(.has-announce) #view-home .hero{padding-top:calc(100px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important}
-  html[data-style] #view-home .big-name{flex:none!important;height:min(54dvh,560px)!important;overflow:hidden!important;font-size:clamp(5rem,min(11vw,9.5dvh),11rem)!important}
+  html[data-style="koi"] body.home-lock #view-home .hero,html[data-style="koi"] #view-home .hero{min-height:0!important;height:auto!important;width:100%!important;max-width:1280px!important;margin:0 auto!important;padding-top:calc(140px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;padding-bottom:28px!important;justify-content:flex-start!important}
+  html[data-style="koi"] body:not(.has-announce) #view-home .hero{padding-top:calc(100px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important}
+  html[data-style="koi"] #view-home .big-name{flex:none!important;height:min(54dvh,560px)!important;overflow:hidden!important;font-size:clamp(5rem,min(11vw,9.5dvh),11rem)!important}
   /* 按钮行限宽居中，不再满屏拉伸 */
-  #view-home .hero-cta{width:min(960px,100%)!important;margin:28px auto 0!important;justify-content:center!important}
+  html[data-style="koi"] #view-home .hero-cta{width:min(960px,100%)!important;margin:28px auto 0!important;justify-content:center!important}
   /* 声明/页脚进文档流，完整显示在按钮下方 */
-  #view-home .pond-hud{position:static!important;order:3;width:min(1280px,100%)!important;margin:18px auto 0!important;padding:0 clamp(32px,4vw,64px) calc(28px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;flex-direction:row!important;justify-content:space-between!important;align-items:center!important}
+  html[data-style="koi"] #view-home .pond-hud{position:static!important;order:3;width:min(1280px,100%)!important;margin:18px auto 0!important;padding:0 clamp(32px,4vw,64px) calc(28px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;flex-direction:row!important;justify-content:space-between!important;align-items:center!important}
   /* 顶栏横排完整导航 */
   header.nav{padding-left:clamp(32px,4vw,64px)!important;padding-right:clamp(32px,4vw,64px)!important}
   header.nav nav{display:flex!important;flex-direction:row!important;gap:6px!important;align-items:center!important}
@@ -2954,16 +2958,16 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
 }
 /* ===== 26.1.2.271 电脑端首页左下按钮（≥901，手机不变） ===== */
 @media(min-width:901px){
-  body.home-lock #view-home .hero,html[data-style] #view-home .hero{position:relative!important;min-height:calc(100dvh - 84px)!important;box-sizing:border-box!important;padding-bottom:36px!important}
-  html[data-style] #view-home .big-name{margin-left:auto!important;width:min(82%,1100px)!important;text-align:right!important;height:min(52dvh,540px)!important}
-  #view-home .hero-cta{position:absolute!important;left:clamp(32px,4vw,64px)!important;bottom:36px!important;width:232px!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:10px!important;flex-wrap:nowrap!important;z-index:6}
+  html[data-style="koi"] body.home-lock #view-home .hero,html[data-style="koi"] #view-home .hero{position:relative!important;min-height:calc(100dvh - 84px)!important;box-sizing:border-box!important;padding-bottom:36px!important}
+  html[data-style="koi"] #view-home .big-name{margin-left:auto!important;width:min(82%,1100px)!important;text-align:right!important;height:min(52dvh,540px)!important}
+  html[data-style="koi"] #view-home .hero-cta{position:absolute!important;left:clamp(32px,4vw,64px)!important;bottom:36px!important;width:232px!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:10px!important;flex-wrap:nowrap!important;z-index:6}
   #view-home .hero-cta .btn{flex:none!important;width:100%!important;min-height:52px!important;justify-content:flex-start!important;padding-left:22px!important;padding-right:22px!important;font-size:15px!important;box-sizing:border-box!important}
-  #view-home .pond-hud{position:static!important;display:flex!important;width:100%!important;max-width:1280px!important;margin:0 auto!important;padding:14px clamp(32px,4vw,64px) calc(22px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:16px!important;overflow:visible!important}
-  #view-home .pond-hud .filing-note,#view-home .pond-hud #fedPill{flex:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;margin:0!important}
+  html[data-style="koi"] #view-home .pond-hud{position:static!important;display:flex!important;width:100%!important;max-width:1280px!important;margin:0 auto!important;padding:14px clamp(32px,4vw,64px) calc(22px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:16px!important;overflow:visible!important}
+  html[data-style="koi"] #view-home .pond-hud .filing-note,#view-home .pond-hud #fedPill{flex:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;margin:0!important}
 }
 /* ===== 26.1.2.274 恢复学习入口：手机一行四按钮不挤（电脑左下竖排自动第四个） ===== */
 @media(max-width:900px){
-  #view-home .hero-cta{gap:8px!important}
+  html[data-style="koi"] #view-home .hero-cta{gap:8px!important}
   #view-home .hero-cta .btn{padding-left:4px!important;padding-right:4px!important;font-size:clamp(11px,3.4vw,15px)!important}
 }
 
@@ -2993,6 +2997,15 @@ html[data-style="koi"][data-theme="light"] .btn:focus-visible,html[data-style="k
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0ms!important;transition-duration:.01ms!important;transition-delay:0ms!important}
  .btn:hover,.btn:active,.drawing:hover,.menu-list a:hover,[data-style="terminal"] .btn:hover,html[data-style="koi"] .drive-picker:hover{transform:none!important}
 }
+
+/* ===== 26.1.2.279 外部审计修复 ===== */
+.menu-list button{display:flex;align-items:baseline;gap:16px;width:fit-content;background:none;border:0;padding:7px 0;margin:0;font-family:inherit;font-size:clamp(2.1rem,9vw,3rem);font-weight:800;letter-spacing:-.02em;line-height:1.28;color:var(--ink);cursor:pointer;text-align:left;transform:translateY(110%);opacity:0;transition:transform .55s cubic-bezier(.22,.9,.24,1),opacity .4s ease,color .18s ease}
+.menu-overlay.open .menu-list button{transform:translateY(0);opacity:1}
+.menu-list button .menu-index{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--cobalt);letter-spacing:.1em}
+[data-style="terminal"] .menu-list button{text-transform:uppercase}
+[data-style="terminal"] .menu-list button .menu-index{color:var(--orange)}
+body.kotiya-overlay-lock #kotiyaBackTop{display:none!important}
+@media(min-width:901px){html[data-style="koi"] #view-home .big-name{position:relative!important;inset:auto!important}}
 </style>
 </head>
 <body>
@@ -3053,7 +3066,7 @@ html[data-style="koi"][data-theme="light"] .btn:focus-visible,html[data-style="k
     <li><a href="#/study" data-menu-nav="study"><span class="menu-index">06</span>学习</a></li>
     <li><a href="#/guestbook" data-menu-nav="guestbook"><span class="menu-index">07</span>留言</a></li>
     <li><a href="#/settings" data-menu-nav="settings"><span class="menu-index">08</span>设置</a></li>
-    <li><a href="javascript:void(0)" id="menuAuth"><span class="menu-index">09</span>登录/注册</a></li>
+    <li><button type="button" id="menuAuth"><span class="menu-index">09</span>登录/注册</button></li>
   </ul>
   <p class="menu-foot">kotiya · personal site · 2026</p>
 </div>
@@ -5892,7 +5905,7 @@ route();
  document.getElementById('authClose').onclick=close;
  ov.addEventListener('click',function(e){if(e.target===ov)close()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
- var btn=document.createElement('a');btn.href='javascript:void(0)';btn.textContent='登录/注册';btn.id='authNavBtn';
+ var btn=document.createElement('button');btn.type='button';btn.style.cssText='background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0';btn.textContent='登录/注册';btn.id='authNavBtn';
  var nav=document.querySelector('.nav nav'); if(nav) nav.appendChild(btn);
  btn.onclick=open;
  var SUPABASE_URL=window.__KOTIYA_SB__.url,SUPABASE_ANON_KEY=window.__KOTIYA_SB__.key;
@@ -8438,7 +8451,7 @@ syncOverlayLock();syncBackTop();
   if(u)return;
   var brand=document.querySelector('.nav .brand');if(!brand||brand.querySelector('.nav-guest'))return;
   brand.innerHTML='<span class="nav-guest"><span class="nav-guest-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.5 20c.8-3.6 3.8-5.4 7.5-5.4s6.7 1.8 7.5 5.4z"/></svg></span><span class="nav-guest-name">未登录</span></span>';
-  brand.setAttribute('href','javascript:void(0)');brand.setAttribute('aria-label','未登录，点击登录');
+  brand.setAttribute('href','#/profile');brand.setAttribute('aria-label','未登录，点击登录');
   brand.onclick=function(e){e.preventDefault();if(window.__kotiyaOpenAuth)window.__kotiyaOpenAuth();else location.hash='#/profile';};
  }
  guest();
