@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-23，网页 26.1.2.287。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-23，网页 26.1.2.288。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.287`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.288`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -29,6 +29,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-23 23:27 .288 打断动画（风格/选卡/拖拽/滚轮/方向键/FLIP/模态中途操作从当前值接续）+内联 Web Worker（搜索索引/学习区哈希/背景图编码，主线程只渲染，失败回退）+逻辑竞态修（计数器/主题/开场双循环/搜索序号）。
 - 2026-12-23 23:19 .287 止闪（卡 transition 去 opacity/shadow、idle 降幅、计数去 blur/竞态）+横屏密度/选中内容/callout 去白块。
 - 2026-12-23 23:18 .286 档案设置改原仓库终端模态（居中930×786/sticky顶栏/SYSTEM SETTINGS/方形开关，进300出200ms），不再抽屉；密度/对比/过渡/性能优化批。
 - 2026-12-23 23:05 .285 乱闪二批：档案首页父级动画关、滚动恢复 instant、pond start 幂等、focus 不抢滚动、滚动条占位。
