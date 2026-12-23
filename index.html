@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.0.260" />
-<meta name="kotiya-changelog" content="26.1.0.260 设置与关于改右侧抽屉、去掉卡片外框线条。" />
+<meta name="kotiya-page" content="26.1.0.261" />
+<meta name="kotiya-changelog" content="26.1.0.261 修底部按钮压页脚、公告截断、抽屉卡片描边、风格按钮竖排、雪花层级。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3224,6 +3224,28 @@ html[data-theme="dark"] .settings-drawer .setting-row,html[data-theme="dark"] .s
 .settings-drawer .page h1{font-size:2rem}
 .settings-drawer .about-grid{grid-template-columns:1fr!important;gap:18px}
 .settings-drawer .contact-band{flex-wrap:wrap}
+
+/* 26.1.0.261 真机问题全修 */
+/* 1 底部三按钮与页脚条留距 */
+html[data-style] body.home-lock #view-home .hero,html[data-style] #view-home .hero{padding-bottom:calc(128px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+#view-home .hero-cta .btn{padding-top:10px!important;padding-bottom:10px!important}
+#view-home .pond-hud{bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+#view-home .pond-hud .filing-note{margin-bottom:0!important}
+/* 2 公告文字给×留位+省略号 */
+#announceBar{padding-right:48px!important}
+#announceBar>span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:none!important}
+/* 3 抽屉卡片真去描边：压过 koi 玻璃 inset 高光/外阴影（高特异性） */
+html[data-style][data-theme] .settings-drawer .setting-row,html[data-style][data-theme] .settings-drawer .module-item,html[data-style][data-theme].has-custom-bg .settings-drawer .setting-row{border:0!important;outline:0!important;box-shadow:none!important;background:rgba(19,35,63,.05)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-style][data-theme="dark"] .settings-drawer .setting-row,html[data-style][data-theme="dark"] .settings-drawer .module-item,html[data-style][data-theme="dark"].has-custom-bg .settings-drawer .setting-row{background:rgba(255,255,255,.045)!important}
+html[data-style][data-theme] .settings-drawer .segmented,html[data-style][data-theme] .settings-drawer .contact-band,html[data-style][data-theme] .settings-drawer .drawer-close{border:0!important;box-shadow:none!important;outline:0!important}
+/* 4 风格分段按钮一行均分不竖排 */
+.settings-drawer .segmented{display:flex!important;width:100%;box-sizing:border-box}
+.settings-drawer .segmented button{flex:1 1 0;min-width:0;white-space:nowrap;padding:9px 4px!important;font-size:clamp(12px,3.6vw,13.5px)!important}
+/* 5 雪花降到内容下层 */
+#snowCanvas{z-index:2!important;pointer-events:none!important}
+#announceBar{z-index:70!important}
+/* 6 SETTINGS 中性灰 */
+html[data-style][data-theme] .settings-drawer .drawer-head .kicker,html[data-style][data-theme] .settings-drawer .page .kicker{color:rgba(128,140,155,.9)!important}
 </style>
 </head>
 <body>
