@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.289" />
-<meta name="kotiya-changelog" content="26.1.2.289 打断动画二批：FLIP 时长按距离缩放且期间暂停 travel、focus 钳制防饱和瞬移、解密 frost 接续、抽屉同步解除 hidden/inert 保焦点、搜索退场可打断、离开档案停隐藏动画。" />
+<meta name="kotiya-page" content="26.1.2.290" />
+<meta name="kotiya-changelog" content="26.1.2.290 打断动画二批：FLIP 时长按距离缩放且期间暂停 travel、focus 钳制防饱和瞬移、解密 frost 接续、抽屉同步解除 hidden/inert 保焦点、搜索退场可打断、离开档案停隐藏动画。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1750,6 +1750,7 @@ html[data-style="koi"] #view-home .hero-cta{margin-top:auto;justify-content:spac
 .privacy-shake{animation:privacyShake .4s ease}
 @keyframes privacyShake{0%,100%{transform:none}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
 .privacy-link{cursor:pointer;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+
 @media (prefers-reduced-motion:reduce){
  #privacyOverlay.open .privacy-card,#privacyOverlay.closing .privacy-card,
  #privacyOverlay.open .privacy-body section,.privacy-shield,.privacy-scroll-hint{animation:none!important}
@@ -3884,7 +3885,7 @@ html[data-theme="dark"] #archBoot{
 #archSearchModal{
   position:fixed;left:0;right:0;top:var(--arch-modal-top,0);height:var(--arch-modal-height,100dvh);
   z-index:240;display:flex;align-items:center;justify-content:center;padding:24px;
-  background:rgba(var(--arch-paper-rgb),.56);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  background:rgba(var(--arch-paper-rgb),.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
 }
 #archSearchModal[hidden]{display:none}
 #archSearchModal .s-panel{
@@ -4035,6 +4036,27 @@ html[data-theme="dark"] #archBoot{
   #archiveHall .arch-card{border:1px solid CanvasText}
   #archiveHall :focus-visible{outline:3px solid Highlight!important}
 }
+/* .290 帧数攻坚+显示：氛围层降为背景、阴影只留选中、远卡平色、近卡才上合成层 */
+#archiveHall .arch-atmo{z-index:1}
+#archiveHall .arch-scene-atmo{display:none}
+#archiveHall .arch-card{contain:layout paint style;box-shadow:inset 0 0 0 1px rgba(170,165,154,.45)}
+html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card{box-shadow:inset 0 0 0 1px rgba(83,97,102,.65)}
+#archiveHall .arch-card.near{will-change:transform}
+#archiveHall .arch-card.selected{contain:layout style;box-shadow:14px 24px 32px rgba(80,66,48,.18),inset 0 0 0 2px var(--arch-gold-text),inset 0 4px 0 var(--arch-gold)}
+#archiveHall .arch-card.far{background:#e9dfcd}
+html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.far{background:#232e33}
+#archiveHall .arch-card.far .c-in{opacity:0}
+#archiveHall .arch-card.far::before,#archiveHall .arch-card.far::after{display:none}
+#archiveHall .arch-card:not(.selected) .c-title{opacity:.74}
+#archStage:is([data-layout="compact"],[data-layout="portrait"]) .arch-card:not(.selected) .c-title{opacity:.66}
+#archiveHall .arch-card .c-code{color:var(--arch-ink-2)}
+#archiveHall .arch-callout{background:linear-gradient(90deg,rgba(var(--arch-paper-rgb),0) 0%,rgba(var(--arch-paper-rgb),.82) 16%,rgba(var(--arch-paper-rgb),.94) 100%)}
+#archStage[data-layout="portrait"] .arch-callout{background:linear-gradient(180deg,rgba(var(--arch-paper-rgb),0),rgba(var(--arch-paper-rgb),.88) 24%,rgba(var(--arch-paper-rgb),.96))}
+#archStage[data-layout="compact"] .arch-callout{background:linear-gradient(90deg,rgba(var(--arch-paper-rgb),0),rgba(var(--arch-paper-rgb),.82) 18%,rgba(var(--arch-paper-rgb),.95))}
+#archiveHall .arch-eyebrow{color:var(--arch-ink-2)}
+#archiveHall .arch-file-summary{color:var(--arch-ink)}
+#archiveHall .arch-brand{text-shadow:0 1px 0 rgba(var(--arch-paper-rgb),.65)}
+@media (pointer:coarse){#archiveHall .arch-atmo{transform:none!important}}
 </style>
 <style id="anti-flash-284">
 /* .284 anti-flash: wipe above drawer, no mixed transitions during swap */
@@ -4225,7 +4247,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.289</span>
+          <span>Page 26.1.2.290</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10178,8 +10200,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.289",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.289"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.290",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.290"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10188,7 +10210,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.289、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.290、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -10423,6 +10445,9 @@ requestAnimationFrame(tick)})();</script>
     b.addEventListener("mouseleave", () => {
       b._hover = false; renderPool(); $("archHoverLabel").textContent = "";
     });
+    b._r = {code:b.querySelector(".c-code b"), col:b.querySelector(".c-code span"),
+      title:b.querySelector(".c-title"), en:b.querySelector(".c-en"),
+      sum:b.querySelector(".c-sum"), foot:b.querySelector(".c-foot span")};
     arrayEl.appendChild(b); pool.push(b);
   }
 
@@ -10456,12 +10481,12 @@ requestAnimationFrame(tick)})();</script>
         const sel = dl === 0 && dr === 0;
         if (el._f !== f) {
           el._hover = false; el._f = f;
-          el.querySelector(".c-code b").textContent = f.code;
-          el.querySelector(".c-code span").textContent = COLUMNS[v.col].en;
-          el.querySelector(".c-title").textContent = f.title;
-          el.querySelector(".c-en").textContent = v.en;
-          el.querySelector(".c-sum").textContent = f.sum;
-          el.querySelector(".c-foot span").textContent = v.meta;
+          el._r.code.textContent = f.code;
+          el._r.col.textContent = COLUMNS[v.col].en;
+          el._r.title.textContent = f.title;
+          el._r.en.textContent = v.en;
+          el._r.sum.textContent = f.sum;
+          el._r.foot.textContent = v.meta;
           el.setAttribute("aria-label", "档案 " + f.code + " " + f.title);
         }
         el._dl = dl; el._dr = dr;
@@ -10472,12 +10497,12 @@ requestAnimationFrame(tick)})();</script>
         const arc = mobile
           ? 60 * 2.2037 * (1 - _csc(fdl)) + 60 * (2.2037 - _swc(fdr)) * _csc(fdl)
           : 139 * (2.2037 - _swc(fdr) * _csc(fdl));
-        const idle = (idleGain && !reduced)
+        const idle = (idleGain && !reduced && Math.abs(dl) <= 1 && Math.abs(dr) <= 3)
           ? idleGain * (0.075 * Math.sin(idleT * 6.283 / 8000 + (rowPos + dr) * 0.3 - (lanePos + dl) * 0.45)
             + 0.027 * Math.sin(idleT * 6.283 / 13000 - (rowPos + dr) * 0.17 + (lanePos + dl) * 0.3)) * unit
           : 0;
         let pulseSum = 0;
-        if (activePulses.length && mode !== "detail") {
+        if (activePulses.length && mode !== "detail" && Math.abs(dl) <= 2 && Math.abs(dr) <= 5) {
           for (const q of activePulses) {
             const age = (now - q.t) / 1000;
             const u = Math.min(1, age / 0.2), sm = u * u * u * (10 + u * (-15 + u * 6));
@@ -10524,12 +10549,14 @@ requestAnimationFrame(tick)})();</script>
           : mobile
             ? (sel ? 1 : Math.max(0, (land ? 0.56 : 0.82) - (Math.abs(fdl) * 1.2 + Math.abs(fdr) * 0.45) * (land ? 0.38 : 0.24)))
             : Math.max(0.62, 1 - Math.max(0, Math.abs(fdr) - 3) * 0.055 - Math.max(0, Math.abs(fdl) - 1) * 0.07);
-        if (Math.abs((el._op ?? -1) - op) > 0.004) { el._op = op; el.style.opacity = op; }
+        const opq = Math.round(op * 50) / 50; if (el._op !== opq) { el._op = opq; el.style.opacity = opq; }
 
-        const far = mobile && !sel && (Math.abs(fdl) * 1.2 + Math.abs(fdr) * 0.45) > (land ? 1.05 : 2.2);
+        const far = !sel && (Math.abs(fdl) * 1.2 + Math.abs(fdr) * 0.45) > (mobile ? (land ? 1.05 : 2.2) : 2.6);
         if (el._far !== far) { el._far = far; el.classList.toggle("far", far); }
+        const near = Math.abs(dl) <= 1 && Math.abs(dr) <= 3;
+        if (el._near !== near) { el._near = near; el.classList.toggle("near", near); }
 
-        const vis = (x + W * 1.35 < -40 || y + H * 1.35 < -40 || x > stageW + 40 || y > (mobile ? h : 1080) + 40) ? "hidden" : "";
+        const vis = (x + W * 1.15 < -8 || y + H * 1.15 < -8 || x > stageW + 8 || y > (mobile ? h : 1080) + 8 || op <= 0.01) ? "hidden" : "";
         if (el._vis !== vis) { el._vis = vis; el.style.visibility = vis; }
 
         if (el._sel !== sel || el._dl0 !== dl) {
@@ -10548,6 +10575,11 @@ requestAnimationFrame(tick)})();</script>
     if (renderPool._fm !== fm) { renderPool._fm = fm; $("archFooterMode").textContent = fm; }
   }
   window.__renderPool = renderPool;
+  let _renderQueued = false;
+  function scheduleRender() {
+    if (_renderQueued) return; _renderQueued = true;
+    requestAnimationFrame(() => { _renderQueued = false; renderPool(); });
+  }
 
   function syncBgInert() {
     const modalOpen = !modal.hidden;
@@ -10941,7 +10973,7 @@ requestAnimationFrame(tick)})();</script>
       const coasting = mom.lane.phase === "coasting" || mom.row.phase === "coasting";
       mom.lane.step(dt, coasting); mom.row.step(dt, coasting);
       floatLane = mom.lane.v; floatRow = mom.row.v;
-      rebase(); renderPool();
+      rebase(); scheduleRender();
       const dl = floatLane - mom.lane.v, dr = floatRow - mom.row.v;
       mom.lane.v += dl; mom.lane.target += dl; mom.row.v += dr; mom.row.target += dr;
       if (mom.lane.phase === "idle" && mom.row.phase === "idle") {
@@ -11360,8 +11392,8 @@ requestAnimationFrame(tick)})();</script>
       if (!isHallActive() || reduced) { running = false; return; }
       const dt = Math.min(0.05, Math.max(0, (now - pt) / 1000)); pt = now;
       const k = 1 - Math.exp(-5 * dt); cx += (tx - cx) * k; cy += (ty - cy) * k;
-      const atmo = stage.querySelector(".arch-atmo");
-      if (atmo) atmo.style.transform = "translate(" + (cx * 90).toFixed(1) + "px," + (cy * 90).toFixed(1) + "px)";
+      const atmo = loop._atmo || (loop._atmo = stage.querySelector(".arch-atmo"));
+      if (atmo) atmo.style.transform = "translate3d(" + (cx * 36).toFixed(1) + "px," + (cy * 36).toFixed(1) + "px,0)";
       if (Math.abs(tx - cx) > 0.0005 || Math.abs(ty - cy) > 0.0005) requestAnimationFrame(loop);
       else running = false;
     };
@@ -11379,7 +11411,7 @@ requestAnimationFrame(tick)})();</script>
     const tick = t => {
       const eligible = !document.hidden && isHallActive() && mode !== "detail" && !reduced && modal.hidden && boot.hidden;
       if (!eligible) { idleGain = 0; pt = 0; setTimeout(() => requestAnimationFrame(tick), 500); return; }
-      if (t - fr < 50 && idleGain > 0.01) { requestAnimationFrame(tick); return; }
+      if (t - fr < 70 && idleGain > 0.01) { requestAnimationFrame(tick); return; }
       fr = t; const dt = Math.min(0.05, pt ? (t - pt) / 1000 : 0.016); pt = t;
       const on = !drag?.active && !mom && Date.now() - last > 2500;
       idleGain += ((on ? 1 : 0) - idleGain) * (1 - Math.exp(-(on ? 0.8 : 4) * dt));
