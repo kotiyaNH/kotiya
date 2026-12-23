@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.292" />
-<meta name="kotiya-changelog" content="26.1.2.292 档案管理后台换终端语言（发丝线编号列表/方形开关/去emoji圆角卡）；模糊提速：解密3.25s→1.95s、模态blur半径与过渡缩短、主题过渡.45→.28s。" />
+<meta name="kotiya-page" content="26.1.2.293" />
+<meta name="kotiya-changelog" content="26.1.2.293 档案管理后台换终端语言（发丝线编号列表/方形开关/去emoji圆角卡）；模糊提速：解密3.25s→1.95s、模态blur半径与过渡缩短、主题过渡.45→.28s。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -112,7 +112,7 @@
       dark = !!(window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#11181b':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#071426':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
+    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#101611':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#071426':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
     try {
       var _savedTheme = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').theme;
       if (_savedTheme === 'dark' || _savedTheme === 'light') dark = _savedTheme === 'dark';
@@ -125,7 +125,7 @@
     } catch (e) { document.documentElement.setAttribute('data-style', 'archive'); }
     /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
     var _st=document.documentElement.getAttribute('data-style');
-    var _pond=_st==='archive'?(dark?'#11181b':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#071426':'#e7f0ec');
+    var _pond=_st==='archive'?(dark?'#101611':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#071426':'#e7f0ec');
     var _tm=document.querySelector('meta[name="theme-color"]'); if(_tm)_tm.setAttribute('content',_pond);
     var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content','light dark');
     document.documentElement.style.colorScheme=dark?'dark':'light';
@@ -3072,34 +3072,34 @@ html[data-style="archive"]{
   --arch-bottom-edge:max(12px,env(safe-area-inset-bottom));
 }
 html[data-style="archive"][data-theme="dark"]{
-  --paper:#11181b;
-  --surface:#202a2f;
-  --pond:#11181b;
+  --paper:#101611;
+  --surface:#1c261e;
+  --pond:#101611;
   --ink:#e0e3dc;
-  --ink-soft:#a6b0b1;
-  --line:#536166;
+  --ink-soft:#a9b5a4;
+  --line:#526153;
   --accent:#c5a16b;
-  --nav-bg:rgba(17,24,27,.92);
+  --nav-bg:rgba(16,22,17,.92);
   --shadow:0 18px 44px rgba(0,0,0,.45);
 
-  --arch-paper:#11181b;
-  --arch-fog:#11181b;
+  --arch-paper:#101611;
+  --arch-fog:#101611;
   --arch-paper-rgb:17,24,27;
-  --arch-panel:#202a2f;
-  --arch-field:#2a363b;
+  --arch-panel:#1c261e;
+  --arch-field:#263327;
   --arch-ink:#e0e3dc;
-  --arch-ink-2:#c2c9c6;
-  --arch-muted:#a6b0b1;
+  --arch-ink-2:#c0c9bb;
+  --arch-muted:#a9b5a4;
   --arch-gold-text:#c5a16b;
   --arch-gold:#c5a16b;
   --arch-focus:#c5a16b;
-  --arch-line:#536166;
-  --arch-sel:#2a363b;
-  --arch-bar:#2a363b;
+  --arch-line:#526153;
+  --arch-sel:#263327;
+  --arch-bar:#263327;
   --arch-scan:#c5a16b;
-  --arch-frost:rgba(17,24,27,.48);
+  --arch-frost:rgba(16,22,17,.48);
   --arch-sel-bg:#c5a16b;
-  --arch-sel-ink:#11181b;
+  --arch-sel-ink:#101611;
 }
 
 /* Style wipe band for archive */
@@ -3602,14 +3602,14 @@ html[data-style="archive"][data-theme="dark"] #archiveHall .arch-atmo::before{
 #archArray.dragging .arch-card,#archArray.raf .arch-card{transition:none}
 
 html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card{
-  background:linear-gradient(180deg,#445056 0%,#283338 56%,#161e22 100%);
+  background:linear-gradient(180deg,#42503f 0%,#263126 56%,#141d15 100%);
   color:var(--arch-ink);
-  box-shadow:8px 14px 28px rgba(0,0,0,.45),inset 0 0 0 1px rgba(83,97,102,.65);
+  box-shadow:8px 14px 28px rgba(0,0,0,.45),inset 0 0 0 1px rgba(82,97,83,.65);
 }
-html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card::before{background:#687277}
-html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card .c-sum{color:#b6bdb8}
+html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card::before{background:#67755f}
+html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card .c-sum{color:#b3bfa9}
 html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.selected{
-  background:linear-gradient(155deg,#3d4950 0%,#243036 55%,#151e22 100%);
+  background:linear-gradient(155deg,#3a4a38 0%,#222e23 55%,#131c14 100%);
   box-shadow:22px 38px 60px rgba(0,0,0,.55),inset 0 0 0 2px #c5a16b,inset 0 4px 0 #c5a16b;
 }
 html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.selected::before{background:linear-gradient(180deg,#c5a16b,#8a6f45)}
@@ -3839,7 +3839,7 @@ html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.selected::
   color:var(--arch-ink);
 }
 html[data-theme="dark"] #archBoot{
-  background:radial-gradient(ellipse at 51% 48%,#1a2329 0%,#11181b 76%,#0d1317 100%);
+  background:radial-gradient(ellipse at 51% 48%,#182118 0%,#101611 76%,#0b100c 100%);
 }
 #archBoot[hidden]{display:none}
 #archBoot .b-stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;will-change:transform}
@@ -3881,6 +3881,14 @@ html[data-theme="dark"] #archBoot{
 #archBoot.b-portrait .b-perm{font-size:34px}
 #archBoot.b-portrait .b-skip{right:max(20px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));font-size:13px}
 
+/* .293 开屏三修:深色绿调/文字等比/视频门禁深色 */
+#archBoot{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+#archBoot .b-stage{transform:translate(-50%,-50%)}
+html[data-theme="dark"] #videoGate{background:#101611!important}
+html[data-theme="dark"] #gateVid{background:#101611!important;filter:invert(1) hue-rotate(180deg)}
+html[data-theme="dark"] #gateHint{color:#e2e8dc!important}
+html[data-theme="dark"] #gateBar{background:#c5a16b!important}
+html[data-theme="dark"] #gateLog{color:#b3bfa9!important;background:rgba(16,22,17,.72)!important;border-color:rgba(179,191,169,.25)!important}
 /* Search Modal */
 #archSearchModal{
   position:fixed;left:0;right:0;top:var(--arch-modal-top,0);height:var(--arch-modal-height,100dvh);
@@ -4040,11 +4048,11 @@ html[data-theme="dark"] #archBoot{
 #archiveHall .arch-atmo{z-index:1}
 #archiveHall .arch-scene-atmo{display:none}
 #archiveHall .arch-card{contain:layout paint style;box-shadow:inset 0 0 0 1px rgba(170,165,154,.45)}
-html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card{box-shadow:inset 0 0 0 1px rgba(83,97,102,.65)}
+html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card{box-shadow:inset 0 0 0 1px rgba(82,97,83,.65)}
 #archiveHall .arch-card.near{will-change:transform}
 #archiveHall .arch-card.selected{contain:layout style;box-shadow:14px 24px 32px rgba(80,66,48,.18),inset 0 0 0 2px var(--arch-gold-text),inset 0 4px 0 var(--arch-gold)}
 #archiveHall .arch-card.far{background:#e9dfcd}
-html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.far{background:#232e33}
+html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.far{background:#202b21}
 #archiveHall .arch-card.far .c-in{opacity:0}
 #archiveHall .arch-card.far::before,#archiveHall .arch-card.far::after{display:none}
 #archiveHall .arch-card:not(.selected) .c-title{opacity:.74}
@@ -4081,7 +4089,7 @@ html[data-style="archive"]:not([data-theme="dark"]){--arch-focus:#7f5a33}
 #archiveHall .arch-ticks button::before{background:var(--arch-muted);opacity:.55}
 #archiveHall .arch-callout-rule,#archiveHall .arch-card .c-rule{background:color-mix(in srgb,var(--arch-line) 55%,var(--arch-muted))}
 #archiveHall .arch-card.selected .c-foot{color:var(--arch-ink-2)}
-html[data-theme="dark"] #archiveHall .arch-card.selected :is(.c-en,.c-code span){color:#b6bdb8}
+html[data-theme="dark"] #archiveHall .arch-card.selected :is(.c-en,.c-code span){color:#b3bfa9}
 @media (max-height:700px){
   #archStage[data-layout="portrait"] .arch-callout{bottom:calc(150px + env(safe-area-inset-bottom));padding-top:12px}
   #archStage[data-layout="portrait"] .arch-eyebrow{margin-bottom:4px}
@@ -4404,7 +4412,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.292</span>
+          <span>Page 26.1.2.293</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5338,7 +5346,7 @@ function syncThemeColor(){
   /* Status-bar / browser chrome follows the page color in every
      style + theme combo (poster light, terminal, koi dark...). */
   var _r=document.documentElement,_dark=_r.getAttribute('data-theme')==='dark',_st=_r.getAttribute('data-style');
-  var pond = _st==='archive' ? (_dark?'#11181b':'#e8e5e1')
+  var pond = _st==='archive' ? (_dark?'#101611':'#e8e5e1')
     : _st==='terminal' ? (_dark?'#0d0d0c':'#ece9e0')
     : _st==='poster' ? (_dark?'#0a0a0a':'#f2f0ea')
     : (_dark?'#10161a':'#e7f0ec');
@@ -10266,7 +10274,7 @@ requestAnimationFrame(tick)})();</script>
 
 <div id="archBoot" role="dialog" aria-label="启动画面" hidden>
   <div class="b-stage" id="archBootStage">
-    <svg class="b-bg" id="archBootBg" viewBox="0 0 1920 1080" preserveAspectRatio="none" aria-hidden="true">
+    <svg class="b-bg" id="archBootBg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <g fill="none" stroke="currentColor" stroke-width="2" opacity=".4">
         <path d="M-210 705C-45 705 182 704 247 567C337 377 99 306 4 435S27 680 169 631C309 584 227 314 279 111S568-113 568-113"/>
         <path d="M1560-80C1374 114 1671 168 1601 323S1371 367 1431 480S1692 666 1559 787S1329 886 1498 1130"/>
@@ -10281,7 +10289,7 @@ requestAnimationFrame(tick)})();</script>
         <path id="archBootContour" d="M20 15H290V128H20Z M70 15V128 M70 72L170 15 M105 52L190 128" fill="none" stroke="currentColor" stroke-width="26" pathLength="1"/>
         <path id="archBootPlus" d="M44 70h50M69 45v50" fill="none" stroke="currentColor" stroke-width="15"/>
         <path id="archBootMinus" d="M219 70h44" fill="none" stroke="currentColor" stroke-width="15"/>
-        <text id="archBootLetters" x="20" y="174" font-size="16" font-weight="700" letter-spacing="22" fill="currentColor"></text>
+        <text id="archBootLetters" x="20" y="174" font-size="16" font-weight="700" letter-spacing="14" fill="currentColor"></text>
       </svg>
     </div>
     <div class="b-auth" id="archBootAuth"><b>▪</b><span id="archBootAuthText"></span></div>
@@ -10357,8 +10365,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.292",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.292"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.293",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.293"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10367,7 +10375,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.292、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.293、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11400,7 +11408,7 @@ requestAnimationFrame(tick)})();</script>
         caps[1].setAttribute("r", track([[487,40],[492,30],[497,22],[502,16],[507,10],[512,5],[520,1.5],[540,0]], fr));
         const perm = $("archBootPerm");
         perm.style.opacity = t < 21.8 ? prog(t, 19.48, 19.88) : track([[545,1],[546,0.4],[547,0.3],[548,0.25],[549,0.1],[550,0.04],[551,0]], fr);
-        perm.style.letterSpacing = track([[487,40],[492,28],[497,18],[500,14],[505,8],[510,4],[515,1.7],[520,0.5],[527,0],[568,0]], fr) + "px";
+        perm.style.letterSpacing = track([[487,12],[492,9],[497,6],[500,4.5],[505,2.6],[510,1.4],[515,.6],[520,.2],[527,0],[568,0]], fr) + "px";
       }
       const exit = smooth(prog(t, 26.56, 26.92)), wel = $("archBootWelcome");
       wel.style.opacity = t >= 22.76 && t < 26.92 ? 1 - Math.pow(exit, 3) : 0;

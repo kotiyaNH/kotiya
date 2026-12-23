@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.292。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.293。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.292`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.293`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -29,6 +29,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 00:22 .293 开屏三修：档案深色蓝灰全改绿调（#101611系）、开屏文字等比（bg meet/PERMISSION字距40→12/logo字距收）、视频门禁深色绿底+视频反色不再白。
 - 2026-12-24 00:19 .292 档案管理后台换终端语言（发丝线编号列表/方形开关/去emoji圆角卡与内联按钮色）；模糊提速：解密3.25→1.95s、模态blur18→10px且过渡.3→.18s、搜索blur6→4、主题过渡.45→.28s。
 - 2026-12-24 00:12 .291 显示批：桌面矮屏字号放大、摘要small不被clamp吃、浅色hover/focus/tick对比达标、竖屏矮机callout不压卡、安全区认壳padding、层级counter48/file-title34、移动卡内摘要去重、小横屏底栏不叠、320顶栏、搜索横屏。
 - 2026-12-24 00:10 .290 帧数攻坚+显示：氛围层降背景/删scene层、非选中去外阴影、远卡平色藏字、近卡才will-change、idle/pulse只动近卡、拖拽rAF合并、搜索blur降6；标题/说明对比提、callout底衬加深。
