@@ -2,6 +2,8 @@ name: Groundbox trial (iOS)
 
 # Manual trial run on the Groundbox runner; mirrors build-ipa.yml steps
 # without publishing an artifact. Formal workflow is unchanged.
+# NOTE: project/scheme/product corrected to KotiyaKoi per ios/project.yml
+# (build-ipa.yml still references Kotiya.* - known stale name).
 on:
   workflow_dispatch:
 
@@ -31,8 +33,8 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild \
-            -project Kotiya.xcodeproj \
-            -scheme Kotiya \
+            -project KotiyaKoi.xcodeproj \
+            -scheme KotiyaKoi \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
@@ -44,6 +46,6 @@ jobs:
         working-directory: ios
         run: |
           mkdir -p Payload
-          cp -R "build/Build/Products/Release-iphoneos/Kotiya.app" Payload/
-          zip -qry Kotiya.ipa Payload
-          ls -lh Kotiya.ipa
+          cp -R "build/Build/Products/Release-iphoneos/KotiyaKoi.app" Payload/
+          zip -qry KotiyaKoi.ipa Payload
+          ls -lh KotiyaKoi.ipa
