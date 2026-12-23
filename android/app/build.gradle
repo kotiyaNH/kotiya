@@ -11,8 +11,8 @@ android {
         applicationId "ci.kz.kotiya.koi"
         minSdk 26
         targetSdk 35
-        versionCode 74
-        versionName "1.10.16"
+        versionCode 75
+        versionName "1.10.17"
     }
 
     buildTypes {
