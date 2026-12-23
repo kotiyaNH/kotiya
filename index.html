@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.274" />
-<meta name="kotiya-changelog" content="26.1.2.274 审计第一批修复：关键帧残片、键盘焦点、auth弹窗、雪花停摆、全屏串扰、令牌竞态、再验证整表覆盖、学习入口缓存验哈希。" />
+<meta name="kotiya-page" content="26.1.2.275" />
+<meta name="kotiya-changelog" content="26.1.2.275 审计第三批性能：设置页哈希缓存指纹+防重入、缓存管理串行不全量读、卡片模糊降档减采样面、液态玻璃降采样idle构建、轮询降频、删死代码。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3365,6 +3365,18 @@ html[data-style="koi"][data-theme="light"] .btn.solid,html.has-default-bg[data-s
 html[data-style="koi"][data-theme="light"] .btn.ghost{background:rgba(251,249,242,.72)!important;color:#2e3a36!important;border:0!important;box-shadow:0 6px 18px rgba(95,113,104,.12)!important;backdrop-filter:blur(14px) saturate(130%)!important;-webkit-backdrop-filter:blur(14px) saturate(130%)!important}
 html[data-style="koi"][data-theme="light"] .btn.ghost:hover{background:rgba(251,249,242,.92)!important;color:#26332e!important}
 
+/* ===== 26.1.2.275 性能：backdrop 降档减面（alpha=.80 不变，20%透雾观感保留） ===== */
+html[data-style="koi"][data-theme] .view .setting-row,html[data-style="koi"][data-theme] .view .panel,html[data-style="koi"][data-theme] .view .guest-card,html[data-style="koi"][data-theme] .view .contact-band,html[data-style="koi"][data-theme] .view .study-module-card,html[data-style="koi"][data-theme] .view .services li,html[data-style="koi"][data-theme] .view .module-item,html[data-style="koi"][data-theme] .calc-card,html[data-style="koi"][data-theme] .drawing,html[data-style="koi"][data-theme] .lb-card,html[data-style="koi"][data-theme] .detail-hero,html[data-style="koi"][data-theme] .admin-user-card,html[data-style="koi"][data-theme] .admin-perm-panel,html[data-style="koi"][data-theme] .privacy-card,html[data-style="koi"][data-theme] .ka-card,html[data-style="koi"][data-theme] .kd-card,html[data-style="koi"][data-theme] .kotiya-sheet,html[data-style="koi"][data-theme] .next-project,html[data-style="koi"][data-theme] .gb-card,html[data-style="koi"][data-theme] .work-card{backdrop-filter:blur(8px) saturate(140%)!important;-webkit-backdrop-filter:blur(8px) saturate(140%)!important}
+@media(max-width:900px){html[data-style="koi"][data-theme] .view .setting-row,html[data-style="koi"][data-theme] .view .panel,html[data-style="koi"][data-theme] .view .guest-card,html[data-style="koi"][data-theme] .view .contact-band,html[data-style="koi"][data-theme] .view .study-module-card,html[data-style="koi"][data-theme] .view .services li,html[data-style="koi"][data-theme] .view .module-item,html[data-style="koi"][data-theme] .calc-card,html[data-style="koi"][data-theme] .drawing,html[data-style="koi"][data-theme] .lb-card,html[data-style="koi"][data-theme] .detail-hero,html[data-style="koi"][data-theme] .admin-user-card,html[data-style="koi"][data-theme] .admin-perm-panel,html[data-style="koi"][data-theme] .privacy-card,html[data-style="koi"][data-theme] .ka-card,html[data-style="koi"][data-theme] .kd-card,html[data-style="koi"][data-theme] .kotiya-sheet,html[data-style="koi"][data-theme] .next-project,html[data-style="koi"][data-theme] .gb-card,html[data-style="koi"][data-theme] .work-card{backdrop-filter:blur(7px) saturate(135%)!important;-webkit-backdrop-filter:blur(7px) saturate(135%)!important}}
+/* 嵌套面去重：抽屉面板近不透明、内行在面板上采不到背景；auth/update 卡雾感由遮罩提供 */
+html[data-style="koi"][data-theme] .settings-drawer .drawer-panel,html[data-style="koi"][data-theme] .settings-drawer .setting-row,html[data-style="koi"][data-theme] .settings-drawer .module-item,html[data-style="koi"][data-theme] .auth-card,html[data-style="koi"][data-theme] .update-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-style="koi"] .settings-drawer .drawer-backdrop{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+html[data-style="koi"][data-theme] .announce{backdrop-filter:blur(8px) saturate(150%)!important;-webkit-backdrop-filter:blur(8px) saturate(150%)!important}
+html[data-style="koi"][data-theme="light"] #announceBar{backdrop-filter:blur(8px) saturate(135%)!important;-webkit-backdrop-filter:blur(8px) saturate(135%)!important}
+html[data-style="koi"] .btn.solid{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) saturate(130%)!important;-webkit-backdrop-filter:blur(6px) saturate(130%)!important}
+@media(prefers-reduced-transparency:reduce){html[data-style="koi"][data-theme] .view .setting-row,html[data-style="koi"][data-theme] .view .panel,html[data-style="koi"][data-theme] .view .guest-card,html[data-style="koi"][data-theme] .view .contact-band,html[data-style="koi"][data-theme] .view .study-module-card,html[data-style="koi"][data-theme] .view .services li,html[data-style="koi"][data-theme] .view .module-item,html[data-style="koi"][data-theme] .announce,html[data-style="koi"][data-theme] .btn.ghost{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
 /* ===== 26.1.2.270 宽屏适配（平板/电脑，手机不变） ===== */
 @media(min-width:901px){
   /* hero 用满视口：dvh 扣顶栏+公告，底部按钮完整显示不贴边 */
@@ -3793,8 +3805,8 @@ html[data-style="koi"][data-theme="light"] .btn.ghost:hover{background:rgba(251,
       <div class="setting-row" id="setModulesRow">
         <div class="s-text"><h2>本机下载模块</h2><p>开屏视频和学习区都是单独下载、保存在这台设备上的。删除后再次进入要重新下载；登录、设置、已看开屏记录和学习数据都不会被删。</p>
           <div class="module-list">
-            <div class="module-item"><div class="module-main"><strong>开屏视频</strong><span id="setGateVideoStatus">正在检查…</span></div><button class="btn ghost module-del" type="button" id="setDelGateVideo" disabled>删除视频</button></div>
-            <div class="module-item"><div class="module-main"><strong>学习区模块</strong><span id="setStudyModuleStatus">正在检查…</span></div><button class="btn ghost module-del" type="button" id="setDelStudyModule" disabled>删除学习区</button></div>
+            <div class="module-item"><div class="module-main"><strong>开屏视频</strong><span id="setGateVideoStatus">正在检查…</span></div><button class="btn ghost module-del" type="button" id="setDelGateVideo">删除视频</button></div>
+            <div class="module-item"><div class="module-main"><strong>学习区模块</strong><span id="setStudyModuleStatus">正在检查…</span></div><button class="btn ghost module-del" type="button" id="setDelStudyModule">删除学习区</button></div>
           </div>
         </div>
       </div>
@@ -5663,100 +5675,6 @@ document.getElementById('announceForm').addEventListener('submit', function(e){
   }).catch(function(){ hint.textContent = '发布失败，重新登录再试。'; });
 });
 
-/* Liquid glass refraction (Chromium only): generate an SVG
-   displacement map from each element's rounded-rect distance
-   field so the backdrop bends at the rim like a lens.
-   Other browsers keep the frosted-glass CSS fallback. */
-(function initLiquidGlass(){
-  var probe = document.createElement('div');
-  probe.style.cssText = 'backdrop-filter: url(#probe)';
-  if (!probe.style.backdropFilter) return;
-  var svgNS = 'http://www.w3.org/2000/svg';
-  var host = document.createElementNS(svgNS, 'svg');
-  host.setAttribute('width', '0'); host.setAttribute('height', '0');
-  host.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-  document.body.appendChild(host);
-  var targets = Array.prototype.slice.call(
-    document.querySelectorAll('.none-lqg'));
-  function sdf(x, y, w, h, r){
-    var qx = Math.abs(x - w/2) - (w/2 - r);
-    var qy = Math.abs(y - h/2) - (h/2 - r);
-    var ax = Math.max(qx, 0), ay = Math.max(qy, 0);
-    return Math.hypot(ax, ay) + Math.min(Math.max(qx, qy), 0) - r;
-  }
-  function build(el, idx){
-    var rect = el.getBoundingClientRect();
-    var w = Math.max(2, Math.round(rect.width)), h = Math.max(2, Math.round(rect.height));
-    if (w < 8 || h < 8) return;
-    var radius = Math.min(h / 2, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
-    var scale = Math.min(1, 360 / Math.max(w, h));
-    var cw = Math.max(2, Math.round(w * scale)), ch = Math.max(2, Math.round(h * scale));
-    var canvas = document.createElement('canvas');
-    canvas.width = cw; canvas.height = ch;
-    var ctx = canvas.getContext('2d');
-    var img = ctx.createImageData(cw, ch);
-    var band = Math.max(5, Math.min(w, h) * 0.20);
-    for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) {
-      var px = (x + .5) / scale, py = (y + .5) / scale;
-      var d = sdf(px, py, w, h, radius);
-      var t = Math.max(0, Math.min(1, 1 + d / band));
-      var e = t*t*(3-2*t); e = e*(1+ (1-t)*0.7);
-      var gx = sdf(px + 1, py, w, h, radius) - sdf(px - 1, py, w, h, radius);
-      var gy = sdf(px, py + 1, w, h, radius) - sdf(px, py - 1, w, h, radius);
-      var gl = Math.hypot(gx, gy) || 1;
-      var i = (y * cw + x) * 4;
-      img.data[i]   = 128 - (gx / gl) * e * 110;
-      img.data[i+1] = 128 - (gy / gl) * e * 110;
-      img.data[i+2] = 128;
-      img.data[i+3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    var id = 'lqg-' + idx;
-    var old = document.getElementById(id);
-    if (old) old.remove();
-    var filter = document.createElementNS(svgNS, 'filter');
-    filter.setAttribute('id', id);
-    filter.setAttribute('x', '0'); filter.setAttribute('y', '0');
-    filter.setAttribute('width', w); filter.setAttribute('height', h);
-    filter.setAttribute('filterUnits', 'userSpaceOnUse');
-    filter.setAttribute('color-interpolation-filters', 'sRGB');
-    var feImage = document.createElementNS(svgNS, 'feImage');
-    feImage.setAttribute('href', canvas.toDataURL());
-    feImage.setAttribute('x', '0'); feImage.setAttribute('y', '0');
-    feImage.setAttribute('width', w); feImage.setAttribute('height', h);
-    feImage.setAttribute('preserveAspectRatio', 'none');
-    feImage.setAttribute('result', 'map');
-    var feDisp = document.createElementNS(svgNS, 'feDisplacementMap');
-    feDisp.setAttribute('in', 'SourceGraphic');
-    feDisp.setAttribute('in2', 'map');
-    feDisp.setAttribute('scale', '85');
-    feDisp.setAttribute('xChannelSelector', 'R');
-    feDisp.setAttribute('yChannelSelector', 'G');
-    filter.appendChild(feImage);
-    filter.appendChild(feDisp);
-    host.appendChild(filter);
-    el.dataset.lqg = 'url(#' + id + ') blur(.6px) contrast(1.16) brightness(1.08) saturate(210%)';
-    applyGlass(el);
-  }
-  function applyGlass(el){
-    if (document.documentElement.getAttribute('data-style') !== 'koi' ||
-        false) {
-      el.style.backdropFilter = '';
-      el.style.webkitBackdropFilter = '';
-    } else if (el.dataset.lqg) {
-      el.style.backdropFilter = el.dataset.lqg;
-    }
-  }
-  function buildAll(){ targets.forEach(build); }
-  buildAll();
-  var resizeTimer = null;
-  window.addEventListener('resize', function(){
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(buildAll, 220);
-  });
-  new MutationObserver(function(){ targets.forEach(applyGlass); })
-    .observe(document.documentElement, { attributes:true, attributeFilter:['data-style'] });
-})();
 document.getElementById('setTheme').addEventListener('click', function(e){
   var v = e.target.getAttribute && e.target.getAttribute('data-value');
   if (!v) return;
@@ -7123,14 +7041,17 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     return (n/1048576).toFixed(1)+' MB';
   }
   function cacheInfo(name){
+    /* 串行+头优先：不再并行把全部缓存 body 读入内存（视频34MB+模块9MB） */
     return caches.open(name).then(function(c){
       return c.keys().then(function(reqs){
-        var total=0;
-        return Promise.all(reqs.map(function(r){
-          return c.match(r).then(function(res){
-            return res?res.clone().blob().then(function(b){total+=b.size;}):null;
-          }).catch(function(){});
-        })).then(function(){return{name:name,count:reqs.length,size:total};});
+        var total=0,chain=Promise.resolve();
+        reqs.forEach(function(r){chain=chain.then(function(){return c.match(r);}).then(function(res){
+          if(!res)return;
+          var len=+(res.headers.get('content-length')||0);
+          if(len){total+=len;if(res.body&&res.body.cancel)res.body.cancel().catch(function(){});return;}
+          return res.blob().then(function(b){total+=b.size;});
+        }).catch(function(){});});
+        return chain.then(function(){return{name:name,count:reqs.length,size:total};});
       });
     }).catch(function(){return{name:name,count:0,size:0};});
   }
@@ -7142,7 +7063,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       return;
     }
     caches.keys().then(function(names){
-      return Promise.all(names.map(cacheInfo));
+      var infos=[],ch=Promise.resolve();names.forEach(function(n){ch=ch.then(function(){return cacheInfo(n);}).then(function(i){infos.push(i);});});return ch.then(function(){return infos;});
     }).then(function(infos){
       var total=infos.reduce(function(a,i){return a+i.size;},0);
       var html='<p class="ks-note">这里只有缓存文件（如下次重看开屏需重新下载）。登录、设置、学习数据、已看开屏记录全部保留，不会被清掉。</p>';
@@ -7309,7 +7230,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   try{BASE=new URL("./kotiya-anki/",location.href).href;}catch(e){BASE="./kotiya-anki/";}
   var origFetch=window.fetch.bind(window);
   var memStore={}; /* Cache Storage 不可用时的本次会话兜底 */
-  var state={downloaded:false,downloading:false,loaded:false,abort:null,checked:false,loading:null,entering:null};
+  var state={downloaded:false,downloading:false,loaded:false,abort:null,checked:false,loading:null,entering:null,checking:null,verifiedFp:null,verifiedOk:false};
 
   function $(id){return document.getElementById(id);}
   function fmtMB(n){return (n/1000000).toFixed(1)+" MB";}
@@ -7360,38 +7281,58 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       return hex===null?true:hex===f.sha256;
     }).catch(function(){return false;});
   }
-  function checkModule(){
+  function moduleFingerprint(){
+    /* 廉价指纹：只探大小不哈希。设置页展示用；进学习区强制全量校验。 */
+    var parts=[],chain=Promise.resolve();
+    FILES.forEach(function(f){chain=chain.then(function(){return cacheMatch(f.name);}).then(function(r){
+      if(!r){parts.push(f.name+':-1');return;}
+      return r.blob().then(function(b){parts.push(f.name+':'+b.size);}).catch(function(){parts.push(f.name+':-2');});
+    }).catch(function(){parts.push(f.name+':-3');});});
+    return chain.then(function(){return parts.join('|');});
+  }
+  function checkModule(force){
     /* 存在性不够：旧模块文件在缓存里也会被误判已下载，学习区更新永远到不了。
        逐个（顺序，控内存峰值：最大单文件 wasm 约 8.1MB）校验大小+sha256
-       与清单一致，不符视为未下载，走重新下载覆盖。 */
-    var chain=Promise.resolve(true);
-    FILES.forEach(function(f){
-      chain=chain.then(function(ok){
-        if(!ok)return false;
-        return cacheMatch(f.name).then(function(r){
-          if(!r)return false;
-          return r.blob().then(function(b){return verifyBlob(f,b);})
-            .catch(function(){return false;});
+       与清单一致，不符视为未下载，走重新下载覆盖。
+       防重入单例 + 指纹缓存：设置页 2.5s 轮询不再每轮全量哈希 9.2MB；
+       force=true（进学习区准入）绕过指纹，每次真校验。 */
+    if(state.checking)return state.checking;
+    var p=moduleFingerprint().then(function(fp){
+      if(!force&&state.verifiedFp===fp){state.downloaded=state.verifiedOk;state.checked=true;return state.verifiedOk;}
+      var chain=Promise.resolve(true);
+      FILES.forEach(function(f){
+        chain=chain.then(function(ok){
+          if(!ok)return false;
+          return cacheMatch(f.name).then(function(r){
+            if(!r)return false;
+            return r.blob().then(function(b){return verifyBlob(f,b);})
+              .catch(function(){return false;});
+          });
         });
       });
+      return chain.then(function(ok){
+        state.downloaded=ok;state.checked=true;state.verifiedFp=fp;state.verifiedOk=ok;
+        return ok;
+      });
     });
-    return chain.then(function(ok){
-      state.downloaded=ok;state.checked=true;
-      return ok;
-    });
+    state.checking=p;
+    function clearChecking(){if(state.checking===p)state.checking=null;}
+    p.then(clearChecking,clearChecking);
+    return p;
   }
   function cacheSize(cacheName){
     if(!hasCaches())return Promise.resolve(null);
     return caches.has(cacheName).then(function(has){
       if(!has)return null;
       return caches.open(cacheName).then(function(c){return c.keys().then(function(reqs){
-        var total=0;
-        return Promise.all(reqs.map(function(r){return c.match(r).then(function(res){
-          if(!res)return null;
+        var total=0,chain=Promise.resolve();
+        reqs.forEach(function(r){chain=chain.then(function(){return c.match(r);}).then(function(res){
+          if(!res)return;
           var len=+(res.headers.get("content-length")||0);
-          if(len){total+=len;return null;}
-          return res.clone().blob().then(function(b){total+=b.size;});
-        }).catch(function(){});})).then(function(){return{count:reqs.length,size:total};});
+          if(len){total+=len;if(res.body&&res.body.cancel)res.body.cancel().catch(function(){});return;}
+          return res.blob().then(function(b){total+=b.size;});
+        }).catch(function(){});});
+        return chain.then(function(){return{count:reqs.length,size:total};});
       });});
     }).catch(function(){return null;});
   }
@@ -7413,9 +7354,9 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   function oldCachesSize(){
     return cacheNames().then(function(names){
       var old=names.filter(isOldStudyCache);
-      return Promise.all(old.map(cacheSize)).then(function(infos){
-        return infos.reduce(function(a,i){return a+((i&&i.size)||0);},0);
-      });
+      var total=0,chain=Promise.resolve();
+      old.forEach(function(n){chain=chain.then(function(){return cacheSize(n);}).then(function(i){total+=(i&&i.size)||0;});});
+      return chain.then(function(){return total;});
     }).catch(function(){return 0;});
   }
 
@@ -7452,7 +7393,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   }
   function downloadModule(){
     if(state.downloading)return;
-    state.downloading=true;
+    state.downloading=true;state.verifiedFp=null;
     var cancelBtn=$("studyModuleCancel");
     if(cancelBtn)cancelBtn.hidden=false;
     setCard("正在下载学习区模块，下载完自动进入解锁…","下载中…",true,true);
@@ -7481,7 +7422,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
           }).then(function(blob){
             return verifyBlob(f,blob).then(function(ok){
               if(!ok)throw new Error(f.name+" 校验失败（大小/哈希与清单不符），请重试");
-              var resp=new Response(blob,{headers:{"Content-Type":f.type}});
+              var resp=new Response(blob,{headers:{"Content-Type":f.type,"Content-Length":String(blob.size)}});
               if(cache)return cache.put(BASE+f.name,resp);
               memStore[f.name]=resp;
             });
@@ -7619,7 +7560,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     var p=oldCachesSize().then(function(oldSize){
       return cleanupOldCaches().then(function(){return oldSize;});
     }).then(function(oldSize){
-      return checkModule().then(function(ok){
+      return checkModule(true).then(function(ok){
         refreshSettings();
         if(ok){
           return loadModule().then(showPattern).catch(function(err){
@@ -7648,12 +7589,10 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     if(!gateEl&&!studyEl)return;
     cacheSize(GATE_CACHE).then(function(info){
       if(gateEl)gateEl.textContent=info&&info.size?("已下载 · "+fmtMB(info.size)+"（重看开屏时直接播放）"):"未下载（下次看开屏时自动下载，约 34 MB）";
-      if(gateBtn)gateBtn.disabled=!(info&&info.size);
     });
     Promise.all([checkModule(),cacheSize(MODULE_CACHE),oldCachesSize()]).then(function(a){
       var size=(a[1]&&a[1].size)||0,oldSize=a[2]||0;
       if(studyEl)studyEl.textContent=a[0]?("已下载 · "+fmtMB(size||TOTAL)+"（进入学习区直接解锁）"):((oldSize>0&&!size)?("有旧版模块 · "+fmtMB(oldSize)+"（进入学习区重新下载新版，学习数据保留）"):(size?("下载不完整 · "+fmtMB(size)+"（进入学习区重新下载）"):"未下载（进入学习区时先下载，约 "+fmtMB(TOTAL)+"）"));
-      if(studyBtn)studyBtn.disabled=!size&&!oldSize&&!a[0];
     });
   }
   async function deleteGateVideo(){
@@ -7663,7 +7602,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   }
   async function deleteStudyModule(){
     if(!(await kotiyaConfirm("删除这台设备上的学习区模块（约 "+fmtMB(TOTAL)+"）？\n再次进入学习区要重新下载。学习数据（牌组和复习记录）、登录和设置都保留。")))return;
-    memStore={};
+    memStore={};state.verifiedFp=null;
     try{localStorage.removeItem("kotiya-study-module");}catch(e){}
     var jobs=[unregisterStudySW()];
     if(hasCaches()){jobs.push(caches.delete(MODULE_CACHE));jobs.push(cleanupOldCaches());}
@@ -7699,10 +7638,11 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   document.addEventListener("click",function(e){
     if(e.target.closest&&e.target.closest("[data-open-settings],#setAdminLink,.settings-open"))setTimeout(refreshSettings,60);
   });
-  setInterval(function(){if(document.hidden)return;
+  setInterval(function(){if(document.hidden||state.downloading)return;
     var row=$("setModulesRow");
-    if(row&&row.offsetParent!==null)refreshSettings();
-  },2500);
+    var drawerOpen=document.querySelector(".settings-drawer.open");
+    if(row&&row.offsetParent!==null&&(drawerOpen||location.hash.indexOf("#/settings")===0))refreshSettings();
+  },10000);
   cleanupOldCaches().then(function(){refreshSettings();});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){onRoute();refreshSettings();});
   else{onRoute();refreshSettings();}
@@ -8376,7 +8316,7 @@ syncOverlayLock();syncBackTop();
    function end(){clearTimeout(t);if(drag){drag=false;_dragSuppress=true;btn.style.transform='none';btn.style.boxShadow='';var r=btn.getBoundingClientRect();try{localStorage.setItem('kotiya-study-fs-pos',JSON.stringify([r.left/innerWidth,r.top/innerHeight]));}catch(e){}setTimeout(function(){_dragSuppress=false;},50);}}
    btn.addEventListener('pointerup',end);btn.addEventListener('pointercancel',end);
    window.addEventListener('resize',function(){if(on()){var r=btn.getBoundingClientRect();if(btn.style.left)place(r.left,r.top);}});
-   setInterval(function(){if(!document.hidden)restore();},2000);
+   setInterval(function(){if(!document.hidden&&!drag)restore();},5000);
   })();
   document.addEventListener('click',function(e){
     if(!e.target.closest||!e.target.closest('#studyFsBtn'))return;
@@ -8578,7 +8518,7 @@ syncOverlayLock();syncBackTop();
     });
   }
   window.addEventListener('hashchange',function(){setTimeout(checkStudy,80);});
-  setInterval(function(){if(studyBlocked)checkStudy();},4000);
+  setInterval(function(){if(studyBlocked&&!document.hidden)checkStudy();},15000);
 
   /* ---------- 后台：全部用户 + 点用户设置权限 ---------- */
   var users=null,loading=false,openAccount=null;
@@ -8906,13 +8846,7 @@ syncOverlayLock();syncBackTop();
     e.preventDefault();e.stopPropagation();
     if(g)deleteGate(g);else deleteStudy(s);
   },true);
-  /* 按钮常可点：未下载时点了也有明确提示，不再 disabled 没反应 */
-  setInterval(function(){if(document.hidden)return;
-    ["setDelGateVideo","setDelStudyModule"].forEach(function(id){
-      var b=$(id);
-      if(b&&!b.dataset.kdBusy&&b.disabled)b.disabled=false;
-    });
-  },600);
+  /* 按钮常可点：未下载时点了也有明确提示（已删600ms轮询+disabled写入，kdBusy由处理函数自管） */
 })();
 
 ;
@@ -8933,11 +8867,16 @@ syncOverlayLock();syncBackTop();
   host.setAttribute('aria-hidden','true');
   document.body.appendChild(host);
   function smooth(t){ t = Math.max(0, Math.min(1, t)); return t*t*(3-2*t); }
+  var lastKey = '';
   function build(){
+    if (document.documentElement.getAttribute('data-style') !== 'koi') return;
     var rect = nav.getBoundingClientRect();
     var w = Math.round(rect.width), h = Math.round(rect.height);
     if (w < 40 || h < 20) return;
-    var cw = Math.min(w, 900), ch = h;
+    var key = w + 'x' + h;
+    if (key === lastKey) return; /* 尺寸缓存去重：消启动期重复构建 */
+    lastKey = key;
+    var cw = Math.min(w, 320), ch = Math.min(h, 32); /* 降采样：光滑位移场拉伸不变形，像素-82% */
     var canvas = document.createElement('canvas');
     canvas.width = cw; canvas.height = ch;
     var ctx = canvas.getContext('2d');
@@ -8946,7 +8885,7 @@ syncOverlayLock();syncBackTop();
     var bandT = Math.max(8, h * 0.20);    /* 顶缘轻弯 */
     var bandS = 30;                        /* 左右缘 */
     for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++){
-      var px = (x + .5) * w / cw, py = y + .5;
+      var px = (x + .5) * w / cw, py = (y + .5) * h / ch;
       /* 纵向：整体轻微透镜压缩 + 底缘强弯（采样点下移，内容向底缘收拢） */
       var g = 128 + (py / h - .5) * 34;
       g += smooth((py - (h - bandB)) / bandB) * 118;
@@ -9001,14 +8940,15 @@ syncOverlayLock();syncBackTop();
     nav.style.setProperty('backdrop-filter', v, 'important');
     nav.style.setProperty('-webkit-backdrop-filter', v, 'important');
   }
-  build();
+  function idleBuild(){ if (window.requestIdleCallback) requestIdleCallback(build, {timeout:800}); else setTimeout(build, 60); }
+  idleBuild(); /* 首帧 CSS blur 兜底，idle 再换位移滤镜，不阻塞启动 */
   var timer = null;
-  function rebuild(){ clearTimeout(timer); timer = setTimeout(build, 180); }
+  function rebuild(){ clearTimeout(timer); timer = setTimeout(idleBuild, 180); }
   window.addEventListener('resize', rebuild);
   window.addEventListener('orientationchange', rebuild);
   if (window.ResizeObserver) new ResizeObserver(rebuild).observe(nav);
-  setTimeout(build, 600); /* 安全区变量/字体晚到时按真实顶栏高重建贴图 */
-  new MutationObserver(apply).observe(document.documentElement,
+  setTimeout(idleBuild, 600); /* 安全区变量/字体晚到时按真实顶栏高重建贴图（同尺寸去重） */
+  new MutationObserver(function(){ apply(); idleBuild(); }).observe(document.documentElement,
     { attributes:true, attributeFilter:['data-style','data-theme'] });
 })();
 
@@ -9333,7 +9273,7 @@ syncOverlayLock();syncBackTop();
 (function(){
   function ready(){try{return !!localStorage.getItem('kotiya-study-module');}catch(e){return false;}}
   function sync(){document.body.classList.toggle('kotiya-study-ready',ready());}
-  sync(); setInterval(function(){if(!document.hidden)sync();},2000);
+  sync(); setInterval(function(){if(!document.hidden)sync();},5000); window.addEventListener('storage',sync);
 })();
 
 </script>
