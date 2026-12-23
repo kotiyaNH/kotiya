@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.294" />
-<meta name="kotiya-changelog" content="26.1.2.294 档案全站同步：子页/浮层/动态模块去老样式残留（蓝橙变量/圆角胶囊/圆形头像/玻璃阴影），学习区档案深浅跟随站点主题。" />
+<meta name="kotiya-page" content="26.1.2.295" />
+<meta name="kotiya-changelog" content="26.1.2.295 档案全站同步：子页/浮层/动态模块去老样式残留（蓝橙变量/圆角胶囊/圆形头像/玻璃阴影），学习区档案深浅跟随站点主题。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4413,6 +4413,38 @@ html.style-switching .view.active,html.style-switching .view.active>*{animation:
 html{scrollbar-gutter:stable}
 html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-home.active>*{animation:none!important}
 </style>
+<style id="archive-295">
+/* .295 residual sync + archive motion (RhineLabUI: in 300ms cubic-bezier(.22,1,.36,1), out 200ms cubic-bezier(.4,0,1,1), no overshoot) */
+.update-dialog{z-index:10003!important;isolation:isolate}
+html[data-style="archive"] .privacy-shield path.tick{stroke:var(--arch-gold)!important}
+html[data-style="archive"] #privacyOverlay.agreed .privacy-shield path{stroke:var(--arch-gold)!important}
+html[data-style="archive"] .admin-perm-switch input:checked+i{background:var(--arch-gold)!important}
+html[data-style="archive"] .admin-user-tag{background:transparent!important;border:1px solid var(--arch-line);color:var(--arch-gold-text)!important}
+html[data-style="archive"] #kotiyaAnnounce .ka-ok{background:var(--arch-ink)!important;color:var(--arch-paper)!important;letter-spacing:.08em}
+html[data-style="archive"] #setBgBlur{accent-color:var(--arch-gold)!important}
+html[data-style="archive"] #kotiyaConfirmBox>div{background:var(--arch-panel)!important;color:var(--arch-ink)!important;border:1px solid var(--arch-line);border-radius:0!important}
+html[data-style="archive"] #gatePipBtn{border-radius:0!important;border:1px solid var(--arch-line);letter-spacing:.06em}
+html[data-style="archive"] #kotiyaBackTop{border-radius:0!important;box-shadow:none!important;background:var(--arch-panel)!important;color:var(--arch-ink)!important}
+html[data-style="archive"] .cookie-bar{animation:arch-in .3s cubic-bezier(.22,1,.36,1) both!important}
+html[data-style="archive"] #driveUsage>div>div{background:var(--arch-field)!important;border-radius:0!important}
+html[data-style="archive"] #driveUsage>div>div>div{background:var(--arch-gold)!important;border-radius:0!important}
+/* motion: entrance stagger, hover field shift, modal rise; restrained */
+@keyframes arch-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html[data-style="archive"] body:not(.route-home) .view.active .setting-row,
+html[data-style="archive"] body:not(.route-home) .view.active .tools-list>*,
+html[data-style="archive"] body:not(.route-home) .view.active .services li,
+html[data-style="archive"] body:not(.route-home) .view.active .guest-card,
+html[data-style="archive"] body:not(.route-home) .view.active .drawing{animation:arch-in .3s cubic-bezier(.22,1,.36,1) both}
+html[data-style="archive"] body:not(.route-home) .view.active .setting-row:nth-child(2),html[data-style="archive"] body:not(.route-home) .view.active .services li:nth-child(2){animation-delay:.03s}
+html[data-style="archive"] body:not(.route-home) .view.active .setting-row:nth-child(3),html[data-style="archive"] body:not(.route-home) .view.active .services li:nth-child(3){animation-delay:.06s}
+html[data-style="archive"] body:not(.route-home) .view.active .setting-row:nth-child(4),html[data-style="archive"] body:not(.route-home) .view.active .services li:nth-child(4){animation-delay:.09s}
+html[data-style="archive"] body:not(.route-home) .view.active .setting-row:nth-child(n+5),html[data-style="archive"] body:not(.route-home) .view.active .services li:nth-child(n+5){animation-delay:.12s}
+html[data-style="archive"] .setting-row,html[data-style="archive"] .services li,html[data-style="archive"] .btn,html[data-style="archive"] .nav a{transition:background-color .22s cubic-bezier(.22,1,.36,1),color .22s cubic-bezier(.22,1,.36,1),border-color .22s cubic-bezier(.22,1,.36,1),transform .2s cubic-bezier(.4,0,1,1)}
+html[data-style="archive"] .setting-row:hover,html[data-style="archive"] .services li:hover{background:var(--arch-field)!important}
+html[data-style="archive"] .btn:active{transform:translateY(1px)}
+html[data-style="archive"] .auth-card,html[data-style="archive"] .update-card,html[data-style="archive"] .calc-card,html[data-style="archive"] .privacy-card,html[data-style="archive"] .kd-card{animation:arch-in .3s cubic-bezier(.22,1,.36,1) both}
+@media (prefers-reduced-motion:reduce){html[data-style="archive"] .view.active *,html[data-style="archive"] .auth-card,html[data-style="archive"] .update-card,html[data-style="archive"] .cookie-bar{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -4584,7 +4616,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.294</span>
+          <span>Page 26.1.2.295</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10537,8 +10569,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.294",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.294"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.295",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.295"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10547,7 +10579,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.294、学习区 2026-12-22.21（v23）、主 App v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.295、学习区 2026-12-22.21（v23）、主 App v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
