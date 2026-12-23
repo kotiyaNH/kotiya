@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.272" />
-<meta name="kotiya-changelog" content="26.1.2.272 恢复学习入口：首页按钮组加「学习区」、顶栏与菜单加「学习」。" />
+<meta name="kotiya-page" content="26.1.2.273" />
+<meta name="kotiya-changelog" content="26.1.2.273 审计第一批修复：关键帧残片、键盘焦点、auth弹窗、雪花停摆、全屏串扰、令牌竞态、再验证整表覆盖、学习入口缓存验哈希。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1304,6 +1304,9 @@
     border:none !important; outline:none !important;
     box-shadow:inset 0 -14px 24px rgba(0,0,0,.30), 0 14px 34px rgba(0,0,0,.45) !important;
   }
+  [data-style="koi"] .btn:focus-visible, [data-style="koi"] .nav nav a:focus-visible, [data-style="koi"] .style-btn:focus-visible, [data-style="koi"] .theme-btn:focus-visible, [data-style="koi"] .hud-pill:focus-visible{
+    outline:2px solid var(--cobalt,#2997ff) !important; outline-offset:2px;
+  }
   [data-style="koi"] .btn::before, [data-style="koi"] .nav nav a::before{ display:none !important; }
 
   [data-style="koi"] .btn::after, [data-style="koi"] .nav nav a::after{ display:none !important; }
@@ -1380,8 +1383,8 @@
   .auth-avatar label{margin:0;cursor:pointer;padding:9px 16px;border-radius:999px;border:1px solid rgba(140,160,200,.5);font-size:14px;opacity:1}
 
 
-  .auth-overlay{opacity:0;pointer-events:none;transition:opacity .32s ease;display:flex !important}
-  .auth-overlay.open{opacity:1;pointer-events:auto}
+  .auth-overlay{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .32s ease,visibility 0s linear .32s;display:flex !important}
+  .auth-overlay.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .32s ease,visibility 0s}
   .auth-card{transform:translateY(28px) scale(.94);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.25,1.18),opacity .3s ease}
   .auth-overlay.open .auth-card{transform:none;opacity:1}
 
@@ -1747,8 +1750,8 @@
 
 
 
-.auth-overlay{position:fixed!important;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(8,12,24,.45);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .32s}
-.auth-overlay.open{opacity:1;pointer-events:auto}
+.auth-overlay{position:fixed!important;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(8,12,24,.45);backdrop-filter:blur(10px);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .32s,visibility 0s linear .32s}
+.auth-overlay.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .32s,visibility 0s}
 .cookie-bar{animation:cookieIn .55s cubic-bezier(.2,.9,.25,1.15) both;position:fixed!important;left:16px;right:16px;bottom:16px;z-index:200;background:rgba(20,28,44,.92);color:#fff;border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:center}
 .cookie-bar p{margin:0;flex:1}
 .cookie-bar .btn{background:rgba(255,255,255,.14)!important;color:#fff!important;box-shadow:none!important}
@@ -1788,7 +1791,7 @@
 [data-style="poster"][data-theme="light"] .switch input:checked + .track{background:var(--ink)!important}
 [data-style="poster"][data-theme="light"] .switch input:checked + .track::after{background:var(--paper)!important}
 
-/* .251 背景板乱转+圣诞雪 */100%{transform:rotate(-4deg) scale(1.3) translateX(-46px)}}
+/* .251 背景板乱转+圣诞雪 (乱转由 JS 物理引擎逐帧写 transform, 无 CSS keyframes) */
 html[data-style="koi"] #view-home .big-name{position:fixed;inset:-12% -18%;width:auto;margin:0;z-index:0;opacity:.42;pointer-events:none}
 html[data-style="koi"] #view-home .big-name>span{display:flex;flex-direction:column;justify-content:space-between;height:100%;width:100%}
 html[data-style="koi"] #view-home .marquee-row{width:140%}
@@ -3421,7 +3424,7 @@ html[data-style="koi"][data-theme="light"] .btn.ghost:hover{background:rgba(251,
   #view-home .pond-hud{position:static!important;display:flex!important;width:100%!important;max-width:1280px!important;margin:0 auto!important;padding:14px clamp(32px,4vw,64px) calc(22px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:16px!important;overflow:visible!important}
   #view-home .pond-hud .filing-note,#view-home .pond-hud #fedPill{flex:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;margin:0!important}
 }
-/* ===== 26.1.2.272 恢复学习入口：手机一行四按钮不挤（电脑左下竖排自动第四个） ===== */
+/* ===== 26.1.2.273 恢复学习入口：手机一行四按钮不挤（电脑左下竖排自动第四个） ===== */
 @media(max-width:900px){
   #view-home .hero-cta{gap:8px!important}
   #view-home .hero-cta .btn{padding-left:4px!important;padding-right:4px!important;font-size:clamp(11px,3.4vw,15px)!important}
@@ -4563,13 +4566,13 @@ var workViewport = document.getElementById('workViewport');
 var workProgress = document.getElementById('workProgress');
 var workIndex = 0;
 
-PROJECTS = PROJECTS.filter(function(p){return p.slug==="study-2027"});
-if (PROJECTS.length <= 1) { ['.work-controls','.work-progress','.work-hint'].forEach(function(sel){ var el=document.querySelector(sel); if(el) el.style.display='none'; }); }
-workTrack.innerHTML = PROJECTS.map(function(p, i){
+var WORK_PROJECTS = PROJECTS.filter(function(p){return p.slug==="study-2027"}); /* 只过滤货架展示，不污染全局：详情页/路由仍查全部 PROJECTS */
+if (WORK_PROJECTS.length <= 1) { ['.work-controls','.work-progress','.work-hint'].forEach(function(sel){ var el=document.querySelector(sel); if(el) el.style.display='none'; }); }
+workTrack.innerHTML = WORK_PROJECTS.map(function(p, i){
   return '<article class="panel">'
     + '<div class="panel-art">' + PROJECT_ART[p.art]() + '</div>'
     + '<div class="panel-body">'
-    +   '<span class="panel-index">' + String(i+1).padStart(2,'0') + ' / ' + String(PROJECTS.length).padStart(2,'0') + '</span>'
+    +   '<span class="panel-index">' + String(i+1).padStart(2,'0') + ' / ' + String(WORK_PROJECTS.length).padStart(2,'0') + '</span>'
     +   '<h2>' + p.title + '</h2>'
     +   '<p class="panel-meta">' + p.meta + '</p>'
     +   '<p>' + p.blurb + '</p>'
@@ -4583,7 +4586,7 @@ workTrack.innerHTML = PROJECTS.map(function(p, i){
     + '</div></article>';
 }).join('');
 
-workProgress.innerHTML = PROJECTS.map(function(p, i){
+workProgress.innerHTML = WORK_PROJECTS.map(function(p, i){
   return '<button class="seg" type="button" role="tab" data-i="' + i + '" aria-label="查看 ' + p.title + '"><span></span></button>';
 }).join('');
 
@@ -4593,11 +4596,11 @@ function panelStep(){
   return panel.getBoundingClientRect().width + 22;
 }
 function goWork(i, animate){
-  workIndex = Math.max(0, Math.min(PROJECTS.length - 1, i));
+  workIndex = Math.max(0, Math.min(WORK_PROJECTS.length - 1, i));
   workTrack.style.transform = 'translateX(' + (-workIndex * panelStep()) + 'px)';
-  document.getElementById('workCounter').textContent = (workIndex+1) + ' / ' + PROJECTS.length;
+  document.getElementById('workCounter').textContent = (workIndex+1) + ' / ' + WORK_PROJECTS.length;
   document.getElementById('workPrev').disabled = workIndex === 0;
-  document.getElementById('workNext').disabled = workIndex === PROJECTS.length - 1;
+  document.getElementById('workNext').disabled = workIndex === WORK_PROJECTS.length - 1;
   Array.prototype.forEach.call(workProgress.children, function(seg, j){
     seg.classList.toggle('on', j === workIndex);
     seg.setAttribute('aria-selected', j === workIndex ? 'true' : 'false');
@@ -4620,7 +4623,7 @@ workViewport.addEventListener('pointermove', function(e){
   if(!drag || e.pointerId !== drag.id) return;
   drag.dx = e.clientX - drag.x;
   var base = -workIndex * panelStep();
-  var maxShift = 0, minShift = -(PROJECTS.length - 1) * panelStep();
+  var maxShift = 0, minShift = -(WORK_PROJECTS.length - 1) * panelStep();
   var shift = Math.max(minShift - 60, Math.min(maxShift + 60, base + drag.dx));
   workTrack.style.transform = 'translateX(' + shift + 'px)';
 });
@@ -5344,8 +5347,8 @@ document.addEventListener('keydown', function(e){
    configured; falls back to localStorage until then.
    SUPABASE_ANON_KEY is a public key, safe to ship; writes are
    guarded by row-level security, deletes need admin login. */
-var SUPABASE_URL = window.__KOTIYA_SB__.url;
-var SUPABASE_ANON_KEY = window.__KOTIYA_SB__.key; /* publishable key */
+var SUPABASE_URL = (window.__KOTIYA_SB__ || {}).url || '';
+var SUPABASE_ANON_KEY = (window.__KOTIYA_SB__ || {}).key || ''; /* publishable key；缺失时 sbReady()=false 走本地兜底 */
 function sbReady(){ return !!(SUPABASE_URL && SUPABASE_ANON_KEY); }
 function sbHeaders(extra){
   var h = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY };
@@ -6480,9 +6483,9 @@ route();
   emailFor(name).then(function(email){
    var path=mode==='create'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
    sb(path,{email:email,password:pass,data:{name:name}}).then(function(r){
-    if(r.ok){localStorage.setItem('kotiya-user',JSON.stringify({name:name,email:email,token:r.j.access_token||null,refresh:r.j.refresh_token||null}));
+    if(r.ok&&r.j&&r.j.access_token){localStorage.setItem('kotiya-user',JSON.stringify({name:name,email:email,token:r.j.access_token||null,refresh:r.j.refresh_token||null}));
      msg.textContent=mode==='create'?'创建成功！':'欢迎回来，'+name+'！';btn.style.display='none';var _av=localStorage.getItem('kotiya-avatar');if(_av&&_av.indexOf('data:')===0)fetch(_av).then(function(r){return r.blob()}).then(function(b){return fetch(SUPABASE_URL+'/storage/v1/object/assets/avatars/'+encodeURIComponent(name.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){});if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();if(window.__kotiyaSyncAvatar)window.__kotiyaSyncAvatar(name);var _ma=document.getElementById('menuAuth');if(_ma){_ma.innerHTML='<span class="menu-index">08</span>个人页面';_ma.onclick=function(){var o=document.getElementById('menuOverlay');if(o)o.classList.remove('open');location.hash='#/profile'}}setTimeout(close,800)}
-    else msg.textContent=zhErr(r.j);});
+    else msg.textContent=r.ok?'账号已创建，但还没拿到登录会话，请切换到「登录」再试。':zhErr(r.j);});
   });
  };
  document.getElementById('authPass').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('authSubmit').click()});
@@ -7220,7 +7223,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   try{BASE=new URL("./kotiya-anki/",location.href).href;}catch(e){BASE="./kotiya-anki/";}
   var origFetch=window.fetch.bind(window);
   var memStore={}; /* Cache Storage 不可用时的本次会话兜底 */
-  var state={downloaded:false,downloading:false,loaded:false,abort:null,checked:false};
+  var state={downloaded:false,downloading:false,loaded:false,abort:null,checked:false,loading:null,entering:null};
 
   function $(id){return document.getElementById(id);}
   function fmtMB(n){return (n/1000000).toFixed(1)+" MB";}
@@ -7367,7 +7370,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     var cancelBtn=$("studyModuleCancel");
     if(cancelBtn)cancelBtn.hidden=false;
     setCard("正在下载学习区模块，下载完自动进入解锁…","下载中…",true,true);
-    var startedAt=Date.now(),done=0;
+    var startedAt=Date.now(),done=0,loadPhase=false;
     var ctrl=("AbortController" in window)?new AbortController():null;
     state.abort=ctrl;
     var cacheP=hasCaches()?caches.open(MODULE_CACHE):Promise.resolve(null);
@@ -7407,13 +7410,22 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       log("downloaded "+fmtMB(TOTAL));
       setCard("下载完成 ✓ 正在进入…","已下载",true,false);
       refreshSettings();
+      loadPhase=true; /* 此后失败是加载失败，不是下载失败 */
       return loadModule().then(showPattern);
     }).catch(function(err){
       state.downloading=false;
       if(cancelBtn)cancelBtn.hidden=true;
+      if(loadPhase){
+        /* 加载失败不删已校验的约 9MB 缓存/memStore、不清 downloaded，直接重试进入即可 */
+        log("load failed, cache kept "+(err&&err.message));
+        showDownloadCard();
+        setCard("下载完成，但学习区加载失败："+String(err&&err.message||err)+"。缓存已保留，点「重试进入学习区」不用重新下载。","重试进入学习区",false,false);
+        refreshSettings();
+        return;
+      }
       var cancelled=err&&err.name==="AbortError";
       log("download "+(cancelled?"cancelled":"failed")+" "+(err&&err.message));
-      /* 失败/取消清掉半成品，避免残缺模块被误判已下载 */
+      /* 下载失败/取消清掉半成品，避免残缺模块被误判已下载 */
       memStore={};
       var clean=hasCaches()?caches.delete(MODULE_CACHE):Promise.resolve();
       clean.then(function(){
@@ -7454,8 +7466,42 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       });
     });
   }
+  function entryScriptFromCache(){
+    /* 入口优先缓存 blob：先验大小+sha256 再执行，10 秒超时。
+       blob 下入口算出的 baseUrl 默认 ./kotiya-anki/，主站路径正确。
+       缺失/校验失败/超时/加载失败一律 reject，绝不吞错置 loaded。 */
+    var f=null;
+    FILES.forEach(function(x){if(x.name==="kotiya-anki.js")f=x;});
+    if(!f)return Promise.reject(new Error("清单缺少 kotiya-anki.js"));
+    return cacheMatch(f.name).then(function(resp){
+      if(!resp)throw new Error(f.name+" 不在模块缓存里");
+      return resp.blob();
+    }).then(function(blob){
+      return verifyBlob(f,blob).then(function(ok){
+        if(!ok)throw new Error(f.name+" 缓存校验失败（大小/哈希与清单不符）");
+        return blob;
+      });
+    }).then(function(blob){
+      return new Promise(function(resolve,reject){
+        var settled=false;
+        var url=URL.createObjectURL(new Blob([blob],{type:"text/javascript"}));
+        var s=document.createElement("script");
+        var timer=setTimeout(function(){finish(new Error(f.name+" 加载超时（10秒）"));},10000);
+        function finish(err){
+          if(settled)return;settled=true;clearTimeout(timer);
+          try{URL.revokeObjectURL(url);}catch(e){}
+          if(err)reject(err);else resolve();
+        }
+        s.onload=function(){finish(null);};
+        s.onerror=function(){finish(new Error(f.name+" 加载失败"));};
+        s.src=url;
+        document.head.appendChild(s);
+      });
+    });
+  }
   function loadModule(){
     if(state.loaded||window.__kotiyaAnkiLoaded){state.loaded=true;return Promise.resolve();}
+    if(state.loading)return state.loading; /* 并发守卫：复用同一 in-flight Promise，不重复注入脚本/CSS */
     installFetchInterceptor();
     unregisterStudySW();
     var chain=Promise.resolve();
@@ -7474,34 +7520,39 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
      ["pyodide-host.js","KotiyaPyodideHost"],["anki-ui.js","KotiyaAnkiApp"]].forEach(function(pair){
       chain=chain.then(function(){return window[pair[1]]?null:blobScript(pair[0]);});
     });
-    /* 入口脚本优先走正常地址（保证它算出的 baseUrl 正确）；离线失败再用缓存 blob 兜底 */
-    chain=chain.then(function(){
-      return new Promise(function(resolve){
-        var s=document.createElement("script");
-        s.src=BASE+"kotiya-anki.js";
-        s.onload=function(){resolve();};
-        s.onerror=function(){log("entry script network fail, use cache blob");blobScript("kotiya-anki.js").then(resolve,resolve);};
-        document.head.appendChild(s);
-      });
-    });
-    return chain.then(function(){state.loaded=true;log("module loaded");});
+    chain=chain.then(entryScriptFromCache);
+    /* 只有整条链成功才置 loaded；失败保持 loaded=false，settle 后清 in-flight 允许重试 */
+    var p=chain.then(function(){state.loaded=true;log("module loaded");});
+    state.loading=p;
+    function clearLoading(){if(state.loading===p)state.loading=null;}
+    p.then(clearLoading,clearLoading);
+    return p;
   }
   function enterStudy(){
-    oldCachesSize().then(function(oldSize){
+    if(state.entering)return state.entering; /* 并发守卫：hashchange 连发只跑一遍检查/加载 */
+    var p=oldCachesSize().then(function(oldSize){
       return cleanupOldCaches().then(function(){return oldSize;});
     }).then(function(oldSize){
       return checkModule().then(function(ok){
-        if(ok){loadModule().then(showPattern);}
-        else{
-          showDownloadCard();
-          if(!state.downloading){
-            if(oldSize>0)setCard("学习区有新版，旧模块已清理。重新下载一次即可（约 "+fmtMB(TOTAL)+"），学习数据不会删。","下载新版学习区",false,false);
-            else setCard("还没下载（约 "+fmtMB(TOTAL)+"）。","下载学习区",false,false);
-          }
-        }
         refreshSettings();
+        if(ok){
+          return loadModule().then(showPattern).catch(function(err){
+            /* 加载失败保留缓存，给重试入口，不当成未下载 */
+            showDownloadCard();
+            setCard("学习区加载失败："+String(err&&err.message||err)+"。缓存已保留，点「重试进入学习区」不用重新下载。","重试进入学习区",false,false);
+          });
+        }
+        showDownloadCard();
+        if(!state.downloading){
+          if(oldSize>0)setCard("学习区有新版，旧模块已清理。重新下载一次即可（约 "+fmtMB(TOTAL)+"），学习数据不会删。","下载新版学习区",false,false);
+          else setCard("还没下载（约 "+fmtMB(TOTAL)+"）。","下载学习区",false,false);
+        }
       });
     });
+    state.entering=p;
+    function clearEntering(){if(state.entering===p)state.entering=null;}
+    p.then(clearEntering,clearEntering);
+    return p;
   }
 
   /* ---------- 设置：状态与删除 ---------- */
@@ -7539,7 +7590,16 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
 
   document.addEventListener("click",function(e){
     if(!e.target.closest)return;
-    if(e.target.closest("#studyModuleDownload"))downloadModule();
+    if(e.target.closest("#studyModuleDownload")){
+      if(state.downloaded&&!state.loaded){
+        /* 加载失败重试：复用保留的缓存，不重下约 9MB */
+        setCard("正在重新加载学习区…","加载中…",true,false);
+        loadModule().then(showPattern).catch(function(err){
+          showDownloadCard();
+          setCard("学习区加载失败："+String(err&&err.message||err)+"。缓存已保留，可再点重试；仍失败请在设置里删除模块后重新下载。","重试进入学习区",false,false);
+        });
+      }else downloadModule();
+    }
     else if(e.target.closest("#studyModuleCancel")){if(state.abort)state.abort.abort();}
     else if(e.target.closest("#setDelGateVideo"))deleteGateVideo();
     else if(e.target.closest("#setDelStudyModule"))deleteStudyModule();
@@ -7580,9 +7640,10 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     var timer=ctrl?setTimeout(function(){ctrl.abort();},2500):null;
     return fetch(SB+'/rest/v1/site_config?select=value&key=eq.study_reverify',
       {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY},signal:ctrl?ctrl.signal:undefined})
-      .then(function(r){return r.ok?r.json():[];})
+      .then(function(r){return r.ok?r.json():null;}) /* 读失败=null，与空名单 {} 区分，写路径据此中止 */
       .then(function(rows){if(timer)clearTimeout(timer);
-        try{return JSON.parse((rows[0]&&rows[0].value)||'{}')||{};}catch(e){return{};}})
+        if(!rows)return null;
+        try{var m=JSON.parse((rows[0]&&rows[0].value)||'{}');return (m&&typeof m==='object')?m:null;}catch(e){return null;}})
       .catch(function(){if(timer)clearTimeout(timer);return null;});
   }
   function skipPattern(){
@@ -7635,11 +7696,14 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     el.textContent=names.length?('当前被要求再次验证：'+names.join('、')):'当前没有账号被要求再次验证。';
   }
   function saveMap(map,hint,okText){
-    return fetch(SB+'/rest/v1/site_config',{method:'POST',
-      headers:{'apikey':KEY,'Authorization':'Bearer '+adminToken(),'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
-      body:JSON.stringify({key:'study_reverify',value:JSON.stringify(map)})})
+    var tokP=window.__kotiyaFreshAdminToken?window.__kotiyaFreshAdminToken():Promise.resolve(adminToken());
+    return tokP.then(function(tok){
+      if(!tok)throw new Error('expired');
+      return fetch(SB+'/rest/v1/site_config',{method:'POST',
+        headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+        body:JSON.stringify({key:'study_reverify',value:JSON.stringify(map)})});})
       .then(function(r){if(hint)hint.textContent=r.ok?okText:'保存失败（'+r.status+'），确认后台已登录';if(r.ok)renderList(map);})
-      .catch(function(){if(hint)hint.textContent='保存失败，检查网络';});
+      .catch(function(){if(hint)hint.textContent='保存失败，确认后台已登录、检查网络后重试';});
   }
   function bindAdmin(){
     var btn=document.getElementById('studyVerifyBtn'),clear=document.getElementById('studyVerifyClear'),
@@ -7650,13 +7714,13 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       var name=(input.value||'').trim().toLowerCase();
       if(!name){hint.textContent='先填账号名';return;}
       hint.textContent='保存中…';
-      fetchReverify().then(function(map){map=map||{};map[name]=Date.now();
+      fetchReverify().then(function(map){if(!map){hint.textContent='读取现有名单失败，已中止保存（避免覆盖其他人），稍后重试';return;}map[name]=Date.now();
         saveMap(map,hint,'已要求 '+name+' 再次验证，下次进入学习区生效');});
     });
     if(clear)clear.addEventListener('click',function(){
       var name=(input.value||'').trim().toLowerCase();
       if(!name){hint.textContent='先填账号名';return;}
-      fetchReverify().then(function(map){map=map||{};delete map[name];
+      fetchReverify().then(function(map){if(!map){hint.textContent='读取现有名单失败，已中止保存（避免覆盖其他人），稍后重试';return;}delete map[name];
         saveMap(map,hint,'已取消对 '+name+' 的再次验证要求');});
     });
   }
@@ -8042,8 +8106,11 @@ syncOverlayLock();syncBackTop();
   if(!btn||!view)return;
   var page=view.querySelector('.page');
   var pseudo=false,savedY=0,savedPageY=0,watchdog=null,fsPending=false,fsOptsFailed=false;
+  /* 与设置全局全屏共享来源标记：谁发起的原生全屏谁管，靠标记而非 hash 猜，避免串扰 */
+  function fsSource(){return window.__kotiyaFsSource||null;}
+  function setFsSource(v){window.__kotiyaFsSource=v;}
   function nativeFs(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
-  function on(){return pseudo||!!nativeFs()||document.body.classList.contains('study-fs');}
+  function on(){return pseudo||document.body.classList.contains('study-fs')||(!!nativeFs()&&fsSource()==='study');}
   function sync(){
     var active=on();
     btn.textContent=active?'✕ 退出全屏':'⛶ 全屏';
@@ -8082,9 +8149,10 @@ syncOverlayLock();syncBackTop();
       setTimeout(function(){window.scrollTo(0,y);repaint();},80);
     });
   }
-  function enterPseudo(){pseudo=true;apply(true);sync();log('enter pseudo (small-window/webview safe)');}
+  function enterPseudo(){pseudo=true;setFsSource('study');apply(true);sync();log('enter pseudo (small-window/webview safe)');}
   function cleanup(restore){
     pseudo=false;
+    if(fsSource()==='study')setFsSource(null);
     if(watchdog){clearTimeout(watchdog);watchdog=null;}
     document.body.classList.remove('study-fs');
     view.style.transform='';view.style.height='';view.style.position='';
@@ -8095,7 +8163,7 @@ syncOverlayLock();syncBackTop();
     if(restore)restoreScroll();
   }
   function exitAll(){
-    var wasNative=!!nativeFs();
+    var wasNative=!!nativeFs()&&fsSource()==='study'; /* 设置全局全屏不归学习页退 */
     cleanup(true);
     if(wasNative){
       var ex=document.exitFullscreen||document.webkitExitFullscreen;
@@ -8123,12 +8191,14 @@ syncOverlayLock();syncBackTop();
     var root=document.documentElement;
     var req=root.requestFullscreen||root.webkitRequestFullscreen;
     function failVisible(why){
+      if(fsSource()==='study')setFsSource(null);
       log('native fs failed: '+why+' enabled='+document.fullscreenEnabled+' ua='+(navigator.userAgent||''));
       sync();
       if(window.kotiyaToast)window.kotiyaToast('浏览器没进全局全屏（'+why+'）。没有用网页沉浸模式糊弄，再点一次「全屏」重试。');
     }
     if(!req){failVisible('浏览器不支持全屏 API');return;}
     if(document.fullscreenEnabled===false&&!root.webkitRequestFullscreen){failVisible('浏览器禁用了全屏');return;}
+    setFsSource('study');
     fsPending=true;
     btn.textContent='正在进全屏…';
     var settled=false,timer=null;
@@ -8137,10 +8207,11 @@ syncOverlayLock();syncBackTop();
       if(timer)clearTimeout(timer);
       document.removeEventListener('fullscreenchange',check);
       document.removeEventListener('webkitfullscreenchange',check);
-      if(ok){apply(true);sync();log('native global fs ok');}
+      if(ok&&fsSource()==='study'){apply(true);sync();log('native global fs ok');}
+      else if(ok){sync();log('native fs superseded by '+fsSource());}
       else{fsOptsFailed=true;failVisible(why||'被浏览器拒绝');}
     }
-    function check(){if(nativeFs())done(true);}
+    function check(){if(nativeFs()&&fsSource()==='study')done(true);}
     document.addEventListener('fullscreenchange',check);
     document.addEventListener('webkitfullscreenchange',check);
     function attempt(withOpts){
@@ -8158,7 +8229,7 @@ syncOverlayLock();syncBackTop();
     }
     attempt(!fsOptsFailed);
     timer=setTimeout(function(){
-      if(nativeFs())done(true);
+      if(nativeFs()&&fsSource()==='study')done(true);
       else done(false,'等待浏览器全屏超时');
     },2500);
   }
@@ -8189,15 +8260,19 @@ syncOverlayLock();syncBackTop();
     if(_dragSuppress){e.preventDefault();e.stopPropagation();return;}
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
     if(fsPending)return;
+    if(nativeFs()&&fsSource()==='settings'){log('global fs via settings, study btn ignored');return;}
     if(on()){exitAll();return;}
     saveScroll();
     var reason=pseudoReason();
     if(reason){log('pseudo fs: '+reason);enterPseudo();}else enterNative();
   },true);
   function onFsChange(){
-    if(!/^#\/?study/.test(location.hash)&&!pseudo)return; /* 设置全局全屏不归学习页管，勿加 study-fs 藏顶栏 */
-    if(nativeFs()){apply(true);sync();armWatchdog();}
-    else if(!pseudo&&document.body.classList.contains('study-fs')){
+    if(fsSource()==='settings')return; /* 设置全局全屏不归学习页管，勿加 study-fs 藏顶栏 */
+    if(nativeFs()){
+      if(fsSource()!=='study'&&!pseudo)return; /* 非学习来源（设置/视频等）不接管 */
+      apply(true);sync();armWatchdog();
+    }
+    else if(fsSource()==='study'||(!pseudo&&document.body.classList.contains('study-fs'))){
       /* 系统手势/Esc 退出原生全屏：回到小窗并恢复 */
       cleanup(true);log('native fs exited externally, restored');
     }
@@ -8210,16 +8285,16 @@ syncOverlayLock();syncBackTop();
   });
   window.addEventListener('hashchange',function(){
     /* 只退学习页自己的全屏；设置全局全屏切页不退，靠悬浮按钮退出 */
-    if(!/^#\/?study/.test(location.hash)&&(pseudo||document.body.classList.contains('study-fs')))exitAll();
+    if(!/^#\/?study/.test(location.hash)&&(pseudo||(document.body.classList.contains('study-fs')&&fsSource()!=='settings')))exitAll();
   });
   window.addEventListener('pageshow',function(){
-    if(document.body.classList.contains('study-fs')&&!pseudo&&!nativeFs())cleanup(true);
+    if(document.body.classList.contains('study-fs')&&!pseudo&&!nativeFs()&&fsSource()!=='settings')cleanup(true);
     else repaint();
   });
   document.addEventListener('visibilitychange',function(){
-    var homeOn=document.querySelector('#view-home.active')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(!document.hidden&&homeOn){
-      if(document.body.classList.contains('study-fs')&&!pseudo&&!nativeFs())cleanup(true);
+    /* 去 homeOn 门控：任何页面切回前台都要 cleanup/repaint，学习页尤其不能被首页状态挡住 */
+    if(!document.hidden){
+      if(document.body.classList.contains('study-fs')&&!pseudo&&!nativeFs()&&fsSource()!=='settings')cleanup(true);
       else repaint();
     }
   });
@@ -8318,13 +8393,10 @@ syncOverlayLock();syncBackTop();
     if(!force&&cache&&Date.now()-cacheAt<30000)return Promise.resolve(cache);
     var tokP=Promise.resolve(u.token);
     var exp=jwtExp(u.token);
+    /* 复用单一刷新通道（带单飞锁），禁止再内联一路 fetch 并发刷新：
+       Supabase refresh_token 会轮换，双路并发会互相作废导致掉登录 */
     if(u.refresh&&(!exp||exp-Date.now()<60000)){
-      tokP=fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',
-        headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:u.refresh})})
-        .then(function(r){return r.ok?r.json():null;})
-        .then(function(d){if(d&&d.access_token){u.token=d.access_token;if(d.refresh_token)u.refresh=d.refresh_token;
-          try{localStorage.setItem('kotiya-user',JSON.stringify(u));}catch(e){}
-          return d.access_token;}return u.token;}).catch(function(){return u.token;});
+      tokP=window.__kotiyaRefreshUserToken();
     }
     return tokP.then(function(tok){return fetch(SB+'/rest/v1/rpc/my_permissions',{method:'POST',
       headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:'{}'});})
@@ -8466,18 +8538,23 @@ syncOverlayLock();syncBackTop();
   }
   function requireReverify(name,card){
     setStatus(card,'保存中…');
+    /* 先读现有名单再合并写入；读失败必须中止，禁止以 {} 整表覆盖清掉其他人 */
     fetch(SB+'/rest/v1/site_config?select=value&key=eq.study_reverify',
       {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}})
-      .then(function(r){return r.ok?r.json():[];})
+      .then(function(r){if(!r.ok)throw new Error('read '+r.status);return r.json();})
       .then(function(rows){
-        var map={};try{map=JSON.parse((rows[0]&&rows[0].value)||'{}')||{};}catch(e){}
+        var map=JSON.parse((rows[0]&&rows[0].value)||'{}');
+        if(!map||typeof map!=='object')throw new Error('bad map');
         map[name]=Date.now();
-        return fetch(SB+'/rest/v1/site_config',{method:'POST',
-          headers:{'apikey':KEY,'Authorization':'Bearer '+adminToken(),'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
-          body:JSON.stringify({key:'study_reverify',value:JSON.stringify(map)})});
+        return freshAdminToken().then(function(tok){
+          if(!tok)throw new Error('expired');
+          return fetch(SB+'/rest/v1/site_config',{method:'POST',
+            headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
+            body:JSON.stringify({key:'study_reverify',value:JSON.stringify(map)})});
+        });
       })
       .then(function(r){setStatus(card,r.ok?'已要求 '+name+' 再次验证，下次进入学习区生效。':'保存失败，确认后台已登录。');})
-      .catch(function(){setStatus(card,'保存失败，检查网络。');});
+      .catch(function(){setStatus(card,'保存失败（名单读取失败或登录过期，已中止以免覆盖其他人），确认后台已登录后重试。');});
   }
   function expireAdmin(hint){
     localStorage.removeItem('kotiya-admin-token');sessionStorage.removeItem('kotiya-admin-token');
@@ -8848,29 +8925,33 @@ syncOverlayLock();syncBackTop();
   var viaSettings=false,fsOptsFailed=false,fsPending=false;
   function nativeFs(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
   function sync(){
-    var on=!!nativeFs();
-    if(!on)viaSettings=false;
+    var native=!!nativeFs();
+    /* 与学习页共享来源标记：只有 settings 发起的才算设置全局全屏，学习全屏不冒充 */
+    viaSettings=native&&window.__kotiyaFsSource==='settings';
+    if(!native&&window.__kotiyaFsSource==='settings')window.__kotiyaFsSource=null;
+    var on=viaSettings;
     /* 从设置进的全局全屏常驻悬浮退出；学习页全屏有自己的退出按钮 */
-    document.body.classList.toggle('kotiya-global-fs',on&&viaSettings);
+    document.body.classList.toggle('kotiya-global-fs',on);
     btn.textContent=on?'✕ 退出全屏':'⛶ 进入全屏';
     btn.setAttribute('aria-pressed',on?'true':'false');
-    /* 自愈：不在学习页却残留 study-fs（旧版误触发）时清掉，顶栏恢复 */
-    if(!on&&document.body.classList.contains('study-fs')&&!/^#\/?study/.test(location.hash)){
+    /* 自愈：不在学习页却残留 study-fs（旧版误触发）时清掉，顶栏恢复；学习来源进行中不动 */
+    if(!native&&document.body.classList.contains('study-fs')&&window.__kotiyaFsSource!=='study'&&!/^#\/?study/.test(location.hash)){
       document.body.classList.remove('study-fs');
     }
   }
   function exitFs(){
+    if(window.__kotiyaFsSource&&window.__kotiyaFsSource!=='settings')return; /* 学习全屏不归设置退 */
     var ex=document.exitFullscreen||document.webkitExitFullscreen;
     if(ex){try{var r=ex.call(document);if(r&&r.catch)r.catch(function(){});}catch(e){}}
     setTimeout(sync,120);
   }
   function enterFs(){
     if(fsPending)return;
-    viaSettings=true;
+    viaSettings=true;window.__kotiyaFsSource='settings';
     var el=document.documentElement;
     var req=el.requestFullscreen||el.webkitRequestFullscreen;
     if(!req){
-      viaSettings=false;
+      viaSettings=false;if(window.__kotiyaFsSource==='settings')window.__kotiyaFsSource=null;
       if(hint)hint.textContent=' 这台设备/浏览器不支持全局全屏（iPhone Safari 和部分 App 内置浏览器不行），请用安卓平板/电脑浏览器。';
       return;
     }
@@ -8884,11 +8965,12 @@ syncOverlayLock();syncBackTop();
       if(ok){sync();}
       else{
         fsOptsFailed=true;viaSettings=false;
+        if(window.__kotiyaFsSource==='settings')window.__kotiyaFsSource=null;
         if(hint)hint.textContent=' 浏览器没进全局全屏（'+why+'），再点一次自动换普通全屏方式重试；App 内置浏览器里可能不行，换浏览器打开。';
         sync();
       }
     }
-    function check(){if(nativeFs())done(true);}
+    function check(){if(nativeFs()&&window.__kotiyaFsSource==='settings')done(true);}
     document.addEventListener('fullscreenchange',check);
     document.addEventListener('webkitfullscreenchange',check);
     function attempt(opts){
@@ -8904,7 +8986,7 @@ syncOverlayLock();syncBackTop();
     }
     attempt(!fsOptsFailed);
     timer=setTimeout(function(){
-      if(nativeFs())done(true);else done(false,'等待浏览器全屏超时');
+      if(nativeFs()&&window.__kotiyaFsSource==='settings')done(true);else done(false,'等待浏览器全屏超时');
     },2500);
   }
   document.addEventListener('click',function(e){
@@ -8913,7 +8995,9 @@ syncOverlayLock();syncBackTop();
     }
     if(e.target.closest&&e.target.closest('#setGlobalFs')){
       e.preventDefault();e.stopPropagation();
-      if(nativeFs())exitFs();else enterFs();
+      if(nativeFs()&&window.__kotiyaFsSource==='settings')exitFs();
+      else if(nativeFs()){if(hint)hint.textContent=' 已在其它全屏中，先退出当前全屏再用全局全屏。';}
+      else enterFs();
     }
   },true);
   document.addEventListener('fullscreenchange',sync);
@@ -9162,7 +9246,7 @@ function tick(now){
    x.lineTo(W,H);x.closePath();
    x.fillStyle=(document.documentElement.dataset.theme==='light'&&document.documentElement.dataset.style==='koi')?'rgba(255,255,255,.92)':(document.documentElement.dataset.theme==='light'?'rgba(190,210,235,.85)':'rgba(240,246,252,.92)');x.fill()}
  }
- else if(!homeOn){x.clearRect(0,0,W,H)}
+ else if(!(document.querySelector('#view-home.active')&&!reduced)){x.clearRect(0,0,W,H)}
  requestAnimationFrame(tick)}
 requestAnimationFrame(tick)})();</script></body>
 </html>
