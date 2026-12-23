@@ -2,7 +2,7 @@
   "name": "kotiya",
   "short_name": "kotiya",
   "lang": "zh-CN",
-  "description": "kotiya 的个人网站：一池会跟随光标、能投食的锦鲤，记录作品与日常。",
+  "description": "kotiya 的个人网站：一池会跟随光标、能投食的锦鲤，还有学习区与留言板，记录作品与日常。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
