@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.284" />
-<meta name="kotiya-changelog" content="26.1.2.284 修切换乱闪：wipe 两段式盖住抽屉后才换肤、切换期抑制全站 transition、路由入场不再从透明重播、主题不再整页 reload、档案 sync 去重去波浪延迟。" />
+<meta name="kotiya-page" content="26.1.2.285" />
+<meta name="kotiya-changelog" content="26.1.2.285 切换乱闪二批：档案首页父级动画关、滚动恢复 instant 不再回顶再滑、pond start 幂等不清空画布、focus 不抢滚动、滚动条占位稳定。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3945,6 +3945,8 @@ html.style-switching .view.active,html.style-switching .view.active>*{animation:
 .view.active>*:nth-child(2){animation-delay:.03s}
 .view.active>*:nth-child(3){animation-delay:.06s}
 .view.active>*:nth-child(4){animation-delay:.09s}
+html{scrollbar-gutter:stable}
+html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-home.active>*{animation:none!important}
 </style>
 </head>
 <body>
@@ -4117,7 +4119,7 @@ html.style-switching .view.active,html.style-switching .view.active>*{animation:
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.284</span>
+          <span>Page 26.1.2.285</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5012,7 +5014,7 @@ function syncThemeColor(){
 }
 new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','class']});
 if(document.body)new MutationObserver(syncThemeColor).observe(document.body,{attributes:true,attributeFilter:['class']});
-window.kotiyaConfirm=function(msg){return new Promise(function(res){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';o.id='kotiyaConfirmBox';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:16px;padding:20px;max-width:340px;width:100%"><p style="white-space:pre-line;margin:0 0 16px"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button data-kc="0">取消</button><button data-kc="1">确定</button></div></div>';o.querySelector('p').textContent=msg;o.addEventListener('click',function(e){var b=e.target.closest('[data-kc]');if(b||e.target===o){o.remove();if(pf&&document.contains(pf))pf.focus();res(!!b&&b.getAttribute('data-kc')==='1');}});var pf=document.activeElement;document.body.appendChild(o);var cb=o.querySelector('[data-kc="0"]');if(cb)cb.focus();o.addEventListener('keydown',function(e){if(e.key==='Tab'){var bs=o.querySelectorAll('[data-kc]');var first=bs[0],last=bs[bs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();o.remove();if(pf&&document.contains(pf))pf.focus();res(false);}});});};
+window.kotiyaConfirm=function(msg){return new Promise(function(res){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';o.id='kotiyaConfirmBox';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:16px;padding:20px;max-width:340px;width:100%"><p style="white-space:pre-line;margin:0 0 16px"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button data-kc="0">取消</button><button data-kc="1">确定</button></div></div>';o.querySelector('p').textContent=msg;o.addEventListener('click',function(e){var b=e.target.closest('[data-kc]');if(b||e.target===o){o.remove();if(pf&&document.contains(pf))pf.focus({preventScroll:true});res(!!b&&b.getAttribute('data-kc')==='1');}});var pf=document.activeElement;document.body.appendChild(o);var cb=o.querySelector('[data-kc="0"]');if(cb)cb.focus({preventScroll:true});o.addEventListener('keydown',function(e){if(e.key==='Tab'){var bs=o.querySelectorAll('[data-kc]');var first=bs[0],last=bs[bs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus({preventScroll:true});}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus({preventScroll:true});}}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();o.remove();if(pf&&document.contains(pf))pf.focus({preventScroll:true});res(false);}});});};
 function applyTheme(theme){
   var _root = document.documentElement;
   var _changed = _root.getAttribute('data-theme') !== theme;
@@ -5413,7 +5415,7 @@ function openCalculator(){
   calcOverlay.classList.add('open');
   calcRender();
   calcRenderHistory();
-  document.getElementById('calcClose').focus();
+  document.getElementById('calcClose').focus({preventScroll:true});
 }
 function closeCalculator(fromRoute){
   if(!calcIsOpen()) return;
@@ -5424,7 +5426,7 @@ function closeCalculator(fromRoute){
   }
   if(calcState.returnFocus && calcState.returnFocus.focus &&
      document.contains(calcState.returnFocus)){
-    calcState.returnFocus.focus();
+    calcState.returnFocus.focus({preventScroll:true});
   }
 }
 function calcLastChar(){ return calcState.expr.charAt(calcState.expr.length - 1); }
@@ -5575,7 +5577,7 @@ document.addEventListener('keydown', function(e){
       var next = e.shiftKey
         ? list[(idx <= 0 ? list.length : idx) - 1]
         : list[(idx + 1) % list.length];
-      next.focus();
+      next.focus({preventScroll:true});
     }
   }
   else if(k === 'Escape') closeCalculator();
@@ -5623,7 +5625,7 @@ function openDrawing(i){
   if(!lightbox.classList.contains('open') || wasClosing){
     lbReturnFocus = document.activeElement;
     lightbox.classList.add('open');
-    document.getElementById('lbClose').focus();
+    document.getElementById('lbClose').focus({preventScroll:true});
   }
 }
 var lbTimer = null;
@@ -5631,7 +5633,7 @@ function closeDrawing(){
   lightbox.classList.add('closing');
   clearTimeout(lbTimer);
   lbTimer = setTimeout(function(){ lightbox.classList.remove('open'); lightbox.classList.remove('closing'); }, 260);
-  if(lbReturnFocus && lbReturnFocus.focus) lbReturnFocus.focus();
+  if(lbReturnFocus && lbReturnFocus.focus) lbReturnFocus.focus({preventScroll:true});
 }
 gallery.addEventListener('click', function(e){
   var btn = e.target.closest('.drawing');
@@ -5813,7 +5815,7 @@ function openPageDrawer(kind){
   settingsDrawer.classList.add('open');
   settingsDrawer.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  document.getElementById('drawerClose').focus();
+  document.getElementById('drawerClose').focus({preventScroll:true});
 }
 function openSettingsDrawer(){ openPageDrawer('settings'); }
 function closeSettingsDrawer(){
@@ -5875,7 +5877,7 @@ function openMenu(){
   menuOverlay.classList.add('open');
   menuOverlay.setAttribute('aria-hidden', 'false');
   menuBtn.setAttribute('aria-expanded', 'true');
-  document.getElementById('menuClose').focus();
+  document.getElementById('menuClose').focus({preventScroll:true});
 }
 function closeMenu(){
   menuOverlay.classList.remove('open');
@@ -6258,7 +6260,7 @@ function showUpdateDialog(title, ver, log, canUpdate){
   document.getElementById('updateNow').style.display = canUpdate ? '' : 'none';
   document.getElementById('updateLater').textContent = canUpdate ? '稍后再说' : '知道了';
   updateDialog.classList.add('open');
-  requestAnimationFrame(function(){document.getElementById('updateLater').focus();});
+  requestAnimationFrame(function(){document.getElementById('updateLater').focus({preventScroll:true});});
 }
 document.getElementById('updateLater').addEventListener('click', function(){
   updateDialog.classList.remove('open');
@@ -6598,8 +6600,8 @@ var pond = (function(){
     W = rect.width;
     H = rect.height;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
+    var _cw = Math.round(W * dpr), _ch = Math.round(H * dpr);
+    if (canvas.width !== _cw || canvas.height !== _ch) { canvas.width = _cw; canvas.height = _ch; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if(!fishes.length) seedFish();
     fishes.forEach(function(f){
@@ -6895,6 +6897,7 @@ var pond = (function(){
   return {
     start: function(){
       if(document.documentElement.classList.contains('has-default-bg') || document.documentElement.getAttribute('data-style')!=='koi'){ this.stop(); return; }
+      if(running) return;
       resize();
       if(!initialFoodDone && W > 0){
         initialFoodDone = true;
@@ -7319,7 +7322,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
 ;
 (function(){var mods=document.getElementById('adminModules'),back=document.getElementById('adminBack');if(!mods)return;var secs={guest:['adminList'],announce:['announceForm'],drive:['inviteForm','adminDriveList'],gate:['gateForm'],study:['studyVerifyForm'],users:['adminUsersPanel'],account:['adminAccount']};function all(){return ['announceForm','inviteForm','adminDriveList','adminList','gateForm','studyVerifyForm','adminUsersPanel','adminAccount'].map(function(id){return document.getElementById(id)}).filter(Boolean)}function show(name){mods.hidden=!!name;back.hidden=!name;all().forEach(function(el){var on=name&&secs[name].indexOf(el.id)>=0;el.style.display=on?'':'none';if(on){el.classList.remove('admin-section');void el.offsetWidth;el.classList.add('admin-section')}});var h=document.querySelector('#view-admin h2');if(h)h.style.display=name==='drive'?'':'none'}mods.addEventListener('click',function(e){var b=e.target.closest('[data-mod]');if(b)show(b.dataset.mod)});back.addEventListener('click',function(){show(null)});show(null);})();
 ;
-(function(){function lock(){var h=!location.hash||location.hash==='#/'||location.hash==='#';document.body.classList.toggle('home-lock',h);if(h)window.scrollTo(0,0)}window.addEventListener('hashchange',lock);lock();})();
+(function(){function lock(){var h=!location.hash||location.hash==='#/'||location.hash==='#';document.body.classList.toggle('home-lock',h);if(h)window.scrollTo({top:0,left:0,behavior:'instant'})}window.addEventListener('hashchange',lock);lock();})();
 ;
 document.addEventListener('click',function(e){var bar=e.target.closest('#announceBar');if(bar){var t=bar.dataset.announce||bar.textContent.replace('📢','').trim();alert('📢 公告\n\n'+t)}});
 ;
@@ -7549,7 +7552,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     sheet.classList.add('open');
     document.body.style.overflow='hidden';
     body.scrollTop=0;
-    back.focus();
+    back.focus({preventScroll:true});
   }
   function close(){
     sheet.classList.remove('open');
@@ -8513,7 +8516,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
         var ta=document.getElementById('guestText');
         if(ta){
           ta.value=((sharedText?sharedText+' ':'')+(sharedUrl||'')).trim().slice(0,600);
-          ta.focus();
+          ta.focus({preventScroll:true});
           log('shared content prefilled to guestbook');
         }
       },80);
@@ -8584,7 +8587,7 @@ document.body.appendChild(ann);
 function openAnnounce(text){
   ann.querySelector('.ka-text').textContent=text;
   ann.classList.add('open');syncOverlayLock();
-  ann.querySelector('.ka-ok').focus();
+  ann.querySelector('.ka-ok').focus({preventScroll:true});
 }
 function closeAnnounce(){ann.classList.remove('open');syncOverlayLock();}
 ann.querySelector('.ka-ok').addEventListener('click',closeAnnounce);
@@ -8701,7 +8704,7 @@ window.addEventListener('hashchange',function(){
   var fresh=Date.now()-freshNavAt<1200;freshNavAt=0;
   if(!fresh){
     var y=savedScroll[curHash()];
-    if(y>0)requestAnimationFrame(function(){window.scrollTo(0,y);});
+    if(y>0)requestAnimationFrame(function(){window.scrollTo({top:y,left:0,behavior:'instant'});});
   }
   syncBackTop();
 });
@@ -9345,7 +9348,7 @@ syncOverlayLock();syncBackTop();
     document.body.appendChild(back);
     document.addEventListener("keydown",onKey,true);
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(back)back.classList.add("open");});});
-    var cc=back.querySelector(".kd-cancel");if(cc)cc.focus();
+    var cc=back.querySelector(".kd-cancel");if(cc)cc.focus({preventScroll:true});
   }
   function setBusy(btn,busy,text){
     if(!btn)return;
@@ -9980,8 +9983,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.284",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.284"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.285",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.285"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -9990,7 +9993,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.284、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.285、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -10783,7 +10786,7 @@ requestAnimationFrame(tick)})();</script>
     const b = e.target.closest("[data-cat]"); if (!b) return;
     sCat = b.dataset.cat; sSel = 0;
     $("archSearchCats").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.cat === sCat)));
-    renderSearch(); sInput.focus();
+    renderSearch(); sInput.focus({preventScroll:true});
   });
   const norm = s => String(s || "").toLowerCase();
   function renderSearch() {
@@ -10813,7 +10816,7 @@ requestAnimationFrame(tick)})();</script>
     lastFocus = document.activeElement; modal.hidden = false; syncBgInert();
     sInput.value = ""; sSel = 0; sCat = "全部档案";
     $("archSearchCats").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.cat === sCat)));
-    renderSearch(); requestAnimationFrame(() => sInput.focus());
+    renderSearch(); requestAnimationFrame(() => sInput.focus({preventScroll:true}));
     if (!reduced) modal.querySelector(".s-panel").animate([{opacity: 0, transform: "translateY(12px)"}, {opacity: 1, transform: "none"}], {duration: 280, easing: flipEase});
   }
   function closeSearch(restoreFocus = true) {
@@ -11014,7 +11017,7 @@ requestAnimationFrame(tick)})();</script>
         const f = [...modal.querySelectorAll("button,input,[tabindex]")].filter(el => !el.disabled && el.offsetParent !== null);
         if (!f.length) return;
         const i = f.indexOf(document.activeElement); e.preventDefault();
-        f[e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1)].focus();
+        f[e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 ? 0 : i + 1)].focus({preventScroll:true});
       }
       return;
     }
@@ -11030,7 +11033,7 @@ requestAnimationFrame(tick)})();</script>
       e.preventDefault();
       const tabs = [...detailScroll.querySelectorAll("[data-tab]")];
       const i = tabs.indexOf(e.target), n = tabs[(i + (key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-      n.click(); n.focus(); return;
+      n.click(); n.focus({preventScroll:true}); return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (key === "/") { e.preventDefault(); openSearch(); }
