@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.1.262" />
-<meta name="kotiya-changelog" content="26.1.1.262 修抽屉关闭按钮点不掉、去掉抽屉面板最外侧边框线。" />
+<meta name="kotiya-page" content="26.1.1.263" />
+<meta name="kotiya-changelog" content="26.1.1.263 全站模块化设计：统一卡片/页头/页脚/按钮模块，工具箱重排，雪花底部堆积成雪层。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3252,6 +3252,35 @@ html[data-style][data-theme] .settings-drawer .drawer-panel,html[data-style][dat
 .settings-drawer .drawer-backdrop,.settings-drawer .drawer-panel,.settings-drawer .drawer-head{pointer-events:auto!important}
 .settings-drawer .drawer-head{position:relative;z-index:5}
 .settings-drawer .drawer-close{position:relative;z-index:6;width:52px!important;height:52px!important;min-width:52px;min-height:52px;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:rgba(128,140,155,.14)!important;border-radius:50%!important}
+
+/* ===== 26.1.1.263 模块化设计系统（全站统一） ===== */
+:root{--m-radius:26px;--m-pad:20px;--m-gap:12px;--m-card:rgba(19,35,63,.05);--m-card2:rgba(19,35,63,.08);--m-ink:#101418;--m-sub:#5b6b7a;--m-btn:#101418;--m-btn-ink:#fff}
+html[data-theme="dark"]{--m-card:rgba(255,255,255,.05);--m-card2:rgba(255,255,255,.1);--m-ink:#eef2f6;--m-sub:#9fb0c0;--m-btn:#e8eef4;--m-btn-ink:#101418}
+/* 页头模块 */
+.view .page{padding-top:calc(150px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important}
+body.has-announce .view .page{padding-top:calc(196px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important}
+.view .page>.kicker,.view .page .work-head .kicker{color:var(--m-sub)!important;font-size:11px!important;letter-spacing:3px!important;text-transform:uppercase;margin:0 0 6px!important}
+.view .page>h1,.view .page .work-head h1{font-size:clamp(30px,7vw,44px)!important;line-height:1.15!important;margin:0 0 14px!important;color:var(--m-ink)!important}
+.view .page .lede{color:var(--m-sub)!important;font-size:14px!important;line-height:1.7!important}
+/* 卡片模块：无描边无阴影底色分层 */
+html[data-style][data-theme] .view .setting-row,html[data-style][data-theme] .view .panel,html[data-style][data-theme] .view .guest-card,html[data-style][data-theme] .view .contact-band,html[data-style][data-theme] .view .study-module-card,html[data-style][data-theme] .view .services li,html[data-style][data-theme] .view .module-item,html[data-style][data-theme] .auth-card,html[data-style][data-theme] .calc-card,html[data-style][data-theme] .update-card{border:0!important;outline:0!important;box-shadow:none!important;background:var(--m-card)!important;border-radius:var(--m-radius)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.view .setting-row,.view .guest-card,.view .contact-band,.view .services li{padding:var(--m-pad)!important;margin-bottom:var(--m-gap)!important}
+.view .setting-row h3,.view .panel h3,.view .guest-card h3{font-size:20px!important;margin:0 0 8px!important;color:var(--m-ink)!important}
+.view .setting-row p,.view .panel p,.view .guest-card p,.view .services li p{font-size:14px!important;line-height:1.7!important;color:var(--m-sub)!important}
+.view .setting-row h3 .mono,.view .panel-index{font-size:12px!important;color:var(--m-sub)!important;font-weight:600}
+/* 按钮模块 */
+html[data-style][data-theme] .view .btn.solid,html[data-style][data-theme] .settings-drawer .btn.solid{background:var(--m-btn)!important;color:var(--m-btn-ink)!important;border:0!important;box-shadow:none!important;border-radius:999px!important;padding:13px 22px!important;font-weight:800!important}
+html[data-style][data-theme] .view .btn:not(.solid){background:var(--m-card2)!important;color:var(--m-ink)!important;border:0!important;box-shadow:none!important;border-radius:999px!important}
+/* 工具箱模块 */
+#view-tools .tools-list{display:flex;flex-direction:column;gap:var(--m-gap)}
+#view-tools .setting-row{display:block!important}
+#view-tools .setting-row .btn{width:100%;margin-top:16px;text-align:center;justify-content:center}
+/* 页脚模块 */
+html[data-style][data-theme] .view .foot,html[data-style][data-theme] footer.foot{border:0!important;box-shadow:none!important;background:transparent!important;text-align:center!important;color:var(--m-sub)!important;font-size:12px!important;line-height:2!important;padding:28px 8px calc(20px + env(safe-area-inset-bottom,0px))!important;display:flex;flex-direction:column;align-items:center;gap:2px}
+.view .foot a{color:var(--m-sub)!important;text-decoration:none!important}
+/* 背景沉底 */
+#snowCanvas{z-index:1!important;pointer-events:none!important}
+.view{position:relative;z-index:3}
 </style>
 </head>
 <body>
@@ -8948,7 +8977,7 @@ syncOverlayLock();syncBackTop();
 var c=document.getElementById('snowCanvas'),x=c.getContext('2d'),W,H;
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
 /* snow particles: gravity + wind gusts + sway */
-var flakes=[];for(var i=0;i<160;i++)flakes.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.8,vy:.0006+Math.random()*.0016,vx:0,p:Math.random()*6.28});
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;var pile=0,pileT=0;var flakes=[];for(var i=0;i<(reduced?0:160);i++)flakes.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.8,vy:.0006+Math.random()*.0016,vx:0,p:Math.random()*6.28});
 /* background board rigid bodies: spring anchor + damping + random impulses */
 var board=document.querySelector('#view-home .big-name');
 var rows=board?board.querySelectorAll('.marquee-row'):[];
@@ -8975,8 +9004,13 @@ function tick(now){
   x.clearRect(0,0,W,H);x.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(120,150,190,.75)':'rgba(255,255,255,.9)';
   for(var i=0;i<flakes.length;i++){var f=flakes[i];
    f.vx+=(wind*.00012-f.vx*.4)*dt*8;f.p+=dt*1.4;f.x+=f.vx+Math.sin(f.p)*.00012;f.y+=f.vy*(1+dt*8);
-   if(f.y>1.02){f.y=-.02;f.x=Math.random()}if(f.x>1.05)f.x=-.05;if(f.x<-.05)f.x=1.05;
+   if(f.y*H>=H-pile-2){pile=Math.min(46,pile+.012);f.y=-.02;f.x=Math.random()}if(f.x>1.05)f.x=-.05;if(f.x<-.05)f.x=1.05;
    x.beginPath();x.arc(f.x*W,f.y*H,f.r,0,6.29);x.fill()}
+  /* bottom snow pile: wavy accumulated layer under content */
+  if(pile>1){pileT+=dt;x.beginPath();x.moveTo(0,H);
+   for(var px=0;px<=W;px+=24){var py=H-pile+Math.sin(px*.012+pileT*.15)*3+Math.sin(px*.031)*1.6;x.lineTo(px,py)}
+   x.lineTo(W,H);x.closePath();
+   x.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(190,210,235,.85)':'rgba(240,246,252,.92)';x.fill()}
  }
  else if(!homeOn){x.clearRect(0,0,W,H)}
  requestAnimationFrame(tick)}
