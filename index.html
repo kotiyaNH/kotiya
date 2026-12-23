@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.295" />
-<meta name="kotiya-changelog" content="26.1.2.295 档案全站同步：子页/浮层/动态模块去老样式残留（蓝橙变量/圆角胶囊/圆形头像/玻璃阴影），学习区档案深浅跟随站点主题。" />
+<meta name="kotiya-page" content="26.1.2.296" />
+<meta name="kotiya-changelog" content="26.1.2.296 档案深色背景改深灰（元素保留绿调），管理后台状态概览与差异化排版，标题去描边。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -112,7 +112,7 @@
       dark = !!(window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#101611':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#071426':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
+    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#1a1a1a':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#071426':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
     try {
       var _savedTheme = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').theme;
       if (_savedTheme === 'dark' || _savedTheme === 'light') dark = _savedTheme === 'dark';
@@ -125,7 +125,7 @@
     } catch (e) { document.documentElement.setAttribute('data-style', 'archive'); }
     /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
     var _st=document.documentElement.getAttribute('data-style');
-    var _pond=_st==='archive'?(dark?'#101611':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#071426':'#e7f0ec');
+    var _pond=_st==='archive'?(dark?'#1a1a1a':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#071426':'#e7f0ec');
     var _tm=document.querySelector('meta[name="theme-color"]'); if(_tm)_tm.setAttribute('content',_pond);
     var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content','light dark');
     document.documentElement.style.colorScheme=dark?'dark':'light';
@@ -3072,19 +3072,19 @@ html[data-style="archive"]{
   --arch-bottom-edge:max(12px,env(safe-area-inset-bottom));
 }
 html[data-style="archive"][data-theme="dark"]{
-  --paper:#101611;
+  --paper:#1a1a1a;
   --surface:#1c261e;
-  --pond:#101611;
+  --pond:#1a1a1a;
   --ink:#e0e3dc;
   --ink-soft:#a9b5a4;
   --line:#526153;
   --accent:#c5a16b;
-  --nav-bg:rgba(16,22,17,.92);
+  --nav-bg:rgba(26,26,26,.92);
   --shadow:0 18px 44px rgba(0,0,0,.45);
 
-  --arch-paper:#101611;
-  --arch-fog:#101611;
-  --arch-paper-rgb:17,24,27;
+  --arch-paper:#1a1a1a;
+  --arch-fog:#1a1a1a;
+  --arch-paper-rgb:26,26,26;
   --arch-panel:#1c261e;
   --arch-field:#263327;
   --arch-ink:#e0e3dc;
@@ -3097,9 +3097,9 @@ html[data-style="archive"][data-theme="dark"]{
   --arch-sel:#263327;
   --arch-bar:#263327;
   --arch-scan:#c5a16b;
-  --arch-frost:rgba(16,22,17,.48);
+  --arch-frost:rgba(26,26,26,.48);
   --arch-sel-bg:#c5a16b;
-  --arch-sel-ink:#101611;
+  --arch-sel-ink:#1a1a1a;
 }
 
 /* Style wipe band for archive */
@@ -3839,7 +3839,7 @@ html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.selected::
   color:var(--arch-ink);
 }
 html[data-theme="dark"] #archBoot{
-  background:radial-gradient(ellipse at 51% 48%,#182118 0%,#101611 76%,#0b100c 100%);
+  background:radial-gradient(ellipse at 51% 48%,#222222 0%,#1a1a1a 76%,#141414 100%);
 }
 #archBoot[hidden]{display:none}
 #archBoot .b-stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;will-change:transform}
@@ -3884,11 +3884,11 @@ html[data-theme="dark"] #archBoot{
 /* .293 开屏三修:深色绿调/文字等比/视频门禁深色 */
 #archBoot{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #archBoot .b-stage{transform:translate(-50%,-50%)}
-html[data-theme="dark"] #videoGate{background:#101611!important}
-html[data-theme="dark"] #gateVid{background:#101611!important;filter:invert(1) hue-rotate(180deg)}
+html[data-theme="dark"] #videoGate{background:#1a1a1a!important}
+html[data-theme="dark"] #gateVid{background:#1a1a1a!important;filter:invert(1) hue-rotate(180deg)}
 html[data-theme="dark"] #gateHint{color:#e2e8dc!important}
 html[data-theme="dark"] #gateBar{background:#c5a16b!important}
-html[data-theme="dark"] #gateLog{color:#b3bfa9!important;background:rgba(16,22,17,.72)!important;border-color:rgba(179,191,169,.25)!important}
+html[data-theme="dark"] #gateLog{color:#b3bfa9!important;background:rgba(26,26,26,.72)!important;border-color:rgba(179,191,169,.25)!important}
 /* Search Modal */
 #archSearchModal{
   position:fixed;left:0;right:0;top:var(--arch-modal-top,0);height:var(--arch-modal-height,100dvh);
@@ -4377,12 +4377,12 @@ html[data-style="archive"] #kotiyaAnkiQtModals{
 }
 html[data-style="archive"][data-theme="dark"] #view-study .ka-root,
 html[data-style="archive"][data-theme="dark"] #kotiyaAnkiQtModals{
-  --ka-bg:#101611!important;--ka-chrome:#141d16!important;--ka-surface:#1c261e!important;
+  --ka-bg:#1a1a1a!important;--ka-chrome:#141d16!important;--ka-surface:#1c261e!important;
   --ka-surface-2:#263327!important;--ka-hover:#2c3a2e!important;--ka-text:#e0e3dc!important;
   --ka-muted:#a9b5a4!important;--ka-border:#526153!important;--ka-divider:#39463a!important;
-  --ka-accent:#c5a16b!important;--ka-accent-soft:#263327!important;--ka-on-accent:#101611!important;
+  --ka-accent:#c5a16b!important;--ka-accent-soft:#263327!important;--ka-on-accent:#1a1a1a!important;
   --ka-accent-text:#c5a16b!important;--ka-switch-off:#263327!important;--ka-switch-on:#c5a16b!important;
-  --ka-switch-thumb:#e0e3dc!important;--ka-switch-on-thumb:#101611!important;
+  --ka-switch-thumb:#e0e3dc!important;--ka-switch-on-thumb:#1a1a1a!important;
   --ka-shadow:none!important;--ka-radius:0px!important;color-scheme:dark;
 }
 html[data-style="archive"] #view-study .ka-root{border:1px solid var(--arch-line)}
@@ -4394,6 +4394,35 @@ html[data-style="archive"] .drive-picker-icon{background:transparent!important;b
 html[data-style="archive"] .drawing{background:var(--arch-panel)!important;border:1px solid var(--arch-line)!important;color:var(--arch-ink)}
 html[data-style="archive"] .calc-expr{color:var(--arch-ink)}
 html[data-style="archive"] .privacy-head h2,html[data-style="archive"] .auth-card h2{font-weight:400;letter-spacing:.02em}
+</style>
+<style id="arch-296">
+/* .296 深灰底（元素绿调保留）+ 管理后台特色 + 标题去描边 */
+html[data-style="archive"] .page h1 .thin{color:var(--arch-muted);-webkit-text-stroke:0;font-weight:300}
+.admin-overview{display:none}
+html[data-style="archive"] #view-admin .admin-overview{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:30px 0 0;
+  border-top:2px solid var(--arch-gold);border-bottom:1px solid var(--arch-line);
+  background:linear-gradient(90deg,var(--arch-field),transparent 72%);
+}
+html[data-style="archive"] #view-admin .admin-overview>div{padding:14px 16px 16px;border-right:1px solid var(--arch-line)}
+html[data-style="archive"] #view-admin .admin-overview>div:last-child{border-right:0}
+html[data-style="archive"] #view-admin .admin-overview span{display:block;font-size:10px;letter-spacing:.24em;color:var(--arch-gold-text)}
+html[data-style="archive"] #view-admin .admin-overview b{display:block;margin-top:6px;font-size:19px;font-weight:500;letter-spacing:.04em;color:var(--arch-ink);font-variant-numeric:tabular-nums}
+html[data-style="archive"] #view-admin .admin-modules{margin-top:0;border-top:0}
+html[data-style="archive"] #view-admin .admin-mod:first-child{grid-column:1/-1;min-height:118px;padding-top:30px;border-right:0!important;background:linear-gradient(90deg,var(--arch-panel),transparent 78%)!important}
+html[data-style="archive"] #view-admin .admin-mod:first-child b{font-size:26px;font-weight:400;letter-spacing:.02em}
+html[data-style="archive"] #view-admin .admin-mod:first-child p{font-size:13px}
+html[data-style="archive"] #view-admin .admin-mod:nth-child(6){box-shadow:inset 3px 0 0 var(--arch-gold)!important}
+html[data-style="archive"] #view-admin .admin-mod:last-child{grid-column:1/-1;min-height:64px;padding-top:18px;padding-bottom:18px;border-right:0!important}
+html[data-style="archive"] #view-admin .admin-mod:last-child b{font-size:14px;color:var(--arch-muted)}
+html[data-style="archive"] #view-admin .admin-mod:last-child p{display:inline;margin-left:14px}
+@media(max-width:760px){
+  html[data-style="archive"] #view-admin .admin-overview{grid-template-columns:1fr 1fr}
+  html[data-style="archive"] #view-admin .admin-overview>div:nth-child(2){border-right:0}
+  html[data-style="archive"] #view-admin .admin-overview>div:nth-child(-n+2){border-bottom:1px solid var(--arch-line)}
+  html[data-style="archive"] #view-admin .admin-mod:first-child{min-height:96px}
+  html[data-style="archive"] #view-admin .admin-mod:first-child b{font-size:22px}
+}
 </style>
 <style id="anti-flash-284">
 /* .284 anti-flash: wipe above drawer, no mixed transitions during swap */
@@ -4616,7 +4645,7 @@ html[data-style="archive"] .auth-card,html[data-style="archive"] .update-card,ht
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.295</span>
+          <span>Page 26.1.2.296</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -4781,7 +4810,7 @@ html[data-style="archive"] .auth-card,html[data-style="archive"] .update-card,ht
       <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="adminRemember" checked style="width:auto;margin:0">记住我</label><div class="row"><button class="btn solid" type="submit">登录</button>
       <span class="hint" id="adminLoginHint"></span></div>
     </form>
-    <div id="adminPanel" hidden><div class="admin-modules" id="adminModules">
+    <div id="adminPanel" hidden><div class="admin-overview" aria-label="后台状态概览"><div><span>SESSION</span><b>已登录</b></div><div><span>MODULES</span><b>07</b></div><div><span>SYNC</span><b>即时生效</b></div><div><span>TERMINAL</span><b>档案</b></div></div><div class="admin-modules" id="adminModules">
 <button class="admin-mod" data-mod="guest"><span class="ic">💬</span><b>留言管理</b><p>查看 / 删除留言</p></button>
 <button class="admin-mod" data-mod="announce"><span class="ic">📢</span><b>公告</b><p>发布横幅公告</p></button>
 <button class="admin-mod" data-mod="drive"><span class="ic">☁️</span><b>网盘</b><p>文件 · 权限在全部用户</p></button>
@@ -4837,7 +4866,7 @@ html[data-style="archive"] .auth-card,html[data-style="archive"] .update-card,ht
     <h1>设置</h1>
     <div class="settings-list">
       <div class="setting-row">
-        <div class="s-text"><h2>风格</h2><p>档案是暖纸/深绿五列档案终端（默认）；像素是大字背景与锦鲤；个人终端是黑白黄工业终端；瑞士海报是高对比海报排版。点导航栏按钮轮换切换。</p></div>
+        <div class="s-text"><h2>风格</h2><p>档案是暖纸/深灰五列档案终端（默认）；像素是大字背景与锦鲤；个人终端是黑白黄工业终端；瑞士海报是高对比海报排版。点导航栏按钮轮换切换。</p></div>
         <div class="segmented" role="group" aria-label="风格" id="setStyle">
           <button type="button" data-value="archive">档案</button>
           <button type="button" data-value="koi">像素</button>
@@ -5550,7 +5579,7 @@ function syncThemeColor(){
   /* Status-bar / browser chrome follows the page color in every
      style + theme combo (poster light, terminal, koi dark...). */
   var _r=document.documentElement,_dark=_r.getAttribute('data-theme')==='dark',_st=_r.getAttribute('data-style');
-  var pond = _st==='archive' ? (_dark?'#101611':'#e8e5e1')
+  var pond = _st==='archive' ? (_dark?'#1a1a1a':'#e8e5e1')
     : _st==='terminal' ? (_dark?'#0d0d0c':'#ece9e0')
     : _st==='poster' ? (_dark?'#0a0a0a':'#f2f0ea')
     : (_dark?'#10161a':'#e7f0ec');
@@ -10569,8 +10598,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.295",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.295"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.296",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.296"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10579,7 +10608,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.295、学习区 2026-12-22.21（v23）、主 App v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.296、学习区 2026-12-22.21（v23）、主 App v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
