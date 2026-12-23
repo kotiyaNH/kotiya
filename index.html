@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.1.266" />
-<meta name="kotiya-changelog" content="26.1.1.266 全站视觉审计：标题去描边、页头收紧、图文一体同宽、卡片半透明模糊、雪沉底、按钮留底距、灰字提对比、公告关闭去圆底、顶栏模糊、滚动条中性。" />
+<meta name="kotiya-page" content="26.1.1.267" />
+<meta name="kotiya-changelog" content="26.1.1.267 浅色主题莫奈柔和配色：大字低饱和 sage 降透明、顶栏奶白模糊、公告同卡片模糊、按钮主黑次白玻璃统一、雪点改白。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3341,6 +3341,24 @@ html[data-style="koi"] ::-webkit-scrollbar-track{background:transparent}
 /* 所有卡片无一例外：20%背景模糊（仅 koi，终端/瑞士不混） */
 html[data-style="koi"][data-theme] .drawing,html[data-style="koi"][data-theme] .lb-card,html[data-style="koi"][data-theme] .detail-hero,html[data-style="koi"][data-theme] .admin-user-card,html[data-style="koi"][data-theme] .admin-perm-panel,html[data-style="koi"][data-theme] .privacy-card,html[data-style="koi"][data-theme] .ka-card,html[data-style="koi"][data-theme] .kd-card,html[data-style="koi"][data-theme] .kotiya-sheet,html[data-style="koi"][data-theme] .next-project,html[data-style="koi"][data-theme] .gb-card,html[data-style="koi"][data-theme] .work-card{background:var(--m-card)!important;backdrop-filter:blur(16px) saturate(140%)!important;-webkit-backdrop-filter:blur(16px) saturate(140%)!important}
 @media(max-width:900px){html[data-style="koi"][data-theme] .drawing,html[data-style="koi"][data-theme] .lb-card,html[data-style="koi"][data-theme] .detail-hero,html[data-style="koi"][data-theme] .admin-user-card,html[data-style="koi"][data-theme] .ka-card,html[data-style="koi"][data-theme] .kd-card{backdrop-filter:blur(12px) saturate(135%)!important;-webkit-backdrop-filter:blur(12px) saturate(135%)!important}}
+
+/* ===== 26.1.1.267 浅色 koi 莫奈柔和（仅 light+koi） ===== */
+html[data-style="koi"][data-theme="light"]{--pond:#eef0e6;--pond-2:#e2eadf;--paper:#f7f4ea;--surface:#fbf9f2;--ink:#2e3a36;--ink-soft:#5f7168;--cobalt:#6f93a8;--cobalt-deep:#52778d;--cobalt-soft:#dde8e4;--line:rgba(95,113,104,.16);--nav-bg:#f7f4ea;--note-bg:rgba(251,249,242,.72);--art-bg:#e8eee2;--m-card:rgba(251,249,242,.80);--m-card2:rgba(143,174,155,.16);--m-ink:#2e3a36;--m-sub:#5f7168;--m-btn:#26332e;--m-btn-ink:#fbf9f2}
+html[data-style="koi"][data-theme="light"] body{background:linear-gradient(180deg,#f4f1e8,#e9efe6 55%,#eef0e6)!important}
+/* 大字：低饱和 sage/雾蓝，降透明不刺眼 */
+html[data-style="koi"][data-theme="light"] #view-home .big-name{opacity:.30!important}
+html[data-style="koi"][data-theme="light"] .big-name .word,html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .word{color:#7fa08d!important}
+html[data-style="koi"][data-theme="light"] .big-name .outline,html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .outline{-webkit-text-stroke-color:#a8c3b2!important;color:transparent!important}
+html[data-style="koi"][data-theme="light"] .big-name .dot,html.has-default-bg[data-style="koi"][data-theme="light"] .big-name .dot{background:#9db8c6!important;border-color:#9db8c6!important;color:#9db8c6!important}
+/* 顶栏：奶白模糊底，文字不透；当前页去刺眼蓝 */
+html[data-style="koi"][data-theme="light"] header.nav{background:rgba(247,244,234,.84)!important;backdrop-filter:blur(18px) saturate(130%)!important;-webkit-backdrop-filter:blur(18px) saturate(130%)!important;box-shadow:0 1px 0 rgba(95,113,104,.10)!important}
+html[data-style="koi"][data-theme="light"] .nav nav a[aria-current="page"]{color:#3f5c4e!important;background:rgba(143,174,155,.18)!important}
+/* 公告：同卡片奶白模糊，不发灰 */
+html[data-style="koi"][data-theme="light"] #announceBar{opacity:1!important;background:var(--m-card)!important;color:var(--m-ink)!important;border:0!important;backdrop-filter:blur(16px) saturate(135%)!important;-webkit-backdrop-filter:blur(16px) saturate(135%)!important;box-shadow:0 8px 24px rgba(95,113,104,.14)!important}
+/* 按钮统一：主深墨绿黑，次白玻璃 */
+html[data-style="koi"][data-theme="light"] .btn.solid,html.has-default-bg[data-style="koi"][data-theme="light"] .btn.solid{background:#26332e!important;color:#fbf9f2!important;box-shadow:none!important;text-shadow:none!important}
+html[data-style="koi"][data-theme="light"] .btn.ghost{background:rgba(251,249,242,.72)!important;color:#2e3a36!important;border:0!important;box-shadow:0 6px 18px rgba(95,113,104,.12)!important;backdrop-filter:blur(14px) saturate(130%)!important;-webkit-backdrop-filter:blur(14px) saturate(130%)!important}
+html[data-style="koi"][data-theme="light"] .btn.ghost:hover{background:rgba(251,249,242,.92)!important;color:#26332e!important}
 </style>
 </head>
 <body>
@@ -9061,7 +9079,7 @@ function tick(now){
   for(var j=0;j<R.length;j++){step(R[j],dt,2.2,.7);
    rows[j].style.transform=koi?('rotate('+R[j].a.toFixed(2)+'deg) translate('+R[j].x.toFixed(1)+'px,'+R[j].y.toFixed(1)+'px)'):''}
   /* snow */
-  x.clearRect(0,0,W,H);x.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(120,150,190,.75)':'rgba(255,255,255,.9)';
+  x.clearRect(0,0,W,H);x.fillStyle=(document.documentElement.dataset.theme==='light'&&document.documentElement.dataset.style==='koi')?'rgba(255,255,255,.95)':(document.documentElement.dataset.theme==='light'?'rgba(120,150,190,.75)':'rgba(255,255,255,.9)');
   for(var i=0;i<flakes.length;i++){var f=flakes[i];
    f.vx+=(wind*.00012-f.vx*.4)*dt*8;f.p+=dt*1.4;f.x+=f.vx+Math.sin(f.p)*.00012;f.y+=f.vy*(1+dt*8);
    if(f.y*H>=H-pile-2){pile=Math.min(46,pile+.012);f.y=-.02;f.x=Math.random()}if(f.x>1.05)f.x=-.05;if(f.x<-.05)f.x=1.05;
@@ -9070,7 +9088,7 @@ function tick(now){
   if(pile>1){pileT+=dt;x.beginPath();x.moveTo(0,H);
    for(var px=0;px<=W;px+=24){var py=H-pile+Math.sin(px*.012+pileT*.15)*3+Math.sin(px*.031)*1.6;x.lineTo(px,py)}
    x.lineTo(W,H);x.closePath();
-   x.fillStyle=document.documentElement.dataset.theme==='light'?'rgba(190,210,235,.85)':'rgba(240,246,252,.92)';x.fill()}
+   x.fillStyle=(document.documentElement.dataset.theme==='light'&&document.documentElement.dataset.style==='koi')?'rgba(255,255,255,.92)':(document.documentElement.dataset.theme==='light'?'rgba(190,210,235,.85)':'rgba(240,246,252,.92)');x.fill()}
  }
  else if(!homeOn){x.clearRect(0,0,W,H)}
  requestAnimationFrame(tick)}
