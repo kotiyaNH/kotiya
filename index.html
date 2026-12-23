@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.283" />
-<meta name="kotiya-changelog" content="26.1.2.283 档案风格设置抽屉去旧元素全档案化；性能：常驻 rAF 停机、卡片 transition 收敛、视差直写 transform、抽屉去 backdrop。" />
+<meta name="kotiya-page" content="26.1.2.284" />
+<meta name="kotiya-changelog" content="26.1.2.284 修切换乱闪：wipe 两段式盖住抽屉后才换肤、切换期抑制全站 transition、路由入场不再从透明重播、主题不再整页 reload、档案 sync 去重去波浪延迟。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3930,6 +3930,22 @@ html[data-theme="dark"] #archBoot{
   #archiveHall :focus-visible{outline:3px solid Highlight!important}
 }
 </style>
+<style id="anti-flash-284">
+/* .284 anti-flash: wipe above drawer, no mixed transitions during swap */
+#styleWipe{z-index:1001;inset:-20% -45%}
+#styleWipe.run{animation:none;visibility:visible;will-change:transform}
+html.style-switching *,html.style-switching *::before,html.style-switching *::after,
+html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:none!important}
+html.style-switching .view.active,html.style-switching .view.active>*{animation:none!important}
+/* route entrance: never replay from transparent (blank flash) */
+@keyframes view-in{from{opacity:1;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise-in{from{opacity:1;transform:translateY(10px)}to{opacity:1;transform:none}}
+.view.active{animation-duration:.3s}
+.view.active>*{animation-duration:.3s}
+.view.active>*:nth-child(2){animation-delay:.03s}
+.view.active>*:nth-child(3){animation-delay:.06s}
+.view.active>*:nth-child(4){animation-delay:.09s}
+</style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -4101,7 +4117,7 @@ html[data-theme="dark"] #archBoot{
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.283</span>
+          <span>Page 26.1.2.284</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -4998,7 +5014,15 @@ new MutationObserver(syncThemeColor).observe(document.documentElement,{attribute
 if(document.body)new MutationObserver(syncThemeColor).observe(document.body,{attributes:true,attributeFilter:['class']});
 window.kotiyaConfirm=function(msg){return new Promise(function(res){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';o.id='kotiyaConfirmBox';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:16px;padding:20px;max-width:340px;width:100%"><p style="white-space:pre-line;margin:0 0 16px"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button data-kc="0">取消</button><button data-kc="1">确定</button></div></div>';o.querySelector('p').textContent=msg;o.addEventListener('click',function(e){var b=e.target.closest('[data-kc]');if(b||e.target===o){o.remove();if(pf&&document.contains(pf))pf.focus();res(!!b&&b.getAttribute('data-kc')==='1');}});var pf=document.activeElement;document.body.appendChild(o);var cb=o.querySelector('[data-kc="0"]');if(cb)cb.focus();o.addEventListener('keydown',function(e){if(e.key==='Tab'){var bs=o.querySelectorAll('[data-kc]');var first=bs[0],last=bs[bs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();o.remove();if(pf&&document.contains(pf))pf.focus();res(false);}});});};
 function applyTheme(theme){
-  document.documentElement.setAttribute('data-theme', theme);
+  var _root = document.documentElement;
+  var _changed = _root.getAttribute('data-theme') !== theme;
+  if (_changed) {
+    _root.classList.add('theme-switching');
+    _root.setAttribute('data-theme', theme);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      _root.classList.remove('theme-switching');
+    }); });
+  }
   syncThemeBtn();
   syncThemeColor();
   /* Tell the Android shell so the status/navigation bar icons match
@@ -5670,8 +5694,8 @@ function applySettings(){
   root.setAttribute('data-transitions', kotiyaSettings.transitions ? 'on' : 'off');
   root.setAttribute('data-spring', kotiyaSettings.spring ? 'on' : 'off');
   root.setAttribute('data-study-title', kotiyaSettings.studyTitle === true ? 'on' : 'off');
-  root.setAttribute('data-style',
-    ['archive','koi','terminal','poster'].indexOf(kotiyaSettings.style) >= 0 ? kotiyaSettings.style : 'archive');
+  var _nextStyle = ['archive','koi','terminal','poster'].indexOf(kotiyaSettings.style) >= 0 ? kotiyaSettings.style : 'archive';
+  if (root.getAttribute('data-style') !== _nextStyle) root.setAttribute('data-style', _nextStyle);
   document.getElementById('styleLabel').textContent =
     kotiyaSettings.style === 'archive' ? '像素'
       : kotiyaSettings.style === 'koi' ? '终端'
@@ -5706,23 +5730,50 @@ var styleSwitching = false;
 function switchStyle(next){
   if (styleSwitching || next === kotiyaSettings.style) return;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
   var apply = function(){
+    root.classList.add('style-switching');
     kotiyaSettings.style = next; saveSettings(); applySettings();
+    void root.offsetWidth;
   };
-  if (reduced || kotiyaSettings.transitions === false) { apply(); return; }
+  var done = function(){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      root.classList.remove('style-switching');
+      styleSwitching = false;
+    }); });
+  };
   var wipe = document.getElementById('styleWipe');
-  if (!wipe) { apply(); return; }
+  if (reduced || kotiyaSettings.transitions === false || !wipe || !wipe.animate) {
+    apply(); done(); return;
+  }
   styleSwitching = true;
   wipe.classList.toggle('poster-wipe', next === 'poster');
   wipe.classList.toggle('archive-wipe', next === 'archive');
-  wipe.classList.remove('run');
-  void wipe.offsetWidth;
   wipe.classList.add('run');
-  setTimeout(apply, 360);
-  setTimeout(function(){
-    wipe.classList.remove('run');
-    styleSwitching = false;
-  }, 800);
+  var ease = 'cubic-bezier(.7,0,.2,1)';
+  var inn = wipe.animate(
+    [{transform:'translateX(-130%) skewX(-12deg)'},{transform:'translateX(0) skewX(-12deg)'}],
+    {duration:340, easing:ease, fill:'forwards'});
+  var swapped = false;
+  var swapAndOut = function(){
+    if (swapped) return; swapped = true;
+    apply();
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      var out = wipe.animate(
+        [{transform:'translateX(0) skewX(-12deg)'},{transform:'translateX(130%) skewX(-12deg)'}],
+        {duration:340, easing:ease, fill:'forwards'});
+      var finish = function(){
+        wipe.classList.remove('run');
+        try { inn.cancel(); out.cancel(); } catch (e) {}
+        done();
+      };
+      if (out.finished && out.finished.then) out.finished.then(finish).catch(finish);
+      else setTimeout(finish, 360);
+    }); });
+  };
+  if (inn.finished && inn.finished.then) inn.finished.then(swapAndOut).catch(swapAndOut);
+  else setTimeout(swapAndOut, 360);
+  setTimeout(function(){ if (styleSwitching && !swapped) swapAndOut(); }, 1200);
 }
 document.getElementById('styleBtn').addEventListener('click', function(){
   var order = ['archive', 'koi', 'terminal', 'poster'];
@@ -6171,7 +6222,7 @@ document.getElementById('setTheme').addEventListener('click', function(e){
   var _b = e.target.closest && e.target.closest('button[data-value]');
   var v = _b && _b.getAttribute('data-value');
   if (!v || v === kotiyaSettings.theme) return;
-  kotiyaSettings.theme = v; saveSettings(); applySettings(); setTimeout(function(){location.reload();},80);
+  kotiyaSettings.theme = v; saveSettings(); applySettings();
 });
 document.getElementById('setFish').addEventListener('click', function(e){
   var _b = e.target.closest && e.target.closest('button[data-value]');
@@ -6416,6 +6467,7 @@ function route(){
   else if(parts[0] === 'calculator') name = 'home';
 
   currentRoute = name;
+  document.body.classList.toggle('route-home', name === 'home' || name === 'settings' || name === 'about');
   Object.keys(views).forEach(function(k){
     document.getElementById(views[k]).classList.toggle('active', k === name || ((name==='settings'||name==='about') && k==='home'));
   });
@@ -6453,11 +6505,10 @@ function route(){
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   if (typeof syncMenuCurrent === 'function') syncMenuCurrent();
   if(name === 'home' || name === 'settings' || name === 'about') pond.start(); else pond.stop();
-  if(name === 'settings' || name === 'about'){ var _schedAt = Date.now(); setTimeout(function(){ if ((window.__drawerCloseAt||0) < _schedAt) openPageDrawer(name); }, 30); }
+  if(name === 'settings' || name === 'about'){ openPageDrawer(name); }
   else if(settingsDrawer.classList.contains('open')) closeSettingsDrawer();
   if(parts[0] === 'calculator') openCalculator();
   else if(calcIsOpen()) closeCalculator(true);
-  document.body.classList.toggle('route-home', name === 'home' || name === 'settings' || name === 'about');
   if (window.__kotiyaArchiveSync) window.__kotiyaArchiveSync();
 }
 window.addEventListener('hashchange', route);
@@ -9929,8 +9980,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.283",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.283"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.284",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.284"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -9939,7 +9990,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.283、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.284、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11026,20 +11077,17 @@ requestAnimationFrame(tick)})();</script>
       stopMom();
       return;
     }
-    themeWave = true;
+    themeWave = false;
     fit();
     renderPool();
-    requestAnimationFrame(() => { fit(); renderPool(); });
     tickClock();
-    setTimeout(() => { themeWave = false; if (isArchiveStyle()) renderPool(); }, 900);
   };
 
   /* Observe theme attribute to keep archive button labels synced */
   new MutationObserver(() => {
     syncLabels();
     if (isArchiveStyle() && document.body.classList.contains("route-home")) {
-      themeWave = true; renderPool();
-      setTimeout(() => { themeWave = false; if (isArchiveStyle()) renderPool(); }, 900);
+      themeWave = false; renderPool();
     }
   }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme", "data-style"]});
 
