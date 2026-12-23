@@ -1,0 +1,44 @@
+# 交接文档 · kotiya 个人网站
+
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-23，网页 26.1.2.282。
+
+## 现状
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.282`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置抽屉 `#setStyle` 切换，`data-style` 驱动。
+- 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
+- 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
+- 学习区 .21 / 缓存 v23；主 App v1.10.15（热更新跟随网页）；管理 App 2.8.16，**包永不公开，只私发**。
+
+## 部署铁律
+- `[skip ci]` 会连 GitHub Pages 部署一起跳过。推 `index.html`+`page-manifest.json` 用 `[skip ci]` 后，**必须再推一个不带 `[skip ci]` 的 README 提交**触发部署，然后轮询线上 manifest 版本确认。
+- 不带 `[skip ci]` 推 index.html 会触发 iOS CI。README 不在 iOS CI 路径内。
+- 每次改网页：升总版本号 → `python3 tools/update-page-manifest.py` → 推 → README 部署提交 → 轮询验证。
+- `.github/workflows/*` 不能用 GitHub connector 推（403），走网页编辑器，提交带 `[skip ci]`。
+- iOS 构建走 Groundbox `groundbox-macos-6vcpu`（看 app.groundbox.dev/ci，GitHub 队列 UI 会滞后）；安卓 GitHub。管理仓未授权 Groundbox。
+
+## 红线
+- 管理 App 安装包永不公开 Release/链接。
+- 正式发布须 kotiya 同意，不发预发行。
+- IP 素材不进站：档案风格只借设计语言与代码骨架，文案/品牌全 kotiya。
+- 密钥不进仓库/文档；Supabase 前端 publishable key 可公开，service_role 永不。
+
+## 待办
+- 档案风格真机验收（手机竖/横、平板、深浅）。
+- 死资源清理：`android/.../drawable/ic_launcher_background.xml`、`ic_launcher_foreground.xml`、`ic_launcher_fg_v2.xml`（grep 后随批删，不单独构建）。
+- 主 App 下一批：原生顶栏固定模糊 + 审计剩余项。
+- 公告条测试文案仍在，kotiya 说删才删。
+
+## 时间线（简短，倒序追加）
+- 2026-12-23 22:46 交接文档建立，长期维护。
+- 2026-12-23 22:43 .282 上线（补 README 部署提交，绕 [skip ci] 坑）。
+- 2026-12-23 晚 外部助手集成档案为第四套风格（默认），.281/.282。
+- 2026-12-23 16:06 .280 gate-seen 改 uid 路径；Supabase 收紧完成。
+- 2026-12-23 15:56 .279 外部审计前端批；README 更新。
+- 2026-12-23 午 逐行审计五批修复 .273–.277。
+- 2026-12-23 03:41 主 App v1.10.15 正式发布。
+- 2026-12-23 01:15 管理 App 2.8.16 私发。
+- 2026-12-22 Gmail 连接；MC 26.3.x 连环发布。
+
+## 协作
+- 主聊天（Fumo）管网站/学习区/主 App/管理 App；MC 音乐工坊等旁聊负责。
+- 外部助手规范：`RHINELABUI_PORT_SPEC.md`（基线已旧，以本文件版本为准）。
