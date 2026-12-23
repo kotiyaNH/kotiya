@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.270" />
-<meta name="kotiya-changelog" content="26.1.2.270 电脑端专属布局：大字横幅限高、声明页脚完整显示、顶栏横排、内容1280居中、按钮限宽居中、页脚横排。" />
+<meta name="kotiya-page" content="26.1.2.271" />
+<meta name="kotiya-changelog" content="26.1.2.271 电脑端首页：大字靠右上、按钮左下角竖排集中、声明底部整行完整显示。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3411,6 +3411,15 @@ html[data-style="koi"][data-theme="light"] .btn.ghost:hover{background:rgba(251,
   /* 内容1280居中 + 页脚横排 */
   .view .page{max-width:1280px!important;margin-left:auto!important;margin-right:auto!important}
   html[data-style="koi"][data-theme] .view .foot,html[data-style="koi"][data-theme] footer.foot{flex-direction:row!important;justify-content:center!important;gap:18px!important;flex-wrap:wrap!important}
+}
+/* ===== 26.1.2.271 电脑端首页左下按钮（≥901，手机不变） ===== */
+@media(min-width:901px){
+  body.home-lock #view-home .hero,html[data-style] #view-home .hero{position:relative!important;min-height:calc(100dvh - 84px)!important;box-sizing:border-box!important;padding-bottom:36px!important}
+  html[data-style] #view-home .big-name{margin-left:auto!important;width:min(82%,1100px)!important;text-align:right!important;height:min(52dvh,540px)!important}
+  #view-home .hero-cta{position:absolute!important;left:clamp(32px,4vw,64px)!important;bottom:36px!important;width:232px!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;gap:10px!important;flex-wrap:nowrap!important;z-index:6}
+  #view-home .hero-cta .btn{flex:none!important;width:100%!important;min-height:52px!important;justify-content:flex-start!important;padding-left:22px!important;padding-right:22px!important;font-size:15px!important;box-sizing:border-box!important}
+  #view-home .pond-hud{position:static!important;display:flex!important;width:100%!important;max-width:1280px!important;margin:0 auto!important;padding:14px clamp(32px,4vw,64px) calc(22px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;flex-direction:row!important;justify-content:space-between!important;align-items:center!important;gap:16px!important;overflow:visible!important}
+  #view-home .pond-hud .filing-note,#view-home .pond-hud #fedPill{flex:none!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;margin:0!important}
 }
 </style>
 </head>
