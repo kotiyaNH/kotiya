@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.290。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.291。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.290`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.291`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -29,6 +29,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 00:12 .291 显示批：桌面矮屏字号放大、摘要small不被clamp吃、浅色hover/focus/tick对比达标、竖屏矮机callout不压卡、安全区认壳padding、层级counter48/file-title34、移动卡内摘要去重、小横屏底栏不叠、320顶栏、搜索横屏。
 - 2026-12-24 00:10 .290 帧数攻坚+显示：氛围层降背景/删scene层、非选中去外阴影、远卡平色藏字、近卡才will-change、idle/pulse只动近卡、拖拽rAF合并、搜索blur降6；标题/说明对比提、callout底衬加深。
 - 2026-12-23 23:38 .289 打断动画二批：FLIP 时长按距离+暂停 travel、focus 钳制、解密 frost 接续、抽屉焦点、搜索退场可打断、离开档案停隐藏动画。
 - 2026-12-23 23:27 .288 打断动画（风格/选卡/拖拽/滚轮/方向键/FLIP/模态中途操作从当前值接续）+内联 Web Worker（搜索索引/学习区哈希/背景图编码，主线程只渲染，失败回退）+逻辑竞态修（计数器/主题/开场双循环/搜索序号）。

@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.290" />
-<meta name="kotiya-changelog" content="26.1.2.290 打断动画二批：FLIP 时长按距离缩放且期间暂停 travel、focus 钳制防饱和瞬移、解密 frost 接续、抽屉同步解除 hidden/inert 保焦点、搜索退场可打断、离开档案停隐藏动画。" />
+<meta name="kotiya-page" content="26.1.2.291" />
+<meta name="kotiya-changelog" content="26.1.2.291 打断动画二批：FLIP 时长按距离缩放且期间暂停 travel、focus 钳制防饱和瞬移、解密 frost 接续、抽屉同步解除 hidden/inert 保焦点、搜索退场可打断、离开档案停隐藏动画。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4057,6 +4057,61 @@ html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.far{backgr
 #archiveHall .arch-file-summary{color:var(--arch-ink)}
 #archiveHall .arch-brand{text-shadow:0 1px 0 rgba(var(--arch-paper-rgb),.65)}
 @media (pointer:coarse){#archiveHall .arch-atmo{transform:none!important}}
+
+/* .291 显示：矮屏字号/摘要small/对比/竖屏矮机/安全区/层级 */
+@media (min-width:1100px) and (max-height:900px){
+  #archiveHall .arch-file-title{font-size:34px}
+  #archiveHall .arch-eyebrow{font-size:15px}
+  #archiveHall .arch-file-summary{font-size:19px;max-width:700px}
+  #archiveHall .arch-card .c-title{font-size:32px}
+  #archiveHall .arch-card .c-sum{font-size:16px}
+  #archiveHall .arch-card .c-code{font-size:14px}
+  #archiveHall .arch-card :is(.c-en,.c-foot){font-size:13px}
+  #archiveHall .arch-nav button{font-size:17px}
+  #archiveHall :is(.arch-hint,.arch-footer,.arch-tiny-label){font-size:14px}
+  #archiveHall .arch-detail h2{font-size:44px}
+  #archiveHall .arch-tab-panel p.body,#archiveHall .arch-notes li{font-size:18px}
+  #archiveHall .arch-metadata dt{font-size:14px}
+  #archiveHall .arch-metadata dd{font-size:17px}
+}
+#archiveHall .arch-file-summary{display:block;-webkit-line-clamp:none;overflow:visible}
+#archiveHall .arch-file-summary>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#archiveHall .arch-file-title:hover,#archiveHall .arch-read-file:hover{color:var(--arch-gold-text)}
+html[data-style="archive"]:not([data-theme="dark"]){--arch-focus:#7f5a33}
+#archiveHall .arch-ticks button::before{background:var(--arch-muted);opacity:.55}
+#archiveHall .arch-callout-rule,#archiveHall .arch-card .c-rule{background:color-mix(in srgb,var(--arch-line) 55%,var(--arch-muted))}
+#archiveHall .arch-card.selected .c-foot{color:var(--arch-ink-2)}
+html[data-theme="dark"] #archiveHall .arch-card.selected :is(.c-en,.c-code span){color:#b6bdb8}
+@media (max-height:700px){
+  #archStage[data-layout="portrait"] .arch-callout{bottom:calc(150px + env(safe-area-inset-bottom));padding-top:12px}
+  #archStage[data-layout="portrait"] .arch-eyebrow{margin-bottom:4px}
+  #archStage[data-layout="portrait"] .arch-file-summary small{display:none}
+  #archStage[data-layout="portrait"] .arch-read-file{min-height:40px;margin-top:2px}
+}
+html[data-style="archive"]{--arch-top-edge:max(16px,env(safe-area-inset-top),var(--top-padding,0px));--arch-bottom-edge:max(12px,env(safe-area-inset-bottom),var(--bottom-padding,0px))}
+#archiveHall .arch-counter>div{font-size:48px}
+#archiveHall .arch-file-title{font-size:34px}
+#archiveHall .arch-card .c-title{font-size:26px}
+#archStage:is([data-layout="compact"],[data-layout="portrait"]) .arch-card.selected .c-sum{display:none}
+#archStage:is([data-layout="compact"],[data-layout="portrait"]) .arch-card .c-title{font-size:20px}
+#archiveHall .arch-card :is(.c-foot span,.c-code b,.c-en){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px) and (orientation:landscape){
+  #archStage[data-layout="compact"] .arch-col-nav>div{display:none}
+  #archStage[data-layout="compact"] .arch-array-nav{left:18%}
+  #archStage[data-layout="compact"] .arch-ticks button{width:18px}
+}
+#archStage[data-layout="compact"] .arch-detail h2{font-size:28px}
+@media (max-width:340px){
+  #archStage[data-layout="portrait"] .arch-brand{transform:scale(.48)}
+  #archStage[data-layout="portrait"] .arch-nav{gap:2px}
+  #archStage[data-layout="portrait"] .arch-nav button{font-size:11px;padding:0 2px}
+}
+@media (max-height:500px){
+  #archSearchModal{padding:10px}
+  #archSearchModal .s-panel{padding:10px 20px 12px}
+  #archSearchModal .s-h2{font-size:24px;margin:6px 0 4px}
+  #archSearchModal .s-cats button{min-height:36px}
+}
 </style>
 <style id="anti-flash-284">
 /* .284 anti-flash: wipe above drawer, no mixed transitions during swap */
@@ -4247,7 +4302,7 @@ html[data-style="archive"] #view-home.active,html[data-style="archive"] #view-ho
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.290</span>
+          <span>Page 26.1.2.291</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10200,8 +10255,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.290",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.290"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.291",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.291"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.15"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10210,7 +10265,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.290、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
+           "三套版本号彼此独立：网页 26.1.2.291、学习区 2026-12-22.21（v23）、主 App v1.10.15。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
