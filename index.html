@@ -8,8 +8,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.275" />
-<meta name="kotiya-changelog" content="26.1.2.275 审计第三批性能：设置页哈希缓存指纹+防重入、缓存管理串行不全量读、卡片模糊降档减采样面、液态玻璃降采样idle构建、轮询降频、删死代码。" />
+<meta name="kotiya-page" content="26.1.2.276" />
+<meta name="kotiya-changelog" content="26.1.2.276 审计第四批无障碍：全局reduced-motion、菜单/标签/cookie/橙字对比度AA、焦点环、dialog inert统一、gate键盘入口、Escape层级。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3441,13 +3441,40 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
   #view-home .hero-cta{gap:8px!important}
   #view-home .hero-cta .btn{padding-left:4px!important;padding-right:4px!important;font-size:clamp(11px,3.4vw,15px)!important}
 }
+
+/* ===== 26.1.2.276 无障碍 ===== */
+:root{--orange-text:#c2410c}
+[data-theme="dark"]{--orange-text:var(--orange)}
+html[data-theme="light"]{--muted:#475467}
+html[data-theme="dark"]{--muted:#c2cedb}
+html[data-style="koi"] .menu-list a .menu-index{color:#a8c3b2!important}
+html[data-style="koi"][data-theme="light"] .menu-list a:not([aria-current="page"]){color:#f2f5f3!important}
+html[data-style="koi"] .cookie-bar{background:rgba(24,24,27,.78)!important}
+html[data-theme="light"] .admin-user-tag{color:#0b5cad}
+html[data-theme="light"] .admin-user-tag.admin{color:#b4232a}
+html[data-theme="light"] .admin-user-tag.perm{color:#0f6b3c}
+html[data-theme="dark"] .admin-user-tag{color:#7db8ff}
+html[data-theme="dark"] .admin-user-tag.admin{color:#ff9a9e}
+html[data-theme="dark"] .admin-user-tag.perm{color:#4ade96}
+.panel-index,.steps li::before,.services h3 .mono,.calc-preview.error,.calc-key.fn,.menu-index{color:var(--orange-text)}
+.admin-perm-switch input:focus-visible+i{outline:3px solid var(--orange-text);outline-offset:3px}
+html[data-style="koi"][data-theme="light"] .btn:focus-visible,html[data-style="koi"][data-theme="light"] .nav :is(a,.style-btn,.theme-btn,.menu-btn):focus-visible{outline-color:#52778d!important}
+[data-style="terminal"] .btn:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--orange-text),4px 4px 0 var(--ink)}
+[data-style="terminal"] .nav :is(a,.style-btn,.theme-btn,.menu-btn):focus-visible,[data-style="poster"] .nav :is(a,.style-btn,.theme-btn,.menu-btn):focus-visible{border-radius:0!important}
+#gateHint{background:none;border:0;width:100%;height:100%;font:inherit;cursor:pointer}
+#gateHint:focus-visible{outline:3px solid #52778d;outline-offset:-6px}
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0ms!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+ .btn:hover,.btn:active,.drawing:hover,.work-card:hover,.menu-list a:hover,[data-style="terminal"] .btn:hover,html[data-style="koi"] .drive-picker:hover{transform:none!important}
+}
 </style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
 
 <div id="styleWipe" aria-hidden="true"></div>
-<div class="update-dialog" id="updateDialog" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
+<div class="update-dialog" id="updateDialog" hidden inert role="dialog" aria-modal="true" aria-labelledby="updateTitle">
   <div class="update-card">
     <h2 id="updateTitle">检查更新</h2>
     <p class="u-ver" id="updateVer"></p>
@@ -3458,7 +3485,7 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
     </div>
   </div>
 </div>
-<div class="settings-drawer" id="settingsDrawer" aria-hidden="true">
+<div class="settings-drawer" id="settingsDrawer" hidden inert>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="设置">
     <div class="drawer-head">
@@ -3488,9 +3515,9 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
   <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅主题">
     <span id="themeIcon" aria-hidden="true">☾</span><span id="themeLabel">深色</span>
   </button>
-  <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false">☰</button>
+  <button class="menu-btn" id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="menuOverlay">☰</button>
 </header>
-<div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+<div class="menu-overlay" id="menuOverlay" hidden inert>
   <button class="menu-close" id="menuClose" type="button" aria-label="关闭菜单">✕</button>
   <ul class="menu-list">
     <li><a href="#/" data-menu-nav="home"><span class="menu-index">01</span>首页</a></li>
@@ -3832,7 +3859,7 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
 </main>
 
 <!-- ================= LIGHTBOX ================= -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+<div class="lightbox" id="lightbox" hidden inert role="dialog" aria-modal="true" aria-labelledby="lbTitle">
   <div class="lb-card">
     <div class="lb-art" id="lbArt"></div>
     <h2 id="lbTitle"></h2>
@@ -3849,7 +3876,7 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
 </div>
 
 <!-- ================= CALCULATOR ================= -->
-<div class="calc-overlay" id="calcOverlay" role="dialog" aria-modal="true" aria-labelledby="calcTitle" hidden>
+<div class="calc-overlay" id="calcOverlay" role="dialog" aria-modal="true" aria-labelledby="calcTitle" hidden inert>
   <div class="calc-card">
     <div class="calc-head">
       <div>
@@ -3905,7 +3932,7 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
 
 
 
-<div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-label="创建用户">
+<div class="auth-overlay" id="authOverlay" hidden inert role="dialog" aria-modal="true" aria-label="创建用户">
  <div class="auth-card">
   <h2 id="authTitle">创建用户</h2><p id="authHint">填名字和密码创建账号，中文名也可以。</p><div class="row" style="margin:0 0 6px"><button class="auth-primary" id="authModeCreate" type="button">创建</button><button class="auth-ghost" id="authModeLogin" type="button">登录</button></div>
   <div class="auth-avatar"><img onerror="this.style.display='none'" id="authAvatarImg" alt="头像"><label for="authAvatar">上传头像（≤10MB）</label><input id="authAvatar" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,.png,.jpg,.jpeg,.gif,.webp,.avif,.bmp" style="display:none"></div>
@@ -3921,7 +3948,7 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
 
 
 
-<div class="auth-overlay" id="driveOverlay" role="dialog" aria-modal="true" aria-label="kotiya 网盘">
+<div class="auth-overlay" id="driveOverlay" hidden inert role="dialog" aria-modal="true" aria-label="kotiya 网盘">
  <div class="auth-card" style="width:min(520px,94vw);max-height:92dvh;overflow:auto">
   <h2>kotiya 网盘</h2><p>登录后按账号权限进入，不再需要邀请码。</p>
   <div id="driveGate"><p id="driveGateText" role="status" aria-live="polite">正在检查你的网盘权限…</p>
@@ -3959,17 +3986,17 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
 
 
 
-<div id="videoGate" style="position:fixed;inset:0;z-index:10002;background:#f2f0ea">
+<div id="videoGate" role="dialog" aria-modal="true" aria-label="开屏视频" style="position:fixed;inset:0;z-index:10002;background:#f2f0ea">
 <video id="gateVid" playsinline webkit-playsinline preload="auto" style="width:100vw;height:100dvh;object-fit:contain;background:#f2f0ea;pointer-events:none;display:block"></video>
-<div id="gateHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
+<button type="button" id="gateHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
 <div style="font-size:13px;letter-spacing:.35em;opacity:.55">KO.TIYA.</div>
 <div id="gateHintText" style="font-size:22px;font-weight:600">点一下下载资源</div><div style="width:220px;height:6px;background:rgba(20,20,20,.15);border-radius:3px;overflow:hidden"><div id="gateBar" style="width:0;height:100%;background:#fff;transition:width .2s"></div></div>
 <div id="gateHintSub" style="font-size:13px;opacity:.55"></div>
-</div><div id="gatePlayBar" style="position:absolute;left:0;bottom:0;height:3px;width:0;background:#ff3b2f;z-index:3;pointer-events:none;transition:width .3s linear"></div><div id="gateLog" style="position:absolute;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:2;color:#9fe8a9;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:8px;pointer-events:none;max-height:40vh;overflow:hidden;text-align:left"></div></div>
+</button><div id="gatePlayBar" style="position:absolute;left:0;bottom:0;height:3px;width:0;background:#ff3b2f;z-index:3;pointer-events:none;transition:width .3s linear"></div><div id="gateLog" style="position:absolute;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:2;color:#9fe8a9;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:8px;pointer-events:none;max-height:40vh;overflow:hidden;text-align:left"></div></div>
 
 <!-- 学习区模块改为下载后按需加载，见文末 study-module 管理器（主站覆盖层，不动 kotiya-anki/） -->
 <!-- 管理缓存已改站内页面,见文末 kotiya-sheet -->
-<div class="kotiya-sheet" id="kotiyaSheet" role="dialog" aria-modal="true" aria-labelledby="ksTitle">
+<div class="kotiya-sheet" id="kotiyaSheet" hidden inert role="dialog" aria-modal="true" aria-labelledby="ksTitle">
   <div class="ks-head">
     <button class="ks-back" type="button" id="ksBack">‹ 返回</button>
     <h2 class="ks-title" id="ksTitle">日志</h2>
@@ -3982,7 +4009,7 @@ html[data-style="koi"][data-theme="light"] .btn.ghost{backdrop-filter:blur(6px) 
 
 <!-- ===== 隐私说明 + 同意拦截（.132 合并候选） ===== -->
 
-<div class="auth-overlay" id="privacyOverlay" role="dialog" aria-modal="true" aria-label="隐私说明">
+<div class="auth-overlay" id="privacyOverlay" hidden inert role="dialog" aria-modal="true" aria-label="隐私说明">
  <div class="auth-card privacy-card">
   <div class="privacy-head">
    <h2><span class="privacy-shield" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="shield" d="M12 3l7 2.6v5.2c0 4.6-3 7.8-7 9.2-4-1.4-7-4.6-7-9.2V5.6z"/><path class="tick" d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></span>隐私说明</h2>
@@ -4523,7 +4550,7 @@ function syncThemeColor(){
 }
 new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','class']});
 if(document.body)new MutationObserver(syncThemeColor).observe(document.body,{attributes:true,attributeFilter:['class']});
-window.kotiyaConfirm=function(msg){return new Promise(function(res){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:16px;padding:20px;max-width:340px;width:100%"><p style="white-space:pre-line;margin:0 0 16px"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button data-kc="0">取消</button><button data-kc="1">确定</button></div></div>';o.querySelector('p').textContent=msg;o.addEventListener('click',function(e){var b=e.target.closest('[data-kc]');if(b||e.target===o){o.remove();res(!!b&&b.getAttribute('data-kc')==='1');}});document.body.appendChild(o);});};
+window.kotiyaConfirm=function(msg){return new Promise(function(res){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';o.id='kotiyaConfirmBox';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:16px;padding:20px;max-width:340px;width:100%"><p style="white-space:pre-line;margin:0 0 16px"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button data-kc="0">取消</button><button data-kc="1">确定</button></div></div>';o.querySelector('p').textContent=msg;o.addEventListener('click',function(e){var b=e.target.closest('[data-kc]');if(b||e.target===o){o.remove();res(!!b&&b.getAttribute('data-kc')==='1');}});var pf=document.activeElement;document.body.appendChild(o);var cb=o.querySelector('[data-kc="0"]');if(cb)cb.focus();o.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();o.remove();if(pf&&document.contains(pf))pf.focus();res(false);}});});};
 function applyTheme(theme){
   document.documentElement.setAttribute('data-theme', theme);
   syncThemeBtn();
@@ -5141,6 +5168,9 @@ document.getElementById('lbNext').addEventListener('click', function(){ openDraw
 lightbox.addEventListener('click', function(e){ if(e.target === lightbox) closeDrawing(); });
 
 document.addEventListener('keydown', function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+  var t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  if(document.querySelector('.auth-overlay.open,.settings-drawer.open,.menu-overlay.open,.calc-overlay.open,.kotiya-sheet.open,.kd-back,#kotiyaConfirmBox,#videoGate'))return;
   if(lightbox.classList.contains('open')){
     if(e.key === 'Escape') closeDrawing();
     if(e.key === 'ArrowLeft') openDrawing(lbIndex - 1);
@@ -6824,7 +6854,7 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
   function enter(markSeen){if(markSeen){clearProgress();markSeenLocal();uploadMarker();}localStorage.removeItem('kotiya-gate-replay');removeGate();}
   function showTap(msg,subMsg,action){
     txt.textContent=msg;if(subMsg)sub.textContent=subMsg;
-    hint.style.display='flex';hint.style.cursor='pointer';
+    hint.style.display='flex';hint.style.cursor='pointer';hint.removeAttribute('aria-disabled');hint.removeAttribute('aria-busy');hint.setAttribute('aria-label',msg);if(document.activeElement===document.body||gate.contains(document.activeElement))try{hint.focus({preventScroll:true});}catch(e){}
     hint.onclick=function(){hint.onclick=null;action();};
   }
   function tryPlay(){
@@ -6874,7 +6904,7 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
   }
   function loadGate(cachedResp){
     var fromCache=!!cachedResp;
-    txt.textContent=fromCache?'读取缓存中 0%':'下载中 0%';sub.textContent='';hint.style.cursor='default';hint.onclick=null;
+    txt.textContent=fromCache?'读取缓存中 0%':'下载中 0%';sub.textContent='';hint.style.cursor='default';hint.onclick=null;hint.setAttribute('aria-disabled','true');hint.setAttribute('aria-busy','true');
     glog(fromCache?'cache read start':'fetch start');
     var respP=cachedResp?Promise.resolve(cachedResp):fetch(GATE_URL);
     respP.then(function(r){
@@ -8057,12 +8087,18 @@ function openOverlays(){
     .filter(function(o){return isOpen(o.el);})
     .sort(function(a,b){return (parseInt(getComputedStyle(a.el).zIndex,10)||0)-(parseInt(getComputedStyle(b.el).zIndex,10)||0);});
 }
-var lastFocus=null,wasLocked=false;
+var lastFocus=null,wasLocked=false,overlayOrder=[];
 function syncOverlayLock(){
-  var open=openOverlays().length>0;
-  if(open&&!wasLocked)lastFocus=document.activeElement;
+  var list=openOverlays(),open=list.length>0,ids=list.map(function(o){return o.el.id;});
+  OVERLAYS.forEach(function(p){var el=overlayEl(p[0]);if(!el)return;
+    if(ids.indexOf(p[0])>=0){el.hidden=false;el.removeAttribute('inert');el.removeAttribute('aria-hidden');}
+    else{el.setAttribute('inert','');if(!el.hidden)setTimeout(function(){if(!el.classList.contains('open'))el.hidden=true;},400);}
+  });
+  overlayOrder=overlayOrder.filter(function(id){return ids.indexOf(id)>=0;});
+  ids.forEach(function(id){if(overlayOrder.indexOf(id)<0)overlayOrder.push(id);});
+  if(open&&!wasLocked&&document.activeElement&&!list.some(function(o){return o.el.contains(document.activeElement);}))lastFocus=document.activeElement;
   document.body.classList.toggle('kotiya-overlay-lock',open);
-  if(!open&&wasLocked&&lastFocus&&document.contains(lastFocus)&&document.activeElement===document.body){
+  if(!open&&wasLocked&&lastFocus&&document.contains(lastFocus)&&(document.activeElement===document.body||!document.activeElement.offsetParent)){
     try{lastFocus.focus({preventScroll:true});}catch(e){}
   }
   wasLocked=open;
@@ -8071,8 +8107,11 @@ var mo=new MutationObserver(syncOverlayLock);
 OVERLAYS.forEach(function(p){var el=overlayEl(p[0]);if(el)mo.observe(el,{attributes:true,attributeFilter:['class']});});
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
-  var open=openOverlays();if(!open.length)return; /* 没弹窗时不拦：学习全屏 Esc 照常 */
-  e.preventDefault();e.stopPropagation();
+  if(document.getElementById('kotiyaConfirmBox')||document.querySelector('.kd-back'))return; /* 确认框自理且为顶层 */
+  var open=openOverlays();
+  if(!open.length){if(document.getElementById('videoGate')){e.preventDefault();e.stopImmediatePropagation();}return;}
+  e.preventDefault();e.stopImmediatePropagation();
+  open.sort(function(a,b){return overlayOrder.indexOf(a.el.id)-overlayOrder.indexOf(b.el.id);});
   var top=open[open.length-1];
   if(top.el.id==='kotiyaAnnounce'){closeAnnounce();return;}
   var btn=top.closeId&&document.getElementById(top.closeId);
@@ -8768,8 +8807,8 @@ syncOverlayLock();syncBackTop();
     closeModal();
     onOk=cb;
     back=document.createElement("div");
-    back.className="kd-back";back.setAttribute("role","dialog");back.setAttribute("aria-modal","true");
-    back.innerHTML='<div class="kd-card"><h3></h3><p></p><div class="kd-actions"><button type="button" class="kd-cancel">取消</button><button type="button" class="kd-ok"></button></div></div>';
+    back.className="kd-back";back.setAttribute("role","alertdialog");back.setAttribute("aria-modal","true");back.setAttribute("aria-labelledby","kdTitle");back.setAttribute("aria-describedby","kdBody");
+    back.innerHTML='<div class="kd-card"><h3 id="kdTitle"></h3><p id="kdBody"></p><div class="kd-actions"><button type="button" class="kd-cancel">取消</button><button type="button" class="kd-ok"></button></div></div>';
     back.querySelector("h3").textContent=title;
     back.querySelector("p").textContent=body;
     back.querySelector(".kd-ok").textContent=okText;
@@ -8780,7 +8819,7 @@ syncOverlayLock();syncBackTop();
     document.body.appendChild(back);
     document.addEventListener("keydown",onKey,true);
     requestAnimationFrame(function(){requestAnimationFrame(function(){if(back)back.classList.add("open");});});
-    var ok=back.querySelector(".kd-ok");if(ok)ok.focus();
+    var cc=back.querySelector(".kd-cancel");if(cc)cc.focus();
   }
   function setBusy(btn,busy,text){
     if(!btn)return;
