@@ -26,13 +26,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#e7f0ec" />
+<meta name="theme-color" content="#e8e5e1" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.296" />
-<meta name="kotiya-changelog" content="26.1.2.296 档案深色背景改深灰（元素保留绿调），管理后台状态概览与差异化排版，标题去描边。" />
+<meta name="kotiya-page" content="26.1.2.297" />
+<meta name="kotiya-changelog" content="26.1.2.297 修复后台/焦点切换与安卓壳主题覆盖导致的闪烁（theme-color 去重原地更新、recheck 变更检测、setDarkTheme 不再覆盖非像素风格底色、首帧 koi 深色对齐）。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -112,7 +112,7 @@
       dark = !!(window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#1a1a1a':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#071426':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
+    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#1a1a1a':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#10161a':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
     try {
       var _savedTheme = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').theme;
       if (_savedTheme === 'dark' || _savedTheme === 'light') dark = _savedTheme === 'dark';
@@ -125,7 +125,7 @@
     } catch (e) { document.documentElement.setAttribute('data-style', 'archive'); }
     /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
     var _st=document.documentElement.getAttribute('data-style');
-    var _pond=_st==='archive'?(dark?'#1a1a1a':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#071426':'#e7f0ec');
+    var _pond=_st==='archive'?(dark?'#1a1a1a':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#10161a':'#e7f0ec');
     var _tm=document.querySelector('meta[name="theme-color"]'); if(_tm)_tm.setAttribute('content',_pond);
     var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content','light dark');
     document.documentElement.style.colorScheme=dark?'dark':'light';
@@ -5585,16 +5585,23 @@ function syncThemeColor(){
     : (_dark?'#10161a':'#e7f0ec');
   /* .201 学习全屏底色只跟主题,进出全屏重算(见下方 body 监听) */
   if(document.body && document.body.classList.contains('study-fs')) pond=_dark?'#10161a':'#f7f5ec';
+  var _key = pond + '|' + (_dark ? '1' : '0');
+  if (syncThemeColor._lastKey === _key) return;
+  syncThemeColor._lastKey = _key;
   var _cs=document.querySelector('meta[name="color-scheme"]');
   if(_cs)_cs.setAttribute('content',_dark?'dark':'light');
   _r.style.colorScheme=_dark?'dark':'light';
-  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.remove();});
-  var _nm=document.createElement('meta');_nm.setAttribute('name','theme-color');_nm.setAttribute('content',pond);
-  document.head.appendChild(_nm);
+  var _metas=document.querySelectorAll('meta[name="theme-color"]');
+  if(_metas.length===1){
+    if(_metas[0].getAttribute('content')!==pond)_metas[0].setAttribute('content',pond);
+  } else {
+    _metas.forEach(function(m){m.remove();});
+    var _nm=document.createElement('meta');_nm.setAttribute('name','theme-color');_nm.setAttribute('content',pond);
+    document.head.appendChild(_nm);
+  }
   try {
     if (window.KotiyaShell && KotiyaShell.setThemeColor) {
-      KotiyaShell.setThemeColor(pond,
-        document.documentElement.getAttribute('data-theme') === 'dark');
+      KotiyaShell.setThemeColor(pond, _dark);
     }
   } catch (e) { /* not running in the Android shell */ }
   document.documentElement.style.background = pond;
@@ -5615,13 +5622,16 @@ function applyTheme(theme){
   }
   syncThemeBtn();
   syncThemeColor();
-  /* Tell the Android shell so the status/navigation bar icons match
-     the page (dark page -> light icons, light page -> dark icons). */
-  try {
-    if (window.KotiyaShell && KotiyaShell.setDarkTheme) {
-      KotiyaShell.setDarkTheme(theme === 'dark');
-    }
-  } catch (e) { /* not running in the Android shell */ }
+  /* Tell legacy Android shells so status/navigation bar icons match.
+     Shells with setThemeColor already update icon appearance and exact
+     style background, while setDarkTheme resets to koi colors. */
+  if (_changed) {
+    try {
+      if (window.KotiyaShell && !KotiyaShell.setThemeColor && KotiyaShell.setDarkTheme) {
+        KotiyaShell.setDarkTheme(theme === 'dark');
+      }
+    } catch (e) { /* not running in the Android shell */ }
+  }
 }
 themeBtn.addEventListener('click', function(){
   var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -6280,12 +6290,13 @@ function saveSettings(){
 }
 function applySettings(){
   var root = document.documentElement;
-  root.setAttribute('data-marquee', kotiyaSettings.marquee ? 'on' : 'off');
-  root.setAttribute('data-transitions', kotiyaSettings.transitions ? 'on' : 'off');
-  root.setAttribute('data-spring', kotiyaSettings.spring ? 'on' : 'off');
-  root.setAttribute('data-study-title', kotiyaSettings.studyTitle === true ? 'on' : 'off');
+  var _setIf = function(k, v){ if (root.getAttribute(k) !== v) root.setAttribute(k, v); };
+  _setIf('data-marquee', kotiyaSettings.marquee ? 'on' : 'off');
+  _setIf('data-transitions', kotiyaSettings.transitions ? 'on' : 'off');
+  _setIf('data-spring', kotiyaSettings.spring ? 'on' : 'off');
+  _setIf('data-study-title', kotiyaSettings.studyTitle === true ? 'on' : 'off');
   var _nextStyle = ['archive','koi','terminal','poster'].indexOf(kotiyaSettings.style) >= 0 ? kotiyaSettings.style : 'archive';
-  if (root.getAttribute('data-style') !== _nextStyle) root.setAttribute('data-style', _nextStyle);
+  _setIf('data-style', _nextStyle);
   document.getElementById('styleLabel').textContent =
     kotiyaSettings.style === 'archive' ? '像素'
       : kotiyaSettings.style === 'koi' ? '终端'
@@ -7933,7 +7944,7 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
 ;
 (function(){if(localStorage.getItem('kotiya-cookie-ok'))return;var d=document.createElement('div');d.className='cookie-bar';d.innerHTML='<p>本站使用 Cookie / 本地存储记住登录状态和偏好，继续使用即表示同意。</p><button class="btn" id="cookieOk">同意</button>';document.body.appendChild(d);d.querySelector('#cookieOk').onclick=function(){localStorage.setItem('kotiya-cookie-ok','1');d.style.animation='cookieOut .4s ease both';setTimeout(function(){d.remove()},400)}})();
 ;
-(function(){function recheck(){var d=null;try{if(window.KotiyaShell&&KotiyaShell.isSystemDark)d=!!KotiyaShell.isSystemDark();}catch(e){}if(d===null)d=window.matchMedia('(prefers-color-scheme: dark)').matches;window.__kotiyaSystemDark=d;if(typeof applySettings==='function')applySettings();}window.addEventListener('pageshow',recheck);document.addEventListener('visibilitychange',function(){if(!document.hidden)recheck();});window.addEventListener('focus',recheck);})();
+(function(){function recheck(){var d=null;try{if(window.KotiyaShell&&KotiyaShell.isSystemDark)d=!!KotiyaShell.isSystemDark();}catch(e){}if(d===null)d=window.matchMedia('(prefers-color-scheme: dark)').matches;var changed=window.__kotiyaSystemDark!==d;window.__kotiyaSystemDark=d;if(changed&&typeof applySettings==='function')applySettings();}window.addEventListener('pageshow',recheck);document.addEventListener('visibilitychange',function(){if(!document.hidden)recheck();});window.addEventListener('focus',recheck);})();
 ;
 
 (function(){
