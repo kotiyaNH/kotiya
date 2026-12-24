@@ -32,22 +32,6 @@ struct ContentView: View {
                 .opacity(webShown ? 1 : 0)
                 .scaleEffect(webShown ? 1 : 1.03)
                 .blur(radius: webShown ? 0 : 26)
-            // Native fixed top blur: real material over the status-bar
-            // area, gradient-masked so content scrolls under it with
-            // no hard edge. Height = safe area + fade tail.
-            GeometryReader { geo in
-                VStack(spacing: 0) {
-                    Rectangle()
-                        .fill(.ultraThinMaterial)
-                        .frame(height: geo.safeAreaInsets.top + 28)
-                        .mask(LinearGradient(
-                            colors: [.black, .black, .clear],
-                            startPoint: .top, endPoint: .bottom))
-                    Spacer()
-                }
-                .ignoresSafeArea()
-            }
-            .allowsHitTesting(false)
             // Animated loading bar along the top edge.
             VStack {
                 GeometryReader { geo in
@@ -806,7 +790,7 @@ enum HotUpdate {
             timeoutInterval: 30)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue(accept, forHTTPHeaderField: "Accept")
-        request.setValue("KotiyaKoi/1.10.20 (iOS)",
+        request.setValue("KotiyaKoi/1.10.21 (iOS)",
                          forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30

@@ -1,5 +1,6 @@
 # 交接文档 · kotiya 个人网站
 
+- 2026-12-24 主 App iOS v1.10.21（build57，仅iOS安卓暂停）：删原生顶栏 ultraThinMaterial 模糊灰带，状态栏到页面纯黑衔接（LaunchBackground/WebView 深色已纯黑）。
 > 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.321。
 
 ## 现状
