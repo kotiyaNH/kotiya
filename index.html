@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.320" />
-<meta name="kotiya-changelog" content="26.1.2.320 转场闪光还原原素材：去掉叠加增亮层，精灵图升到 1024 帧宽，遮盖帧换页。" />
+<meta name="kotiya-page" content="26.1.2.321" />
+<meta name="kotiya-changelog" content="26.1.2.321 删顶栏模糊灰带，档案深色纯黑衔接。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -112,7 +112,7 @@
       dark = !!(window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#1a1a1a':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#10161a':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
+    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#000000':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#10161a':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
     try {
       var _savedTheme = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').theme;
       if (_savedTheme === 'dark' || _savedTheme === 'light') dark = _savedTheme === 'dark';
@@ -125,7 +125,7 @@
     } catch (e) { document.documentElement.setAttribute('data-style', 'archive'); }
     /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
     var _st=document.documentElement.getAttribute('data-style');
-    var _pond=_st==='archive'?(dark?'#1a1a1a':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#10161a':'#e7f0ec');
+    var _pond=_st==='archive'?(dark?'#000000':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#10161a':'#e7f0ec');
     var _tm=document.querySelector('meta[name="theme-color"]'); if(_tm)_tm.setAttribute('content',_pond);
     var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content','light dark');
     document.documentElement.style.colorScheme=dark?'dark':'light';
@@ -3082,9 +3082,9 @@ html[data-style="archive"][data-theme="dark"]{
   --nav-bg:rgba(26,26,26,.92);
   --shadow:0 18px 44px rgba(0,0,0,.45);
 
-  --arch-paper:#1a1a1a;
-  --arch-fog:#1a1a1a;
-  --arch-paper-rgb:26,26,26;
+  --arch-paper:#000000;
+  --arch-fog:#000000;
+  --arch-paper-rgb:0,0,0;
   --arch-panel:#1c261e;
   --arch-field:#263327;
   --arch-ink:#e0e3dc;
@@ -3134,10 +3134,10 @@ html[data-style="archive"] #archiveHall{
 /* ===== Full-Site Archive Skin (sub-views, nav, drawers, modals) ===== */
 html[data-style="archive"] ::selection{background:var(--arch-sel-bg);color:var(--arch-sel-ink)}
 html[data-style="archive"] .nav{
-  background:var(--nav-bg)!important;
+  background:var(--arch-paper)!important;
   border-bottom:1px solid var(--line)!important;
   box-shadow:none!important;
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
 }
 html[data-style="archive"] .brand-mark{
   border-radius:0!important;
@@ -4904,7 +4904,7 @@ html[data-style="archive"] .tag,html[data-style="archive"] .pill{border-radius:0
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.320</span>
+          <span>Page 26.1.2.321</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5757,7 +5757,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.320",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.321",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -5803,7 +5803,7 @@ function syncThemeColor(){
   /* Status-bar / browser chrome follows the page color in every
      style + theme combo (poster light, terminal, koi dark...). */
   var _r=document.documentElement,_dark=_r.getAttribute('data-theme')==='dark',_st=_r.getAttribute('data-style');
-  var pond = _st==='archive' ? (_dark?'#1a1a1a':'#e8e5e1')
+  var pond = _st==='archive' ? (_dark?'#000000':'#e8e5e1')
     : _st==='terminal' ? (_dark?'#0d0d0c':'#ece9e0')
     : _st==='poster' ? (_dark?'#0a0a0a':'#f2f0ea')
     : (_dark?'#10161a':'#e7f0ec');
@@ -11140,8 +11140,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.320",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.320"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.321",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.321"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11150,7 +11150,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.320、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.321、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -12388,22 +12388,5 @@ requestAnimationFrame(tick)})();</script>
   if (new URLSearchParams(location.search).has("boot") && isArchiveStyle()) startBoot();
 })();
 </script>
-<style id="batch-317">
-/* .317 转场真 HDR：增益图 JPEG（UltraHDR/hdrgm）裁闪光形状，screen 混合；
-   仅 dynamic-range:high 启用，SDR 走原转场+白闪降级。素材 © NopiA。 */
-/* 真渐进模糊（.318 收克制）：只在屏幕边缘窄带，2 层小半径，
-   内容区不糊。顶带只做导航下沿过渡，底带只做安全区淡出。 */
-.pblur{position:fixed;left:0;right:0;pointer-events:none;z-index:59}
-.pblur-t{top:0;height:calc(52px + env(safe-area-inset-top,0px))}
-.pblur-b{display:none}
-.pblur i{position:absolute;inset:0;display:block}
-.pblur i:nth-child(3),.pblur i:nth-child(4){display:none}
-.pblur-t i:nth-child(1){backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);mask-image:linear-gradient(to bottom,#000 0%,transparent 72%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 72%)}
-.pblur-t i:nth-child(2){backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);mask-image:linear-gradient(to bottom,#000 0%,transparent 42%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 42%)}
-.pblur-b i:nth-child(1){backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);mask-image:linear-gradient(to top,#000 0%,transparent 70%);-webkit-mask-image:linear-gradient(to top,#000 0%,transparent 70%)}
-.pblur-b i:nth-child(2){backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);mask-image:linear-gradient(to top,#000 0%,transparent 40%);-webkit-mask-image:linear-gradient(to top,#000 0%,transparent 40%)}
-@media (prefers-reduced-transparency:reduce){.pblur{display:none}}
-</style>
-<script id="batch-317-js">(function(){if(document.querySelector('.pblur'))return;['pblur pblur-t'].forEach(function(c){var d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');d.innerHTML='<i></i><i></i>';document.body.appendChild(d);});})();</script>
 </body>
 </html>
