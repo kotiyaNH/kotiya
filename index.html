@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.321" />
-<meta name="kotiya-changelog" content="26.1.2.321 删顶栏模糊灰带，档案深色纯黑衔接。" />
+<meta name="kotiya-page" content="26.1.2.322" />
+<meta name="kotiya-changelog" content="26.1.2.322 删顶栏模糊灰带，档案深色纯黑衔接。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4730,6 +4730,26 @@ html[data-style="archive"] .switch .track::after,html[data-style="archive"] .adm
 html[data-style="archive"] .seg span{border-radius:0!important}
 html[data-style="archive"] .tag,html[data-style="archive"] .pill{border-radius:0!important}
 </style>
+
+<style id="top-glass-322">
+/* .322 顶栏 10% 模糊+玻璃折射：底色只留一成，内容透出，不糊成灰带 */
+html[data-style="archive"] header.nav{
+  background:color-mix(in srgb, var(--arch-paper) 10%, transparent)!important;
+  backdrop-filter:blur(3px) saturate(165%) brightness(1.06);
+  -webkit-backdrop-filter:blur(3px) saturate(165%) brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.06);
+}
+#archiveHall .arch-nav{
+  background:color-mix(in srgb, var(--arch-paper) 10%, transparent);
+  backdrop-filter:blur(3px) saturate(165%) brightness(1.06);
+  -webkit-backdrop-filter:blur(3px) saturate(165%) brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1px 0 rgba(255,255,255,.06);
+  padding:2px 10px;
+}
+@media (prefers-reduced-transparency: reduce){
+  html[data-style="archive"] header.nav,#archiveHall .arch-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--arch-paper)!important}
+}
+</style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -4904,7 +4924,7 @@ html[data-style="archive"] .tag,html[data-style="archive"] .pill{border-radius:0
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.321</span>
+          <span>Page 26.1.2.322</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5757,7 +5777,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.321",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.322",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -6760,6 +6780,7 @@ function closeMenu(returnFocus){
   }, reduced?0:720);
 }
 menuBtn.addEventListener('click', openMenu);
+window.openMenu=openMenu; window.closeMenu=closeMenu; window.openPageDrawer=openPageDrawer; window.openCalculator=openCalculator;
 window.addEventListener('hashchange', function(){ if(typeof closeMenu==='function') closeMenu(); });
 document.getElementById('menuClose').addEventListener('click', function(){ closeMenu(true); });
 menuOverlay.addEventListener('click', function(e){
@@ -11140,8 +11161,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.321",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.321"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.322",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.322"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11150,7 +11171,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.321、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.322、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11715,9 +11736,9 @@ requestAnimationFrame(tick)})();</script>
       if (act === "cycleStyle") { document.getElementById("styleBtn")?.click(); }
       else if (act === "toggleTheme") { document.getElementById("themeBtn")?.click(); }
       else if (act === "playBoot") { closeDetail(false); startBoot(); }
-      else if (act === "openSettings") { closeDetail(false); if (typeof openPageDrawer === "function") openPageDrawer("settings"); else location.hash = "#/settings"; }
-      else if (act === "openAbout") { closeDetail(false); if (typeof openPageDrawer === "function") openPageDrawer("about"); else location.hash = "#/about"; }
-      else if (act === "openCalc") { closeDetail(false); if (typeof openCalculator === "function") openCalculator(); else location.hash = "#/calculator"; }
+      else if (act === "openSettings") { closeDetail(false); if (window.openPageDrawer) window.openPageDrawer("settings"); else location.hash = "#/settings"; }
+      else if (act === "openAbout") { closeDetail(false); if (window.openPageDrawer) window.openPageDrawer("about"); else location.hash = "#/about"; }
+      else if (act === "openCalc") { closeDetail(false); if (window.openCalculator) window.openCalculator(); else location.hash = "#/calculator"; }
     }));
   }
 
@@ -12221,8 +12242,8 @@ requestAnimationFrame(tick)})();</script>
   /* Wire Archive Nav Buttons directly to real site controls */
   $("archStyleBtn").addEventListener("click", () => document.getElementById("styleBtn")?.click());
   $("archThemeBtn").addEventListener("click", () => document.getElementById("themeBtn")?.click());
-  $("archSettingsBtn").addEventListener("click", () => { if (typeof openPageDrawer === "function") openPageDrawer("settings"); else location.hash = "#/settings"; });
-  $("archMenuBtn").addEventListener("click", () => { if (typeof openMenu === "function") openMenu(); });
+  $("archSettingsBtn").addEventListener("click", () => { if (window.openPageDrawer) window.openPageDrawer("settings"); else location.hash = "#/settings"; });
+  $("archMenuBtn").addEventListener("click", () => { if (window.openMenu) window.openMenu(); });
   $("archReplayBootBtn").addEventListener("click", startBoot);
   $("archReadBtn").addEventListener("click", () => openDetail());
   $("archCalloutTitleBtn").addEventListener("click", () => openDetail());
