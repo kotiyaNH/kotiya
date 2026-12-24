@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.322" />
-<meta name="kotiya-changelog" content="26.1.2.322 删顶栏模糊灰带，档案深色纯黑衔接。" />
+<meta name="kotiya-page" content="26.1.2.323" />
+<meta name="kotiya-changelog" content="26.1.2.323 逻辑优化：账号映射防碰撞、权限身份分离、只读网盘禁改、请求超时与竞态修复。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1631,6 +1631,7 @@
 [hidden]{display:none!important}
 
 [data-style="koi"] .nav nav a[aria-current="page"]{background:var(--cobalt)!important;color:#fff!important}:is(.auth-card,.guest-form,#view-admin,#view-settings,#view-profile,#view-guestbook,.settings-drawer,.calc-card) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),:is(.auth-card,.guest-form,#view-admin,#view-settings,#view-profile,#view-guestbook,.settings-drawer,.calc-card) textarea{width:100%!important}body.home-lock{overflow:auto!important;height:auto!important}
+  body.home-lock.kotiya-overlay-lock{overflow:hidden!important}
 
 .auth-card{border:none!important}
 [data-theme="dark"] .auth-card{color:#f2f5f9!important}
@@ -4924,7 +4925,7 @@ html[data-style="archive"] header.nav{
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.322</span>
+          <span>Page 26.1.2.323</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5777,17 +5778,17 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.322",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.323",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
    steps:[["四套风格","档案为新人默认，像素、终端、海报可切换。"],["转场","13 帧手绘转场，遮盖瞬间换页。"]]},
-  {slug:"main-app",art:"orbit",title:"主 App",meta:"iOS v1.10.18 · 安卓 v1.10.17",tags:["双端","热更新"],
+  {slug:"main-app",art:"orbit",title:"主 App",meta:"iOS v1.10.21 · 安卓 v1.10.17",tags:["双端","热更新"],
    blurb:"网站的双端壳。启动检查新版，确认后才替换。",
    overview:["不内置网页，联网拉取并校验。开屏、顶栏模糊、下载与快捷方式已做原生适配。"],
    role:"作者",timeline:"2026-12",status:"正式版已发布",
    steps:[["热更新","新版弹窗确认，校验通过才替换缓存。"],["原生适配","开屏不白闪，顶栏内容透出模糊。"]]},
-  {slug:"mc-workshop",art:"miso",title:"MC 音乐工坊",meta:"iOS / 安卓 · 27.2.9",tags:["MIDI","音色库","导出"],
+  {slug:"mc-workshop",art:"miso",title:"MC 音乐工坊",meta:"iOS / 安卓 · 27.4.9",tags:["MIDI","音色库","导出"],
    blurb:"把 MIDI 做成能听、能改、能导出的音乐。双端形态各按平台。",
    overview:["曲库、播放、轨道编辑、音色按需下载、导出可选加密存档。安卓保留多窗口，iOS 单页叠层。"],
    role:"作者",timeline:"2026-12 持续迭代",status:"正式版已发布",
@@ -6803,6 +6804,8 @@ document.addEventListener('keydown', function(e){
 var SUPABASE_URL = (window.__KOTIYA_SB__ || {}).url || '';
 var SUPABASE_ANON_KEY = (window.__KOTIYA_SB__ || {}).key || ''; /* publishable key；缺失时 sbReady()=false 走本地兜底 */
 function sbReady(){ return !!(SUPABASE_URL && SUPABASE_ANON_KEY); }
+function __kotiyaFetch(url,opts,ms){opts=opts||{};if(opts.signal||!('AbortController' in window))return fetch(url,opts);var c=new AbortController(),t=setTimeout(function(){c.abort();},ms||15000);opts=Object.assign({},opts,{signal:c.signal});return fetch(url,opts).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});}
+window.__kotiyaFetch=__kotiyaFetch;
 function sbHeaders(extra){
   var h = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY };
   if (extra) for (var k in extra) h[k] = extra[k];
@@ -6851,7 +6854,7 @@ function renderGuestbook(){
     return;
   }
   list.innerHTML = '<div class="guest-empty">正在捞留言…</div>';
-  fetch(SUPABASE_URL + '/rest/v1/guestbook?select=id,name,text,created_at&order=created_at.desc&limit=100',
+  __kotiyaFetch(SUPABASE_URL + '/rest/v1/guestbook?select=id,name,text,created_at&order=created_at.desc&limit=100',
         { headers: sbHeaders() })
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(msgs){
@@ -6885,13 +6888,13 @@ document.getElementById('guestForm').addEventListener('submit', function(e){
     reEnable();
     return;
   }
-  fetch(SUPABASE_URL + '/rest/v1/guestbook', {
+  __kotiyaFetch(SUPABASE_URL + '/rest/v1/guestbook', {
     method: 'POST',
     headers: sbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
     body: JSON.stringify({ name: name, text: text })
   }).then(function(r){
     if (!r.ok) throw new Error(r.status);
-    document.getElementById('guestText').value = '';
+    var _gt=document.getElementById('guestText'); if(_gt.value.trim()===text)_gt.value='';
     renderGuestbook();
   }).catch(function(){ alert('留言没贴上，网络可能不太好，再试一次。'); })
     .then(reEnable);
@@ -6905,7 +6908,7 @@ document.getElementById('guestForm').addEventListener('submit', function(e){
     requestIdleCallback(loadAnnouncement, { timeout: 2000 });
     return;
   }
-  fetch(SUPABASE_URL + "/rest/v1/site_config?select=value&key=eq.announcement",
+  __kotiyaFetch(SUPABASE_URL + "/rest/v1/site_config?select=value&key=eq.announcement",
         { headers: sbHeaders() })
     .then(function(r){ return r.ok ? r.json() : []; })
     .then(function(rows){
@@ -6937,7 +6940,7 @@ function kotiyaRevokeToken(tok){
   if(!tok||!sbReady())return Promise.resolve();
   var ctrl=('AbortController' in window)?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort();},3000):null;
-  return fetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',
+  return __kotiyaFetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',
     headers:sbHeaders({'Authorization':'Bearer '+tok}),
     signal:ctrl?ctrl.signal:undefined})
     .catch(function(){}).then(function(){if(timer)clearTimeout(timer);});
@@ -6991,10 +6994,12 @@ function loadAdmin(){
       return;
     }
     window.__kotiyaAdminVerifyTries=0;
-    window.__kotiyaMyPerms(true).then(function(res){
+    var _vtok=adminToken();
+    window.__kotiyaMyPerms(true,'admin').then(function(res){
       if (!adminToken()) { loadAdmin(); return; }
+      if (adminToken()!==_vtok) { loadAdmin(); return; }
       if (res.state==='admin' && res.perms && res.perms.is_admin) {
-        window.__kotiyaAdminVerifiedToken=adminToken(); loadAdmin(); return;
+        window.__kotiyaAdminVerifiedToken=_vtok; loadAdmin(); return;
       }
       panel.hidden=true; loginForm.hidden=false;
       if (res.state==='ok') { /* 服务端确认非管理员：清掉这份 admin 登录态 */
@@ -7013,15 +7018,15 @@ function loadAdmin(){
   renderAdminList();
   loadScheduledAnnouncements();
   if (window.__kotiyaLoadAdminDrive) window.__kotiyaLoadAdminDrive();
-  var _annEl=document.getElementById('announceText');
+  var _annEl=document.getElementById('announceText'); var _annSeq=(window.__annSeq=(window.__annSeq||0)+1);
   if(!_annEl._dirtyBound){_annEl._dirtyBound=true;_annEl.addEventListener('input',function(){_annEl._dirty=true;});}
-  fetch(SUPABASE_URL + "/rest/v1/site_config?select=value&key=eq.announcement",
+  __kotiyaFetch(SUPABASE_URL + "/rest/v1/site_config?select=value&key=eq.announcement",
         { headers: sbHeaders() })
     .then(function(r){ if(!r.ok)throw new Error(r.status); return r.json(); })
-    .then(function(rows){
+    .then(function(rows){ if(_annSeq!==window.__annSeq)return;
       _annEl._loadFailed=false;
       if(!_annEl._dirty)_annEl.value = (rows[0] && rows[0].value) || '';
-    }).catch(function(){ _annEl._loadFailed=true;
+    }).catch(function(){ if(_annSeq!==window.__annSeq)return; _annEl._loadFailed=true;
       document.getElementById('announceHint').textContent='公告读取失败，先刷新确认现有公告再发布，免得误清。'; });
 }
 var _adminListSeq=0;
@@ -7029,7 +7034,7 @@ function renderAdminList(){
   var _seq=++_adminListSeq;
   var list = document.getElementById('adminList');
   list.innerHTML = '<div class="guest-empty">正在捞留言…</div>';
-  fetch(SUPABASE_URL + '/rest/v1/guestbook?select=id,name,text,created_at&order=created_at.desc&limit=200',
+  __kotiyaFetch(SUPABASE_URL + '/rest/v1/guestbook?select=id,name,text,created_at&order=created_at.desc&limit=200',
         { headers: sbHeaders() })
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(msgs){
@@ -7042,13 +7047,12 @@ function renderAdminList(){
         btn.addEventListener('click', async function(){
           if(btn.disabled)return; btn.disabled=true;
           if (!(await kotiyaConfirm('删掉这条留言？所有人那边都会消失。'))) {btn.disabled=false;return;}
-          fetch(SUPABASE_URL + '/rest/v1/guestbook?id=eq.' + encodeURIComponent(btn.getAttribute('data-admin-del')), {
+          var _ft=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():adminToken();
+          __kotiyaFetch(SUPABASE_URL + '/rest/v1/guestbook?id=eq.' + encodeURIComponent(btn.getAttribute('data-admin-del')), {
             method: 'DELETE',
-            headers: sbHeaders({ 'Authorization': 'Bearer ' + adminToken() })
-          }).then(function(r){
-            if (!r.ok) throw new Error(r.status);
-            renderAdminList();
-          }).catch(function(){ btn.disabled=false; alert('删除失败，登录可能过期了，重新登录再试。'); });
+            headers: sbHeaders({ 'Authorization': 'Bearer ' + _ft, 'Prefer': 'return=representation' })
+          }).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function(rows){ if(!Array.isArray(rows)||!rows.length)throw new Error('zero'); renderAdminList(); }).catch(function(){ btn.disabled=false; alert('删除失败，登录可能过期了，重新登录再试。'); });
         });
       });
     })
@@ -7062,7 +7066,7 @@ document.getElementById('adminLoginForm').addEventListener('submit', function(e)
   var hint = document.getElementById('adminLoginHint');
   var _lb=e.target.querySelector('[type="submit"]'); if(_lb&&_lb.disabled)return; if(_lb)_lb.disabled=true;
   hint.textContent = '登录中…';
-  fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+  __kotiyaFetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
     method: 'POST',
     headers: sbHeaders({ 'Content-Type': 'application/json' }),
     body: JSON.stringify({
@@ -7089,7 +7093,11 @@ document.getElementById('adminLoginForm').addEventListener('submit', function(e)
     .then(function(){ if(_lb)_lb.disabled=false; });
 });
 document.getElementById('adminLogout').addEventListener('click', function(){
-  kotiyaLogoutAll().then(function(){ loadAdmin(); });
+  var _t=adminToken();
+  kotiyaRevokeToken(_t).then(function(){
+    try{['kotiya-admin-token','kotiya-admin-refresh'].forEach(function(k){localStorage.removeItem(k);sessionStorage.removeItem(k);});}catch(e){}
+    window.__kotiyaPermsCache=null; window.__kotiyaAdminVerifiedToken=null; loadAdmin();
+  });
 });
 /* 定时公告服务端统一：三端只写 scheduled_announcements，Supabase pg_cron 到点发布。 */
 function schedHeaders(extra){ return sbHeaders(Object.assign({'Authorization':'Bearer '+adminToken()}, extra||{})); }
@@ -7097,18 +7105,20 @@ var _schedSeq=0;
 function loadScheduledAnnouncements(){
   var box=document.getElementById('announceScheduleList'); if(!box||!adminToken())return;
   var _seq=++_schedSeq;
-  fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?select=id,text,publish_at&status=eq.pending&order=publish_at.asc&limit=50',{headers:schedHeaders()})
+  __kotiyaFetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?select=id,text,publish_at&status=eq.pending&order=publish_at.asc&limit=50',{headers:schedHeaders()})
     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
     .then(function(rows){
       if(_seq!==_schedSeq)return; if(!Array.isArray(rows))rows=[];
       box.innerHTML=rows.length?rows.map(function(r){
         return '<div>'+guestEscape(new Date(r.publish_at).toLocaleString())+' 发布「'+guestEscape(r.text||'撤下公告')+'」 <button type="button" data-sched-cancel="'+guestEscape(r.id)+'">取消</button></div>';
       }).join(''):'暂无待发布定时公告。';
-      box.querySelectorAll('[data-sched-cancel]').forEach(function(b){b.addEventListener('click',function(){
+      box.querySelectorAll('[data-sched-cancel]').forEach(function(b){b.addEventListener('click',async function(){
         if(b.disabled)return; b.disabled=true;
-        fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?id=eq.'+encodeURIComponent(b.getAttribute('data-sched-cancel'))+'&status=eq.pending',
-          {method:'PATCH',headers:schedHeaders({'Content-Type':'application/json'}),body:JSON.stringify({status:'cancelled'})})
-          .then(function(r){ if(!r.ok)throw new Error(r.status); loadScheduledAnnouncements(); })
+        var _ft2=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():adminToken();
+        __kotiyaFetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?id=eq.'+encodeURIComponent(b.getAttribute('data-sched-cancel'))+'&status=eq.pending',
+          {method:'PATCH',headers:schedHeaders({'Content-Type':'application/json','Authorization':'Bearer '+_ft2,'Prefer':'return=representation'}),body:JSON.stringify({status:'cancelled'})})
+          .then(function(r){ if(!r.ok)throw new Error(r.status); return r.json(); })
+          .then(function(rows){ if(!Array.isArray(rows)||!rows.length){box.insertAdjacentHTML('beforeend','<div>这条状态已变化（可能刚发布），取消未生效。</div>');} loadScheduledAnnouncements(); })
           .catch(function(){ b.disabled=false; box.insertAdjacentHTML('beforeend','<div>取消失败，登录可能过期了，重新登录再试。</div>'); });
       });});
     }).catch(function(){ if(_seq===_schedSeq)box.textContent='定时公告列表加载失败。';});
@@ -7118,7 +7128,7 @@ document.getElementById('announceScheduleBtn').addEventListener('click',function
   if(this.disabled)return;
   if(!at||new Date(at)<=new Date()){hint.textContent='定时时间要在未来。';return;}
   this.disabled=true; var _sb=this;
-  fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements',{method:'POST',
+  __kotiyaFetch(SUPABASE_URL+'/rest/v1/scheduled_announcements',{method:'POST',
     headers:schedHeaders({'Content-Type':'application/json'}),
     body:JSON.stringify({text:document.getElementById('announceText').value.trim(),publish_at:new Date(at).toISOString(),status:'pending'})})
     .then(function(r){hint.textContent=r.ok?'已安排服务端定时发布。':'定时失败，重新登录再试。';loadScheduledAnnouncements();})
@@ -7131,7 +7141,7 @@ document.getElementById('announceForm').addEventListener('submit', function(e){
   var _annEl=document.getElementById('announceText');
   if(_annEl._loadFailed && !_annEl.value.trim()){hint.textContent='公告还没读成功，空着发布会误清现有公告。先刷新后台确认。';return;}
   var _pb=e.target.querySelector('[type="submit"]'); if(_pb&&_pb.disabled)return; if(_pb)_pb.disabled=true;
-  fetch(SUPABASE_URL + '/rest/v1/site_config', {
+  __kotiyaFetch(SUPABASE_URL + '/rest/v1/site_config', {
     method: 'POST',
     headers: sbHeaders({
       'Content-Type': 'application/json',
@@ -7947,7 +7957,7 @@ route();
  btn.onclick=open;
  var SUPABASE_URL=window.__KOTIYA_SB__.url,SUPABASE_ANON_KEY=window.__KOTIYA_SB__.key;
  function sb(path,body){var c=('AbortController' in window)?new AbortController():null;var t=c?setTimeout(function(){c.abort();},15000):null;
-  return fetch(SUPABASE_URL+path,{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:c?c.signal:undefined})
+  return __kotiyaFetch(SUPABASE_URL+path,{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:c?c.signal:undefined})
    .then(function(r){return r.text().then(function(tx){var j=null;try{j=tx?JSON.parse(tx):null;}catch(e){}return{ok:r.ok,j:j};});})
    .then(function(v){if(t)clearTimeout(t);return v;},function(e){if(t)clearTimeout(t);throw e;});}
  var mode='create';
@@ -7964,15 +7974,13 @@ route();
   msg.textContent='';}
  document.getElementById('authModeCreate').onclick=function(){setMode('create')};
  document.getElementById('authModeLogin').onclick=function(){setMode('login')};
- function emailFor(name){
-  // Stable ASCII id for any name (incl. Chinese): UTF-8 bytes as hex.
-  // Pure a-z0-9 names keep the .45 address so those accounts still log in.
+ function emailFor(name,legacy){
   var n=name.trim().toLowerCase();
-  if(/^[a-z0-9]+$/.test(n)) return Promise.resolve(n+'@kotiya.local');
-  var bytes=new TextEncoder().encode(n);
-  if(bytes.length<=28) return Promise.resolve('u'+Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0')}).join('')+'@kotiya.local');
+  if(/^[a-z0-9]+$/.test(n)) return Promise.resolve((legacy?n:'a-'+n)+'@kotiya.local');
+  var bytes=new TextEncoder().encode(n),pre=legacy?'u':'u-';
+  if(bytes.length<=28) return Promise.resolve(pre+Array.from(bytes).map(function(b){return b.toString(16).padStart(2,'0')}).join('')+'@kotiya.local');
   return crypto.subtle.digest('SHA-256',bytes).then(function(h){
-   return 'u'+Array.from(new Uint8Array(h)).slice(0,28).map(function(b){return b.toString(16).padStart(2,'0')}).join('')+'@kotiya.local';});
+   return pre+Array.from(new Uint8Array(h)).slice(0,28).map(function(b){return b.toString(16).padStart(2,'0')}).join('')+'@kotiya.local';});
  }
  function zhErr(j){
   var t=((j&&(j.msg||j.message||j.error_description))||'').toLowerCase();
@@ -7988,11 +7996,16 @@ route();
   if(name.length>24||/[\u0000-\u001f\u007f]/.test(name)){msg.textContent='名字太长或有特殊字符，换个短一点的。';return}
   if(pass.length<6){msg.textContent='密码至少 6 位。';return}
   var _mode=mode; _btn.disabled=true; msg.textContent=_mode==='create'?'创建中…':'登录中…';
-  emailFor(name).then(function(email){
+  Promise.all([emailFor(name),emailFor(name,true)]).then(function(emails){
+   var email=emails[0];
    var path=_mode==='create'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
-   sb(path,{email:email,password:pass,data:{name:name}}).then(function(r){
+   var attempt=function(em){return sb(path,{email:em,password:pass,data:{name:name}}).then(function(r){r._email=em;return r;});};
+   attempt(email).then(function(r){
+    if(_mode!=='create'&&!r.ok&&emails[1]!==emails[0])return attempt(emails[1]);
+    return r;
+   }).then(function(r){ email=r._email||email;
     if(r.ok&&r.j&&r.j.access_token){localStorage.setItem('kotiya-user',JSON.stringify({name:name,email:email,token:r.j.access_token||null,refresh:r.j.refresh_token||null}));
-     msg.textContent=_mode==='create'?'创建成功！':'欢迎回来，'+name+'！';btn.style.display='none';var _av=localStorage.getItem('kotiya-avatar');if(_av&&_av.indexOf('data:')===0)fetch(_av).then(function(r){return r.blob()}).then(function(b){return fetch(SUPABASE_URL+'/storage/v1/object/assets/avatars/'+encodeURIComponent(name.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+r.j.access_token,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){});if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();if(window.__kotiyaSyncAvatar)window.__kotiyaSyncAvatar(name);var _ma=document.getElementById('menuAuth');if(_ma){_ma.innerHTML='<span class="menu-index">09</span>个人页面';_ma.onclick=function(){if(typeof closeMenu==='function')closeMenu();location.hash='#/profile'}}setTimeout(close,800)}
+     msg.textContent=_mode==='create'?'创建成功！':'欢迎回来，'+name+'！';btn.style.display='none';var _av=localStorage.getItem('kotiya-avatar');if(_av&&_av.indexOf('data:')===0)fetch(_av).then(function(r){return r.blob()}).then(function(b){return __kotiyaFetch(SUPABASE_URL+'/storage/v1/object/assets/avatars/'+encodeURIComponent(name.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+r.j.access_token,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){});if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();if(window.__kotiyaSyncAvatar)window.__kotiyaSyncAvatar(name);var _ma=document.getElementById('menuAuth');if(_ma){_ma.innerHTML='<span class="menu-index">09</span>个人页面';_ma.onclick=function(){if(typeof closeMenu==='function')closeMenu();location.hash='#/profile'}}setTimeout(close,800)}
     else msg.textContent=r.ok?'账号已创建，但还没拿到登录会话，请切换到「登录」再试。':zhErr(r.j);})
    .catch(function(){msg.textContent='网络不太好，没连上，再试一次。';})
    .then(function(){_btn.disabled=false;});
@@ -8020,7 +8033,7 @@ route();
     var side=Math.min(im.width,im.height);
     x.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,256,256);
     var url=c.toDataURL('image/jpeg',.85);
-    img.style.display=''; img.src=url; localStorage.setItem('kotiya-avatar',url); var _u2=JSON.parse(localStorage.getItem('kotiya-user')||'{}'),_nm=_u2.name||'',_tok=_u2.token||''; if(_nm&&_tok)fetch(url).then(function(r){return r.blob()}).then(function(b){return fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/assets/avatars/'+encodeURIComponent(_nm.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+_tok,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){}); msg.textContent='头像已保存。';if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();
+    img.style.display=''; img.src=url; localStorage.setItem('kotiya-avatar',url); var _u2=JSON.parse(localStorage.getItem('kotiya-user')||'{}'),_nm=_u2.name||'',_tok=_u2.token||''; if(_nm&&_tok)fetch(url).then(function(r){return r.blob()}).then(function(b){return __kotiyaFetch(window.__KOTIYA_SB__.url+'/storage/v1/object/assets/avatars/'+encodeURIComponent(_nm.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+_tok,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){}); msg.textContent='头像已保存。';if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();
    }; im.src=r.result;
   }; r.readAsDataURL(f);
  });
@@ -8073,13 +8086,13 @@ route();
   .then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=displayName(name.split('/').pop());document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);msg.textContent='已开始下载 '+displayName(name.split('/').pop());btn.textContent=old;btn.disabled=false})
   .catch(function(e){msg.textContent='下载失败：'+e.message+'，重新登录或稍后再试。';btn.textContent=old;btn.disabled=false});
  }
- var listSeq=0,driveItems=[],driveFolders=[],curFolder='root',inTrash=false,curCat='全部';
+ var listSeq=0,driveItems=[],driveFolders=[],curFolder='root',inTrash=false,curCat='全部',driveCanWrite=false,drivePermSeq=0;
  window.__driveFolderKey=function(){return curFolder==='root'?'':folderKey(curFolder)+'/'};
  function folderKey(n){var b=new TextEncoder().encode(n),bin='';b.forEach(function(x){bin+=String.fromCharCode(x)});return 'd_'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
  function folderName(k){if(!/^d_/.test(k))return k;try{var b64=k.slice(2).replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';var bin=atob(b64),by=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return new TextDecoder().decode(by)}catch(e){return k}}
  function catOf(name){var e=extOf(name);if(/^(png|jpg|jpeg|gif|webp|avif|bmp|ico)$/.test(e))return'图片';if(/^(mp4|webm|mov|mkv)$/.test(e))return'视频';if(/^(mp3|wav|ogg|m4a|flac)$/.test(e))return'音频';if(/^(pdf|txt|md|doc|docx|xls|xlsx|ppt|pptx|csv|epub)$/.test(e))return'文档';if(/^(zip|7z|rar|tar|gz)$/.test(e))return'压缩包';return'其他'}
  function fmt(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'}
- function apiList(prefix){return fetchTimeout(SUPABASE_URL+'/storage/v1/object/list/drive',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({prefix:prefix,limit:200,sortBy:{column:'created_at',order:'desc'}})},15000).then(function(r){if(!r.ok)throw new Error('读取失败，稍后再试。');return r.json()})}
+ function apiList(prefix){var all=[],off=0;function page(){return fetchTimeout(SUPABASE_URL+'/storage/v1/object/list/drive',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({prefix:prefix,limit:200,offset:off,sortBy:{column:'created_at',order:'desc'}})},15000).then(function(r){if(!r.ok)throw new Error('读取失败，稍后再试。');return r.json()}).then(function(rows){rows=Array.isArray(rows)?rows:[];all=all.concat(rows);if(rows.length>=200&&off<2000){off+=200;return page();}return all;});}return page();}
  function moveObj(src,dst){return fetchTimeout(SUPABASE_URL+'/storage/v1/object/move',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({bucketId:'drive',sourceKey:src,destinationKey:dst})},30000).then(function(r){if(!r.ok)throw new Error(humanErr(r.status));return r})}
  function delObj(keys){return fetchTimeout(SUPABASE_URL+'/storage/v1/object/drive',{method:'DELETE',headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({prefixes:keys})},30000).then(function(r){if(!r.ok)throw new Error(humanErr(r.status));return r})}
  function fullKey(it){return uid()+(it.trash?'/trash/':'/files/')+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key}
@@ -8119,9 +8132,11 @@ route();
   var el=document.getElementById('driveList');
   if(!show.length){el.innerHTML='<p>'+(inTrash?'回收站是空的。':'这里还没有文件。')+'</p>';updBatch();return}
   el.innerHTML=show.map(function(it,i){
-   var acts=inTrash
+   var acts=!driveCanWrite
+    ?(inTrash?'':'<button type="button" class="auth-ghost" data-act="dl" data-i="'+i+'">下载</button>')
+    :(inTrash
     ?'<button type="button" class="auth-ghost" data-act="restore" data-i="'+i+'">恢复</button><button type="button" class="auth-ghost" data-act="purge" data-i="'+i+'">彻底删除</button>'
-    :'<button type="button" class="auth-ghost" data-act="dl" data-i="'+i+'">下载</button><button type="button" class="auth-ghost" data-act="rename" data-i="'+i+'">重命名</button><button type="button" class="auth-ghost" data-act="move" data-i="'+i+'">移动</button><button type="button" class="auth-ghost" data-act="del" data-i="'+i+'">删除</button>';
+    :'<button type="button" class="auth-ghost" data-act="dl" data-i="'+i+'">下载</button><button type="button" class="auth-ghost" data-act="rename" data-i="'+i+'">重命名</button><button type="button" class="auth-ghost" data-act="move" data-i="'+i+'">移动</button><button type="button" class="auth-ghost" data-act="del" data-i="'+i+'">删除</button>');
    return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(140,160,200,.25)"><input type="checkbox" class="drive-check" data-i="'+i+'" aria-label="选择 '+esc(it.name)+'"><span style="flex:1;word-break:break-all;min-width:0">'+esc(it.name)+'<br><small style="opacity:.65">'+fmt(it.size)+' · '+catOf(it.name)+(it.folder!=='root'?' · 📁 '+esc(it.folder):'')+(it.time?' · '+it.time.slice(0,10):'')+'</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+acts+'</span></div>';
   }).join('');
   el.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){actOn(show[+b.getAttribute('data-i')],b.getAttribute('data-act'),b)}});
@@ -8134,39 +8149,44 @@ route();
  function actOn(it,act,btn){
   if(!it)return;
   if(act==='dl'){downloadFile((it.folder==='root'?'':folderKey(it.folder)+'/')+it.key,btn);return}
-  if(act==='rename'){var nn=prompt('新名字',it.name);if(!nn||nn.trim()===it.name)return;nn=cleanRename(nn,{name:it.name});moveObj(fullKey(it),uid()+'/files/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+storageKey(nn)).then(function(){msg.textContent='已重命名为 '+nn;list()}).catch(function(e){msg.textContent=e.message});return}
-  if(act==='move'){var f=pickFolder();if(!f)return;moveObj(fullKey(it),uid()+'/files/'+(f==='root'?'':folderKey(f)+'/')+it.key).then(function(){msg.textContent='已移动';list()}).catch(function(e){msg.textContent=e.message});return}
-  if(act==='del'){if(!confirm('把「'+it.name+'」移到回收站？'))return;moveObj(fullKey(it),uid()+'/trash/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key).then(function(){msg.textContent='已移到回收站';list()}).catch(function(e){msg.textContent=e.message});return}
-  if(act==='restore'){moveObj(fullKey(it),uid()+'/files/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key).then(function(){msg.textContent='已恢复';list()}).catch(function(e){msg.textContent=e.message});return}
-  if(act==='purge'){if(!confirm('彻底删除「'+it.name+'」？删了找不回来。'))return;delObj([fullKey(it)]).then(function(){msg.textContent='已彻底删除';list()}).catch(function(e){msg.textContent=e.message});return}
+  if(!driveCanWrite){msg.textContent='你只有查看 / 下载权限，不能改文件。';return}
+  if(btn.disabled)return; btn.disabled=true; var _re=function(){btn.disabled=false;};
+  if(act==='rename'){var nn=prompt('新名字',it.name);if(!nn||nn.trim()===it.name)return;nn=cleanRename(nn,{name:it.name});moveObj(fullKey(it),uid()+'/files/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+storageKey(nn)).then(function(){msg.textContent='已重命名为 '+nn;list()}).catch(function(e){msg.textContent=e.message;_re();});return}
+  if(act==='move'){var f=pickFolder();if(!f)return;moveObj(fullKey(it),uid()+'/files/'+(f==='root'?'':folderKey(f)+'/')+it.key).then(function(){msg.textContent='已移动';list()}).catch(function(e){msg.textContent=e.message;_re();});return}
+  if(act==='del'){if(!confirm('把「'+it.name+'」移到回收站？'))return;moveObj(fullKey(it),uid()+'/trash/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key).then(function(){msg.textContent='已移到回收站';list()}).catch(function(e){msg.textContent=e.message;_re();});return}
+  if(act==='restore'){moveObj(fullKey(it),uid()+'/files/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key).then(function(){msg.textContent='已恢复';list()}).catch(function(e){msg.textContent=e.message;_re();});return}
+  if(act==='purge'){if(!confirm('彻底删除「'+it.name+'」？删了找不回来。'))return;delObj([fullKey(it)]).then(function(){msg.textContent='已彻底删除';list()}).catch(function(e){msg.textContent=e.message;_re();});return}
  }
  document.getElementById('driveSearch').addEventListener('input',renderDrive);
  document.getElementById('driveSort').addEventListener('change',renderDrive);
  document.getElementById('driveCats').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.cat){curCat=b.dataset.cat}else if(b.dataset.folder!==undefined){curFolder=b.dataset.folder;inTrash=false}renderDrive()});
  document.getElementById('driveTrashBtn').onclick=function(){inTrash=!inTrash;renderDrive()};
- document.getElementById('driveNewFolder').onclick=function(){var n=prompt('文件夹名');if(!n||!n.trim())return;n=n.trim();fetchTimeout(SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+folderKey(n)+'/.keep',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'text/plain','x-upsert':'true'}),body:''},15000).then(function(r){if(!r.ok)throw new Error(humanErr(r.status));curFolder=n;msg.textContent='文件夹「'+n+'」已建好，上传的文件会进这里';list()}).catch(function(e){msg.textContent=e.message})};
+ document.getElementById('driveNewFolder').onclick=function(){if(!driveCanWrite){msg.textContent='你只有查看 / 下载权限。';return}var n=prompt('文件夹名');if(!n||!n.trim())return;n=n.trim();fetchTimeout(SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+folderKey(n)+'/.keep',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'text/plain','x-upsert':'true'}),body:''},15000).then(function(r){if(!r.ok)throw new Error(humanErr(r.status));curFolder=n;msg.textContent='文件夹「'+n+'」已建好，上传的文件会进这里';list()}).catch(function(e){msg.textContent=e.message})};
  document.getElementById('driveBatchDl').onclick=function(){selected().forEach(function(it,i){setTimeout(function(){downloadFile((it.folder==='root'?'':folderKey(it.folder)+'/')+it.key,document.getElementById('driveBatchDl'))},i*800)})};
- document.getElementById('driveBatchMove').onclick=function(){var f=pickFolder();if(!f)return;var sel=selected();Promise.all(sel.map(function(it){return moveObj(fullKey(it),uid()+'/files/'+(f==='root'?'':folderKey(f)+'/')+it.key)})).then(function(){msg.textContent='已移动 '+sel.length+' 个';list()}).catch(function(e){msg.textContent=e.message})};
- document.getElementById('driveBatchDel').onclick=function(){var sel=selected();if(!confirm(inTrash?'彻底删除选中的 '+sel.length+' 个？找不回来。':'把选中的 '+sel.length+' 个移到回收站？'))return;var job=inTrash?delObj(sel.map(fullKey)):Promise.all(sel.map(function(it){return moveObj(fullKey(it),uid()+'/trash/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key)}));job.then(function(){msg.textContent='已删除 '+sel.length+' 个';list()}).catch(function(e){msg.textContent=e.message})};
+ document.getElementById('driveBatchMove').onclick=function(){if(!driveCanWrite||this.disabled)return;var f=pickFolder();if(!f)return;var sel=selected(),btn=this;btn.disabled=true;Promise.allSettled(sel.map(function(it){return moveObj(fullKey(it),uid()+'/files/'+(f==='root'?'':folderKey(f)+'/')+it.key)})).then(function(rs){var ok=rs.filter(function(r){return r.status==='fulfilled'}).length;msg.textContent='已移动 '+ok+' / '+sel.length+' 个'+(ok<sel.length?'，其余失败已刷新列表':'');btn.disabled=false;list()})};
+ document.getElementById('driveBatchDel').onclick=function(){if(!driveCanWrite||this.disabled)return;var sel=selected(),btn=this;if(!confirm(inTrash?'彻底删除选中的 '+sel.length+' 个？找不回来。':'把选中的 '+sel.length+' 个移到回收站？'))return;btn.disabled=true;var job=inTrash?delObj(sel.map(fullKey)).then(function(){return sel.length}):Promise.allSettled(sel.map(function(it){return moveObj(fullKey(it),uid()+'/trash/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key)})).then(function(rs){return rs.filter(function(r){return r.status==='fulfilled'}).length});job.then(function(ok){msg.textContent='已删除 '+ok+' / '+sel.length+' 个';btn.disabled=false;list()}).catch(function(e){msg.textContent=e.message;btn.disabled=false;list()})};
  function gateText(t,showLogin){var g=document.getElementById('driveGateText');if(g)g.textContent=t;
   var lb=document.getElementById('driveLogin');if(lb)lb.hidden=!showLogin;
   document.getElementById('driveGate').style.display='block';document.getElementById('driveMain').style.display='none';}
  function enterDrive(perms){
   document.getElementById('driveGate').style.display='none';document.getElementById('driveMain').style.display='block';msg.textContent='';
-  var canUp=!!(perms&&(perms.is_admin||perms.drive_upload));
+  var canUp=!!(perms&&(perms.is_admin||perms.drive_upload)); driveCanWrite=canUp;
+  var _nf=document.getElementById('driveNewFolder'); if(_nf)_nf.style.display=canUp?'':'none';
+  ['driveBatchMove','driveBatchDel'].forEach(function(id){var b=document.getElementById(id);if(b)b.style.display=canUp?'':'none';});
   var picker=document.getElementById('drivePicker'),up=document.getElementById('driveUpload');
   if(picker)picker.style.display=canUp?'':'none';
   var pickerLabel=document.querySelector('label[for="driveFile"]');
   if(pickerLabel)pickerLabel.style.display=canUp?'':'none';
   if(up)up.style.display=canUp?'':'none';
   var rw=document.getElementById('driveRenameWrap'); if(rw&&!canUp)rw.hidden=true;
-  if(!canUp)msg.textContent='你只有网盘查看 / 下载权限，不能上传。需要上传找 kotiya 开通。';
+  if(!canUp)msg.textContent='你只有网盘查看 / 下载权限，不能上传或改文件。需要开通找 kotiya。';
   list();
  }
  function checkDrivePerm(){
   gateText('正在检查你的网盘权限…',false);
   if(!window.__kotiyaMyPerms){gateText('权限检查还没准备好，稍后再试。',false);return;}
-  window.__kotiyaMyPerms(true).then(function(res){
+  var _seq=++drivePermSeq;
+  window.__kotiyaMyPerms(true).then(function(res){ if(_seq!==drivePermSeq)return;
    if(res.state==='admin'||(res.state==='ok'&&res.perms&&(res.perms.is_admin||res.perms.drive))){enterDrive(res.perms||{is_admin:true,drive:true,drive_upload:true});return;}
    if(res.state==='guest'){gateText('先登录你的网站账号。登录后有没有网盘权限，由 kotiya 在后台「全部用户」里给你开关，不用邀请码。',true);return;}
    if(res.state==='ok'){gateText('你的账号还没有网盘权限。找 kotiya 在后台「全部用户」里点开你的账号，打开「网盘进入」即可。',false);return;}
@@ -8273,7 +8293,7 @@ var el=document.getElementById('profileBody'); if(!el) return;
     var c=document.createElement('canvas');c.width=c.height=256;var x=c.getContext('2d');
     var side=Math.min(im.width,im.height);
     x.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,256,256);
-    var _u=c.toDataURL('image/jpeg',.85);localStorage.setItem('kotiya-avatar',_u);fetch(_u).then(function(r){return r.blob()}).then(function(b){return fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/assets/avatars/'+encodeURIComponent(((user()||{}).name||'user').trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((user()||{}).token||''),'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).then(function(){location.reload()}).catch(function(){location.reload()});
+    var _u=c.toDataURL('image/jpeg',.85);localStorage.setItem('kotiya-avatar',_u);fetch(_u).then(function(r){return r.blob()}).then(function(b){return __kotiyaFetch(window.__KOTIYA_SB__.url+'/storage/v1/object/assets/avatars/'+encodeURIComponent(((user()||{}).name||'user').trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':window.__KOTIYA_SB__.key,'Authorization':'Bearer '+((user()||{}).token||''),'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).then(function(){location.reload()}).catch(function(){location.reload()});
    };im.src=r.result};r.readAsDataURL(f);
   });
  }
@@ -8302,7 +8322,7 @@ var el=document.getElementById('profileBody'); if(!el) return;
   var out=[],queue=[''],seen=0;
   while(queue.length&&out.length<500&&seen<200){
    var prefix=queue.shift();seen++;
-   var r=await fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/list/drive',{method:'POST',headers:hdr(t),body:JSON.stringify({prefix:prefix,limit:100,offset:0,sortBy:{column:'name',order:'asc'}})});
+   var r=await __kotiyaFetch(window.__KOTIYA_SB__.url+'/storage/v1/object/list/drive',{method:'POST',headers:hdr(t),body:JSON.stringify({prefix:prefix,limit:100,offset:0,sortBy:{column:'name',order:'asc'}})});
    if(!r.ok)throw new Error('list '+r.status);
    var items=await r.json();
    (items||[]).forEach(function(f){
@@ -8320,7 +8340,7 @@ var el=document.getElementById('profileBody'); if(!el) return;
    if(!t){list.innerHTML='<p class="hint">登录已过期，重新登录后台再看网盘。</p>';return}
    var files=await listAll(t);
    list.innerHTML=files.length?files.map(function(f){return '<div class="guest-card"><p>'+esc(f.name)+(prot(f.name)?'（受保护）':'')+'</p>'+(prot(f.name)?'':'<button type="button" class="btn ghost" data-drive-del="'+esc(f.name)+'">移入回收站</button>')+'</div>'}).join(''):'<p class="hint">网盘暂无文件</p>';
-   list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){var dn=b.getAttribute('data-drive-del');if(prot(dn)){alert('受保护文件，不能删除。');return}if(!(await kotiyaConfirm('把 '+dn+' 移入回收站？')))return;var t2=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():tok();fetch(window.__KOTIYA_SB__.url+'/storage/v1/object/move',{method:'POST',headers:hdr(t2),body:JSON.stringify({bucketId:'drive',sourceKey:dn,destinationKey:'trash/'+Date.now()+'__'+dn.replace(/\//g,'_')})}).then(function(r){if(r.ok)load();else alert('移入回收站失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('移入回收站失败，网络可能不太好。')});}});
+   list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){var dn=b.getAttribute('data-drive-del');if(prot(dn)){alert('受保护文件，不能删除。');return}if(!(await kotiyaConfirm('把 '+dn+' 移入回收站？')))return;var t2=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():tok();__kotiyaFetch(window.__KOTIYA_SB__.url+'/storage/v1/object/move',{method:'POST',headers:hdr(t2),body:JSON.stringify({bucketId:'drive',sourceKey:dn,destinationKey:'trash/'+Date.now()+'__'+dn.replace(/\//g,'_')})}).then(function(r){if(r.ok)load();else alert('移入回收站失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('移入回收站失败，网络可能不太好。')});}});
   }catch(e){list.innerHTML='<p class="hint">读取失败</p>'}
  }
  window.__kotiyaLoadAdminDrive=load; if(localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))load();
@@ -8468,7 +8488,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     replayBtn.onclick=function(e){e.stopPropagation();replayBtn.hidden=true;replayBtn.onclick=null;clearProgress();seekDone=true;glog('restart from beginning');onRestart();};
   }
   function markSeenLocal(){try{localStorage.setItem('kotiya-gate-seen','1');if(uname)localStorage.setItem('kotiya-gate-seen-'+uname,'1');}catch(e){}}
-  function uploadMarker(){if(!uid||!utoken)return;fetch(SB+'/storage/v1/object/drive/gate-seen/'+uid+'.json',{method:'POST',headers:{'apikey':SBKEY,'Authorization':'Bearer '+utoken,'x-upsert':'true','Content-Type':'application/json'},body:JSON.stringify({name:uname,seen_at:new Date().toISOString(),page:(document.querySelector('meta[name="kotiya-page"]')||{}).content||''})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
+  function uploadMarker(){if(!uid||!utoken)return;__kotiyaFetch(SB+'/storage/v1/object/drive/gate-seen/'+uid+'.json',{method:'POST',headers:{'apikey':SBKEY,'Authorization':'Bearer '+utoken,'x-upsert':'true','Content-Type':'application/json'},body:JSON.stringify({name:uname,seen_at:new Date().toISOString(),page:(document.querySelector('meta[name="kotiya-page"]')||{}).content||''})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
   /* 视频阶段不给跳过：第一次见不可跳过，点重新播放也不可跳过。
      普通启动不播视频、只播开屏动画，动画可跳过且跳过直接进站。 */
   gate.addEventListener('contextmenu',function(e){e.preventDefault();});
@@ -8622,7 +8642,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     /* 快速通道：本机已看过或上次已知后台关闭，直接进站不黑屏等网络；后台刷新开关缓存供下次用 */
     glog('gate fast pass cachedEnabled='+cachedEnabled+' localSeen='+localSeen);
     playBootThenEnter();
-    fetch(SB+'/rest/v1/site_config?select=value&key=eq.gate_enabled',{headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY}})
+    __kotiyaFetch(SB+'/rest/v1/site_config?select=value&key=eq.gate_enabled',{headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY}})
       .then(function(r){return r.ok?r.json():[];})
       .then(function(rows){var v=rows&&rows[0]?String(rows[0].value).trim().toLowerCase():'';
         try{localStorage.setItem('kotiya-gate-enabled',!(v==='0'||v==='false'||v==='off'||v==='no')?'1':'0');}catch(e){}})
@@ -8641,14 +8661,14 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
       }else if(localStorage.getItem('kotiya-gate-seen')){playBootThenEnter();return;}
       startGate();
     }
-    var cfgP=fetch(SB+'/rest/v1/site_config?select=value&key=eq.gate_enabled',{headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY}})
+    var cfgP=__kotiyaFetch(SB+'/rest/v1/site_config?select=value&key=eq.gate_enabled',{headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY}})
       .then(function(r){return r.ok?r.json():[];})
       .then(function(rows){var v=rows&&rows[0]?String(rows[0].value).trim().toLowerCase():'';
         var en=!(v==='0'||v==='false'||v==='off'||v==='no');
         try{localStorage.setItem('kotiya-gate-enabled',en?'1':'0');}catch(e){}
         return en;})
       .catch(function(){return localStorage.getItem('kotiya-gate-enabled')!=='0';});
-    var seenP=(uid&&utoken)?fetch(SB+'/storage/v1/object/drive/gate-seen/'+uid+'.json?check='+Date.now(),{headers:{'apikey':SBKEY,'Authorization':'Bearer '+utoken}})
+    var seenP=(uid&&utoken)?__kotiyaFetch(SB+'/storage/v1/object/drive/gate-seen/'+uid+'.json?check='+Date.now(),{headers:{'apikey':SBKEY,'Authorization':'Bearer '+utoken}})
       .then(function(r){return r.ok;}).catch(function(){return !!localStorage.getItem('kotiya-gate-seen-'+uname);}):Promise.resolve(!!(uname&&localStorage.getItem('kotiya-gate-seen-'+uname)));
     Promise.all([cfgP,seenP]).then(function(a){decide(a[0],a[1],'config+marker');});
     setTimeout(function(){decide(localStorage.getItem('kotiya-gate-enabled')!=='0',false,'timeout 2.5s, use cache/local');},2500);
@@ -8666,14 +8686,14 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   var SB=window.__KOTIYA_SB__.url,KEY=window.__KOTIYA_SB__.key,cur=null;
   function render(){btn.textContent=cur===null?'读取中…':(cur?'开屏视频：已启用（点此关闭）':'开屏视频：已关闭（点此启用）');}
   render();
-  fetch(SB+'/rest/v1/site_config?select=value&key=eq.gate_enabled',{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}})
+  __kotiyaFetch(SB+'/rest/v1/site_config?select=value&key=eq.gate_enabled',{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}})
     .then(function(r){return r.ok?r.json():[];})
     .then(function(rows){var v=rows&&rows[0]?String(rows[0].value).trim().toLowerCase():'';cur=!(v==='0'||v==='false'||v==='off'||v==='no');render();})
     .catch(function(){cur=true;render();if(hint)hint.textContent='当前状态读取失败，按已启用显示。';});
   btn.onclick=function(){
     if(cur===null)return;
     var next=!cur;btn.disabled=true;if(hint)hint.textContent='保存中…';
-    fetch(SB+'/rest/v1/site_config',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||''),'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({key:'gate_enabled',value:next?'1':'0'})})
+    __kotiyaFetch(SB+'/rest/v1/site_config',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+((localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))||''),'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({key:'gate_enabled',value:next?'1':'0'})})
       .then(function(r){btn.disabled=false;
         if(r.ok){cur=next;try{localStorage.setItem('kotiya-gate-enabled',next?'1':'0');}catch(e){}if(hint)hint.textContent='已保存，访客刷新后生效。';}
         else if(hint)hint.textContent='保存失败，重新登录再试。';
@@ -9150,7 +9170,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
       setCard("下载完成 ✓ 正在进入…","已下载",true,false);
       refreshSettings();
       loadPhase=true; /* 此后失败是加载失败，不是下载失败 */
-      return loadModule().then(showPattern);
+      return loadModule().then(function(){if(!window.__kotiyaStudyBlocked)showPattern();});
     }).catch(function(err){
       state.downloading=false;
       if(cancelBtn)cancelBtn.hidden=true;
@@ -9401,7 +9421,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   function fetchReverify(){
     var ctrl=('AbortController' in window)?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},2500):null;
-    return fetch(SB+'/rest/v1/site_config?select=value&key=eq.study_reverify',
+    return __kotiyaFetch(SB+'/rest/v1/site_config?select=value&key=eq.study_reverify',
       {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY},signal:ctrl?ctrl.signal:undefined})
       .then(function(r){return r.ok?r.json():null;}) /* 读失败=null，与空名单 {} 区分，写路径据此中止 */
       .then(function(rows){if(timer)clearTimeout(timer);
@@ -9409,7 +9429,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
         try{var m=JSON.parse((rows[0]&&rows[0].value)||'{}');return (m&&typeof m==='object')?m:null;}catch(e){return null;}})
       .catch(function(){if(timer)clearTimeout(timer);return null;});
   }
-  function skipPattern(){
+  function skipPattern(){ if(window.__kotiyaStudyBlocked)return;
     var lock=document.getElementById('patternLock'),hint=document.getElementById('studyHint'),
         entry=document.getElementById('studyEntry'),card=document.getElementById('studyModuleCard');
     if(card)card.hidden=true;
@@ -9474,7 +9494,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     var tokP=window.__kotiyaFreshAdminToken?window.__kotiyaFreshAdminToken():Promise.resolve(adminToken());
     return tokP.then(function(tok){
       if(!tok)throw new Error('expired');
-      return fetch(SB+'/rest/v1/site_config',{method:'POST',
+      return __kotiyaFetch(SB+'/rest/v1/site_config',{method:'POST',
         headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
         body:JSON.stringify({key:'study_reverify',value:JSON.stringify(map)})});})
       .then(function(r){if(hint)hint.textContent=r.ok?okText:'保存失败（'+r.status+'），确认后台已登录';if(r.ok)renderList(map);})
@@ -10133,7 +10153,7 @@ syncOverlayLock();syncBackTop();
     if(_refreshAdminP)return _refreshAdminP;
     var rt=localStorage.getItem('kotiya-admin-refresh')||sessionStorage.getItem('kotiya-admin-refresh')||'';
     if(!rt)return Promise.resolve('');
-    _refreshAdminP=fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',
+    _refreshAdminP=__kotiyaFetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',
       headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})})
       .then(function(r){return r.ok?r.json():null;})
       .then(function(d){if(!d||!d.access_token)return '';
@@ -10158,7 +10178,7 @@ syncOverlayLock();syncBackTop();
   window.__kotiyaRefreshUserToken=function(){
     if(_refreshUserP)return _refreshUserP;
     var u=userObj(); if(!u||!u.refresh)return Promise.resolve(u?u.token:null);
-    _refreshUserP=fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',
+    _refreshUserP=__kotiyaFetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',
       headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:u.refresh})})
       .then(function(r){return r.ok?r.json():null;})
       .then(function(d){_refreshUserP=null;
@@ -10178,7 +10198,7 @@ syncOverlayLock();syncBackTop();
   /* 返回 {state:'admin'|'guest'|'ok'|'not-deployed'|'error', perms:{...}} */
   function fetchPerms(tok){
     var _seq=++permsSeq;
-    return fetch(SB+'/rest/v1/rpc/my_permissions',{method:'POST',
+    return __kotiyaFetch(SB+'/rest/v1/rpc/my_permissions',{method:'POST',
       headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:'{}'})
       .then(function(r){return r.text().then(function(t){
         var j=null;try{j=JSON.parse(t);}catch(e){}
@@ -10194,10 +10214,10 @@ syncOverlayLock();syncBackTop();
       });})
       .catch(function(){return {state:'error',perms:null};});
   }
-  window.__kotiyaMyPerms=function(force){
+  window.__kotiyaMyPerms=function(force,identity){
     /* 管理员判定以服务端 my_permissions.is_admin 为准：本机存有 admin token
        只证明登录过，绝不本地推定 is_admin / 全部权限。 */
-    if(adminToken()){return freshAdminToken().then(function(t){
+    if(identity==='admin'&&adminToken()){return freshAdminToken().then(function(t){
       if(!t)return {state:'guest',perms:null};
       return fetchPerms(t);});}
     var u=userObj();
@@ -10225,11 +10245,11 @@ syncOverlayLock();syncBackTop();
       b.className='btn solid';b.textContent='去登录';
       b.onclick=function(){if(window.__kotiyaOpenAuth)window.__kotiyaOpenAuth();};
       n.appendChild(b);}
-    n.hidden=false;studyBlocked=true;
+    n.hidden=false;studyBlocked=true;window.__kotiyaStudyBlocked=true;
     ['studyModuleCard','patternLock','studyEntry','studyHint'].forEach(function(id){
       var el=document.getElementById(id);if(el){el.hidden=true;if(id==='patternLock')el.style.display='none';}});
   }
-  function studyUnblock(){
+  function studyUnblock(){ window.__kotiyaStudyBlocked=false;
     var n=document.getElementById('studyPermNotice');
     if(n)n.hidden=true;
     if(studyBlocked){studyBlocked=false;
@@ -10318,7 +10338,7 @@ syncOverlayLock();syncBackTop();
         enabled=input.checked,card=input.closest('[data-user-card]');
     input.disabled=true;setStatus(card,'保存中…');
     freshAdminToken().then(function(tok){if(!tok)throw new Error('expired');
-    return fetch(SB+'/rest/v1/rpc/admin_set_user_permission',{method:'POST',
+    return __kotiyaFetch(SB+'/rest/v1/rpc/admin_set_user_permission',{method:'POST',
       headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
       body:JSON.stringify({target_account:account,perm:perm,enabled:enabled})});})
       .then(function(r){
@@ -10341,7 +10361,7 @@ syncOverlayLock();syncBackTop();
   function requireReverify(name,card){
     setStatus(card,'保存中…');
     /* 先读现有名单再合并写入；读失败必须中止，禁止以 {} 整表覆盖清掉其他人 */
-    fetch(SB+'/rest/v1/site_config?select=value&key=eq.study_reverify',
+    __kotiyaFetch(SB+'/rest/v1/site_config?select=value&key=eq.study_reverify',
       {headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}})
       .then(function(r){if(!r.ok)throw new Error('read '+r.status);return r.json();})
       .then(function(rows){
@@ -10350,7 +10370,7 @@ syncOverlayLock();syncBackTop();
         map[name]=Date.now();
         return freshAdminToken().then(function(tok){
           if(!tok)throw new Error('expired');
-          return fetch(SB+'/rest/v1/site_config',{method:'POST',
+          return __kotiyaFetch(SB+'/rest/v1/site_config',{method:'POST',
             headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
             body:JSON.stringify({key:'study_reverify',value:JSON.stringify(map)})});
         });
@@ -10375,7 +10395,7 @@ syncOverlayLock();syncBackTop();
     loading=true;hint.textContent='加载中…';
     freshAdminToken().then(function(tok){
       if(!tok){loading=false;expireAdmin(hint);return null;}
-      return fetch(SB+'/rest/v1/rpc/admin_list_users',{method:'POST',
+      return __kotiyaFetch(SB+'/rest/v1/rpc/admin_list_users',{method:'POST',
       headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
       body:'{}'});})
       .then(function(r){if(!r)return null;return r;})
@@ -10413,7 +10433,7 @@ syncOverlayLock();syncBackTop();
           if(!(await kotiyaConfirm('确定删除用户 '+acc2+'？账号和权限会被永久删除。')))return;
           del.disabled=true;
           freshAdminToken().then(function(tok){if(!tok)throw new Error('expired');
-            return fetch(SB+'/rest/v1/rpc/admin_delete_user',{method:'POST',
+            return __kotiyaFetch(SB+'/rest/v1/rpc/admin_delete_user',{method:'POST',
               headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
               body:JSON.stringify({target_account:acc2})});})
             .then(function(r){if(!r.ok)throw new Error(r.status);
@@ -11161,8 +11181,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.322",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.322"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.323",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.323"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11171,7 +11191,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.322、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.323、学习区 2026-12-22.21（v23）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11183,7 +11203,7 @@ requestAnimationFrame(tick)})();</script>
      actions:[{label:"进入个人页面 →", hash:"#/profile", solid:true},{label:"GitHub Releases", href:"https://github.com/kotiyaNH/kotiya/releases", ext:true}]},
     {id:"work", col:1, route:"#/work", title:"实验", en:"Works",
      sum:"MC 音乐工坊、MIDI 播放器、网盘速下与双端 App。", meta:"作品集",
-     fields:[["代表作","MC 音乐工坊"],["播放器","MIDI 播放器"],["小工具","网盘速下"],["主 App","安卓 / iOS v1.10.15"]],
+     fields:[["代表作","MC 音乐工坊"],["播放器","MIDI 播放器"],["小工具","网盘速下"],["主 App","安卓 / iOS v1.10.21"]],
      body:["所有自研工具与 App 都统一登记在实验作品页中，每次发版同步核对双端版本号、校验和与包体状态。",
            "点击下方按钮进入真实实验作品页浏览全部卡片与详情。"],
      notes:["安卓 APK：GitHub Actions ubuntu 构建","iOS IPA：Groundbox macOS runner 构建","覆盖升级与首启逐项验证"],
@@ -12409,5 +12429,5 @@ requestAnimationFrame(tick)})();</script>
   if (new URLSearchParams(location.search).has("boot") && isArchiveStyle()) startBoot();
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6f12b1c6815e663',t:'MTc5ODEzMTY5MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6f12b1c6815e663',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
