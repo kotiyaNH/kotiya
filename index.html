@@ -26,13 +26,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#e8e5e1" />
+<meta name="theme-color" content="#e7f0ec" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
 <meta name="kotiya-page" content="26.1.2.297" />
-<meta name="kotiya-changelog" content="26.1.2.297 修复后台/焦点切换与安卓壳主题覆盖导致的闪烁（theme-color 去重原地更新、recheck 变更检测、setDarkTheme 不再覆盖非像素风格底色、首帧 koi 深色对齐）。" />
+<meta name="kotiya-changelog" content="26.1.2.297 逻辑高危批：检索关闭后大厅恢复可点、公告关闭/误清、登录防重与错误反馈、回车不刷新、token竞态、列表序号、更新检查不误报、开屏下载防卡死。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -112,7 +112,7 @@
       dark = !!(window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#1a1a1a':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#10161a':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
+    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#1a1a1a':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#071426':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
     try {
       var _savedTheme = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').theme;
       if (_savedTheme === 'dark' || _savedTheme === 'light') dark = _savedTheme === 'dark';
@@ -125,7 +125,7 @@
     } catch (e) { document.documentElement.setAttribute('data-style', 'archive'); }
     /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
     var _st=document.documentElement.getAttribute('data-style');
-    var _pond=_st==='archive'?(dark?'#1a1a1a':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#10161a':'#e7f0ec');
+    var _pond=_st==='archive'?(dark?'#1a1a1a':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#071426':'#e7f0ec');
     var _tm=document.querySelector('meta[name="theme-color"]'); if(_tm)_tm.setAttribute('content',_pond);
     var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content','light dark');
     document.documentElement.style.colorScheme=dark?'dark':'light';
@@ -4645,7 +4645,7 @@ html[data-style="archive"] .auth-card,html[data-style="archive"] .update-card,ht
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.296</span>
+          <span>Page 26.1.2.297</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5222,18 +5222,20 @@ window.__kotiyaWorker=(function(){
     if(wk!==undefined)return wk;
     try{
       wk=new Worker(URL.createObjectURL(new Blob(['('+main.toString()+')()'],{type:'text/javascript'})));
-      wk.onmessage=function(e){var q=pend[e.data.id];if(!q)return;delete pend[e.data.id];
+      wk.onmessage=function(e){var q=pend[e.data.id];if(!q)return;delete pend[e.data.id];clearTimeout(q.t);
         if(e.data.err)q.rej(new Error(e.data.err));else q.res(e.data.out);};
-      wk.onerror=function(){wk=null;for(var k in pend){pend[k].rej(new Error('worker error'));delete pend[k];}};
+      wk.onerror=function(){wk=null;for(var k in pend){clearTimeout(pend[k].t);pend[k].rej(new Error('worker error'));delete pend[k];}};
     }catch(e){wk=null;}
     return wk;
   }
   return function(op,arg,transfer){
     var w=get();if(!w)return Promise.reject(new Error('no worker'));
     return new Promise(function(res,rej){
-      var id=++seq;pend[id]={res:res,rej:rej};
+      var id=++seq;
+      var t=setTimeout(function(){if(pend[id]){delete pend[id];rej(new Error('worker timeout'));}},8000);
+      pend[id]={res:res,rej:rej,t:t};
       try{w.postMessage({id:id,op:op,arg:arg},transfer||[]);}
-      catch(e){delete pend[id];rej(e);}
+      catch(e){delete pend[id];clearTimeout(t);rej(e);}
     });
   };
 })();
@@ -5585,30 +5587,24 @@ function syncThemeColor(){
     : (_dark?'#10161a':'#e7f0ec');
   /* .201 学习全屏底色只跟主题,进出全屏重算(见下方 body 监听) */
   if(document.body && document.body.classList.contains('study-fs')) pond=_dark?'#10161a':'#f7f5ec';
-  var _key = pond + '|' + (_dark ? '1' : '0');
-  if (syncThemeColor._lastKey === _key) return;
-  syncThemeColor._lastKey = _key;
   var _cs=document.querySelector('meta[name="color-scheme"]');
   if(_cs)_cs.setAttribute('content',_dark?'dark':'light');
   _r.style.colorScheme=_dark?'dark':'light';
-  var _metas=document.querySelectorAll('meta[name="theme-color"]');
-  if(_metas.length===1){
-    if(_metas[0].getAttribute('content')!==pond)_metas[0].setAttribute('content',pond);
-  } else {
-    _metas.forEach(function(m){m.remove();});
-    var _nm=document.createElement('meta');_nm.setAttribute('name','theme-color');_nm.setAttribute('content',pond);
-    document.head.appendChild(_nm);
-  }
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.remove();});
+  var _nm=document.createElement('meta');_nm.setAttribute('name','theme-color');_nm.setAttribute('content',pond);
+  document.head.appendChild(_nm);
   try {
     if (window.KotiyaShell && KotiyaShell.setThemeColor) {
-      KotiyaShell.setThemeColor(pond, _dark);
+      KotiyaShell.setThemeColor(pond,
+        document.documentElement.getAttribute('data-theme') === 'dark');
     }
   } catch (e) { /* not running in the Android shell */ }
   document.documentElement.style.background = pond;
 }
 new MutationObserver(syncThemeColor).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-style','class']});
 if(document.body)new MutationObserver(syncThemeColor).observe(document.body,{attributes:true,attributeFilter:['class']});
-window.kotiyaConfirm=function(msg){return new Promise(function(res){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';o.id='kotiyaConfirmBox';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:16px;padding:20px;max-width:340px;width:100%"><p style="white-space:pre-line;margin:0 0 16px"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button data-kc="0">取消</button><button data-kc="1">确定</button></div></div>';o.querySelector('p').textContent=msg;o.addEventListener('click',function(e){var b=e.target.closest('[data-kc]');if(b||e.target===o){o.remove();if(pf&&document.contains(pf))pf.focus({preventScroll:true});res(!!b&&b.getAttribute('data-kc')==='1');}});var pf=document.activeElement;document.body.appendChild(o);var cb=o.querySelector('[data-kc="0"]');if(cb)cb.focus({preventScroll:true});o.addEventListener('keydown',function(e){if(e.key==='Tab'){var bs=o.querySelectorAll('[data-kc]');var first=bs[0],last=bs[bs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus({preventScroll:true});}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus({preventScroll:true});}}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();o.remove();if(pf&&document.contains(pf))pf.focus({preventScroll:true});res(false);}});});};
+window.kotiyaConfirm=(function(){var _q=Promise.resolve();return function(msg){
+  var run=function(){return new Promise(function(res){var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:20000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px';o.id='kotiyaConfirmBox';o.setAttribute('role','alertdialog');o.setAttribute('aria-modal','true');o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:16px;padding:20px;max-width:340px;width:100%"><p style="white-space:pre-line;margin:0 0 16px"></p><div style="display:flex;gap:10px;justify-content:flex-end"><button data-kc="0">取消</button><button data-kc="1">确定</button></div></div>';o.querySelector('p').textContent=msg;o.addEventListener('click',function(e){var b=e.target.closest('[data-kc]');if(b||e.target===o){o.remove();if(pf&&document.contains(pf))pf.focus({preventScroll:true});res(!!b&&b.getAttribute('data-kc')==='1');}});var pf=document.activeElement;document.body.appendChild(o);var cb=o.querySelector('[data-kc="0"]');if(cb)cb.focus({preventScroll:true});o.addEventListener('keydown',function(e){if(e.key==='Tab'){var bs=o.querySelectorAll('[data-kc]');var first=bs[0],last=bs[bs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus({preventScroll:true});}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus({preventScroll:true});}}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();o.remove();if(pf&&document.contains(pf))pf.focus({preventScroll:true});res(false);}});});};_q=_q.then(run,run);return _q;};})();
 function applyTheme(theme){
   var _root = document.documentElement;
   var _changed = _root.getAttribute('data-theme') !== theme;
@@ -5622,16 +5618,13 @@ function applyTheme(theme){
   }
   syncThemeBtn();
   syncThemeColor();
-  /* Tell legacy Android shells so status/navigation bar icons match.
-     Shells with setThemeColor already update icon appearance and exact
-     style background, while setDarkTheme resets to koi colors. */
-  if (_changed) {
-    try {
-      if (window.KotiyaShell && !KotiyaShell.setThemeColor && KotiyaShell.setDarkTheme) {
-        KotiyaShell.setDarkTheme(theme === 'dark');
-      }
-    } catch (e) { /* not running in the Android shell */ }
-  }
+  /* Tell the Android shell so the status/navigation bar icons match
+     the page (dark page -> light icons, light page -> dark icons). */
+  try {
+    if (window.KotiyaShell && KotiyaShell.setDarkTheme) {
+      KotiyaShell.setDarkTheme(theme === 'dark');
+    }
+  } catch (e) { /* not running in the Android shell */ }
 }
 themeBtn.addEventListener('click', function(){
   var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -6222,6 +6215,7 @@ function openDrawing(i){
   clearTimeout(lbTimer); lightbox.classList.remove('closing');
   if(!lightbox.classList.contains('open') || wasClosing){
     lbReturnFocus = document.activeElement;
+    lightbox.hidden=false; lightbox.removeAttribute('inert');
     lightbox.classList.add('open');
     document.getElementById('lbClose').focus({preventScroll:true});
   }
@@ -6230,7 +6224,7 @@ var lbTimer = null;
 function closeDrawing(){
   lightbox.classList.add('closing');
   clearTimeout(lbTimer);
-  lbTimer = setTimeout(function(){ lightbox.classList.remove('open'); lightbox.classList.remove('closing'); }, 260);
+  lbTimer = setTimeout(function(){ lightbox.classList.remove('open'); lightbox.classList.remove('closing'); }, 200);
   if(lbReturnFocus && lbReturnFocus.focus) lbReturnFocus.focus({preventScroll:true});
 }
 gallery.addEventListener('click', function(e){
@@ -6290,13 +6284,12 @@ function saveSettings(){
 }
 function applySettings(){
   var root = document.documentElement;
-  var _setIf = function(k, v){ if (root.getAttribute(k) !== v) root.setAttribute(k, v); };
-  _setIf('data-marquee', kotiyaSettings.marquee ? 'on' : 'off');
-  _setIf('data-transitions', kotiyaSettings.transitions ? 'on' : 'off');
-  _setIf('data-spring', kotiyaSettings.spring ? 'on' : 'off');
-  _setIf('data-study-title', kotiyaSettings.studyTitle === true ? 'on' : 'off');
+  root.setAttribute('data-marquee', kotiyaSettings.marquee ? 'on' : 'off');
+  root.setAttribute('data-transitions', kotiyaSettings.transitions ? 'on' : 'off');
+  root.setAttribute('data-spring', kotiyaSettings.spring ? 'on' : 'off');
+  root.setAttribute('data-study-title', kotiyaSettings.studyTitle === true ? 'on' : 'off');
   var _nextStyle = ['archive','koi','terminal','poster'].indexOf(kotiyaSettings.style) >= 0 ? kotiyaSettings.style : 'archive';
-  _setIf('data-style', _nextStyle);
+  if (root.getAttribute('data-style') !== _nextStyle) root.setAttribute('data-style', _nextStyle);
   document.getElementById('styleLabel').textContent =
     kotiyaSettings.style === 'archive' ? '像素'
       : kotiyaSettings.style === 'koi' ? '终端'
@@ -6490,6 +6483,7 @@ function syncMenuCurrent(){
 }
 function openMenu(){
   syncMenuCurrent();
+  menuOverlay.hidden=false; menuOverlay.removeAttribute('inert');
   menuOverlay.classList.add('open');
   menuOverlay.setAttribute('aria-hidden', 'false');
   menuBtn.setAttribute('aria-expanded', 'true');
@@ -6551,7 +6545,9 @@ function guestMessages(){
   try { var a = JSON.parse(localStorage.getItem('kotiya-guestbook') || '[]'); return Array.isArray(a) ? a.filter(function(m){ return m && typeof m === 'object'; }) : []; }
   catch(e){ return []; }
 }
+var _guestSeq=0;
 function renderGuestbook(){
+  var _seq=++_guestSeq;
   var list = document.getElementById('guestbookList');
   if (!sbReady()) {
     var msgs = guestMessages();
@@ -6573,19 +6569,22 @@ function renderGuestbook(){
         { headers: sbHeaders() })
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(msgs){
+      if(_seq!==_guestSeq)return;
+      if(!Array.isArray(msgs))msgs=[];
       list.innerHTML = msgs.length
         ? msgs.map(function(m){ return guestCard(m); }).join('')
         : '<div class="guest-empty">还没有留言，这里很安静。<br>来贴第一张吧。</div>';
     })
     .catch(function(){
+      if(_seq!==_guestSeq)return;
       list.innerHTML = '<div class="guest-empty">留言没捞上来，网络可能不太好。<br>刷新页面再试一次。</div>';
     });
 }
 function loadGuestbook(){ renderGuestbook(); }
 document.getElementById('guestForm').addEventListener('submit', function(e){
   e.preventDefault();
-  var text = document.getElementById('guestText').value.trim();
-  var name = document.getElementById('guestName').value.trim();
+  var text = document.getElementById('guestText').value.trim().slice(0,600);
+  var name = document.getElementById('guestName').value.trim().slice(0,24);
   if (!text) return;
   var submitBtn = e.target.querySelector('[type="submit"]');
   if (submitBtn && submitBtn.disabled) return;
@@ -6728,43 +6727,54 @@ function loadAdmin(){
   renderAdminList();
   loadScheduledAnnouncements();
   if (window.__kotiyaLoadAdminDrive) window.__kotiyaLoadAdminDrive();
+  var _annEl=document.getElementById('announceText');
+  if(!_annEl._dirtyBound){_annEl._dirtyBound=true;_annEl.addEventListener('input',function(){_annEl._dirty=true;});}
   fetch(SUPABASE_URL + "/rest/v1/site_config?select=value&key=eq.announcement",
         { headers: sbHeaders() })
-    .then(function(r){ return r.ok ? r.json() : []; })
+    .then(function(r){ if(!r.ok)throw new Error(r.status); return r.json(); })
     .then(function(rows){
-      document.getElementById('announceText').value = (rows[0] && rows[0].value) || '';
-    }).catch(function(){});
+      _annEl._loadFailed=false;
+      if(!_annEl._dirty)_annEl.value = (rows[0] && rows[0].value) || '';
+    }).catch(function(){ _annEl._loadFailed=true;
+      document.getElementById('announceHint').textContent='公告读取失败，先刷新确认现有公告再发布，免得误清。'; });
 }
+var _adminListSeq=0;
 function renderAdminList(){
+  var _seq=++_adminListSeq;
   var list = document.getElementById('adminList');
   list.innerHTML = '<div class="guest-empty">正在捞留言…</div>';
   fetch(SUPABASE_URL + '/rest/v1/guestbook?select=id,name,text,created_at&order=created_at.desc&limit=200',
         { headers: sbHeaders() })
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(msgs){
+      if(_seq!==_adminListSeq)return;
+      if(!Array.isArray(msgs))msgs=[];
       list.innerHTML = msgs.length
         ? msgs.map(function(m){ return guestCard(m, 'data-admin-del="' + guestEscape(m.id) + '"'); }).join('')
         : '<div class="guest-empty">还没有留言。</div>';
       list.querySelectorAll('[data-admin-del]').forEach(function(btn){
         btn.addEventListener('click', async function(){
-          if (!(await kotiyaConfirm('删掉这条留言？所有人那边都会消失。'))) return;
-          fetch(SUPABASE_URL + '/rest/v1/guestbook?id=eq.' + btn.getAttribute('data-admin-del'), {
+          if(btn.disabled)return; btn.disabled=true;
+          if (!(await kotiyaConfirm('删掉这条留言？所有人那边都会消失。'))) {btn.disabled=false;return;}
+          fetch(SUPABASE_URL + '/rest/v1/guestbook?id=eq.' + encodeURIComponent(btn.getAttribute('data-admin-del')), {
             method: 'DELETE',
             headers: sbHeaders({ 'Authorization': 'Bearer ' + adminToken() })
           }).then(function(r){
             if (!r.ok) throw new Error(r.status);
             renderAdminList();
-          }).catch(function(){ alert('删除失败，登录可能过期了，重新登录再试。'); });
+          }).catch(function(){ btn.disabled=false; alert('删除失败，登录可能过期了，重新登录再试。'); });
         });
       });
     })
     .catch(function(){
+      if(_seq!==_adminListSeq)return;
       list.innerHTML = '<div class="guest-empty">留言没捞上来，刷新再试。</div>';
     });
 }
 document.getElementById('adminLoginForm').addEventListener('submit', function(e){
   e.preventDefault();
   var hint = document.getElementById('adminLoginHint');
+  var _lb=e.target.querySelector('[type="submit"]'); if(_lb&&_lb.disabled)return; if(_lb)_lb.disabled=true;
   hint.textContent = '登录中…';
   fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
     method: 'POST',
@@ -6788,40 +6798,53 @@ document.getElementById('adminLoginForm').addEventListener('submit', function(e)
       hint.textContent = '';
       loadAdmin();
     })
-    .catch(function(){ hint.textContent = '登录失败，检查邮箱和密码。'; });
+    .catch(function(err){ var st=err&&err.message;
+      hint.textContent = st==='429'?'登录太频繁，稍后再试。':(st==='400'||st==='401')?'登录失败，检查邮箱和密码。':'登录失败，网络可能不太好，再试一次。'; })
+    .then(function(){ if(_lb)_lb.disabled=false; });
 });
 document.getElementById('adminLogout').addEventListener('click', function(){
   kotiyaLogoutAll().then(function(){ loadAdmin(); });
 });
 /* 定时公告服务端统一：三端只写 scheduled_announcements，Supabase pg_cron 到点发布。 */
 function schedHeaders(extra){ return sbHeaders(Object.assign({'Authorization':'Bearer '+adminToken()}, extra||{})); }
+var _schedSeq=0;
 function loadScheduledAnnouncements(){
   var box=document.getElementById('announceScheduleList'); if(!box||!adminToken())return;
+  var _seq=++_schedSeq;
   fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?select=id,text,publish_at&status=eq.pending&order=publish_at.asc&limit=50',{headers:schedHeaders()})
-    .then(function(r){return r.ok?r.json():[];})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
     .then(function(rows){
+      if(_seq!==_schedSeq)return; if(!Array.isArray(rows))rows=[];
       box.innerHTML=rows.length?rows.map(function(r){
         return '<div>'+guestEscape(new Date(r.publish_at).toLocaleString())+' 发布「'+guestEscape(r.text||'撤下公告')+'」 <button type="button" data-sched-cancel="'+guestEscape(r.id)+'">取消</button></div>';
       }).join(''):'暂无待发布定时公告。';
       box.querySelectorAll('[data-sched-cancel]').forEach(function(b){b.addEventListener('click',function(){
-        fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?id=eq.'+b.getAttribute('data-sched-cancel')+'&status=eq.pending',
+        if(b.disabled)return; b.disabled=true;
+        fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements?id=eq.'+encodeURIComponent(b.getAttribute('data-sched-cancel'))+'&status=eq.pending',
           {method:'PATCH',headers:schedHeaders({'Content-Type':'application/json'}),body:JSON.stringify({status:'cancelled'})})
-          .then(function(){loadScheduledAnnouncements();});
+          .then(function(r){ if(!r.ok)throw new Error(r.status); loadScheduledAnnouncements(); })
+          .catch(function(){ b.disabled=false; box.insertAdjacentHTML('beforeend','<div>取消失败，登录可能过期了，重新登录再试。</div>'); });
       });});
-    }).catch(function(){box.textContent='定时公告列表加载失败。';});
+    }).catch(function(){ if(_seq===_schedSeq)box.textContent='定时公告列表加载失败。';});
 }
 document.getElementById('announceScheduleBtn').addEventListener('click',function(){
   var at=document.getElementById('announceScheduleAt').value, hint=document.getElementById('announceHint');
+  if(this.disabled)return;
   if(!at||new Date(at)<=new Date()){hint.textContent='定时时间要在未来。';return;}
+  this.disabled=true; var _sb=this;
   fetch(SUPABASE_URL+'/rest/v1/scheduled_announcements',{method:'POST',
     headers:schedHeaders({'Content-Type':'application/json'}),
     body:JSON.stringify({text:document.getElementById('announceText').value.trim(),publish_at:new Date(at).toISOString(),status:'pending'})})
     .then(function(r){hint.textContent=r.ok?'已安排服务端定时发布。':'定时失败，重新登录再试。';loadScheduledAnnouncements();})
-    .catch(function(){hint.textContent='定时失败，网络异常。';});
+    .catch(function(){hint.textContent='定时失败，网络异常。';})
+    .then(function(){_sb.disabled=false;});
 });
 document.getElementById('announceForm').addEventListener('submit', function(e){
   e.preventDefault();
   var hint = document.getElementById('announceHint');
+  var _annEl=document.getElementById('announceText');
+  if(_annEl._loadFailed && !_annEl.value.trim()){hint.textContent='公告还没读成功，空着发布会误清现有公告。先刷新后台确认。';return;}
+  var _pb=e.target.querySelector('[type="submit"]'); if(_pb&&_pb.disabled)return; if(_pb)_pb.disabled=true;
   fetch(SUPABASE_URL + '/rest/v1/site_config', {
     method: 'POST',
     headers: sbHeaders({
@@ -6832,10 +6855,13 @@ document.getElementById('announceForm').addEventListener('submit', function(e){
     body: JSON.stringify({ key: 'announcement', value: document.getElementById('announceText').value.trim() })
   }).then(function(r){
     if (!r.ok) throw new Error(r.status);
+    _annEl._dirty=false; _annEl._loadFailed=false;
     hint.textContent = '已发布，刷新首页可见。';
-  }).catch(function(){ hint.textContent = '发布失败，重新登录再试。'; });
+  }).catch(function(){ hint.textContent = '发布失败，重新登录再试。'; })
+    .then(function(){ if(_pb)_pb.disabled=false; });
 });
 
+(function(){var f=document.getElementById('studyVerifyForm');if(f)f.addEventListener('submit',function(e){e.preventDefault();var b=document.getElementById('studyVerifyBtn');if(b)b.click();});})();
 document.getElementById('setTheme').addEventListener('click', function(e){
   var _b = e.target.closest && e.target.closest('button[data-value]');
   var v = _b && _b.getAttribute('data-value');
@@ -6891,6 +6917,7 @@ updateDialog.addEventListener('click', function(e){
 });
 function kotiyaVerCmp(a,b){var pa=String(a||'').replace(/^v/i,'').split('.'),pb=String(b||'').replace(/^v/i,'').split('.');for(var i=0;i<Math.max(pa.length,pb.length);i++){var x=parseInt(pa[i],10)||0,y=parseInt(pb[i],10)||0;if(x!==y)return x-y}return 0}
 window.__kotiyaUpdateResult = function(status, version, changelog){
+  var _ub=document.getElementById('setCheckUpdate'); if(_ub){_ub.textContent='检查更新';_ub.disabled=false;}
   var btn = document.getElementById('setCheckUpdate');
   btn.textContent = '检查更新';
   var cur = (document.querySelector('meta[name="kotiya-page"]') || {}).content || '';
@@ -6906,7 +6933,9 @@ window.__kotiyaUpdateResult = function(status, version, changelog){
   }
 };
 document.getElementById('setCheckUpdate').addEventListener('click', function(){
+  if(this.disabled)return; this.disabled=true; var _ub=this;
   this.textContent = '检查中…';
+  setTimeout(function(){ if(_ub.textContent==='检查中…'){_ub.textContent='检查更新';_ub.disabled=false;} },15000);
   try {
     if (window.KotiyaShell && KotiyaShell.checkUpdate) { KotiyaShell.checkUpdate(); return; }
     if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.kotiya) {
@@ -6915,17 +6944,22 @@ document.getElementById('setCheckUpdate').addEventListener('click', function(){
   } catch (e) { /* fall through to browser check */ }
   /* Browser: fetch the live page and compare version + changelog. */
   var btn = this;
-  fetch('https://kotiya.kz.ci/?check=' + Date.now(), { cache: 'no-store' }).catch(function(){return fetch('https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html?check=' + Date.now(), { cache: 'no-store' })})
-    .then(function(r){ return r.text(); })
+  var _ctrl=('AbortController' in window)?new AbortController():null;
+  var _to=_ctrl?setTimeout(function(){_ctrl.abort();},10000):null;
+  fetch('https://kotiya.kz.ci/?check=' + Date.now(), { cache: 'no-store', signal:_ctrl?_ctrl.signal:undefined })
+    .then(function(r){ if(!r.ok)throw new Error(r.status); return r; })
+    .catch(function(){return fetch('https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html?check=' + Date.now(), { cache: 'no-store', signal:_ctrl?_ctrl.signal:undefined });})
+    .then(function(r){ if(!r.ok)throw new Error(r.status); return r.text(); })
     .then(function(html){
       var v = (html.match(/name="kotiya-page" content="([^"]+)"/) || [])[1] || '';
       var log = (html.match(/name="kotiya-changelog" content="([^"]+)"/) || [])[1] || '';
       var cur = (document.querySelector('meta[name="kotiya-page"]') || {}).content || '';
-      btn.textContent = '检查更新';
-      if (v && kotiyaVerCmp(v,cur)>0) window.__kotiyaUpdateResult('updated', v, log);
+      btn.textContent = '检查更新'; btn.disabled=false; if(_to)clearTimeout(_to);
+      if (!v) window.__kotiyaUpdateResult('failed');
+      else if (kotiyaVerCmp(v,cur)>0) window.__kotiyaUpdateResult('updated', v, log);
       else window.__kotiyaUpdateResult('latest', v, log);
     })
-    .catch(function(){ window.__kotiyaUpdateResult('failed'); });
+    .catch(function(){ btn.textContent='检查更新'; btn.disabled=false; if(_to)clearTimeout(_to); window.__kotiyaUpdateResult('failed'); });
 });
 document.getElementById('setResetFed').addEventListener('click', function(){
   if (window.__kotiyaResetFed) window.__kotiyaResetFed();
@@ -7601,7 +7635,10 @@ route();
  var nav=document.querySelector('.nav nav'); if(nav) nav.appendChild(btn);
  btn.onclick=open;
  var SUPABASE_URL=window.__KOTIYA_SB__.url,SUPABASE_ANON_KEY=window.__KOTIYA_SB__.key;
- function sb(path,body){return fetch(SUPABASE_URL+path,{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})}
+ function sb(path,body){var c=('AbortController' in window)?new AbortController():null;var t=c?setTimeout(function(){c.abort();},15000):null;
+  return fetch(SUPABASE_URL+path,{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:c?c.signal:undefined})
+   .then(function(r){return r.text().then(function(tx){var j=null;try{j=tx?JSON.parse(tx):null;}catch(e){}return{ok:r.ok,j:j};});})
+   .then(function(v){if(t)clearTimeout(t);return v;},function(e){if(t)clearTimeout(t);throw e;});}
  var mode='create';
  function setMode(m){mode=m;
   document.getElementById('authTitle').textContent=m==='create'?'创建用户':'登录';
@@ -7611,6 +7648,8 @@ route();
   document.getElementById('authModeLogin').className=m==='login'?'auth-primary':'auth-ghost';
   var _av=document.querySelector('.auth-avatar'); if(_av)_av.style.display=m==='create'?'':'none';
   document.getElementById('authPass').placeholder=m==='create'?'设置密码':'输入密码';
+  document.getElementById('authPass').setAttribute('autocomplete',m==='create'?'new-password':'current-password');
+  ov.setAttribute('aria-label',m==='create'?'创建用户':'登录');
   msg.textContent='';}
  document.getElementById('authModeCreate').onclick=function(){setMode('create')};
  document.getElementById('authModeLogin').onclick=function(){setMode('login')};
@@ -7632,16 +7671,21 @@ route();
   return '没成功，稍后再试。';
  }
  document.getElementById('authSubmit').onclick=function(){
+  var _btn=this; if(_btn.disabled)return;
   var name=document.getElementById('authName').value.trim(),pass=document.getElementById('authPass').value;
   if(!name||!pass){msg.textContent='名字和密码都要填。';return}
+  if(name.length>24||/[\u0000-\u001f\u007f]/.test(name)){msg.textContent='名字太长或有特殊字符，换个短一点的。';return}
   if(pass.length<6){msg.textContent='密码至少 6 位。';return}
+  var _mode=mode; _btn.disabled=true; msg.textContent=_mode==='create'?'创建中…':'登录中…';
   emailFor(name).then(function(email){
-   var path=mode==='create'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
+   var path=_mode==='create'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
    sb(path,{email:email,password:pass,data:{name:name}}).then(function(r){
     if(r.ok&&r.j&&r.j.access_token){localStorage.setItem('kotiya-user',JSON.stringify({name:name,email:email,token:r.j.access_token||null,refresh:r.j.refresh_token||null}));
-     msg.textContent=mode==='create'?'创建成功！':'欢迎回来，'+name+'！';btn.style.display='none';var _av=localStorage.getItem('kotiya-avatar');if(_av&&_av.indexOf('data:')===0)fetch(_av).then(function(r){return r.blob()}).then(function(b){return fetch(SUPABASE_URL+'/storage/v1/object/assets/avatars/'+encodeURIComponent(name.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+r.j.access_token,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){});if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();if(window.__kotiyaSyncAvatar)window.__kotiyaSyncAvatar(name);var _ma=document.getElementById('menuAuth');if(_ma){_ma.innerHTML='<span class="menu-index">08</span>个人页面';_ma.onclick=function(){var o=document.getElementById('menuOverlay');if(o)o.classList.remove('open');location.hash='#/profile'}}setTimeout(close,800)}
-    else msg.textContent=r.ok?'账号已创建，但还没拿到登录会话，请切换到「登录」再试。':zhErr(r.j);});
-  });
+     msg.textContent=_mode==='create'?'创建成功！':'欢迎回来，'+name+'！';btn.style.display='none';var _av=localStorage.getItem('kotiya-avatar');if(_av&&_av.indexOf('data:')===0)fetch(_av).then(function(r){return r.blob()}).then(function(b){return fetch(SUPABASE_URL+'/storage/v1/object/assets/avatars/'+encodeURIComponent(name.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+r.j.access_token,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){});if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();if(window.__kotiyaSyncAvatar)window.__kotiyaSyncAvatar(name);var _ma=document.getElementById('menuAuth');if(_ma){_ma.innerHTML='<span class="menu-index">08</span>个人页面';_ma.onclick=function(){var o=document.getElementById('menuOverlay');if(o)o.classList.remove('open');location.hash='#/profile'}}setTimeout(close,800)}
+    else msg.textContent=r.ok?'账号已创建，但还没拿到登录会话，请切换到「登录」再试。':zhErr(r.j);})
+   .catch(function(){msg.textContent='网络不太好，没连上，再试一次。';})
+   .then(function(){_btn.disabled=false;});
+  }).catch(function(){msg.textContent='这个名字处理不了，换个名字试试。';_btn.disabled=false;});
  };
  document.getElementById('authPass').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('authSubmit').click()});
  var u=localStorage.getItem('kotiya-user'); if(u)btn.style.display='none';
@@ -7656,8 +7700,10 @@ route();
   var f=inp.files[0]; if(!f) return;
   if(f.size>10*1024*1024){msg.textContent='头像不能大于 10MB。';inp.value='';return}
   if(!/^image\//.test(f.type)||f.type==='image/svg+xml'||/\.svg$/i.test(f.name||'')){msg.textContent='只能上传图片（不支持 SVG）。';inp.value='';return}
-  var r=new FileReader(); r.onload=function(){
-   var im=new Image(); im.onload=function(){
+  var r=new FileReader(); r.onerror=function(){msg.textContent='这张图片读不出来，换一张试试。';inp.value='';};
+  r.onload=function(){
+   var im=new Image(); im.onerror=function(){msg.textContent='这张图片读不出来，换一张试试。';inp.value='';};
+   im.onload=function(){
     var c=document.createElement('canvas'),sz=Math.min(256,im.width,im.height);
     c.width=c.height=256; var x=c.getContext('2d');
     var side=Math.min(im.width,im.height);
@@ -7940,11 +7986,11 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
 ;
 (function(){function lock(){var h=!location.hash||location.hash==='#/'||location.hash==='#';document.body.classList.toggle('home-lock',h);if(h)window.scrollTo({top:0,left:0,behavior:'instant'})}window.addEventListener('hashchange',lock);lock();})();
 ;
-document.addEventListener('click',function(e){var bar=e.target.closest('#announceBar');if(bar){var t=bar.dataset.announce||bar.textContent.replace('📢','').trim();alert('📢 公告\n\n'+t)}});
+/* 公告点击统一走站内弹窗（见 kotiyaAnnounce），旧 alert 处理已删 */
 ;
 (function(){if(localStorage.getItem('kotiya-cookie-ok'))return;var d=document.createElement('div');d.className='cookie-bar';d.innerHTML='<p>本站使用 Cookie / 本地存储记住登录状态和偏好，继续使用即表示同意。</p><button class="btn" id="cookieOk">同意</button>';document.body.appendChild(d);d.querySelector('#cookieOk').onclick=function(){localStorage.setItem('kotiya-cookie-ok','1');d.style.animation='cookieOut .4s ease both';setTimeout(function(){d.remove()},400)}})();
 ;
-(function(){function recheck(){var d=null;try{if(window.KotiyaShell&&KotiyaShell.isSystemDark)d=!!KotiyaShell.isSystemDark();}catch(e){}if(d===null)d=window.matchMedia('(prefers-color-scheme: dark)').matches;var changed=window.__kotiyaSystemDark!==d;window.__kotiyaSystemDark=d;if(changed&&typeof applySettings==='function')applySettings();}window.addEventListener('pageshow',recheck);document.addEventListener('visibilitychange',function(){if(!document.hidden)recheck();});window.addEventListener('focus',recheck);})();
+(function(){function recheck(){var d=null;try{if(window.KotiyaShell&&KotiyaShell.isSystemDark)d=!!KotiyaShell.isSystemDark();}catch(e){}if(d===null)d=window.matchMedia('(prefers-color-scheme: dark)').matches;window.__kotiyaSystemDark=d;if(typeof applySettings==='function')applySettings();}window.addEventListener('pageshow',recheck);document.addEventListener('visibilitychange',function(){if(!document.hidden)recheck();});window.addEventListener('focus',recheck);})();
 ;
 
 (function(){
@@ -8048,13 +8094,15 @@ document.addEventListener('click',function(e){var bar=e.target.closest('#announc
     var fromCache=!!cachedResp;
     txt.textContent=fromCache?'读取缓存中 0%':'下载中 0%';sub.textContent='';hint.style.cursor='default';hint.onclick=null;hint.setAttribute('aria-disabled','true');hint.setAttribute('aria-busy','true');
     glog(fromCache?'cache read start':'fetch start');
-    var respP=cachedResp?Promise.resolve(cachedResp):fetch(GATE_URL);
+    var respP=cachedResp?Promise.resolve(cachedResp):Promise.race([fetch(GATE_URL),
+      new Promise(function(_,rej){setTimeout(function(){rej(new Error('gate fetch timeout'));},20000);})]);
     respP.then(function(r){
       glog((fromCache?'cache resp':'fetch resp')+' status='+r.status+' ok='+r.ok+' len='+r.headers.get('content-length')+' type='+r.headers.get('content-type'));
       if(!r.ok)throw new Error('HTTP '+r.status);
       if(!r.body||!r.body.getReader)throw new Error('no readable stream');
       var total=+r.headers.get('content-length')||0,got=0,chunks=[],reader=r.body.getReader(),t0=Date.now();
-      function step(){return reader.read().then(function(x){
+      function step(){return Promise.race([reader.read(),
+        new Promise(function(_,rej){setTimeout(function(){rej(new Error('gate read stall'));},20000);})]).then(function(x){
         if(x.done){
           glog((fromCache?'cache read done':'download done')+' bytes='+got);
           var blob=new Blob(chunks,{type:'video/mp4'});
@@ -9212,6 +9260,7 @@ function closeAnnounce(){ann.classList.remove('open');syncOverlayLock();}
 ann.querySelector('.ka-ok').addEventListener('click',closeAnnounce);
 ann.addEventListener('click',function(e){if(e.target===ann)closeAnnounce();});
 document.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('#announceBar .ann-close'))return;
   var bar=e.target.closest&&e.target.closest('#announceBar');
   if(!bar)return;
   e.preventDefault();e.stopPropagation();
@@ -9599,6 +9648,7 @@ syncOverlayLock();syncBackTop();
       headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})})
       .then(function(r){return r.ok?r.json():null;})
       .then(function(d){if(!d||!d.access_token)return '';
+        if((localStorage.getItem('kotiya-admin-refresh')||sessionStorage.getItem('kotiya-admin-refresh')||'')!==rt)return '';
         var st=adminStore(),other=st===localStorage?sessionStorage:localStorage;
         other.removeItem('kotiya-admin-token');other.removeItem('kotiya-admin-refresh'); /* 防双存储遮蔽 */
         st.setItem('kotiya-admin-token',d.access_token);
@@ -9623,6 +9673,8 @@ syncOverlayLock();syncBackTop();
       headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:u.refresh})})
       .then(function(r){return r.ok?r.json():null;})
       .then(function(d){_refreshUserP=null;
+        var _cur=userObj();
+        if(!_cur||_cur.refresh!==u.refresh)return _cur?_cur.token:null;
         if(d&&d.access_token){u.token=d.access_token;if(d.refresh_token)u.refresh=d.refresh_token;
           try{localStorage.setItem('kotiya-user',JSON.stringify(u));}catch(e){}
           return d.access_token;}
@@ -10144,7 +10196,7 @@ syncOverlayLock();syncBackTop();
 (function(){
  function guest(){
   var u=null;try{u=JSON.parse(localStorage.getItem('kotiya-user'))}catch(e){}
-  if(u)return;
+  if(u){var _b=document.querySelector('.nav .brand');if(_b){_b.onclick=null;_b.setAttribute('href','#/profile');_b.setAttribute('aria-label','个人页面');}return;}
   var brand=document.querySelector('.nav .brand');if(!brand||brand.querySelector('.nav-guest'))return;
   brand.innerHTML='<span class="nav-guest"><span class="nav-guest-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.5 20c.8-3.6 3.8-5.4 7.5-5.4s6.7 1.8 7.5 5.4z"/></svg></span><span class="nav-guest-name">未登录</span></span>';
   brand.setAttribute('href','#/profile');brand.setAttribute('aria-label','未登录，点击登录');
@@ -10609,8 +10661,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.296",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.296"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.297",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.297"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10619,7 +10671,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.296、学习区 2026-12-22.21（v23）、主 App v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.297、学习区 2026-12-22.21（v23）、主 App v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11342,7 +11394,7 @@ requestAnimationFrame(tick)})();</script>
   }
 
   /* Affine float drag & momentum (shared getPoolMetrics) */
-  let drag = null, mom = null, momRaf = 0, suppress = false;
+  let drag = null, mom = null, momRaf = 0, suppress = 0;
   function inverse(m) {
     const det = m.laneX * m.rowY - m.rowX * m.laneY;
     const area = Math.hypot(m.laneX, m.laneY) * Math.hypot(m.rowX, m.rowY);
@@ -11392,7 +11444,7 @@ requestAnimationFrame(tick)})();</script>
     };
     momRaf = requestAnimationFrame(frame);
   }
-  arrayEl.addEventListener("click", e => { if (suppress) { e.stopPropagation(); e.preventDefault(); suppress = false; } }, true);
+  arrayEl.addEventListener("click", e => { if (suppress && Date.now() - suppress < 500) { e.stopPropagation(); e.preventDefault(); } suppress = 0; }, true);
   arrayEl.addEventListener("pointerdown", e => {
     if (mode === "detail" || !isHallActive() || (e.pointerType === "mouse" && e.button !== 0)) return;
     foldTravelToFloat(); stopMom();
@@ -11409,7 +11461,7 @@ requestAnimationFrame(tick)})();</script>
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.active && Math.hypot(dx, dy) < 10) return;
     if (!drag.active) {
-      drag.active = true; suppress = true; arrayEl.classList.add("dragging");
+      drag.active = true; suppress = Date.now(); arrayEl.classList.add("dragging");
       try { arrayEl.setPointerCapture(e.pointerId); } catch (_) {}
     }
     e.preventDefault();
@@ -11438,11 +11490,12 @@ requestAnimationFrame(tick)})();</script>
       }
     }
     drag = null; arrayEl.classList.remove("dragging");
+    if (cancelled) suppress = 0;
     if (wasActive) startMom(vl, vr);
   };
   arrayEl.addEventListener("pointerup", e => releaseDrag(e, false), true);
   arrayEl.addEventListener("pointercancel", e => releaseDrag(e, true), true);
-  arrayEl.addEventListener("lostpointercapture", () => { if (drag) { suppress = false; drag = null; arrayEl.classList.remove("dragging"); startMom(0, 0); } });
+  arrayEl.addEventListener("lostpointercapture", () => { if (drag) { suppress = 0; drag = null; arrayEl.classList.remove("dragging"); startMom(0, 0); } });
 
   /* Search modal */
   const sInput = $("archSearchInput"), sList = $("archSearchResults"), sCount = $("archSearchCount");
@@ -11511,7 +11564,7 @@ requestAnimationFrame(tick)})();</script>
     sSeq++;
     const sp = modal.querySelector(".s-panel");
     sClosing = true;
-    const finish = () => { if (sClosing) { sClosing = false; modal.hidden = true; } };
+    const finish = () => { if (sClosing) { sClosing = false; modal.hidden = true; syncBgInert(); renderPool(); if (restoreFocus) lastFocus?.focus?.({preventScroll:true}); } };
     if (sp && !reduced && sp.animate) {
       const cs = getComputedStyle(sp);
       sp.getAnimations().forEach(a => a.cancel());
@@ -11520,8 +11573,6 @@ requestAnimationFrame(tick)})();</script>
       out.finished.then(finish).catch(finish); setTimeout(finish, 220);
     } else finish();
     pool.forEach(el => { el.style.opacity = ""; el._op = undefined; });
-    syncBgInert(); renderPool();
-    if (restoreFocus) lastFocus?.focus?.();
   }
   sInput.addEventListener("input", () => { sSel = 0; renderSearch(); });
   $("archSearchClose").addEventListener("click", () => closeSearch());

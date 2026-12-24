@@ -24,12 +24,11 @@
 
 ## 待办
 - 档案风格真机验收（手机竖/横、平板、深浅）。
-- iOS workflow 仍 `cp index.html` 进包（与不内置设计不符）：connector 推 workflow 403，需网页编辑删 cp+改 test。
-- 原生壳遗留（随下批 App 发版一起改，不单独构建）：Android `ThemeBridge.setDarkTheme` 仍硬编码绿/浅绿 `#101611`/`#e7f0ec`（已在网页端绕过）；iOS `themeJS` 写 `'auto'`（网页端仅认 `system`/`light`/`dark`，回退跟随系统）；iOS `kotiyaAppearance` 监听无条件 `setAttribute('data-theme', ...)`；双端硬编码 UA `KotiyaKoi/1.10.15`。
+- iOS workflow 仍 `cp index.html` 进包（与不内置设计不符）：connector 推 workflow 403，需网页编辑删 cp+改 test；本批 IPA 交付前手动剥 index.html。死图标三文件同理待删（connector delete_file 试）。
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
-- 2026-12-24 .297 止闪+审计核验：`syncThemeColor` 去重并原地改 `meta[name="theme-color"]`（不再频繁删建节点触发状态栏闪烁）；`applyTheme` 仅在无 `setThemeColor` 的旧壳才调 `setDarkTheme`（防安卓把档案/终端/海报底色盖回绿/浅绿）；`recheck` 仅在系统深浅真变化时调 `applySettings`；`applySettings` 属性写入去重；首帧 koi 深色 `#071426`→`#10161a` 对齐；核验 `kotiya-anki` 全部 10 个文件 sha256 全一致、`kotiya-page` meta 偏移 1760 < 4096、无重复 ID、全部 8 段内联脚本语法通过。
+- 2026-12-24 .297 夜间大批逻辑高危：检索关闭后大厅 inert 不解除、公告×误开弹窗/读取失败误清、登录防重+catch+模式快照、学习验证回车刷新、定时取消查结果、token刷新登出竞态、品牌登录后仍开登录框、留言/后台/定时列表序号+数组守卫、更新检查404误报最新、Worker/开屏下载超时、确认框队列、拖拽suppress过期、菜单/灯箱焦点被inert挡。
 - 2026-12-24 .296 档案深色背景改深灰#1a1a1a（paper/pond/fog/nav/frost/开屏/视频门/学习区底/首帧，元素面板字段线灰字保留绿调）；管理后台特色（状态概览条SESSION/MODULES/SYNC/TERMINAL、首模块宽排大字、用户模块金边、账号行收尾）；档案标题.thin去描边改实色弱化。
 - 2026-12-24 .295 查漏+动画：更新弹窗z400→10003（原在抽屉/背景层后）；残留蓝绿清（隐私勾/权限开关/用户标签/公告钮/背景模糊滑杆/确认框/画中画钮/回顶钮/网盘用量条/cookie过冲动画）；档案动画按原仓库语言（入300ms cubic-bezier(.22,1,.36,1)/出200ms cubic-bezier(.4,0,1,1)无过冲，列表stagger 30ms、hover字段色、模态rise、按钮按压1px，减少动态关闭）。
 - 2026-12-24 主 App iOS v1.10.18（build54，仅iOS改动安卓不重构建）：开屏档案绿调（深#101611/浅暖纸，KO墨纸/TIYA金，粒子金，加载条蓝→金）、LaunchScreen颜色资产+WebView底色档案色不白闪、开屏等页面就绪才揭（最短1.35s/上限3.5s）+点按打断跳过+减少动态直达。
