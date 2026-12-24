@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.300" />
-<meta name="kotiya-changelog" content="26.1.2.300 逻辑批：权限缓存绑账号防串、网盘超时、隐私弹窗代次、缓存页序号、设置多标签同步、路由 slug 解码、列表截断提示、存储容错。" />
+<meta name="kotiya-page" content="26.1.2.301" />
+<meta name="kotiya-changelog" content="26.1.2.301 手机首页重排：按钮沉底2x2拇指区、大字退顶部背景、人物完整露出、折射玻璃按钮。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4597,9 +4597,52 @@ html[data-style="archive"] .settings-drawer .drawer-backdrop,html[data-style="ar
   html[data-style="archive"] .arch-status-light{animation:none!important}
 }
 </style>
+
+<style id="batch-301">
+/* .301 手机竖屏首页重排（像素风格）：按钮沉底2x2、大字退背景、人物完整、折射玻璃 */
+.home-mobile-title{display:none}
+@media(max-width:900px) and (orientation:portrait){
+  html[data-style="koi"] #view-home .hero{justify-content:flex-end!important;min-height:100dvh!important;box-sizing:border-box!important;padding-top:calc(84px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;padding-left:20px!important;padding-right:20px!important;padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  /* 大字：只留两行、压淡、固定顶部天空区，不再切人物 */
+  html[data-style="koi"] #view-home .big-name{position:fixed!important;top:calc(80px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;left:-8%!important;right:-8%!important;bottom:auto!important;width:auto!important;height:31dvh!important;margin:0!important;opacity:.17!important;transform:none!important;overflow:hidden!important;z-index:0!important;pointer-events:none!important;font-size:clamp(3.6rem,17.5vw,5.4rem)!important;line-height:1.02!important;-webkit-mask-image:linear-gradient(180deg,#000 52%,transparent 96%)!important;mask-image:linear-gradient(180deg,#000 52%,transparent 96%)!important}
+  html[data-style="koi"] #view-home .big-name>span{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;height:100%!important;width:100%!important}
+  html[data-style="koi"] #view-home .marquee-row.extra{display:none!important}
+  html[data-style="koi"] #view-home .big-name .outline{-webkit-text-stroke-width:1.6px!important}
+  /* 人物完整露出：默认背景减模糊、左侧裁切保镰刀裙摆 */
+  html.has-default-bg[data-style="koi"] #kotiyaCustomBg::before{background-position:24% 40%!important;filter:blur(1.5px) saturate(1.1)!important}
+  /* 标题落按钮上方左对齐 */
+  html[data-style="koi"] .home-mobile-title{display:block!important;position:relative!important;z-index:6!important;margin-top:auto!important;color:#f4f8f5!important;text-shadow:0 2px 18px rgba(0,0,0,.65),0 1px 4px rgba(0,0,0,.7)!important}
+  html[data-style="koi"] .home-mobile-title strong{display:block!important;font-family:Georgia,"Songti SC","STSong",serif!important;font-size:clamp(30px,8.6vw,38px)!important;font-weight:600!important;letter-spacing:.02em!important;line-height:1.15!important}
+  html[data-style="koi"] .home-mobile-title span{display:block!important;margin-top:6px!important;font-size:15px!important;letter-spacing:.14em!important;opacity:.88!important}
+  html[data-style="koi"][data-theme="light"] .home-mobile-title{color:#14352a!important;text-shadow:0 1px 14px rgba(255,255,255,.75)!important}
+  /* 按钮沉底 2x2 拇指区 */
+  html[data-style="koi"] #view-home .hero-cta{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important;width:100%!important;margin-top:20px!important;padding-top:0!important;pointer-events:auto!important;position:relative!important;z-index:6!important}
+  html[data-style="koi"] #view-home .hero-cta .btn{position:relative!important;isolation:isolate!important;overflow:hidden!important;min-height:58px!important;width:100%!important;box-sizing:border-box!important;justify-content:center!important;border-radius:999px!important;padding:14px 10px!important;font-size:16px!important;font-weight:700!important;letter-spacing:.04em!important}
+  /* 折射玻璃：backdrop 模糊+增饱和+提亮，边缘高光/内阴影模拟折射弯曲 */
+  html[data-style="koi"] #view-home .hero-cta .btn.ghost{color:#fff!important;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 42%,rgba(8,32,24,.30))!important;border:1px solid rgba(165,255,208,.42)!important;backdrop-filter:blur(14px) saturate(195%) brightness(1.1)!important;-webkit-backdrop-filter:blur(14px) saturate(195%) brightness(1.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -14px 24px rgba(0,0,0,.30),inset 12px 0 20px rgba(255,255,255,.12),inset -12px 0 20px rgba(0,0,0,.20),0 14px 34px rgba(0,0,0,.34)!important;text-shadow:0 1px 8px rgba(0,0,0,.55)!important}
+  html[data-style="koi"] #view-home .hero-cta .btn.solid{color:#10231b!important;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(236,246,240,.86))!important;border:1px solid rgba(255,255,255,.75)!important;backdrop-filter:blur(14px) saturate(170%) brightness(1.05)!important;-webkit-backdrop-filter:blur(14px) saturate(170%) brightness(1.05)!important;box-shadow:inset 0 1px 0 #fff,inset 0 -12px 22px rgba(20,60,44,.16),inset 10px 0 18px rgba(255,255,255,.5),0 14px 34px rgba(0,0,0,.30)!important;text-shadow:none!important}
+  html[data-style="koi"] #view-home .hero-cta .btn::before{content:""!important;display:block!important;position:absolute!important;inset:1px!important;border-radius:inherit!important;z-index:-1!important;pointer-events:none!important;background:linear-gradient(180deg,rgba(255,255,255,.36),transparent 40%),linear-gradient(90deg,rgba(255,255,255,.24),transparent 18%,transparent 82%,rgba(255,255,255,.18))!important}
+  html[data-style="koi"] #view-home .hero-cta .btn::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;border-radius:inherit!important;z-index:-1!important;pointer-events:none!important;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.20) 46%,transparent 62%)!important}
+  html[data-style="koi"][data-theme="light"] #view-home .hero-cta .btn.ghost{color:#12352a!important;background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.18) 45%,rgba(190,225,205,.35))!important;border-color:rgba(40,140,95,.4)!important;text-shadow:0 1px 8px rgba(255,255,255,.6)!important}
+  /* 真位移折射：仅支持 backdrop url() 的浏览器（Chrome），iOS Safari 自动用上面的模糊高光降级 */
+  @supports (backdrop-filter:url("#kotiyaRefract")){
+    html[data-style="koi"] #view-home .hero-cta .btn.ghost{backdrop-filter:url("#kotiyaRefract") blur(9px) saturate(195%) brightness(1.1)!important}
+    html[data-style="koi"] #view-home .hero-cta .btn.solid{backdrop-filter:url("#kotiyaRefract") blur(9px) saturate(170%) brightness(1.05)!important}
+  }
+  @media (prefers-reduced-transparency:reduce){
+    html[data-style="koi"] #view-home .hero-cta .btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+    html[data-style="koi"] #view-home .hero-cta .btn.ghost{background:rgba(14,34,27,.88)!important}
+  }
+  /* 声明条全宽沉底，鱼食 pill 手机首页隐藏 */
+  html[data-style="koi"] #view-home .pond-hud{left:20px!important;right:20px!important;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;z-index:6!important}
+  html[data-style="koi"] #view-home .pond-hud .filing-note{flex:1 1 auto!important;width:100%!important;margin:0!important;padding:12px 14px!important;font-size:12.5px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;backdrop-filter:blur(12px) saturate(170%)!important;-webkit-backdrop-filter:blur(12px) saturate(170%)!important}
+  html[data-style="koi"] #view-home .pond-hud #fedPill{display:none!important}
+}
+</style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="kotiyaRefract" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
 
 <div id="styleWipe" aria-hidden="true"></div>
 <div class="update-dialog" id="updateDialog" hidden inert role="dialog" aria-modal="true" aria-labelledby="updateTitle">
@@ -4675,6 +4718,7 @@ html[data-style="archive"] .settings-drawer .drawer-backdrop,html[data-style="ar
     </div>
     <div class="hero">
       <h1 class="big-name" aria-label="KOTIYA"><span aria-hidden="true"><span class="marquee-row"><span class="marquee-track"><span class="marquee-group"><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span></span><span class="marquee-group"><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span><span class="word">KO<span class="dot">.</span></span></span></span></span><span class="marquee-row reverse"><span class="marquee-track"><span class="marquee-group"><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span></span><span class="marquee-group"><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span><span class="word"><span class="outline">TIYA</span><span class="dot">.</span></span></span></span></span></span></h1>
+      <div class="home-mobile-title" aria-hidden="true"><strong>kotiya 之家</strong><span>实验 · 艺术 · 工具 · 学习</span></div>
       <div class="hero-cta">
         <a class="btn solid" href="#/work">看看实验 →</a>
         <a class="btn ghost" href="#/drawings">艺术展</a>
@@ -4768,7 +4812,7 @@ html[data-style="archive"] .settings-drawer .drawer-backdrop,html[data-style="ar
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.300</span>
+          <span>Page 26.1.2.301</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10836,8 +10880,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.300",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.300"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.301",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.301"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10846,7 +10890,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.300、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.301、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
