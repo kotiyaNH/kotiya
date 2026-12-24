@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.323" />
-<meta name="kotiya-changelog" content="26.1.2.323 逻辑优化：账号映射防碰撞、权限身份分离、只读网盘禁改、请求超时与竞态修复。" />
+<meta name="kotiya-page" content="26.1.2.324" />
+<meta name="kotiya-changelog" content="26.1.2.324 逻辑优化二：菜单设置双触发、焦点/Esc/滚动恢复、更新检查备用源、学习区缓存与设置持久化修复。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4925,7 +4925,7 @@ html[data-style="archive"] header.nav{
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.323</span>
+          <span>Page 26.1.2.324</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5778,7 +5778,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.323",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.324",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -6255,7 +6255,7 @@ function calcIsOpen(){ return calcOverlay.classList.contains('open'); }
 function openCalculator(){
   if(calcIsOpen()) return;
   calcState.returnFocus = document.activeElement;
-  calcOverlay.hidden = false;
+  calcOverlay.hidden = false; calcOverlay.removeAttribute('inert');
   calcOverlay.classList.add('open');
   calcRender();
   calcRenderHistory();
@@ -6265,7 +6265,7 @@ function closeCalculator(fromRoute){
   if(!calcIsOpen()) return;
   calcOverlay.classList.remove('open');
   calcOverlay.hidden = true;
-  if(!fromRoute && /(^|\/)calculator$/.test(location.hash.replace(/^#\/?/, ''))){
+  if(!fromRoute && /(^|\/)calculator(\/|$)/.test(location.hash.replace(/^#\/?/, ''))){
     location.hash = '#/';
   }
   if(calcState.returnFocus && calcState.returnFocus.focus &&
@@ -6424,7 +6424,7 @@ document.addEventListener('keydown', function(e){
       next.focus({preventScroll:true});
     }
   }
-  else if(k === 'Escape') closeCalculator();
+  else if(k === 'Escape'){var _top=document.querySelector('.auth-overlay.open,#kotiyaConfirmBox,.privacy-overlay.open');if(_top){handled=false;}else closeCalculator();}
   else if(k === 'Enter' && document.activeElement && document.activeElement.closest && document.activeElement.closest('#calcClose,#calcHistoryClear,[data-history]')) handled = false;
   else if(k === 'Enter' || k === '=') calcEquals();
   else if(k === 'Backspace') calcAction('back');
@@ -6532,21 +6532,29 @@ try {
     localStorage.setItem('kotiya-study-title-default-v156', '1');
   }
 } catch (e) { /* storage unavailable: defaults */ }
+var _settingsSnap=JSON.stringify(kotiyaSettings);
+function normalizeSettings(o){if(!o||typeof o!=='object')return;
+ ['marquee','transitions','spring','studyTitle'].forEach(function(k){if(o[k]!==undefined)o[k]=o[k]===true;});
+ if(o.style!==undefined&&['archive','koi','terminal','poster'].indexOf(o.style)<0)o.style='archive';
+ if(o.theme!==undefined&&['system','light','dark'].indexOf(o.theme)<0)o.theme='system';
+ if(o.fish!==undefined&&['few','normal','many'].indexOf(o.fish)<0)o.fish='normal';}
+normalizeSettings(kotiyaSettings);_settingsSnap=JSON.stringify(kotiyaSettings);
 function saveSettings(){
   try {
-    /* 多标签：写前合并另一标签的最新值，避免整包覆盖 */
     var _cur={}; try{_cur=JSON.parse(localStorage.getItem('kotiya-settings')||'{}');}catch(e){}
-    var _merged=Object.assign({},_cur,kotiyaSettings);
-    localStorage.setItem('kotiya-settings', JSON.stringify(_merged));
-  } catch (e) {}
+    if(!_cur||typeof _cur!=='object')_cur={};
+    var _snap={}; try{_snap=JSON.parse(_settingsSnap);}catch(e){}
+    Object.keys(kotiyaSettings).forEach(function(k){if(JSON.stringify(kotiyaSettings[k])!==JSON.stringify(_snap[k]))_cur[k]=kotiyaSettings[k];});
+    localStorage.setItem('kotiya-settings', JSON.stringify(_cur));
+    _settingsSnap=JSON.stringify(kotiyaSettings);
+  } catch (e) { if(window.kotiyaToast)window.kotiyaToast('设置没存上，本地存储可能已满。'); }
 }
 window.addEventListener('storage',function(e){
   if(e.key!=='kotiya-settings'||!e.newValue)return;
   try{
     var _s=JSON.parse(e.newValue);
     Object.keys(kotiyaSettings).forEach(function(k){if(_s[k]!==undefined)kotiyaSettings[k]=_s[k];});
-    if(['archive','koi','terminal','poster'].indexOf(kotiyaSettings.style)<0)kotiyaSettings.style='archive';
-    if(['system','light','dark'].indexOf(kotiyaSettings.theme)<0)kotiyaSettings.theme='system';
+    normalizeSettings(kotiyaSettings);_settingsSnap=JSON.stringify(kotiyaSettings);
     applySettings();
   }catch(err){}
 });
@@ -6596,6 +6604,7 @@ function switchStyle(next){
      transform 立刻反向盖回换新目标，全程从当前值连续接续。 */
   if(next===(wipeTarget||kotiyaSettings.style))return;
   wipeTarget=next;
+  try{var _curS=JSON.parse(localStorage.getItem('kotiya-settings')||'{}');_curS.style=next;localStorage.setItem('kotiya-settings',JSON.stringify(_curS));}catch(e){}
   var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root=document.documentElement,wipe=document.getElementById('styleWipe');
   var apply=function(){
@@ -6611,7 +6620,7 @@ function switchStyle(next){
     });});
   };
   if(reduced||kotiyaSettings.transitions===false||!wipe||!wipe.animate){
-    if(wipeAnim){try{wipeAnim.cancel();}catch(e){}wipeAnim=null;}
+    if(wipeAnim){try{wipeAnim.cancel();}catch(e){}wipeAnim=null;} if(wipe)wipe.classList.remove('run');
     wipePhase=null;apply();done(++wipeTok);return;
   }
   if(wipePhase==='in'){var w2=document.getElementById('styleWipe');
@@ -6693,6 +6702,7 @@ function openPageDrawer(kind){
   settingsDrawer.classList.add('open');
   settingsDrawer.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  if(!settingsDrawer._returnFocus||!settingsDrawer.contains(document.activeElement))settingsDrawer._returnFocus=document.activeElement;
   document.getElementById('drawerClose').focus({preventScroll:true});
 }
 function openSettingsDrawer(){ openPageDrawer('settings'); }
@@ -6702,11 +6712,12 @@ function closeSettingsDrawer(){
   settingsDrawer.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
   drawerTimer = setTimeout(restoreDrawerContent, 520);
-  if (/^#\/(settings|about)$/.test(location.hash)) location.hash = '#/';
+  if(settingsDrawer._returnFocus&&document.contains(settingsDrawer._returnFocus))settingsDrawer._returnFocus.focus({preventScroll:true});
+  if (/^#\/(settings|about)(\/|$)/.test(location.hash)) location.hash = '#/';
 }
 document.addEventListener('click', function(e){
   var a = e.target.closest ? e.target.closest('a[href="#/settings"],a[href="#/about"]') : null;
-  if (!a) return;
+  if (!a || a.hasAttribute('data-menu-nav')) return;
   e.preventDefault(); e.stopPropagation();
   var menu = document.getElementById('menuOverlay');
   if (menu && menu.classList.contains('open')) document.getElementById('menuClose').click();
@@ -6750,8 +6761,9 @@ function syncMenuCurrent(){
     else ma.removeAttribute('aria-current');
   }
 }
-var _menuSeq=0;
+var _menuSeq=0,_menuPending=false,_menuReturn=null;
 function openMenu(){
+  _menuPending=true;_menuReturn=document.activeElement;
   syncMenuCurrent();
   var seq=++_menuSeq;
   menuOverlay.hidden=false; menuOverlay.removeAttribute('inert');
@@ -6762,18 +6774,19 @@ function openMenu(){
      否则同帧 hidden=false+open 过渡没有起点，动画直接跳过 */
   requestAnimationFrame(function(){ requestAnimationFrame(function(){
     if(seq!==_menuSeq) return;
-    menuOverlay.classList.add('open');
+    _menuPending=false;menuOverlay.classList.add('open');
     document.getElementById('menuClose').focus({preventScroll:true});
   }); });
 }
 function closeMenu(returnFocus){
+  _menuPending=false;
   if(menuOverlay.hidden) return;
   var seq=++_menuSeq;
   menuOverlay.classList.remove('open');
   menuOverlay.setAttribute('aria-hidden', 'true');
   menuBtn.setAttribute('aria-expanded', 'false');
   var _amb2=document.getElementById('archMenuBtn'); if(_amb2)_amb2.setAttribute('aria-expanded','false');
-  if(returnFocus) menuBtn.focus({preventScroll:true});
+  if(returnFocus&&_menuReturn&&document.contains(_menuReturn))_menuReturn.focus({preventScroll:true});else if(returnFocus)menuBtn.focus({preventScroll:true});
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(function(){
     if(seq!==_menuSeq) return; /* 退场中被重新打开则不隐藏，动画从当前值反向 */
@@ -6794,7 +6807,7 @@ menuOverlay.addEventListener('click', function(e){
   }
 });
 document.addEventListener('keydown', function(e){
-  if (e.key === 'Escape' && menuOverlay.classList.contains('open')) closeMenu(true);
+  if (e.key === 'Escape' && (menuOverlay.classList.contains('open')||_menuPending)) closeMenu(true);
 });
 
 /* Guestbook + admin, backed by Supabase (free tier) when
@@ -7228,10 +7241,11 @@ window.__kotiyaUpdateResult = function(status, version, changelog){
       '没能连上更新服务器，检查网络后重试。', false);
   }
 };
+var _updSeq=0;
 document.getElementById('setCheckUpdate').addEventListener('click', function(){
-  if(this.disabled)return; this.disabled=true; var _ub=this;
+  if(this.disabled)return; this.disabled=true; var _ub=this; var _seq=++_updSeq;
   this.textContent = '检查中…';
-  setTimeout(function(){ if(_ub.textContent==='检查中…'){_ub.textContent='检查更新';_ub.disabled=false;} },15000);
+  setTimeout(function(){ if(_seq===_updSeq&&_ub.textContent==='检查中…'){_ub.textContent='检查更新';_ub.disabled=false;} },15000);
   try {
     if (window.KotiyaShell && KotiyaShell.checkUpdate) { KotiyaShell.checkUpdate(); return; }
     if (window.webkit && webkit.messageHandlers && webkit.messageHandlers.kotiya) {
@@ -7240,22 +7254,20 @@ document.getElementById('setCheckUpdate').addEventListener('click', function(){
   } catch (e) { /* fall through to browser check */ }
   /* Browser: fetch the live page and compare version + changelog. */
   var btn = this;
-  var _ctrl=('AbortController' in window)?new AbortController():null;
-  var _to=_ctrl?setTimeout(function(){_ctrl.abort();},10000):null;
-  fetch('https://kotiya.kz.ci/?check=' + Date.now(), { cache: 'no-store', signal:_ctrl?_ctrl.signal:undefined })
-    .then(function(r){ if(!r.ok)throw new Error(r.status); return r; })
-    .catch(function(){return fetch('https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html?check=' + Date.now(), { cache: 'no-store', signal:_ctrl?_ctrl.signal:undefined });})
-    .then(function(r){ if(!r.ok)throw new Error(r.status); return r.text(); })
-    .then(function(html){
+  var _fetchT=function(url){var c=('AbortController' in window)?new AbortController():null;var t=c?setTimeout(function(){c.abort();},10000):null;return fetch(url,{cache:'no-store',signal:c?c.signal:undefined}).then(function(r){if(t)clearTimeout(t);return r;},function(e){if(t)clearTimeout(t);throw e;});};
+  var _get=function(url){return _fetchT(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(html){if(!/name="kotiya-page"/.test(html))throw new Error('bad');return html;});};
+  _get('https://kotiya.kz.ci/?check=' + Date.now())
+    .catch(function(){return _get('https://raw.githubusercontent.com/kotiyaNH/kotiya/main/index.html?check=' + Date.now());})
+    .then(function(html){ if(_seq!==_updSeq)return;
       var v = (html.match(/name="kotiya-page" content="([^"]+)"/) || [])[1] || '';
       var log = (html.match(/name=\"kotiya-changelog\" content=\"([^\"]+)\"/) || [])[1] || '';
       var cur = (document.querySelector('meta[name="kotiya-page"]') || {}).content || '';
-      btn.textContent = '检查更新'; btn.disabled=false; if(_to)clearTimeout(_to);
+      btn.textContent = '检查更新'; btn.disabled=false;
       if (!v) window.__kotiyaUpdateResult('failed');
       else if (kotiyaVerCmp(v,cur)>0) window.__kotiyaUpdateResult('updated', v, log);
       else window.__kotiyaUpdateResult('latest', v, log);
     })
-    .catch(function(){ btn.textContent='检查更新'; btn.disabled=false; if(_to)clearTimeout(_to); window.__kotiyaUpdateResult('failed'); });
+    .catch(function(){ if(_seq!==_updSeq)return; btn.textContent='检查更新'; btn.disabled=false; window.__kotiyaUpdateResult('failed'); });
 });
 document.getElementById('setResetFed').addEventListener('click', function(){
   if (window.__kotiyaResetFed) window.__kotiyaResetFed();
@@ -7459,7 +7471,8 @@ function routeNow(){
   } else {
     document.title = 'kotiya — 个人网站';
   }
-  window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  var _restore=window.__kotiyaRestoreScroll;window.__kotiyaRestoreScroll=null;
+  window.scrollTo({ top: _restore||0, left: 0, behavior: 'instant' });
   if (typeof syncMenuCurrent === 'function') syncMenuCurrent();
   if(name === 'home' || name === 'settings' || name === 'about') pond.start(); else pond.stop();
   if(name === 'settings' || name === 'about'){ openPageDrawer(name); }
@@ -7476,7 +7489,7 @@ function route(){
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var overlay=document.getElementById('nopiaTransition');
   var _base=function(h){return (h||'').replace(/^#\/?/,'').split('/')[0];};
-  if(reduced||document.hidden||document.documentElement.getAttribute('data-transitions')==='off'||!overlay||_base(location.hash)==='settings'||_base(location.hash)==='about'){routeNow();return;}
+  if(reduced||document.hidden||document.documentElement.getAttribute('data-transitions')==='off'||!overlay||_base(location.hash)==='settings'||_base(location.hash)==='about'){routeTransTimers.forEach(clearTimeout);routeTransTimers=[];routeTransRunning=false;routeTransSwapped=false;if(overlay)overlay.classList.remove('run');routeNow();return;}
   if(routeTransRunning&&!routeTransSwapped)return; /* 遮盖前连点：只认最新 hash，遮盖帧统一换页 */
   routeTransTimers.forEach(clearTimeout);routeTransTimers=[];
   routeTransRunning=true;routeTransSwapped=false;
@@ -7947,7 +7960,7 @@ route();
 
 (function(){
  var ov=document.getElementById('authOverlay'),msg=document.getElementById('authMsg'),codeWrap=document.getElementById('authCodeWrap'),step=1;
- function open(){ov.classList.add('open');var _ai=document.getElementById('authAvatarImg'),_sv=localStorage.getItem('kotiya-avatar');if(_ai){if(_sv){_ai.style.display='';_ai.src=_sv}else _ai.style.display='none'}} function close(){ov.classList.remove('open')}
+ function open(){ov.hidden=false;ov.removeAttribute('inert');ov.classList.add('open');setTimeout(function(){var _n=document.getElementById('authName');if(_n)_n.focus({preventScroll:true});},60);var _ai=document.getElementById('authAvatarImg'),_sv=localStorage.getItem('kotiya-avatar');if(_ai){if(_sv){_ai.style.display='';_ai.src=_sv}else _ai.style.display='none'}} function close(){ov.classList.remove('open')}
  window.__kotiyaOpenAuth=open;
  document.getElementById('authClose').onclick=close;
  ov.addEventListener('click',function(e){if(e.target===ov)close()});
@@ -8485,7 +8498,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
   function showReplayBtn(onRestart){
     if(!onRestart){replayBtn.hidden=true;replayBtn.onclick=null;return;}
     replayBtn.hidden=false;
-    replayBtn.onclick=function(e){e.stopPropagation();replayBtn.hidden=true;replayBtn.onclick=null;clearProgress();seekDone=true;glog('restart from beginning');onRestart();};
+    replayBtn.onclick=function(e){e.stopPropagation();replayBtn.hidden=true;replayBtn.onclick=null;clearProgress();seekDone=true;bgT=0;resumeAt=0;if(window.__kotiyaResetMaxWatched)window.__kotiyaResetMaxWatched();glog('restart from beginning');onRestart();};
   }
   function markSeenLocal(){try{localStorage.setItem('kotiya-gate-seen','1');if(uname)localStorage.setItem('kotiya-gate-seen-'+uname,'1');}catch(e){}}
   function uploadMarker(){if(!uid||!utoken)return;__kotiyaFetch(SB+'/storage/v1/object/drive/gate-seen/'+uid+'.json',{method:'POST',headers:{'apikey':SBKEY,'Authorization':'Bearer '+utoken,'x-upsert':'true','Content-Type':'application/json'},body:JSON.stringify({name:uname,seen_at:new Date().toISOString(),page:(document.querySelector('meta[name="kotiya-page"]')||{}).content||''})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
@@ -8556,8 +8569,8 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
   vid.addEventListener('playing',function(){started=true;wantPlay=true;clearResumeTimers();hint.style.display='none';showReplayBtn(null);glog('playing '+vstate());});
   vid.addEventListener('pause',function(){glog('pause '+vstate());saveProgress(true);if(wantPlay&&!vid.ended)scheduleResume('pause');});
   vid.addEventListener('ended',function(){glog('ended, then boot');enter(true,true);});
-  vid.addEventListener('error',function(){if(!window.__gateDirect){window.__gateDirect=1;seekDone=false;vid.src=window.__KOTIYA_SB__.url+'/storage/v1/object/public/assets/gate-v3.mp4';vid.load();tryPlay();return;}glog('VIDEO ERROR code='+(vid.error?vid.error.code:'?')+' msg='+(vid.error?vid.error.message:'')+' '+vstate()+' src='+(vid.currentSrc||'').slice(0,60));
-    if(started)return;failed=true;
+  vid.addEventListener('error',function(){if(!window.__gateDirect){window.__gateDirect=1;if(vid.currentTime>3)resumeAt=vid.currentTime;seekDone=false;vid.src=window.__KOTIYA_SB__.url+'/storage/v1/object/public/assets/gate-v3.mp4';vid.load();tryPlay();return;}glog('VIDEO ERROR code='+(vid.error?vid.error.code:'?')+' msg='+(vid.error?vid.error.message:'')+' '+vstate()+' src='+(vid.currentSrc||'').slice(0,60));
+    failed=true;wantPlay=false;
     showGateLog();showTap('视频加载不出来','点一下进入',function(){enter(false);});
   },true);
   var bar=document.getElementById('gateBar');
@@ -8858,11 +8871,13 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
    ov.classList.remove('open'); void ov.offsetWidth;
    body.scrollTop=0; syncScroll();
    ov.classList.add('open');
+   setTimeout(function(){agreeBtn.focus({preventScroll:true});},60);
    setTimeout(syncScroll,60);
  }
  function close(){
+   var _g=gen;
    ov.classList.add('closing');
-   setTimeout(function(){ov.classList.remove('open','closing','agreed')},330);
+   setTimeout(function(){if(_g===gen)ov.classList.remove('open','closing','agreed')},330);
  }
  window.__kotiyaOpenPrivacy=function(){open(null,'')};
  window.__kotiyaPrivacyGate=function(cb,feature){
@@ -9018,7 +9033,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     var parts=[],chain=Promise.resolve();
     FILES.forEach(function(f){chain=chain.then(function(){return cacheMatch(f.name);}).then(function(r){
       if(!r){parts.push(f.name+':-1');return;}
-      return r.blob().then(function(b){parts.push(f.name+':'+b.size);}).catch(function(){parts.push(f.name+':-2');});
+      var _cl=parseInt(r.headers.get('Content-Length')||'',10);if(!isNaN(_cl)){parts.push(f.name+':'+_cl);return;}return r.blob().then(function(b){parts.push(f.name+':'+b.size);}).catch(function(){parts.push(f.name+':-2');});
     }).catch(function(){parts.push(f.name+':-3');});});
     return chain.then(function(){return parts.join('|');});
   }
@@ -9028,7 +9043,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
        与清单一致，不符视为未下载，走重新下载覆盖。
        防重入单例 + 指纹缓存：设置页 2.5s 轮询不再每轮全量哈希 9.2MB；
        force=true（进学习区准入）绕过指纹，每次真校验。 */
-    if(state.checking)return state.checking;
+    if(state.checking){if(!force)return state.checking;return state.checking.then(function(){return checkModule(true);},function(){return checkModule(true);});}
     var p=moduleFingerprint().then(function(fp){
       if(!force&&state.verifiedFp===fp){state.downloaded=state.verifiedOk;state.checked=true;return state.verifiedOk;}
       var chain=Promise.resolve(true);
@@ -9100,13 +9115,13 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     if(btn){btn.textContent=btnText;btn.disabled=!!btnDisabled;}
     if(prog)prog.hidden=!showProgress;
   }
-  function showDownloadCard(){
+  function showDownloadCard(){ if(window.__kotiyaStudyBlocked)return;
     var card=$("studyModuleCard"),lock=$("patternLock"),hint=$("studyHint");
     if(card)card.hidden=false;
     if(lock){lock.hidden=true;lock.style.display="none";}
     if(hint)hint.hidden=true;
   }
-  function showPattern(){
+  function showPattern(){ if(window.__kotiyaStudyBlocked)return;
     var card=$("studyModuleCard"),lock=$("patternLock"),hint=$("studyHint");
     if(card)card.hidden=true;
     if(hint){hint.hidden=false;if(!window.__kotiyaAnkiLoaded)hint.textContent="画出图案解锁";}
@@ -9143,7 +9158,8 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
             if(!r.body||!r.body.getReader)return r.blob().then(function(b){done+=b.size;updateProgress(done,f.name,startedAt);return b;});
             var reader=r.body.getReader(),chunks=[];
             function pump(){
-              return reader.read().then(function(res){
+              if(ctrl&&ctrl.signal.aborted)throw new Error('AbortError');
+              return Promise.race([reader.read(),new Promise(function(_,rej){setTimeout(function(){rej(new Error('下载停滞超时，请重试'));},30000);})]).then(function(res){
                 if(res.done)return new Blob(chunks,{type:f.type});
                 chunks.push(res.value);done+=res.value.length;
                 updateProgress(done,f.name+"（"+(idx+1)+"/"+FILES.length+"）",startedAt);
@@ -9267,7 +9283,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     /* CSS 从缓存注入 */
     chain=chain.then(function(){
       return cacheMatch("styles.css").then(function(resp){return resp?resp.blob():null;}).then(function(blob){
-        if(!blob)return;
+        if(!blob)throw new Error("styles.css 缺失");
         var l=document.createElement("link");l.rel="stylesheet";
         l.href=URL.createObjectURL(new Blob([blob],{type:"text/css"}));
         l.setAttribute("data-study-module-css","1");
@@ -9319,6 +9335,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     var gateEl=$("setGateVideoStatus"),studyEl=$("setStudyModuleStatus"),
         gateBtn=$("setDelGateVideo"),studyBtn=$("setDelStudyModule");
     if(!gateEl&&!studyEl)return;
+    var _row=$('setModulesRow');if(location.hash.indexOf('#/settings')!==0&&!document.querySelector('.settings-drawer.open')&&!(_row&&_row.getClientRects().length))return;
     cacheSize(GATE_CACHE).then(function(info){
       if(gateEl)gateEl.textContent=info&&info.size?("已下载 · "+fmtMB(info.size)+"（重看开屏时直接播放）"):"未下载（下次看开屏时自动下载，约 34 MB）";
     });
@@ -9352,8 +9369,9 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
         /* 加载失败重试：复用保留的缓存，不重下约 9MB */
         setCard("正在重新加载学习区…","加载中…",true,false);
         loadModule().then(showPattern).catch(function(err){
+          checkModule(true).then(function(ok){if(!ok){state.downloaded=false;state.verifiedFp=null;showDownloadCard();setCard("学习区文件不完整，点下面重新下载。","下载学习区",false,false);return;}
           showDownloadCard();
-          setCard("学习区加载失败："+String(err&&err.message||err)+"。缓存已保留，可再点重试；仍失败请在设置里删除模块后重新下载。","重试进入学习区",false,false);
+          setCard("学习区加载失败："+String(err&&err.message||err)+"。缓存已保留，可再点重试；仍失败请在设置里删除模块后重新下载。","重试进入学习区",false,false);});
         });
       }else downloadModule();
     }
@@ -9545,12 +9563,12 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   var ROUTES={home:'#/',work:'#/work',drawings:'#/drawings',about:'#/about',tools:'#/tools',guestbook:'#/guestbook',study:'#/study',settings:'#/settings',profile:'#/profile',calculator:'#/calculator'};
   function log(m){try{if(window.__kotiyaLog)window.__kotiyaLog('[ios-bridge] '+m);}catch(e){}}
   function status(m){var el=document.getElementById('shareStatus');if(el)el.textContent=m;}
-  function gatePresent(){return !!document.getElementById('videoGate');}
+  function gatePresent(){var b=document.getElementById('archBoot');return !!document.getElementById('videoGate')||!!(b&&!b.hidden&&b.classList.contains('run'));}
   /* 需要操作界面类动作等开屏结束再执行；纯切页类立刻设 hash，
      开屏盖在上面，看完自然落在目标页。 */
   function waitGate(cb){
     if(!gatePresent()){cb();return;}
-    var n=0,iv=setInterval(function(){if(!gatePresent()){clearInterval(iv);cb();}else if(++n>200)clearInterval(iv);},300);
+    var iv=setInterval(function(){if(!gatePresent()){clearInterval(iv);cb();}},300);
   }
   function shareData(){
     var hash=location.hash&&location.hash!=='#'?location.hash:'#/';
@@ -9597,6 +9615,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   /* ---------- 画中画：开屏视频 ---------- */
   var vid=document.getElementById('gateVid'),gate=document.getElementById('videoGate'),pipBtn=null;
   var guardOn=false,maxWatched=0;
+  window.__kotiyaResetMaxWatched=function(){maxWatched=0;};
   function inPiP(){
     return !!(document.pictureInPictureElement&&document.pictureInPictureElement===vid)
       ||(vid&&vid.webkitPresentationMode==='picture-in-picture');
@@ -9881,11 +9900,12 @@ window.addEventListener('hashchange',function(){
   var fresh=Date.now()-freshNavAt<1200;freshNavAt=0;
   if(!fresh){
     var y=savedScroll[curHash()];
-    if(y>0)requestAnimationFrame(function(){window.scrollTo({top:y,left:0,behavior:'instant'});});
+    if(y>0)window.__kotiyaRestoreScroll=y;
   }
   syncBackTop();
 });
 
+if(!(routeKey() in KNOWN)){try{history.replaceState(null,'','#/');}catch(e){location.hash='#/';}}
 /* ---------- 长页面回顶部 ---------- */
 var backTop=document.createElement('button');backTop.id='kotiyaBackTop';backTop.type='button';
 backTop.textContent='↑';backTop.setAttribute('aria-label','回到顶部');
@@ -10271,7 +10291,7 @@ syncOverlayLock();syncBackTop();
     });
   }
   window.addEventListener('hashchange',function(){setTimeout(checkStudy,80);});
-  setInterval(function(){if(studyBlocked&&!document.hidden)checkStudy();},15000);
+  setInterval(function(){if(!document.hidden&&location.hash.indexOf('#/study')===0)checkStudy();},15000);
 
   /* ---------- 后台：全部用户 + 点用户设置权限 ---------- */
   var users=null,loading=false,openAccount=null;
@@ -11181,8 +11201,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.323",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.323"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.324",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.324"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11191,7 +11211,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.323、学习区 2026-12-22.21（v23）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.324、学习区 2026-12-22.21（v23）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
