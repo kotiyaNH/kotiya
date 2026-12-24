@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.306。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.307。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.306`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.307`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：第一次进站先看完开屏视频再播开屏动画、不能跳过，之后不重复（`kotiya-boot-seen`；视频已看动画未播的补播一次；手动重看可跳过）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -29,6 +29,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .307 gate 继续播放页加「从头重播」按钮（清进度从 0 播，未下载/已下载/播放被拒三处继续页均有）；切后台继续播放不暂停（自动尝试画中画/后台音频，PiP 被拒也不暂停），系统强行暂停或清零时回前台从保存点恢复续播。
 - 2026-12-24 .306 开屏视频去反色：深色下删 `filter:invert(1) hue-rotate(180deg)`，视频原色播放（人物肤色不再反转），深底 #1a1a1a 与提示字对比保留；gate 全部文字对比核查：画中画钮深色改浅字浅底、下载进度轨深色改浅轨、焦点框深色改金；提示/副字/日志深浅两套均达标。
 - 2026-12-24 .305 开屏顺序恢复（kotiya 截图 .304 深色白屏浅字）：第一次先视频后开屏动画、不能跳过、之后不重复；白屏根源深色 `#gateVid` 底 `#1a1a1a` 被 `filter:invert` 反成近白盖满屏，改透明底；提示字深浅对比、日志默认隐藏（`?gate-debug=1`/出错才显）、缓存检查 3s 超时不卡；开屏动画任意风格可播（force/noSkip/onDone）。
 - 2026-12-24 .304 重补 .297 止闪五项（核实 `de4d2ee` 被 `b47717c` 旧基线覆盖、.303 确缺失后按原 diff 补回）：`syncThemeColor` 去重（`_lastKey`）+ theme-color meta 原地更新不删建、`applyTheme` 仅无 `setThemeColor` 旧壳且真变化才调 `setDarkTheme`、`recheck` 系统深浅真变化才 `applySettings`、`applySettings` 属性 `_setIf` 去重、首帧 koi 深色 `#071426`→`#10161a`（含系统变化回调）+ 初始 theme-color `#e8e5e1`。原生壳遗留项保留待办随下批 App 改。

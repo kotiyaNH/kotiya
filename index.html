@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.306" />
-<meta name="kotiya-changelog" content="26.1.2.306 开屏视频去掉反色滤镜，深色下原色播放、深底适配。" />
+<meta name="kotiya-page" content="26.1.2.307" />
+<meta name="kotiya-changelog" content="26.1.2.307 继续播放页加「从头重播」；切后台继续播放（画中画/后台音频）不暂停，回前台不中断不清零。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3905,6 +3905,12 @@ html[data-theme="dark"] #archBoot{color:var(--arch-ink,#e0e3dc);
 html[data-theme="dark"] #videoGate{background:#1a1a1a!important}
 html[data-theme="dark"] #gateVid{background:transparent!important;filter:none!important}
 html[data-theme="dark"] #gatePipBtn{color:#e2e8dc!important;background:rgba(226,232,220,.12)!important}
+#gateReplayBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(48px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;background:rgba(20,20,20,.08);color:#141414;border:1px solid rgba(20,20,20,.25);border-radius:999px;padding:12px 24px;font-size:15px;min-height:44px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#gateReplayBtn[hidden]{display:none!important}
+#gateReplayBtn:focus-visible{outline:3px solid #52778d;outline-offset:2px}
+html[data-theme="dark"] #gateReplayBtn{color:#e2e8dc!important;background:rgba(226,232,220,.12)!important;border-color:rgba(226,232,220,.35)!important}
+html[data-theme="dark"] #gateReplayBtn:focus-visible{outline-color:#c5a16b!important}
+html[data-style="archive"] #gateReplayBtn{border-radius:0!important}
 html[data-theme="dark"] #gateHint{color:#e2e8dc!important}
 html[data-theme="dark"] #gateBar{background:#c5a16b!important}
 html[data-theme="dark"] #gateBarTrack{background:rgba(226,232,220,.22)!important}
@@ -4872,7 +4878,7 @@ html[data-style="koi"] .menu-overlay.open{background:rgba(10,14,16,.78)!importan
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.306</span>
+          <span>Page 26.1.2.307</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -8315,8 +8321,36 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     if(target>3){try{vid.currentTime=target;glog('resume seek to '+fmtT(target)+' / '+fmtT(d));}catch(e){glog('resume seek fail '+(e&&e.message));return;}}
     seekDone=true;
   }
-  document.addEventListener('visibilitychange',function(){if(document.hidden)saveProgress(true);else if(started&&!vid.ended&&vid.paused)tryPlay();});
-  window.addEventListener('pagehide',function(){saveProgress(true);});
+  /* 切后台继续播放（画中画/后台音频），不暂停；系统强行暂停/清零时回前台从保存点续上，不中断清零 */
+  var bgT=0;
+  function gateBackground(){
+    saveProgress(true);bgT=Math.max(vid.currentTime||0,bgT);
+    if(!started||vid.ended||vid.paused)return;
+    glog('background: keep playing at '+fmtT(bgT)+', try PiP');
+    try{
+      if(vid.webkitSupportsPresentationMode&&vid.webkitSupportsPresentationMode('picture-in-picture')&&vid.webkitPresentationMode!=='picture-in-picture')vid.webkitSetPresentationMode('picture-in-picture');
+      else if(vid.requestPictureInPicture&&!document.pictureInPictureElement){var pp=vid.requestPictureInPicture();if(pp&&pp.catch)pp.catch(function(e){glog('background PiP reject '+(e&&e.name)+', audio keeps playing');});}
+    }catch(e){glog('background PiP fail '+(e&&e.name)+', audio keeps playing');}
+  }
+  function gateForeground(){
+    if(!started||vid.ended)return;
+    var target=Math.max(bgT,resumeAt||0);
+    if(target>3&&vid.currentTime<target-2){try{vid.currentTime=target;glog('foreground restore to '+fmtT(target));}catch(e){}}
+    if(vid.paused){glog('foreground resume play at '+fmtT(vid.currentTime));tryPlay();}
+  }
+  document.addEventListener('visibilitychange',function(){if(document.hidden)gateBackground();else gateForeground();});
+  window.addEventListener('pagehide',function(){gateBackground();});
+  window.addEventListener('pageshow',function(){if(!document.hidden)gateForeground();});
+  /* 继续播放页「从头重播」：清进度、从 0 播 */
+  var replayBtn=document.createElement('button');
+  replayBtn.type='button';replayBtn.id='gateReplayBtn';replayBtn.textContent='从头重播';replayBtn.hidden=true;
+  replayBtn.setAttribute('aria-label','从头重播开屏视频');
+  gate.appendChild(replayBtn);
+  function showReplayBtn(onRestart){
+    if(!onRestart){replayBtn.hidden=true;replayBtn.onclick=null;return;}
+    replayBtn.hidden=false;
+    replayBtn.onclick=function(e){e.stopPropagation();replayBtn.hidden=true;replayBtn.onclick=null;clearProgress();seekDone=true;glog('restart from beginning');onRestart();};
+  }
   function markSeenLocal(){try{localStorage.setItem('kotiya-gate-seen','1');if(uname)localStorage.setItem('kotiya-gate-seen-'+uname,'1');}catch(e){}}
   function uploadMarker(){if(!uid||!utoken)return;fetch(SB+'/storage/v1/object/drive/gate-seen/'+uid+'.json',{method:'POST',headers:{'apikey':SBKEY,'Authorization':'Bearer '+utoken,'x-upsert':'true','Content-Type':'application/json'},body:JSON.stringify({name:uname,seen_at:new Date().toISOString(),page:(document.querySelector('meta[name="kotiya-page"]')||{}).content||''})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
   if(replay){var sk=document.createElement('button');sk.textContent='跳过';sk.style.cssText='position:absolute;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));right:calc(20px + env(safe-area-inset-right,0px));z-index:2;background:rgba(20,20,20,.08);color:#141414;border:0;border-radius:999px;padding:12px 24px;font-size:15px;min-height:44px';sk.onclick=function(){localStorage.removeItem('kotiya-gate-replay');removeGate();};gate.appendChild(sk);}
@@ -8358,14 +8392,14 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     glog('play() '+vstate());
     var p;try{p=vid.play();}catch(e){glog('play throw '+(e&&e.name)+' '+(e&&e.message));p=null;}
     if(p&&p.then)p.then(function(){glog('play ok '+vstate());},function(e){glog('play reject '+(e&&e.name)+' '+(e&&e.message)+' '+vstate());
-      if(!failed&&!vid.ended)showTap(started?'点一下继续播放':'点一下开始播放','带声音播放 · 看完进入开屏动画',function(){
+      if(!failed&&!vid.ended){showTap(started?'点一下继续播放':'点一下开始播放','带声音播放 · 看完进入开屏动画',function(){
         hint.style.display='none';tryPlay();
-      });
+      });showReplayBtn(started&&vid.currentTime>3?function(){hint.style.display='none';try{vid.currentTime=0;}catch(e){}tryPlay();}:null);}
     });
   }
   ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','waiting','stalled','suspend','abort','emptied'].forEach(function(ev){vid.addEventListener(ev,function(){glog(ev+' '+vstate());if(ev==='loadedmetadata'||ev==='canplay')applyResume();});});
   vid.addEventListener('timeupdate',function(){saveProgress(false);var pb=document.getElementById('gatePlayBar');if(pb&&isFinite(vid.duration)&&vid.duration>0)pb.style.width=(vid.currentTime/vid.duration*100)+'%';});
-  vid.addEventListener('playing',function(){started=true;hint.style.display='none';glog('playing '+vstate());});
+  vid.addEventListener('playing',function(){started=true;hint.style.display='none';showReplayBtn(null);glog('playing '+vstate());});
   vid.addEventListener('pause',function(){glog('pause '+vstate());saveProgress(true);});
   vid.addEventListener('ended',function(){glog('ended');enter(true);});
   vid.addEventListener('error',function(){if(!window.__gateDirect){window.__gateDirect=1;seekDone=false;vid.src=window.__KOTIYA_SB__.url+'/storage/v1/object/public/assets/gate-v3.mp4';vid.load();tryPlay();return;}glog('VIDEO ERROR code='+(vid.error?vid.error.code:'?')+' msg='+(vid.error?vid.error.message:'')+' '+vstate()+' src='+(vid.currentSrc||'').slice(0,60));
@@ -8399,8 +8433,10 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
       resumeAt>3?('上次看到 '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):'')+' · '+(cachedResp?'已缓存':'下载完从上次继续')+' · 看完进入开屏动画')
                 :(cachedResp?'已缓存 · 看完进入开屏动画':'下载完自动播放 · 看完进入开屏动画'),
       function(){loadGate(cachedResp);});
+    showReplayBtn(resumeAt>3?function(){loadGate(cachedResp);}:null);
   }
   function loadGate(cachedResp){
+    showReplayBtn(null);
     var fromCache=!!cachedResp;
     txt.textContent=fromCache?'读取缓存中 0%':'下载中 0%';sub.textContent='';hint.style.cursor='default';hint.onclick=null;hint.setAttribute('aria-disabled','true');hint.setAttribute('aria-busy','true');
     glog(fromCache?'cache read start':'fetch start');
@@ -8425,7 +8461,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
             }).catch(function(e){glog('cache store fail '+(e&&e.name)+' '+(e&&e.message));});
           }
           vid.src=URL.createObjectURL(blob);glog('blob src set, load()');vid.load();
-          showTap('点一下播放',resumeAt>3?('从上次 '+fmtT(resumeAt)+' 继续 · 看完进入开屏动画'):'下载完成 · 看完进入开屏动画',function(){hint.style.display='none';tryPlay();setTimeout(function(){if(!started&&!failed){glog('2.5s not started, muted retry');vid.muted=true;tryPlay();}},2500);setTimeout(function(){if(!started&&!failed){failed=true;glog('8s timeout not started');showGateLog();showTap('视频播放不出来','点一下进入',function(){enter(false);});}},8000);});return;
+          showTap('点一下播放',resumeAt>3?('从上次 '+fmtT(resumeAt)+' 继续 · 看完进入开屏动画'):'下载完成 · 看完进入开屏动画',function(){hint.style.display='none';tryPlay();setTimeout(function(){if(!started&&!failed){glog('2.5s not started, muted retry');vid.muted=true;tryPlay();}},2500);setTimeout(function(){if(!started&&!failed){failed=true;glog('8s timeout not started');showGateLog();showTap('视频播放不出来','点一下进入',function(){enter(false);});}},8000);});showReplayBtn(resumeAt>3?function(){hint.style.display='none';try{vid.currentTime=0;}catch(e){}tryPlay();}:null);return;
         }
         chunks.push(x.value);got+=x.value.length;
         var pct=total?Math.round(got/total*100):0;
@@ -10991,8 +11027,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.306",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.306"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.307",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.307"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11001,7 +11037,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.306、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.307、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
