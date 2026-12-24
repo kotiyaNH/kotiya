@@ -2,12 +2,12 @@
   "name": "kotiya",
   "short_name": "kotiya",
   "lang": "zh-CN",
-  "description": "kotiya 的个人网站：一池会跟随光标、能投食的锦鲤，还有学习区与留言板，记录作品与日常。",
+  "description": "kotiya 的个人网站：档案终端式个人主页，作品、画作、学习区与留言板，记录日常与实验。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#071426",
-  "theme_color": "#071426",
+  "background_color": "#1a1a1a",
+  "theme_color": "#1a1a1a",
   "icons": [
     {
       "src": "images/favicon.svg?v=162",
