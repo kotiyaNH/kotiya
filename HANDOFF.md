@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.309。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.310。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.309`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.310`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：第一次进站先看完开屏视频再播开屏动画、不能跳过，之后不重复（`kotiya-boot-seen`；视频已看动画未播的补播一次；手动重看可跳过）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -30,6 +30,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .310 转场 HDR + 实验页更新：Transition_001 精灵图另制 PQ/BT.2020 HDR AVIF 闪光层（峰值约 4x SDR 白，screen 混合叠 SDR 转场，dynamic-range:high 才显示，dynamic-range-limit:no-limit，不支持 HDR/AVIF 自动缺席降级）；实验与贡献页 PROJECTS 全换真实项目（网站/主 App/MC 工坊/学习区/管理 App/计算器），货架展示全部，删装饰 kicker 与旧文案。
 - 2026-12-24 .309 上线 NopiA 手绘转场：页面切换全屏播放 Transition_001 Preset 01 黄色版，800×450 精灵图 13 帧逐帧定位（70ms/帧、共 0.91s、无滤镜无拉伸、cover 居中裁切），第 5 帧整屏遮盖时换页；减少动态效果/关闭过渡/后台时不播，遮盖前连点只认最新路由。素材内嵌单文件不单独分发，页脚署名 NopiA，README 版权段与本文件同步。
 - 2026-12-24 .308 gate 自动续播+跳过+接动画：回前台/退出画中画/全屏自动续播（根源旧版只 play 一次且系统在 visibilitychange 后才 pause；改 wantPlay 意图标记+pause 事件兜底+0/150/400/1000/2200/4500ms 多段重试、重试中不弹「点一下」、10s 内 8 次节流后才给点按）；已经看过一次（重看/有续播进度/本机已标记）给「跳过」按钮、第一次不能跳；视频 ended 必接开屏动画再进站（forceBoot 不受 bootSeen 挡，后台/PiP 播完等回前台再播动画，动画回调 27s 看门狗防锁死）。
 - 2026-12-24 .307 gate 继续播放页加「从头重播」按钮（清进度从 0 播，未下载/已下载/播放被拒三处继续页均有）；切后台继续播放不暂停（自动尝试画中画/后台音频，PiP 被拒也不暂停），系统强行暂停或清零时回前台从保存点恢复续播。
