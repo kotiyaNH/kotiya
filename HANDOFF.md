@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.317。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.318。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.317`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.318`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：每次启动默认播开屏动画、可跳过直接进站；第一次进站先看完开屏视频再播动画、不可跳过；点重新播放视频+动画都播、不可跳过（`kotiya-boot-seen` 只记是否第一次见动画）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -30,6 +30,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .318 渐进模糊收克制：.317 顶/底 104px 4 层 2/6/14/28px 糊成一坨盖内容，改顶带 64px+安全区、底带 28px+安全区，2 层 3/8px 窄 mask，边缘渐进、内容区不糊。
 - 2026-12-24 .317 转场真 HDR：PQ AVIF 换增益图 JPEG（UltraHDR hdrgm，峰值约 2.5 档/1130 尼特）裁闪光形状 screen 混合，仅 dynamic-range:high 启用、SDR 降级原转场；真渐进模糊：顶/底各 4 层 backdrop-filter（2/6/14/28px）mask 分段叠加，越靠边缘越糊，全局应用。
 - 2026-12-24 .316 开屏规则（kotiya 定）：每次启动默认播开屏动画、可跳过且跳过直接进站；第一次见视频+动画不可跳过；点重新播放视频+动画不可跳过。视频阶段不给跳过按钮（旧版跳过只跳视频、接着播动画）。
 - 2026-12-24 .315 设置按钮点不动修复：根源 .311 删装饰小字误删抽屉 `.kicker` 节点，`openPageDrawer` 对 null 写 textContent 报错、抽屉/模态打不开（档案顶栏设置、菜单设置、关于全受影响）；恢复结构性 kicker 并给 kicker/h2 加防空。档案顶栏 ☰ 改「菜单」文字钮（aria-expanded 同步），顶栏按钮热区 min-width 44+按压反馈；全站 118 按钮核对均有处理绑定。
