@@ -1,0 +1,58 @@
+# 双 CI 竞速: 与 GitHub Actions 同代码竞速, 谁先出包用谁, 另一边取消。
+# 无 triggering 段 = 只能手动/API 触发, 日常 push 不烧 Codemagic 免费分钟。
+# 构建步骤与 .github/workflows 的 iOS workflow 逐项对齐, 改那边记得同步这边。
+workflows:
+  ios-race:
+    name: 主App iOS 未签名 (竞速)
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    environment:
+      xcode: latest
+    scripts:
+    - name: Install XcodeGen
+      script: |
+        if ! command -v xcodegen >/dev/null 2>&1; then
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+        fi
+        xcodegen --version
+        xcodebuild -version
+    - name: Bundle the website and generate the app icon
+      script: |
+        cp index.html ios/KotiyaKoi/index.html
+        python3 ios/scripts/make_icon.py \
+          ios/KotiyaKoi/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+        ls -lh ios/KotiyaKoi/index.html \
+          ios/KotiyaKoi/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+    - name: Generate Xcode project
+      script: |
+        cd ios
+        xcodegen generate
+    - name: Build unsigned app
+      script: |
+        xcodebuild \
+          -project ios/KotiyaKoi.xcodeproj \
+          -scheme KotiyaKoi \
+          -configuration Release \
+          -sdk iphoneos \
+          -destination 'generic/platform=iOS' \
+          -derivedDataPath build \
+          CODE_SIGNING_ALLOWED=NO \
+          CODE_SIGNING_REQUIRED=NO \
+          CODE_SIGN_IDENTITY="" \
+          build
+    - name: Package IPA
+      script: |
+        APP_PATH="build/Build/Products/Release-iphoneos/KotiyaKoi.app"
+        test -d "$APP_PATH"
+        test -f "$APP_PATH/index.html"
+        /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+        /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP_PATH/Info.plist"
+        rm -rf Payload kotiya-koi-unsigned.ipa
+        mkdir Payload
+        cp -R "$APP_PATH" Payload/
+        zip -qry kotiya-koi-unsigned.ipa Payload
+        ls -lh kotiya-koi-unsigned.ipa
+        shasum -a 256 kotiya-koi-unsigned.ipa
+        unzip -l kotiya-koi-unsigned.ipa | head -n 40
+    artifacts:
+    - kotiya-koi-unsigned.ipa

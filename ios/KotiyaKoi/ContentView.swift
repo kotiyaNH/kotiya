@@ -81,7 +81,7 @@ struct ContentView: View {
             // hard cap), so the splash never dissolves into a blank
             // white web view. Tap skips instantly (interruptible).
             splashDeadline = Date().addingTimeInterval(3.5)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.7) {
                 splashMinElapsed = true
                 maybeFinishSplash()
             }
@@ -93,97 +93,80 @@ struct ContentView: View {
     }
 }
 
-/// Launch splash, same choreography as the admin app: icon
-/// background, icon zoom-settles, TIYA. drops left-to-right,
-/// KO. exits upward, background dissolves into particles,
-/// then the whole overlay blurs out into the page.
+/// Launch splash v2 (approved preview): diagonal light sweep,
+/// KOTIYA letters decrypt from blur/glyphs one by one (KO paper,
+/// TIYA gold), tracking settles, gold seal dot lands, then the
+/// whole mark lifts and fades into the page. No particles.
 struct SplashView: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var zoomed = false
-    @State private var dropping = false
-    @State private var koGone = false
-    @State private var scattered = false
-    @State private var blurred = false
-
-    private struct Particle: Identifiable {
-        let id: Int; let x: Double; let y: Double
-        let dx: Double; let dy: Double; let size: Double
-    }
-    private let particles: [Particle] = {
-        var list: [Particle] = []
-        for i in 0..<90 {
-            let a = Double(i) * 2.39996
-            let r = 40.0 + Double((i * 37) % 260)
-            list.append(Particle(id: i, x: 0.5 + cos(a) * r / 900.0,
-                                 y: 0.5 + sin(a) * r / 900.0,
-                                 dx: cos(a) * 90, dy: sin(a) * 90 - 30,
-                                 size: 2.0 + Double(i % 4)))
-        }
-        return list
-    }()
+    @State private var sweep = false
+    @State private var revealed = 0
+    @State private var settled = false
+    @State private var sealed = false
+    @State private var lifting = false
+    private let glyphs = ["K#", "0/", "T%", "1@", "Y&", "A*"]
+    private let letters = Array("KOTIYA")
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                (scheme == .dark ? Color(red: 0.063, green: 0.086, blue: 0.067) : Color(red: 0.910, green: 0.898, blue: 0.882))
+                (scheme == .dark ? Color(red: 0.102, green: 0.102, blue: 0.102)
+                                 : Color(red: 0.910, green: 0.898, blue: 0.882))
                     .ignoresSafeArea()
-                    .opacity(scattered ? 0 : 1)
-                ForEach(particles) { pt in
-                    Circle()
-                        .fill(scheme == .dark ? Color(red: 0.77, green: 0.63, blue: 0.42) : Color(red: 0.61, green: 0.45, blue: 0.28))
-                        .frame(width: pt.size, height: pt.size)
-                        .position(x: geo.size.width * pt.x
-                                    + (scattered ? pt.dx : 0),
-                                  y: geo.size.height * pt.y
-                                    + (scattered ? pt.dy : 0))
-                        .opacity(scattered ? 0 : 0.85)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("KO.")
-                        .font(.system(size: 72, weight: .black))
-                        .foregroundStyle(scheme == .dark
-                            ? Color(red: 0.88, green: 0.89, blue: 0.85)
-                            : Color(red: 0.063, green: 0.086, blue: 0.067))
-                        .offset(y: koGone ? -420 : 0)
-                        .opacity(koGone ? 0 : 1)
-                    HStack(spacing: 0) {
-                        ForEach(Array("TIYA.").indices, id: \.self) { i in
-                            Text(String(Array("TIYA.")[i]))
-                                .font(.system(size: 72, weight: .black))
-                                .foregroundStyle(scheme == .dark
-                                    ? Color(red: 0.77, green: 0.63, blue: 0.42)
-                                    : Color(red: 0.61, green: 0.45, blue: 0.28))
-                                .offset(y: dropping ? 520 : 0)
-                                .opacity(dropping ? 0 : 1)
-                                .animation(
-                                    .easeIn(duration: 0.42)
-                                        .delay(Double(i) * 0.06),
-                                    value: dropping)
+                // Diagonal light sweep across the empty field.
+                LinearGradient(colors: [.clear,
+                    (scheme == .dark ? Color.white.opacity(0.14)
+                                     : Color(red: 0.61, green: 0.45, blue: 0.28).opacity(0.16)),
+                    .clear],
+                    startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .frame(width: geo.size.width * 0.55)
+                    .rotationEffect(.degrees(18))
+                    .offset(x: sweep ? geo.size.width * 0.85 : -geo.size.width * 0.85)
+                    .opacity(sweep ? 0 : 1)
+                    .allowsHitTesting(false)
+                VStack(spacing: 22) {
+                    HStack(spacing: settled ? 2 : 14) {
+                        ForEach(letters.indices, id: \.self) { i in
+                            Text(revealed > i ? String(letters[i]) : glyphs[i])
+                                .font(.system(size: UIDevice.current.userInterfaceIdiom == .pad ? 84 : 56,
+                                              weight: .black, design: .monospaced))
+                                .foregroundStyle(i < 2
+                                    ? (scheme == .dark ? Color(red: 0.92, green: 0.91, blue: 0.88)
+                                                       : Color(red: 0.08, green: 0.09, blue: 0.08))
+                                    : (scheme == .dark ? Color(red: 0.77, green: 0.63, blue: 0.42)
+                                                       : Color(red: 0.61, green: 0.45, blue: 0.28)))
+                                .blur(radius: revealed > i ? 0 : 7)
+                                .opacity(revealed > i ? 1 : 0.45)
                         }
                     }
+                    Circle()
+                        .fill(scheme == .dark ? Color(red: 0.77, green: 0.63, blue: 0.42)
+                                              : Color(red: 0.61, green: 0.45, blue: 0.28))
+                        .frame(width: 9, height: 9)
+                        .scaleEffect(sealed ? 1 : 2.6)
+                        .opacity(sealed ? 1 : 0)
                 }
-                .scaleEffect((zoomed ? 1 : 0.55) * (UIDevice.current.userInterfaceIdiom == .pad ? 1.6 : 1))
-                .opacity(zoomed ? 1 : 0)
+                .offset(y: lifting ? -26 : 0)
+                .opacity(lifting ? 0 : 1)
             }
-            .blur(radius: blurred ? 18 : 0)
-            .opacity(blurred ? 0 : 1)
         }
-        
         .onAppear {
-            if reduceMotion { zoomed = true; return }
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
-                zoomed = true
+            if reduceMotion { revealed = 6; settled = true; sealed = true; return }
+            withAnimation(.easeInOut(duration: 0.85)) { sweep = true }
+            for i in 0..<6 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.18 + Double(i) * 0.13) {
+                    withAnimation(.easeOut(duration: 0.28)) { revealed = i + 1 }
+                }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-                dropping = true
-                withAnimation(.easeIn(duration: 0.45)) { koGone = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.05) {
+                withAnimation(.easeInOut(duration: 0.4)) { settled = true }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.15) {
-                withAnimation(.easeOut(duration: 0.6)) { scattered = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.28) {
+                withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) { sealed = true }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                withAnimation(.easeInOut(duration: 0.4)) { blurred = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.55) {
+                withAnimation(.easeIn(duration: 0.35)) { lifting = true }
             }
         }
     }
@@ -249,7 +232,7 @@ struct KoiWebView: UIViewRepresentable {
         webView.isOpaque = false
         let archiveBg = UIColor { trait in
             trait.userInterfaceStyle == .dark
-                ? UIColor(red: 0.063, green: 0.086, blue: 0.067, alpha: 1)
+                ? UIColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
                 : UIColor(red: 0.910, green: 0.898, blue: 0.882, alpha: 1)
         }
         webView.backgroundColor = archiveBg
@@ -824,7 +807,7 @@ enum HotUpdate {
             timeoutInterval: 30)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue(accept, forHTTPHeaderField: "Accept")
-        request.setValue("KotiyaKoi/1.10.18 (iOS)",
+        request.setValue("KotiyaKoi/1.10.19 (iOS)",
                          forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
