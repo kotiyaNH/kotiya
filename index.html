@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.310" />
-<meta name="kotiya-changelog" content="26.1.2.310 转场闪光加 HDR（PQ 精灵图叠加，高动态范围屏呈现，不支持自动降级 SDR）；实验与贡献页更新为真实项目。" />
+<meta name="kotiya-page" content="26.1.2.311" />
+<meta name="kotiya-changelog" content="26.1.2.311 全站旧页面适配：删装饰小字与解释文案，层级收紧；转场闪光 SDR 做亮。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4728,6 +4728,12 @@ html[data-transitions="off"] #nopiaTransition{display:none!important}
 @keyframes nopia-hdr-001{0.0000%,7.6922%{left:calc(50vw - 0.5 * max(100vw,177.7778vh));top:calc(50vh - 0.5 * max(100vh,56.25vw));opacity:0}7.6923%,15.3845%{left:calc(50vw - 1.5 * max(100vw,177.7778vh));top:calc(50vh - 0.5 * max(100vh,56.25vw));opacity:0.25}15.3846%,23.0768%{left:calc(50vw - 2.5 * max(100vw,177.7778vh));top:calc(50vh - 0.5 * max(100vh,56.25vw));opacity:0.55}23.0769%,30.7691%{left:calc(50vw - 3.5 * max(100vw,177.7778vh));top:calc(50vh - 0.5 * max(100vh,56.25vw));opacity:0.85}30.7692%,38.4614%{left:calc(50vw - 0.5 * max(100vw,177.7778vh));top:calc(50vh - 1.5 * max(100vh,56.25vw));opacity:1}38.4615%,46.1537%{left:calc(50vw - 1.5 * max(100vw,177.7778vh));top:calc(50vh - 1.5 * max(100vh,56.25vw));opacity:0.9}46.1538%,53.8461%{left:calc(50vw - 2.5 * max(100vw,177.7778vh));top:calc(50vh - 1.5 * max(100vh,56.25vw));opacity:0.65}53.8462%,61.5384%{left:calc(50vw - 3.5 * max(100vw,177.7778vh));top:calc(50vh - 1.5 * max(100vh,56.25vw));opacity:0.35}61.5385%,69.2307%{left:calc(50vw - 0.5 * max(100vw,177.7778vh));top:calc(50vh - 2.5 * max(100vh,56.25vw));opacity:0.12}69.2308%,76.9230%{left:calc(50vw - 1.5 * max(100vw,177.7778vh));top:calc(50vh - 2.5 * max(100vh,56.25vw));opacity:0}76.9231%,84.6153%{left:calc(50vw - 2.5 * max(100vw,177.7778vh));top:calc(50vh - 2.5 * max(100vh,56.25vw));opacity:0}84.6154%,92.3076%{left:calc(50vw - 3.5 * max(100vw,177.7778vh));top:calc(50vh - 2.5 * max(100vh,56.25vw));opacity:0}92.3077%,99.9999%{left:calc(50vw - 0.5 * max(100vw,177.7778vh));top:calc(50vh - 3.5 * max(100vh,56.25vw));opacity:0}}
 @media (prefers-reduced-motion:reduce){#nopiaTransition>img.hdr-flash{display:none!important}}
 html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!important}
+/* .311 SDR bright flash: visible without HDR */
+#nopiaTransition>i{filter:brightness(1.35) saturate(1.25)}
+#nopiaTransition::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.95),rgba(255,214,120,.55) 42%,transparent 72%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+#nopiaTransition.run::after{animation:nopia-sdr-flash .91s linear both}
+@keyframes nopia-sdr-flash{0%,18%{opacity:0}30%{opacity:.55}38%{opacity:1}52%{opacity:.35}72%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#nopiaTransition::after{display:none!important}}
 </style>
 </head>
 <body>
@@ -4751,7 +4757,7 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="设置">
     <div class="drawer-head">
-      <div><p class="kicker">Settings</p><h2>设置</h2></div>
+      <div><h2>设置</h2></div>
       <button class="drawer-close" id="drawerClose" type="button" aria-label="关闭设置">✕</button>
     </div>
     <div id="drawerSlot"></div>
@@ -4903,7 +4909,7 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.310</span>
+          <span>Page 26.1.2.311</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -4955,7 +4961,6 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
 <!-- ================= DRAWINGS ================= -->
 <section class="view" id="view-drawings">
   <div class="page">
-    <p class="kicker">Sketchbook · blue ink</p>
     <h1>奶蛙<span class="thin">艺术展</span></h1>
     <p class="lede">一支笔、一种蓝。先把喜欢的图案收在这里，之后慢慢换成自己的手绘和照片。点任意一张可以放大看。</p>
     <div class="gallery" id="gallery"></div>
@@ -4971,7 +4976,6 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
 <!-- ================= ABOUT ================= -->
 <section class="view" id="view-about">
   <div class="page">
-    <p class="kicker">About kotiya</p>
     <h1>你好，<br><span class="thin">我是 kotiya</span></h1>
     <div class="contact-band" style="margin-top:36px;margin-bottom:56px">
       <h2>找到我的方式</h2>
@@ -5008,7 +5012,6 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
 
 <section class="view" id="view-tools">
   <div class="page">
-    <p class="kicker">Toolbox</p>
     <h1>网页<span class="thin">工具箱</span></h1>
     <p class="lede">站里的小工具都收在这里。</p>
     <div class="tools-list">
@@ -5030,10 +5033,9 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
   </div>
 </section>
 
-<section class="view" id="view-study"><section class="page"><button type="button" id="studyFsBtn" class="btn study-fs-btn" aria-pressed="false">⛶ 全屏</button><p class="kicker">STUDY 2027</p><h1>学习计划</h1><p id="studyHint" hidden>画出图案解锁</p><div id="studyModuleCard" class="study-module-card" role="status" aria-live="polite"><div class="sm-badge">单独模块 · 约 9.1 MB</div><h2>学习区需要先下载</h2><p class="sm-desc">下载一次保存在本机，之后直接解锁。设置里可删除，删后需重新下载；学习数据不会删。</p><div class="sm-progress" hidden><div class="sm-bar"><i></i></div><div class="sm-meta"><span class="sm-pct">0%</span><span class="sm-speed"></span></div><p class="sm-file"></p></div><p class="sm-status">正在检查这台设备上是否已下载…</p><div class="sm-actions"><button class="btn solid" type="button" id="studyModuleDownload" disabled>下载学习区</button><button class="btn ghost" type="button" id="studyModuleCancel" hidden>取消下载</button></div></div><div id="patternLock" hidden style="display:none;grid-template-columns:repeat(5,48px);gap:14px;justify-content:center;margin:28px 0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain"></div><div id="studyEntry" hidden><a class="btn solid" href="#/work/study-2027">进入学习计划 →</a></div></section></section>
+<section class="view" id="view-study"><section class="page"><button type="button" id="studyFsBtn" class="btn study-fs-btn" aria-pressed="false">⛶ 全屏</button><h1>学习计划</h1><p id="studyHint" hidden>画出图案解锁</p><div id="studyModuleCard" class="study-module-card" role="status" aria-live="polite"><div class="sm-badge">单独模块 · 约 9.1 MB</div><h2>学习区需要先下载</h2><p class="sm-desc">下载一次保存在本机，之后直接解锁。设置里可删除，删后需重新下载；学习数据不会删。</p><div class="sm-progress" hidden><div class="sm-bar"><i></i></div><div class="sm-meta"><span class="sm-pct">0%</span><span class="sm-speed"></span></div><p class="sm-file"></p></div><p class="sm-status">正在检查这台设备上是否已下载…</p><div class="sm-actions"><button class="btn solid" type="button" id="studyModuleDownload" disabled>下载学习区</button><button class="btn ghost" type="button" id="studyModuleCancel" hidden>取消下载</button></div></div><div id="patternLock" hidden style="display:none;grid-template-columns:repeat(5,48px);gap:14px;justify-content:center;margin:28px 0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain"></div><div id="studyEntry" hidden><a class="btn solid" href="#/work/study-2027">进入学习计划 →</a></div></section></section>
 <section class="view" id="view-guestbook">
   <div class="page">
-    <p class="kicker">Guestbook</p>
     <h1>留<span class="thin">言板</span></h1>
     <p class="lede">路过这里，留句话吧。随便说，写完就贴在这儿。</p>
     <form class="guest-form" id="guestForm">
@@ -5051,7 +5053,6 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
 
 <section class="view" id="view-profile">
   <div class="page">
-    <p class="kicker">Profile</p>
     <div id="profileBody"></div>
     <footer class="foot">
       <span>© 2026 kotiya</span>
@@ -5064,7 +5065,6 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
 
 <section class="view" id="view-admin">
   <div class="page">
-    <p class="kicker">Admin</p>
     <h1>管理<span class="thin">后台</span></h1>
     <p class="lede" id="adminStatus">正在检查后端连接…</p>
     <form class="guest-form" id="adminLoginForm" hidden>
@@ -5096,12 +5096,12 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
         <span class="hint" id="inviteHint"></span></div>
       </form>
       <form class="guest-form" id="gateForm">
-        <p class="hint">关闭后，所有访客打开网站都不再被要求看开屏视频。已看过的账号记录会保留，重新启用后看过的人仍不用再看。设置里手动「重看开屏」不受这个开关影响。</p>
+        <p class="hint">关闭后访客不再看开屏视频。</p>
         <div class="row"><button class="btn solid" type="button" id="gateToggle">读取中…</button>
         <span class="hint" id="gateAdminHint"></span></div>
       </form>
       <form class="guest-form" id="studyVerifyForm">
-        <p class="hint">学习区图案免验有效期 30 天，过期需重新画。选中某个账号并点「要求再次验证」后，该账号下次进入学习区必须重新画图案；重新验证通过后恢复免验。游客填 guest。</p>
+        <p class="hint">免验 30 天。游客填 guest。</p>
         <input id="studyVerifyName" type="text" maxlength="40" placeholder="账号名（例如 kotiya）" aria-label="学习区账号名">
         <div class="row"><button class="btn solid" type="button" id="studyVerifyBtn">要求再次验证</button>
         <button class="btn ghost" type="button" id="studyVerifyClear">取消要求</button>
@@ -5112,7 +5112,7 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
       <div class="guestbook-list" id="adminDriveList"></div>
       <div class="guestbook-list" id="adminList" aria-live="polite"></div>
       <div class="guest-form" id="adminUsersPanel">
-        <p class="hint">全部注册用户都在这。点开某个用户就能设置他的权限：网盘进入、网盘上传、学习区（邀请码已取消，不用再发码）。开关即时保存到服务端。只有管理员能读能改，密码加密保存、这里看不到。</p>
+        <p class="hint">点开用户设置权限，开关即时保存。</p>
         <input id="adminUsersSearch" type="search" placeholder="搜索账号名" aria-label="搜索账号名">
         <div class="row"><button class="btn solid" type="button" id="adminUsersRefresh">刷新列表</button>
         <span class="hint" id="adminUsersHint">点开本模块自动加载</span></div>
@@ -5125,11 +5125,10 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
 
 <section class="view" id="view-settings">
   <div class="page">
-    <p class="kicker">Settings</p>
     <h1>设置</h1>
     <div class="settings-list">
       <div class="setting-row">
-        <div class="s-text"><h2>风格</h2><p>档案是暖纸/深灰五列档案终端（默认）；像素是大字背景与锦鲤；个人终端是黑白黄工业终端；瑞士海报是高对比海报排版。点导航栏按钮轮换切换。</p></div>
+        <div class="s-text"><h2>风格</h2><p>点导航栏按钮切换。</p></div>
         <div class="segmented" role="group" aria-label="风格" id="setStyle">
           <button type="button" data-value="archive">档案</button>
           <button type="button" data-value="koi">像素</button>
@@ -5162,7 +5161,7 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
         <label class="switch"><input type="checkbox" id="setStudyTitle" aria-label="学习页标题"><span class="track"></span></label>
       </div>
       <div class="setting-row">
-        <div class="s-text"><h2>自定义背景</h2><p>默认已有一张背景图；选一张图片可换成自己的，锁定为全站背景，滚动时一直不动，页面自动微模糊。清除后恢复默认图。图片只存这台设备，不上传。<span id="setCustomBgStatus" aria-live="polite"></span></p></div>
+        <div class="s-text"><h2>自定义背景</h2><p>只存这台设备。<span id="setCustomBgStatus" aria-live="polite"></span></p></div>
         <button class="btn ghost" type="button" id="setCustomBgPick" style="pointer-events:auto">选择图片</button><button class="btn ghost" type="button" id="setCustomBgClear" style="pointer-events:auto" disabled>清除背景</button>
         <input type="file" id="setCustomBgFile" accept="image/*" hidden aria-label="选择自定义背景图片">
       </div>
@@ -5190,7 +5189,7 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
         <button class="btn ghost" type="button" id="setCache" style="pointer-events:auto">管理缓存</button><button class="btn ghost" type="button" id="setExportLog" style="pointer-events:auto">查看日志</button><button class="btn ghost" type="button" id="setReplayGate" style="pointer-events:auto">重看开屏</button><button class="btn ghost" type="button" id="setCheckUpdate" style="pointer-events:auto">检查更新</button>
       </div>
       <div class="setting-row" id="setModulesRow">
-        <div class="s-text"><h2>本机下载模块</h2><p>开屏视频和学习区都是单独下载、保存在这台设备上的。删除后再次进入要重新下载；登录、设置、已看开屏记录和学习数据都不会被删。</p>
+        <div class="s-text"><h2>本机下载模块</h2><p>删除后需重新下载。其他数据不受影响。</p>
           <div class="module-list">
             <div class="module-item"><div class="module-main"><strong>开屏视频</strong><span id="setGateVideoStatus">正在检查…</span></div><button class="btn ghost module-del" type="button" id="setDelGateVideo">删除视频</button></div>
             <div class="module-item"><div class="module-main"><strong>学习区模块</strong><span id="setStudyModuleStatus">正在检查…</span></div><button class="btn ghost module-del" type="button" id="setDelStudyModule">删除学习区</button></div>
@@ -5198,7 +5197,7 @@ html[data-transitions="off"] #nopiaTransition>img.hdr-flash{display:none!importa
         </div>
       </div>
       <div class="setting-row">
-        <div class="s-text"><h2>分享与快捷方式</h2><p>把本站分享给朋友；在 iOS 快捷指令 / App 里可直达学习、留言、工具箱、网盘、计算器，开屏视频播放时还能切画中画。</p><p id="shareStatus" aria-live="polite"></p></div>
+        <div class="s-text"><h2>分享与快捷方式</h2><p>分享本站。</p><p id="shareStatus" aria-live="polite"></p></div>
         <button class="btn ghost" type="button" id="setShareSite" style="pointer-events:auto">分享本站</button><button class="btn ghost" type="button" id="setCopyLink" style="pointer-events:auto">复制链接</button>
       </div>
       <div class="setting-row">
@@ -5756,7 +5755,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.310",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.311",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场，HDR 屏上闪光按 HDR 亮度呈现。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -7214,7 +7213,7 @@ document.getElementById('setCheckUpdate').addEventListener('click', function(){
     .then(function(r){ if(!r.ok)throw new Error(r.status); return r.text(); })
     .then(function(html){
       var v = (html.match(/name="kotiya-page" content="([^"]+)"/) || [])[1] || '';
-      var log = (html.match(/name="kotiya-changelog" content="([^"]+)"/) || [])[1] || '';
+      var log = (html.match(/name=\"kotiya-changelog\" content=\"([^\"]+)\"/) || [])[1] || '';
       var cur = (document.querySelector('meta[name="kotiya-page"]') || {}).content || '';
       btn.textContent = '检查更新'; btn.disabled=false; if(_to)clearTimeout(_to);
       if (!v) window.__kotiyaUpdateResult('failed');
@@ -11087,8 +11086,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.310",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.310"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.311",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.311"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11097,7 +11096,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.310、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.311、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
