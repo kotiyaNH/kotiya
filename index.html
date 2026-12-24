@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.301" />
-<meta name="kotiya-changelog" content="26.1.2.301 手机首页重排：按钮沉底2x2拇指区、大字退顶部背景、人物完整露出、折射玻璃按钮。" />
+<meta name="kotiya-page" content="26.1.2.302" />
+<meta name="kotiya-changelog" content="26.1.2.302 全屏菜单动画修复：条目逐个浮现、背景模糊渐入、退场逆序可打断，个人页面编号08改09。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4639,6 +4639,43 @@ html[data-style="archive"] .settings-drawer .drawer-backdrop,html[data-style="ar
   html[data-style="koi"] #view-home .pond-hud #fedPill{display:none!important}
 }
 </style>
+<style id="batch-302">
+/* .302 全屏菜单动画修复：原 openMenu 同帧 hidden=false+加.open，过渡无起点；
+   后置规则又覆盖条目 transition 且第9项无延迟。JS 改双 rAF 后此处统一接管。 */
+.menu-overlay{transition:opacity .38s cubic-bezier(.22,1,.36,1),backdrop-filter .38s ease,-webkit-backdrop-filter .38s ease,visibility 0s linear .38s!important}
+.menu-overlay.open{transition:opacity .38s cubic-bezier(.22,1,.36,1),backdrop-filter .38s ease,-webkit-backdrop-filter .38s ease!important}
+/* 背景模糊渐入（像素风）：关态无模糊透明，开态深玻璃模糊 */
+html[data-style="koi"] .menu-overlay:not(.open){background:rgba(10,14,16,0)!important;backdrop-filter:blur(0) saturate(1)!important;-webkit-backdrop-filter:blur(0) saturate(1)!important}
+html[data-style="koi"] .menu-overlay.open{background:rgba(10,14,16,.78)!important;backdrop-filter:blur(22px) saturate(1.5)!important;-webkit-backdrop-filter:blur(22px) saturate(1.5)!important}
+/* 条目逐个浮现；关态延迟逆序（退场从最后一项先走），CSS transition 天然可打断反向 */
+.menu-list a,.menu-list button{transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .38s ease,color .18s ease!important}
+.menu-overlay:not(.open) .menu-list li:nth-child(1) :is(a,button){transition-delay:.16s}
+.menu-overlay:not(.open) .menu-list li:nth-child(2) :is(a,button){transition-delay:.14s}
+.menu-overlay:not(.open) .menu-list li:nth-child(3) :is(a,button){transition-delay:.12s}
+.menu-overlay:not(.open) .menu-list li:nth-child(4) :is(a,button){transition-delay:.10s}
+.menu-overlay:not(.open) .menu-list li:nth-child(5) :is(a,button){transition-delay:.08s}
+.menu-overlay:not(.open) .menu-list li:nth-child(6) :is(a,button){transition-delay:.06s}
+.menu-overlay:not(.open) .menu-list li:nth-child(7) :is(a,button){transition-delay:.04s}
+.menu-overlay:not(.open) .menu-list li:nth-child(8) :is(a,button){transition-delay:.02s}
+.menu-overlay:not(.open) .menu-list li:nth-child(9) :is(a,button){transition-delay:0s}
+.menu-overlay.open .menu-list li:nth-child(1) :is(a,button){transition-delay:.04s}
+.menu-overlay.open .menu-list li:nth-child(2) :is(a,button){transition-delay:.09s}
+.menu-overlay.open .menu-list li:nth-child(3) :is(a,button){transition-delay:.14s}
+.menu-overlay.open .menu-list li:nth-child(4) :is(a,button){transition-delay:.19s}
+.menu-overlay.open .menu-list li:nth-child(5) :is(a,button){transition-delay:.24s}
+.menu-overlay.open .menu-list li:nth-child(6) :is(a,button){transition-delay:.29s}
+.menu-overlay.open .menu-list li:nth-child(7) :is(a,button){transition-delay:.34s}
+.menu-overlay.open .menu-list li:nth-child(8) :is(a,button){transition-delay:.39s}
+.menu-overlay.open .menu-list li:nth-child(9) :is(a,button){transition-delay:.44s}
+.menu-close{opacity:0;transform:rotate(-40deg) scale(.8);transition:opacity .3s ease .05s,transform .38s cubic-bezier(.22,1,.36,1) .05s!important}
+.menu-overlay.open .menu-close{opacity:1;transform:none}
+.menu-foot{transition:opacity .4s ease!important}
+.menu-overlay.open .menu-foot{transition-delay:.5s!important}
+@media (prefers-reduced-motion:reduce){
+ .menu-overlay,.menu-list a,.menu-list button,.menu-close,.menu-foot{transition:none!important;transition-delay:0s!important}
+ .menu-close{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -4812,7 +4849,7 @@ html[data-style="archive"] .settings-drawer .drawer-backdrop,html[data-style="ar
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.301</span>
+          <span>Page 26.1.2.302</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -6663,22 +6700,37 @@ function syncMenuCurrent(){
     else ma.removeAttribute('aria-current');
   }
 }
+var _menuSeq=0;
 function openMenu(){
   syncMenuCurrent();
+  var seq=++_menuSeq;
   menuOverlay.hidden=false; menuOverlay.removeAttribute('inert');
-  menuOverlay.classList.add('open');
   menuOverlay.setAttribute('aria-hidden', 'false');
   menuBtn.setAttribute('aria-expanded', 'true');
-  document.getElementById('menuClose').focus({preventScroll:true});
+  /* 双 rAF：先让关态（透明/条目下沉）完成一帧渲染再加 .open，
+     否则同帧 hidden=false+open 过渡没有起点，动画直接跳过 */
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){
+    if(seq!==_menuSeq) return;
+    menuOverlay.classList.add('open');
+    document.getElementById('menuClose').focus({preventScroll:true});
+  }); });
 }
-function closeMenu(){
+function closeMenu(returnFocus){
+  if(menuOverlay.hidden) return;
+  var seq=++_menuSeq;
   menuOverlay.classList.remove('open');
   menuOverlay.setAttribute('aria-hidden', 'true');
   menuBtn.setAttribute('aria-expanded', 'false');
+  if(returnFocus) menuBtn.focus({preventScroll:true});
+  var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(function(){
+    if(seq!==_menuSeq) return; /* 退场中被重新打开则不隐藏，动画从当前值反向 */
+    menuOverlay.hidden=true; menuOverlay.setAttribute('inert','');
+  }, reduced?0:720);
 }
 menuBtn.addEventListener('click', openMenu);
 window.addEventListener('hashchange', function(){ if(typeof closeMenu==='function') closeMenu(); });
-document.getElementById('menuClose').addEventListener('click', closeMenu);
+document.getElementById('menuClose').addEventListener('click', function(){ closeMenu(true); });
 menuOverlay.addEventListener('click', function(e){
   var a = e.target.closest ? e.target.closest('[data-menu-nav]') : null;
   if (!a) return;
@@ -6689,7 +6741,7 @@ menuOverlay.addEventListener('click', function(e){
   }
 });
 document.addEventListener('keydown', function(e){
-  if (e.key === 'Escape') closeMenu();
+  if (e.key === 'Escape' && menuOverlay.classList.contains('open')) closeMenu(true);
 });
 
 /* Guestbook + admin, backed by Supabase (free tier) when
@@ -7872,7 +7924,7 @@ route();
    var path=_mode==='create'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
    sb(path,{email:email,password:pass,data:{name:name}}).then(function(r){
     if(r.ok&&r.j&&r.j.access_token){localStorage.setItem('kotiya-user',JSON.stringify({name:name,email:email,token:r.j.access_token||null,refresh:r.j.refresh_token||null}));
-     msg.textContent=_mode==='create'?'创建成功！':'欢迎回来，'+name+'！';btn.style.display='none';var _av=localStorage.getItem('kotiya-avatar');if(_av&&_av.indexOf('data:')===0)fetch(_av).then(function(r){return r.blob()}).then(function(b){return fetch(SUPABASE_URL+'/storage/v1/object/assets/avatars/'+encodeURIComponent(name.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+r.j.access_token,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){});if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();if(window.__kotiyaSyncAvatar)window.__kotiyaSyncAvatar(name);var _ma=document.getElementById('menuAuth');if(_ma){_ma.innerHTML='<span class="menu-index">08</span>个人页面';_ma.onclick=function(){var o=document.getElementById('menuOverlay');if(o)o.classList.remove('open');location.hash='#/profile'}}setTimeout(close,800)}
+     msg.textContent=_mode==='create'?'创建成功！':'欢迎回来，'+name+'！';btn.style.display='none';var _av=localStorage.getItem('kotiya-avatar');if(_av&&_av.indexOf('data:')===0)fetch(_av).then(function(r){return r.blob()}).then(function(b){return fetch(SUPABASE_URL+'/storage/v1/object/assets/avatars/'+encodeURIComponent(name.trim().toLowerCase())+'.jpg',{method:'POST',headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+r.j.access_token,'x-upsert':'true','Content-Type':'image/jpeg'},body:b})}).catch(function(){});if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();if(window.__kotiyaSyncAvatar)window.__kotiyaSyncAvatar(name);var _ma=document.getElementById('menuAuth');if(_ma){_ma.innerHTML='<span class="menu-index">09</span>个人页面';_ma.onclick=function(){if(typeof closeMenu==='function')closeMenu();location.hash='#/profile'}}setTimeout(close,800)}
     else msg.textContent=r.ok?'账号已创建，但还没拿到登录会话，请切换到「登录」再试。':zhErr(r.j);})
    .catch(function(){msg.textContent='网络不太好，没连上，再试一次。';})
    .then(function(){_btn.disabled=false;});
@@ -8057,7 +8109,7 @@ route();
 })();
 
 ;
-(function(){var ma=document.getElementById('menuAuth');if(ma)ma.onclick=function(){var o=document.getElementById('menuOverlay');if(o)o.classList.remove('open');if(window.__kotiyaOpenAuth)window.__kotiyaOpenAuth()};})();
+(function(){var ma=document.getElementById('menuAuth');if(ma)ma.onclick=function(){if(typeof closeMenu==='function')closeMenu();if(window.__kotiyaOpenAuth)window.__kotiyaOpenAuth()};})();
 ;
 
 (function(){
@@ -8105,13 +8157,13 @@ var el=document.getElementById('profileBody'); if(!el) return;
  var authBtn=document.getElementById('authNavBtn');
  if(authBtn&&user()){authBtn.style.display='none';}
  var menuAuth=document.getElementById('menuAuth');
- if(menuAuth&&user()){menuAuth.innerHTML='<span class="menu-index">08</span>个人页面';
-  menuAuth.onclick=function(){var o=document.getElementById('menuOverlay');if(o)o.classList.remove('open');location.hash='#/profile'};}
+ if(menuAuth&&user()){menuAuth.innerHTML='<span class="menu-index">09</span>个人页面';
+  menuAuth.onclick=function(){if(typeof closeMenu==='function')closeMenu();location.hash='#/profile'};}
  render();
 })();
 
 ;
-(function(){try{var u=JSON.parse(localStorage.getItem('kotiya-user'));var ma=document.getElementById('menuAuth');if(u&&ma){ma.innerHTML='<span class="menu-index">08</span>个人页面';ma.onclick=function(){document.getElementById('menuOverlay').classList.remove('open');location.hash='#/profile'}}}catch(e){}})();
+(function(){try{var u=JSON.parse(localStorage.getItem('kotiya-user'));var ma=document.getElementById('menuAuth');if(u&&ma){ma.innerHTML='<span class="menu-index">09</span>个人页面';ma.onclick=function(){if(typeof closeMenu==='function')closeMenu();location.hash='#/profile'}}}catch(e){}})();
 ;
 (function(){
  var list=document.getElementById('adminDriveList'); if(!list) return;
@@ -10880,8 +10932,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.301",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.301"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.302",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.302"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10890,7 +10942,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.301、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.302、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",

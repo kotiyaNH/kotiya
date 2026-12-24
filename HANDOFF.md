@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.301。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.302。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.301`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.302`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -28,6 +28,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .302 全屏菜单动画修复：根源 openMenu 同帧 hidden=false+加.open 过渡无起点，后置规则覆盖条目 transition 且第9项无延迟；改双 rAF 入场、条目逐个浮现（50ms stagger 含按钮项）、像素风背景模糊渐入（blur0→22）、退场逆序延迟+720ms 后 hidden/inert、序号令牌可打断重开、Esc/× 焦点回菜单钮、reduced-motion 全关；个人页面编号 08→09（三处 JS 写死）；menuAuth 直删 .open 改走 closeMenu。
 - 2026-12-24 .301 手机竖屏首页重排（像素风格，按预览图）：四按钮顶部一行改沉底2x2拇指区、大字只留两行压淡固定顶部天空不再切人物、默认背景减模糊人物完整露出、标题 kotiya 之家落按钮上方、声明条全宽沉底；按钮折射玻璃（backdrop blur14+saturate195%+亮度、边缘高光/内阴影弯曲，Chrome 叠 SVG feDisplacementMap 真位移折射，iOS Safari 自动降级模糊高光，减少透明度偏好关模糊）。档案/终端/海报/桌面不变。
 - 2026-12-24 .300 逻辑中批：权限缓存绑 token 防换号串权限+fetchPerms/checkStudy 序号、网盘列表 15s/下载 60s/上传 180s 超时+超 100 截断提示、隐私弹窗代次防旧回调关新弹窗、缓存页序号防异步覆盖日志页+删失败不再报成功、设置写前合并+storage 事件多标签同步、路由 slug decodeURIComponent、留言 100/后台 200 截断提示、adminToken/cookie/本地留言存储容错。
 - 2026-12-24 .299 动画：档案过冲全覆盖（auth/灯箱/确认/公告/隐私/学习/后台/作品/toast/菜单/弹簧改 300ms 入场曲线无过冲）、浮层本体 backdrop 清除、过渡开关全局生效（原只关 view 入场）、雪花只在首页非档案跑+reduced/过渡关实时停、tilt 档案守卫+rAF 节流+reduced 实时、选卡脉冲 3.2s→1.8s、解密 mask/backdrop 量化写入、idle 用户活跃时停 rAF、visualViewport 合并、switch 去 transition:all、will-change 收窄、scribble 档案不生成。
