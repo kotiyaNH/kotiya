@@ -81,7 +81,7 @@ struct ContentView: View {
             // hard cap), so the splash never dissolves into a blank
             // white web view. Tap skips instantly (interruptible).
             splashDeadline = Date().addingTimeInterval(3.5)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.7) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                 splashMinElapsed = true
                 maybeFinishSplash()
             }
@@ -105,13 +105,13 @@ struct SplashView: View {
     @State private var settled = false
     @State private var sealed = false
     @State private var lifting = false
-    private let glyphs = ["K#", "0/", "T%", "1@", "Y&", "A*"]
+    private let glyphs = ["#", "/", "%", "@", "&", "*"]
     private let letters = Array("KOTIYA")
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                (scheme == .dark ? Color(red: 0.102, green: 0.102, blue: 0.102)
+                (scheme == .dark ? Color.black
                                  : Color(red: 0.910, green: 0.898, blue: 0.882))
                     .ignoresSafeArea()
                 // Diagonal light sweep across the empty field.
@@ -126,7 +126,7 @@ struct SplashView: View {
                     .opacity(sweep ? 0 : 1)
                     .allowsHitTesting(false)
                 VStack(spacing: 22) {
-                    HStack(spacing: settled ? 2 : 14) {
+                    HStack(spacing: settled ? 10 : 34) {
                         ForEach(letters.indices, id: \.self) { i in
                             Text(revealed > i ? String(letters[i]) : glyphs[i])
                                 .font(.system(size: UIDevice.current.userInterfaceIdiom == .pad ? 84 : 56,
@@ -137,7 +137,7 @@ struct SplashView: View {
                                     : (scheme == .dark ? Color(red: 0.77, green: 0.63, blue: 0.42)
                                                        : Color(red: 0.61, green: 0.45, blue: 0.28)))
                                 .blur(radius: revealed > i ? 0 : 7)
-                                .opacity(revealed > i ? 1 : 0.45)
+                                .opacity(revealed > i ? 1 : 0)
                         }
                     }
                     Circle()
@@ -147,7 +147,7 @@ struct SplashView: View {
                         .scaleEffect(sealed ? 1 : 2.6)
                         .opacity(sealed ? 1 : 0)
                 }
-                .offset(y: lifting ? -26 : 0)
+                .offset(y: lifting ? -46 : 0)
                 .opacity(lifting ? 0 : 1)
             }
         }
@@ -155,18 +155,18 @@ struct SplashView: View {
             if reduceMotion { revealed = 6; settled = true; sealed = true; return }
             withAnimation(.easeInOut(duration: 0.85)) { sweep = true }
             for i in 0..<6 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.18 + Double(i) * 0.13) {
-                    withAnimation(.easeOut(duration: 0.28)) { revealed = i + 1 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + Double(i) * 0.13) {
+                    withAnimation(.easeOut(duration: 0.45)) { revealed = i + 1 }
                 }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.05) {
-                withAnimation(.easeInOut(duration: 0.4)) { settled = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.90) {
+                withAnimation(.easeOut(duration: 0.6)) { settled = true }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.28) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
                 withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) { sealed = true }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.55) {
-                withAnimation(.easeIn(duration: 0.35)) { lifting = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.80) {
+                withAnimation(.easeIn(duration: 0.5)) { lifting = true }
             }
         }
     }
@@ -232,7 +232,7 @@ struct KoiWebView: UIViewRepresentable {
         webView.isOpaque = false
         let archiveBg = UIColor { trait in
             trait.userInterfaceStyle == .dark
-                ? UIColor(red: 0.102, green: 0.102, blue: 0.102, alpha: 1)
+                ? UIColor.black
                 : UIColor(red: 0.910, green: 0.898, blue: 0.882, alpha: 1)
         }
         webView.backgroundColor = archiveBg
@@ -618,11 +618,10 @@ enum HotUpdate {
         <meta name=viewport content='width=device-width,initial-scale=1'>
         <style>body{font-family:-apple-system;text-align:center;
         padding:38vh 24px 0;background:#e7f0ec;color:#223}
-        @media(prefers-color-scheme:dark){body{background:#101611;color:#e8eef4}}
+        @media(prefers-color-scheme:dark){body{background:#000;color:#e8eef4}}
         button{font-size:16px;padding:10px 28px;border:0;border-radius:999px;
         background:#f28b8b;color:#fff}</style></head><body>
-        <p>首次打开需要联网下载网页内容</p>
-        <p>请检查网络连接后重试</p>
+        <p>没网。连上后点重试。</p>
         <button onclick="webkit.messageHandlers.kotiya.postMessage('retryLoad')">重试</button>
         </body></html>
         """
@@ -807,7 +806,7 @@ enum HotUpdate {
             timeoutInterval: 30)
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         request.setValue(accept, forHTTPHeaderField: "Accept")
-        request.setValue("KotiyaKoi/1.10.19 (iOS)",
+        request.setValue("KotiyaKoi/1.10.20 (iOS)",
                          forHTTPHeaderField: "User-Agent")
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 30
