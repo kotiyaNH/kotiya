@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.298" />
-<meta name="kotiya-changelog" content="26.1.2.298 UI与语义批：日志/缓存页不再被设置抽屉遮住、cookie按钮对比、个人页档案化、抽屉CLOSE不溢出、热区44、开关居中、公告去emoji、安全区、标签与版本号同步。" />
+<meta name="kotiya-page" content="26.1.2.299" />
+<meta name="kotiya-changelog" content="26.1.2.299 动画批：档案全站去过冲、过渡开关全局生效、雪花只在首页跑、倾斜节流、选卡脉冲缩短、解密模糊量化、减少动态实时响应。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4547,6 +4547,56 @@ html[data-style="archive"] #kotiyaGlobalFsExit{border-radius:0!important;backdro
 #archSearchResults{scroll-padding:8px}
 html[data-style="archive"] [data-drive-dl]{border-radius:0!important;background:var(--arch-ink)!important;color:var(--arch-paper)!important;min-height:44px;letter-spacing:.08em}
 </style>
+
+<style id="batch-299">
+/* .299 动画：档案去过冲全覆盖 + 过渡开关全局 + 本体 backdrop 清除 */
+/* 过渡开关：关=全站无动画/过渡（此前只关 .view 入场） */
+html[data-transitions="off"] *,html[data-transitions="off"] *::before,html[data-transitions="off"] *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important}
+/* 档案：所有过冲曲线换入场曲线，时长收至 300ms */
+html[data-style="archive"] .auth-card,html[data-style="archive"] .lb-card,
+html[data-style="archive"] .kd-card,html[data-style="archive"] #kotiyaAnnounce .ka-card,
+html[data-style="archive"] .privacy-card,html[data-style="archive"] .calc-card,
+html[data-style="archive"] .update-card,html[data-style="archive"] .study-module-card,
+html[data-style="archive"] .module-item,html[data-style="archive"] .admin-section{
+  animation:arch-in .3s cubic-bezier(.22,1,.36,1) both!important;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s cubic-bezier(.4,0,1,1)!important}
+html[data-style="archive"] .kotiya-toast{animation:arch-in .3s cubic-bezier(.22,1,.36,1) both!important}
+html[data-style="archive"] .kotiya-toast.out{transition:opacity .2s cubic-bezier(.4,0,1,1),transform .2s cubic-bezier(.4,0,1,1)!important}
+html[data-style="archive"] .admin-mod{transition:transform .22s cubic-bezier(.22,1,.36,1),background-color .22s cubic-bezier(.22,1,.36,1)!important}
+html[data-style="archive"] .work-track{transition:transform .3s cubic-bezier(.22,1,.36,1)!important}
+html[data-style="archive"] #view-work .work-viewport{animation:arch-in .3s cubic-bezier(.22,1,.36,1) both!important}
+html[data-style="archive"] .announce{animation:arch-in .3s cubic-bezier(.22,1,.36,1) both!important}
+html[data-style="archive"] .menu-list a,html[data-style="archive"] .menu-list button{
+  transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .2s ease,color .18s ease!important}
+html[data-style="archive"] .settings-drawer.open .setting-row{animation:none!important}
+html[data-style="archive"] .view.spring-release{transition:transform .3s cubic-bezier(.22,1,.36,1)!important}
+html[data-style="archive"] .privacy-shield,html[data-style="archive"] .privacy-scroll-hint{animation:none!important}
+/* switch 不再 transition:all */
+.switch .track{transition:background-color .2s ease}
+.switch .track::after{transition:transform .2s cubic-bezier(.22,1,.36,1)}
+/* 档案浮层本体 backdrop 清除（此前只清子元素） */
+html[data-style="archive"] .auth-overlay,html[data-style="archive"] .calc-overlay,
+html[data-style="archive"] .lightbox,html[data-style="archive"] #privacyOverlay,
+html[data-style="archive"] .update-dialog,html[data-style="archive"] #kotiyaAnnounce,
+html[data-style="archive"] .kd-back,html[data-style="archive"] .menu-overlay,
+html[data-style="archive"] .settings-drawer .drawer-backdrop,html[data-style="archive"] .cookie-bar{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* will-change 收窄：只在交互时 */
+[data-style="koi"] .btn.ghost{will-change:auto}
+.work-track{will-change:auto}
+#view-work .work-viewport:active .work-track{will-change:transform}
+/* hover 位移档案下取消（字段色已表达） */
+@media (hover:hover){
+  html[data-style="archive"] .btn:hover,html[data-style="archive"] .admin-mod:hover,
+  html[data-style="archive"] .drawing:hover,html[data-style="archive"] .guest-card:hover{transform:none!important}
+}
+/* 减少动态：无限动画全停（扫光/ring/公告滚动/脉冲） */
+@media (prefers-reduced-motion:reduce){
+  .announce span,.privacy-shield,.privacy-scroll-hint{animation:none!important}
+  html[data-style="archive"] .arch-status-light{animation:none!important}
+}
+</style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -4718,7 +4768,7 @@ html[data-style="archive"] [data-drive-dl]{border-radius:0!important;background:
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.298</span>
+          <span>Page 26.1.2.299</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -7048,7 +7098,9 @@ applySettings();
    damping; releasing springs it back with a slight overshoot.
    ============================================================ */
 (function(){
-  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var _rmq = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reducedMotion = !!(_rmq && _rmq.matches);
+  if(_rmq && _rmq.addEventListener)_rmq.addEventListener('change',function(e){reducedMotion=e.matches;});
   var offset = 0, rawPull = 0, pulling = false, ignored = false;
   var startY = 0, wheelTimer = null;
 
@@ -7082,7 +7134,13 @@ applySettings();
     var from = offset;
     offset = 0;
     view.style.transform = '';
-    if (view.animate) {
+    if (view.animate && document.documentElement.getAttribute('data-style')==='archive') {
+      /* Archive: monotonic settle, no overshoot (RhineLabUI motion). */
+      view.animate([
+        { transform:'translateY(' + from.toFixed(1) + 'px)' },
+        { transform:'translateY(0px)' }
+      ], { duration:300, easing:'cubic-bezier(.22,1,.36,1)' });
+    } else if (view.animate) {
       /* Decaying oscillation, like a real spring settling. */
       view.animate([
         { transform:'translateY(' + from.toFixed(1) + 'px)' },
@@ -7957,7 +8015,7 @@ var el=document.getElementById('profileBody'); if(!el) return;
   +'<div class="setting-row"><div class="s-text"><h2>设置</h2><p>风格、主题、鱼的数量和检查更新。</p></div><a class="btn ghost" href="#/settings">打开</a></div>'
   +'<div class="setting-row"><div class="s-text"><h2>退出登录</h2><p>撤销这台设备的登录会话并清掉本机登录状态，账号还在，下次用名字和密码登回来。</p></div><button class="btn ghost" type="button" id="profileLogout">退出登录</button></div>'
   +'</div><p class="hint" id="profileMsg" style="margin-top:14px"></p>';
-  var _pa=document.getElementById('profileAvatarImg');if(_pa){var _pf=function(){var fb=document.createElement('div');fb.className='profile-avatar profile-avatar-fallback';fb.textContent=name.slice(0,1);_pa.replaceWith(fb)};_pa.addEventListener('error',_pf);if(_pa.complete&&!_pa.naturalWidth)_pf();}document.querySelectorAll('.scribble-btn').forEach(function(b){b.insertAdjacentHTML('afterbegin',scribbleSVG())});document.getElementById('profileDrive').onclick=function(){if(window.__kotiyaOpenDrive)window.__kotiyaOpenDrive()};
+  var _pa=document.getElementById('profileAvatarImg');if(_pa){var _pf=function(){var fb=document.createElement('div');fb.className='profile-avatar profile-avatar-fallback';fb.textContent=name.slice(0,1);_pa.replaceWith(fb)};_pa.addEventListener('error',_pf);if(_pa.complete&&!_pa.naturalWidth)_pf();}if(document.documentElement.getAttribute('data-style')!=='archive')document.querySelectorAll('.scribble-btn').forEach(function(b){b.insertAdjacentHTML('afterbegin',scribbleSVG())});document.getElementById('profileDrive').onclick=function(){if(window.__kotiyaOpenDrive)window.__kotiyaOpenDrive()};
   document.getElementById('profileLogout').onclick=function(){var done=function(){location.hash='#/';location.reload()};if(window.__kotiyaLogoutAll)window.__kotiyaLogoutAll().then(done);else{localStorage.removeItem('kotiya-user');localStorage.removeItem('kotiya-avatar');done();}};
   var inp=document.getElementById('profileAvatar');
   inp.addEventListener('change',function(){
@@ -10571,10 +10629,14 @@ syncOverlayLock();syncBackTop();
 
 /* .178 卡片随光标/手指轻微倾斜 */
 (function(){
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var _tmq=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');
   var sel='.setting-row,.guest-card,.kd-card,.calc-card,.study-module-card';
+  var _tRaf=0,_tEv=null;
   document.addEventListener('pointermove',function(e){
     if(e.pointerType!=='mouse')return;
+    if((_tmq&&_tmq.matches)||document.documentElement.getAttribute('data-style')==='archive')return;
+    _tEv=e; if(_tRaf)return;
+    _tRaf=requestAnimationFrame(function(){_tRaf=0;var e=_tEv;if(!e)return;
     var c=e.target.closest?e.target.closest(sel):null;
     document.querySelectorAll('.kotiya-tilt').forEach(function(el){if(el!==c){el.style.transform='';el.classList.remove('kotiya-tilt');}});
     if(!c) return;
@@ -10582,6 +10644,7 @@ syncOverlayLock();syncBackTop();
     var rx=((e.clientY-b.top)/b.height-.5)*-5, ry=((e.clientX-b.left)/b.width-.5)*5;
     c.classList.add('kotiya-tilt');
     c.style.transform='perspective(900px) rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)';
+    });
   },{passive:true});
   document.addEventListener('pointerleave',function(){document.querySelectorAll('.kotiya-tilt').forEach(function(el){el.style.transform='';el.classList.remove('kotiya-tilt');});});
 })();
@@ -10600,7 +10663,7 @@ syncOverlayLock();syncBackTop();
 var c=document.getElementById('snowCanvas'),x=c.getContext('2d'),W,H;
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
 /* snow particles: gravity + wind gusts + sway */
-var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;var pile=0,pileT=0;var flakes=[];for(var i=0;i<(reduced?0:160);i++)flakes.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.8,vy:.0006+Math.random()*.0016,vx:0,p:Math.random()*6.28});
+var _smq=matchMedia('(prefers-reduced-motion: reduce)');var reduced=_smq.matches;if(_smq.addEventListener)_smq.addEventListener('change',function(e){reduced=e.matches;});var pile=0,pileT=0;var flakes=[];for(var i=0;i<(reduced?0:160);i++)flakes.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.8,vy:.0006+Math.random()*.0016,vx:0,p:Math.random()*6.28});
 /* background board rigid bodies: spring anchor + damping + random impulses */
 var board=document.querySelector('#view-home .big-name');
 var rows=board?board.querySelectorAll('.marquee-row'):[];
@@ -10610,7 +10673,8 @@ var wind=0,windT=0,last=performance.now(),impT=0;
 function step(b,dt,k,damp){b.vx+=(-k*b.x-damp*b.vx)*dt;b.vy+=(-k*b.y-damp*b.vy)*dt;b.va+=(-k*b.a-damp*b.va)*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt}
 function tick(now){
  var dt=Math.min(.05,(now-last)/1000);last=now;
- if(!document.hidden && document.documentElement.dataset.style !== 'archive'){
+ var _home=document.querySelector('#view-home.active');
+ if(!document.hidden && _home && !reduced && document.documentElement.dataset.style !== 'archive' && document.documentElement.dataset.transitions !== 'off'){
   /* wind: slow noise via summed sines + gusts */
   windT+=dt;wind=Math.sin(windT*.37)*.6+Math.sin(windT*.13+2)*.9;
   /* random impulses keep it irregular */
@@ -10636,8 +10700,8 @@ function tick(now){
    x.lineTo(W,H);x.closePath();
    x.fillStyle=(document.documentElement.dataset.theme==='light'&&document.documentElement.dataset.style==='koi')?'rgba(255,255,255,.92)':(document.documentElement.dataset.theme==='light'?'rgba(190,210,235,.85)':'rgba(240,246,252,.92)');x.fill()}
  }
- else if(!(document.querySelector('#view-home.active')&&!reduced)){x.clearRect(0,0,W,H)}
- if(document.documentElement.dataset.style==='archive'){setTimeout(function(){requestAnimationFrame(tick)},500)}else requestAnimationFrame(tick)}
+ else if(tick._dirty!==false){x.clearRect(0,0,W,H);tick._dirty=false;if(board)board.style.transform='';for(var j2=0;j2<rows.length;j2++)rows[j2].style.transform=''}
+ if(!_home||reduced||document.documentElement.dataset.style==='archive'||document.documentElement.dataset.transitions==='off'||document.hidden){setTimeout(function(){requestAnimationFrame(tick)},500)}else{tick._dirty=true;requestAnimationFrame(tick)}}
 requestAnimationFrame(tick)})();</script>
 <div id="archToast" role="status" aria-live="polite"></div>
 
@@ -10734,8 +10798,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.298",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.298"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.299",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.299"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10744,7 +10808,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.298、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.299、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11002,7 +11066,7 @@ requestAnimationFrame(tick)})();</script>
     const m = getPoolMetrics();
     const {w, h, portrait, land, mobile, k, W, H, stageW, CX, CY, laneX, laneY, rowX, rowY} = m;
     const now = performance.now();
-    const activePulses = reduced ? [] : pulses.filter(q => now - q.t < 3200);
+    const activePulses = reduced ? [] : pulses.filter(q => now - q.t < 1800);
     const fl = floatLane + travelLane, fr = floatRow + travelRow;
     const unit = mobile ? 30 : 139;
     const focusAtt = Math.max(0, 1 - Math.hypot(travelFocusLane, travelFocusRow));
@@ -11211,7 +11275,7 @@ requestAnimationFrame(tick)})();</script>
       const step = () => {
         if (selT !== tk || mode === "detail" || !isArchiveStyle()) return;
         if (!travelActive) renderPool();
-        if (performance.now() - tk < 3200) requestAnimationFrame(step);
+        if (performance.now() - tk < 1800 && !document.hidden) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     }
@@ -11366,11 +11430,15 @@ requestAnimationFrame(tick)})();</script>
       dA.style.opacity = dB.style.opacity = mA;
       dA.setAttribute("x", a0[0] - 1); dA.setAttribute("y", a0[1] - 1);
       dB.setAttribute("x", b1[0] - 1); dB.setAttribute("y", b1[1] - 1);
-      const edge = clarityVal * 124;
-      const mask = "linear-gradient(180deg,transparent " + (edge - 24) + "%,rgba(0,0,0,.95) " + (edge - 18) + "%,rgba(0,0,0,.5) " + (edge - 12) + "%,#000 " + edge + "%)";
-      frost.style.maskImage = mask; frost.style.webkitMaskImage = mask;
-      const bl = clarityVal >= 1 ? 0 : (Math.min(515, detail.clientHeight || 515) * 0.010 * Math.pow(Math.max(0, 1 - clarityVal), 1.15)).toFixed(2);
-      frost.style.backdropFilter = "blur(" + bl + "px)"; frost.style.webkitBackdropFilter = "blur(" + bl + "px)";
+      const edge = Math.round(clarityVal * 124 / 2) * 2;
+      if (frost._edge !== edge) { frost._edge = edge;
+        const mask = "linear-gradient(180deg,transparent " + (edge - 24) + "%,rgba(0,0,0,.95) " + (edge - 18) + "%,rgba(0,0,0,.5) " + (edge - 12) + "%,#000 " + edge + "%)";
+        frost.style.maskImage = mask; frost.style.webkitMaskImage = mask;
+      }
+      const bl = clarityVal >= 1 ? 0 : Math.round(Math.min(515, detail.clientHeight || 515) * 0.010 * Math.pow(Math.max(0, 1 - clarityVal), 1.15) * 2) / 2;
+      if (frost._bl !== bl) { frost._bl = bl;
+        frost.style.backdropFilter = "blur(" + bl + "px)"; frost.style.webkitBackdropFilter = "blur(" + bl + "px)";
+      }
       frost.style.opacity = clarityVal >= 1 ? 0 : 1;
       const bp = clamp((el - DUR * 0.8676) / 500), count = Math.max(1, bars.length - 1);
       bars.forEach((b, i) => {
@@ -11878,8 +11946,10 @@ requestAnimationFrame(tick)})();</script>
     }
     if (isArchiveStyle()) { fit(); renderPool(); if (flipCap) flipPlay(flipCap, 240); }
   }
-  addEventListener("resize", handleResize);
-  if (window.visualViewport) { visualViewport.addEventListener("resize", handleResize); visualViewport.addEventListener("scroll", handleResize); }
+  let _rzRaf = 0;
+  const queueResize = () => { if (_rzRaf) return; _rzRaf = requestAnimationFrame(() => { _rzRaf = 0; handleResize(); }); };
+  addEventListener("resize", queueResize);
+  if (window.visualViewport) { visualViewport.addEventListener("resize", queueResize); visualViewport.addEventListener("scroll", queueResize); }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) clearTimeout(clockTimer);
     else { tickClock(); handleResize(); }
@@ -11950,6 +12020,7 @@ requestAnimationFrame(tick)})();</script>
       idleGain += ((on ? 1 : 0) - idleGain) * (1 - Math.exp(-(on ? 0.8 : 4) * dt));
       idleT = t;
       if (idleGain > 0.01) renderPool();
+      if (!on && idleGain <= 0.01) { pt = 0; setTimeout(() => requestAnimationFrame(tick), 250); return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

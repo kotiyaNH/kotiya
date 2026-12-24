@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.298。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.299。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.298`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.299`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -28,6 +28,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .299 动画：档案过冲全覆盖（auth/灯箱/确认/公告/隐私/学习/后台/作品/toast/菜单/弹簧改 300ms 入场曲线无过冲）、浮层本体 backdrop 清除、过渡开关全局生效（原只关 view 入场）、雪花只在首页非档案跑+reduced/过渡关实时停、tilt 档案守卫+rAF 节流+reduced 实时、选卡脉冲 3.2s→1.8s、解密 mask/backdrop 量化写入、idle 用户活跃时停 rAF、visualViewport 合并、switch 去 transition:all、will-change 收窄、scribble 档案不生成。
 - 2026-12-24 .298 UI+语义：日志/缓存 sheet 层级 350→1002 不再被抽屉遮、cookie 层级压菜单修正+档案钮对比 1.1→墨底纸字、个人页去照片玻璃底/圆角、抽屉 CLOSE 52px 溢出、热区 44（顶栏/公告×/toast/分段/检索分类/风格 pill/计算键）、开关轨道居中+关态对比、公告去 emoji+安全区、金色小字 hover 改 gold-text、--gold/--muted 档案重定义、发丝线加深、长用户名截断、320 品牌缩放、确认框矮屏可滚、button type/input aria-label/图片 lazy/11 main 改 1 main+10 section、版本文案与 manifest 深灰底同步。
 - 2026-12-24 .297 夜间大批逻辑高危：检索关闭后大厅 inert 不解除、公告×误开弹窗/读取失败误清、登录防重+catch+模式快照、学习验证回车刷新、定时取消查结果、token刷新登出竞态、品牌登录后仍开登录框、留言/后台/定时列表序号+数组守卫、更新检查404误报最新、Worker/开屏下载超时、确认框队列、拖拽suppress过期、菜单/灯箱焦点被inert挡。
 - 2026-12-24 .296 档案深色背景改深灰#1a1a1a（paper/pond/fog/nav/frost/开屏/视频门/学习区底/首帧，元素面板字段线灰字保留绿调）；管理后台特色（状态概览条SESSION/MODULES/SYNC/TERMINAL、首模块宽排大字、用户模块金边、账号行收尾）；档案标题.thin去描边改实色弱化。
