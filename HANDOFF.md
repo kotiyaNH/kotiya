@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.313。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.314。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.313`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.314`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：第一次进站先看完开屏视频再播开屏动画、不能跳过，之后不重复（`kotiya-boot-seen`；视频已看动画未播的补播一次；手动重看可跳过）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -30,6 +30,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .314 网盘文件管理补齐：文件夹/分类/搜索/排序/重命名/移动/批量下载移动删除/容量统计/回收站（恢复+彻底删除）。
 - 2026-12-24 .313 网盘上传特殊字符文件名修复：存储 key 改 base64url 编码（显示名/下载名保留原名），错误提示说人话不露 JSON。
 - 2026-12-24 .312 旧页面适配二批：档案残留蓝/圆角/阴影清零（按钮/面板/浮层/开关/进度/网盘条方形金色）。
 - 2026-12-24 .311 全站旧页面适配一批：删子页装饰英文 kicker、关于/设置/后台解释长文压短；转场闪光 SDR 做亮（brightness+screen 白闪层，不依赖 HDR）。

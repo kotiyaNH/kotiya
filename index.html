@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.313" />
-<meta name="kotiya-changelog" content="26.1.2.313 旧页面适配二批：档案风格残留蓝/圆角/阴影清零，浮层统一方形发丝线。" />
+<meta name="kotiya-page" content="26.1.2.314" />
+<meta name="kotiya-changelog" content="26.1.2.314 旧页面适配二批：档案风格残留蓝/圆角/阴影清零，浮层统一方形发丝线。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4919,7 +4919,7 @@ html[data-style="archive"] .tag,html[data-style="archive"] .pill{border-radius:0
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.313</span>
+          <span>Page 26.1.2.314</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5328,7 +5328,17 @@ html[data-style="archive"] .tag,html[data-style="archive"] .pill{border-radius:0
    <div id="driveRenameWrap" hidden style="margin-top:12px"><label for="driveRename">上传后的文件名（可改）</label><input id="driveRename" type="text" autocomplete="off" spellcheck="false" placeholder="选好文件后可在这里改名" aria-label="文件新名字"></div>
    <p class="drive-picker-hint" id="drivePickerHint" hidden>这台设备上的 App 没打开文件选择器（安卓壳子还没接文件选择）。先在浏览器打开 kotiya.kz.ci 进网盘上传，或等 App 更新后再试。</p>
    <div class="row"><button class="auth-ghost" id="driveClose2" type="button">关闭</button><button class="auth-primary" id="driveUpload" type="button">上传</button></div>
-   <div id="driveUsage" style="margin-top:16px"></div><div id="driveList" style="margin-top:8px"></div>
+   <div id="driveTools" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+<input id="driveSearch" type="search" placeholder="搜索文件" aria-label="搜索文件" style="flex:1;min-width:110px">
+<select id="driveSort" aria-label="排序"><option value="time">最新</option><option value="name">名称</option><option value="size">大小</option></select>
+<button type="button" class="auth-ghost" id="driveNewFolder">新建文件夹</button>
+<button type="button" class="auth-ghost" id="driveTrashBtn">回收站</button></div>
+<div id="driveCats" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+<div id="driveBatch" hidden style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center"><span id="driveBatchN"></span>
+<button type="button" class="auth-ghost" id="driveBatchDl">批量下载</button>
+<button type="button" class="auth-ghost" id="driveBatchMove">移动到…</button>
+<button type="button" class="auth-ghost" id="driveBatchDel">批量删除</button></div>
+<div id="driveUsage" style="margin-top:12px"></div><div id="driveList" style="margin-top:8px"></div>
   </div>
   <div class="auth-msg" id="driveMsg"></div>
  </div>
@@ -5403,7 +5413,7 @@ html[data-style="archive"] .tag,html[data-style="archive"] .pill{border-radius:0
 /* 窗口比例修正：不再贴满屏幕宽，留边距、收窄、字号按钮成比例 */
 .auth-overlay{padding:20px!important;box-sizing:border-box!important}
 .auth-card{width:min(360px,100%)!important;max-width:360px!important;padding:24px 22px 20px!important;border-radius:24px!important;box-sizing:border-box!important;max-height:calc(100dvh - 40px)!important;overflow-y:auto!important}
-#driveOverlay .auth-card{width:min(360px,100%)!important;max-width:360px!important}
+#driveOverlay .auth-card{width:min(560px,100%)!important;max-width:560px!important}
 #privacyOverlay .privacy-card{width:min(480px,100%)!important;max-width:480px!important;padding:0!important}
 .auth-card h2{font-size:22px!important;line-height:1.3!important;margin:0 0 6px!important}
 .auth-card p{font-size:14.5px!important;line-height:1.65!important;margin:0 0 14px!important}
@@ -5765,7 +5775,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.313",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.314",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场，HDR 屏上闪光按 HDR 亮度呈现。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -8054,27 +8064,84 @@ route();
   var old=btn.textContent; btn.textContent='下载中…'; btn.disabled=true;
   fetchTimeout(SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+name.split('/').map(encodeURIComponent).join('/'),{headers:authHeaders()},60000)
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()})
-  .then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=displayName(name);document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);msg.textContent='已开始下载 '+displayName(name);btn.textContent=old;btn.disabled=false})
+  .then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=displayName(name.split('/').pop());document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);msg.textContent='已开始下载 '+displayName(name.split('/').pop());btn.textContent=old;btn.disabled=false})
   .catch(function(e){msg.textContent='下载失败：'+e.message+'，重新登录或稍后再试。';btn.textContent=old;btn.disabled=false});
  }
- var listSeq=0;
+ var listSeq=0,driveItems=[],driveFolders=[],curFolder='root',inTrash=false,curCat='全部';
+ window.__driveFolderKey=function(){return curFolder==='root'?'':folderKey(curFolder)+'/'};
+ function folderKey(n){var b=new TextEncoder().encode(n),bin='';b.forEach(function(x){bin+=String.fromCharCode(x)});return 'd_'+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+ function folderName(k){if(!/^d_/.test(k))return k;try{var b64=k.slice(2).replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';var bin=atob(b64),by=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return new TextDecoder().decode(by)}catch(e){return k}}
+ function catOf(name){var e=extOf(name);if(/^(png|jpg|jpeg|gif|webp|avif|bmp|ico)$/.test(e))return'图片';if(/^(mp4|webm|mov|mkv)$/.test(e))return'视频';if(/^(mp3|wav|ogg|m4a|flac)$/.test(e))return'音频';if(/^(pdf|txt|md|doc|docx|xls|xlsx|ppt|pptx|csv|epub)$/.test(e))return'文档';if(/^(zip|7z|rar|tar|gz)$/.test(e))return'压缩包';return'其他'}
+ function fmt(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'}
+ function apiList(prefix){return fetchTimeout(SUPABASE_URL+'/storage/v1/object/list/drive',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({prefix:prefix,limit:200,sortBy:{column:'created_at',order:'desc'}})},15000).then(function(r){if(!r.ok)throw new Error('读取失败，稍后再试。');return r.json()})}
+ function moveObj(src,dst){return fetchTimeout(SUPABASE_URL+'/storage/v1/object/move',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({bucketId:'drive',sourceKey:src,destinationKey:dst})},30000).then(function(r){if(!r.ok)throw new Error(humanErr(r.status));return r})}
+ function delObj(keys){return fetchTimeout(SUPABASE_URL+'/storage/v1/object/drive',{method:'DELETE',headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({prefixes:keys})},30000).then(function(r){if(!r.ok)throw new Error(humanErr(r.status));return r})}
+ function fullKey(it){return uid()+(it.trash?'/trash/':'/files/')+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key}
  function list(){
   if(!uid()){msg.textContent='登录已过期，重新登录再看网盘。';return}
   var seq=++listSeq;
-  fetchTimeout(SUPABASE_URL+'/storage/v1/object/list/drive',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'application/json'}),body:JSON.stringify({prefix:uid()+'/files',limit:100})},15000)
-  .then(function(r){if(!r.ok)return errText(r,'读取失败').then(function(m){throw new Error(m)});return r.json()}).then(function(items){
-   if(seq!==listSeq)return;
-   var truncated=Array.isArray(items)&&items.length>=100;
-   var el=document.getElementById('driveList');
-   items=(Array.isArray(items)?items:[]).filter(function(f){return f&&f.id&&f.metadata&&f.name!=='gate.mp4'&&f.name!=='gate-v2.mp4'&&f.name!=='gate-v3.mp4'});
-   var used=items.reduce(function(a,f){return a+((f.metadata&&f.metadata.size)||0)},0),total=1024*1024*1024;
-   function fmt(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'}
-   document.getElementById('driveUsage').innerHTML='<div style="display:flex;justify-content:space-between;font-size:14px"><span>已上传 '+fmt(used)+(truncated?'（仅统计前 100 个）':'')+'</span><span>剩余公共空间 '+fmt(Math.max(0,total-used))+' / 1 GB</span></div><div style="height:8px;border-radius:99px;background:rgba(140,160,200,.3);margin-top:8px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,used/total*100)+'%;background:#2997ff;border-radius:99px"></div></div>';
-   if(!items.length){el.innerHTML='<p>网盘还是空的，选个文件上传吧。</p>';return}
-   el.innerHTML=(truncated?'<p class="hint">文件超过 100 个，这里仅列出前 100 个。</p>':'')+items.map(function(f){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(140,160,200,.25)"><span style="word-break:break-all">'+esc(displayName(f.name))+'<br><small style="opacity:.65">'+fmt((f.metadata&&f.metadata.size)||0)+'</small></span><button type="button" class="auth-primary" data-drive-dl="'+esc(f.name)+'" style="border:none;border-radius:999px;padding:9px 18px;cursor:pointer;flex:none">下载</button></div>'}).join('');
-   el.querySelectorAll('[data-drive-dl]').forEach(function(b){b.onclick=function(){downloadFile(b.getAttribute('data-drive-dl'),b)}});
-  }).catch(function(e){if(seq!==listSeq)return;msg.textContent=(e&&e.name==='AbortError')?'读取超时，检查网络后重试。':(e.message||'读取失败，稍后再试。');});
+  Promise.all([apiList(uid()+'/files'),apiList(uid()+'/trash')]).then(function(res){
+   var jobs=[],items=[],folders={};
+   function collect(entries,trash,prefixFolder){
+    (entries||[]).forEach(function(f){
+     if(!f||!f.name)return;
+     if(!f.id){folders[folderName(f.name)]=1;jobs.push(apiList(uid()+(trash?'/trash/':'/files/')+f.name).then(function(sub){collect(sub,trash,folderName(f.name))}));return}
+     if(f.name==='.keep'||/^gate(-v\d)?\.mp4$/.test(f.name))return;
+     items.push({key:f.name,name:displayName(f.name),size:(f.metadata&&f.metadata.size)||0,time:f.created_at||'',folder:prefixFolder||'root',trash:trash});
+    });
+   }
+   collect(res[0],false,'root');collect(res[1],true,'root');
+   return Promise.all(jobs).then(function(){return{items:items,folders:Object.keys(folders)}});
+  }).then(function(d){
+   if(seq!==listSeq)return;driveItems=d.items;driveFolders=d.folders;renderDrive();
+  }).catch(function(e){if(seq!==listSeq)return;msg.textContent=(e&&e.name==='AbortError')?'读取超时，检查网络后重试。':(e.message||'读取失败，稍后再试。')});
  }
+ function renderDrive(){
+  var q=(document.getElementById('driveSearch').value||'').trim().toLowerCase();
+  var sort=document.getElementById('driveSort').value;
+  var mine=driveItems.filter(function(it){return it.trash===inTrash});
+  var used=driveItems.reduce(function(a,it){return a+it.size},0),total=1024*1024*1024;
+  var byCat={};driveItems.filter(function(it){return!it.trash}).forEach(function(it){var c=catOf(it.name);byCat[c]=(byCat[c]||0)+it.size});
+  document.getElementById('driveUsage').innerHTML='<div style="display:flex;justify-content:space-between;font-size:13px;flex-wrap:wrap;gap:6px"><span>已用 '+fmt(used)+' / 1 GB（含回收站 '+fmt(driveItems.filter(function(i){return i.trash}).reduce(function(a,i){return a+i.size},0))+'）</span><span>'+Object.keys(byCat).map(function(c){return c+' '+fmt(byCat[c])}).join(' · ')+'</span></div><div style="height:6px;background:rgba(140,160,200,.3);margin-top:6px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,used/total*100)+'%;background:#c5a16b"></div></div>';
+  var cats=['全部','图片','视频','音频','文档','压缩包','其他'];
+  document.getElementById('driveCats').innerHTML=cats.map(function(c){return '<button type="button" class="auth-ghost" data-cat="'+c+'" style="'+(c===curCat?'font-weight:700;text-decoration:underline':'')+'">'+c+'</button>'}).join('')
+   +'<span style="flex-basis:100%"></span><button type="button" class="auth-ghost" data-folder="root" style="'+(curFolder==='root'&&!inTrash?'font-weight:700;text-decoration:underline':'')+'">全部文件</button>'
+   +driveFolders.map(function(f){return '<button type="button" class="auth-ghost" data-folder="'+esc(f)+'" style="'+(curFolder===f&&!inTrash?'font-weight:700;text-decoration:underline':'')+'">📁 '+esc(f)+'</button>'}).join('');
+  document.getElementById('driveTrashBtn').textContent=inTrash?'返回文件':'回收站';
+  var show=mine.filter(function(it){return (inTrash||curFolder==='root'||it.folder===curFolder)&&(curCat==='全部'||catOf(it.name)===curCat)&&(!q||it.name.toLowerCase().indexOf(q)>=0)});
+  show.sort(function(a,b){return sort==='name'?a.name.localeCompare(b.name,'zh'):sort==='size'?b.size-a.size:(b.time<a.time?-1:1)});
+  var el=document.getElementById('driveList');
+  if(!show.length){el.innerHTML='<p>'+(inTrash?'回收站是空的。':'这里还没有文件。')+'</p>';updBatch();return}
+  el.innerHTML=show.map(function(it,i){
+   var acts=inTrash
+    ?'<button type="button" class="auth-ghost" data-act="restore" data-i="'+i+'">恢复</button><button type="button" class="auth-ghost" data-act="purge" data-i="'+i+'">彻底删除</button>'
+    :'<button type="button" class="auth-ghost" data-act="dl" data-i="'+i+'">下载</button><button type="button" class="auth-ghost" data-act="rename" data-i="'+i+'">重命名</button><button type="button" class="auth-ghost" data-act="move" data-i="'+i+'">移动</button><button type="button" class="auth-ghost" data-act="del" data-i="'+i+'">删除</button>';
+   return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(140,160,200,.25)"><input type="checkbox" class="drive-check" data-i="'+i+'" aria-label="选择 '+esc(it.name)+'"><span style="flex:1;word-break:break-all;min-width:0">'+esc(it.name)+'<br><small style="opacity:.65">'+fmt(it.size)+' · '+catOf(it.name)+(it.folder!=='root'?' · 📁 '+esc(it.folder):'')+(it.time?' · '+it.time.slice(0,10):'')+'</small></span><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">'+acts+'</span></div>';
+  }).join('');
+  el.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){actOn(show[+b.getAttribute('data-i')],b.getAttribute('data-act'),b)}});
+  el.querySelectorAll('.drive-check').forEach(function(c){c.onchange=updBatch});
+  window.__driveShow=show;updBatch();
+ }
+ function selected(){var show=window.__driveShow||[];return Array.prototype.map.call(document.querySelectorAll('.drive-check:checked'),function(c){return show[+c.getAttribute('data-i')]})}
+ function updBatch(){var n=selected().length;document.getElementById('driveBatch').hidden=!n;document.getElementById('driveBatchN').textContent='已选 '+n+' 个'}
+ function pickFolder(){var names=['root'].concat(driveFolders);var v=prompt('移动到哪个文件夹？\n'+names.map(function(f,i){return i+'：'+(f==='root'?'全部文件（根目录）':f)}).join('\n')+'\n输入编号，或直接输入新文件夹名','0');if(v===null)return null;v=v.trim();if(/^\d+$/.test(v)&&names[+v])return names[+v];return v||null}
+ function actOn(it,act,btn){
+  if(!it)return;
+  if(act==='dl'){downloadFile((it.folder==='root'?'':folderKey(it.folder)+'/')+it.key,btn);return}
+  if(act==='rename'){var nn=prompt('新名字',it.name);if(!nn||nn.trim()===it.name)return;nn=cleanRename(nn,{name:it.name});moveObj(fullKey(it),uid()+'/files/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+storageKey(nn)).then(function(){msg.textContent='已重命名为 '+nn;list()}).catch(function(e){msg.textContent=e.message});return}
+  if(act==='move'){var f=pickFolder();if(!f)return;moveObj(fullKey(it),uid()+'/files/'+(f==='root'?'':folderKey(f)+'/')+it.key).then(function(){msg.textContent='已移动';list()}).catch(function(e){msg.textContent=e.message});return}
+  if(act==='del'){if(!confirm('把「'+it.name+'」移到回收站？'))return;moveObj(fullKey(it),uid()+'/trash/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key).then(function(){msg.textContent='已移到回收站';list()}).catch(function(e){msg.textContent=e.message});return}
+  if(act==='restore'){moveObj(fullKey(it),uid()+'/files/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key).then(function(){msg.textContent='已恢复';list()}).catch(function(e){msg.textContent=e.message});return}
+  if(act==='purge'){if(!confirm('彻底删除「'+it.name+'」？删了找不回来。'))return;delObj([fullKey(it)]).then(function(){msg.textContent='已彻底删除';list()}).catch(function(e){msg.textContent=e.message});return}
+ }
+ document.getElementById('driveSearch').addEventListener('input',renderDrive);
+ document.getElementById('driveSort').addEventListener('change',renderDrive);
+ document.getElementById('driveCats').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.cat){curCat=b.dataset.cat}else if(b.dataset.folder!==undefined){curFolder=b.dataset.folder;inTrash=false}renderDrive()});
+ document.getElementById('driveTrashBtn').onclick=function(){inTrash=!inTrash;renderDrive()};
+ document.getElementById('driveNewFolder').onclick=function(){var n=prompt('文件夹名');if(!n||!n.trim())return;n=n.trim();fetchTimeout(SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+folderKey(n)+'/.keep',{method:'POST',headers:Object.assign(authHeaders(),{'Content-Type':'text/plain','x-upsert':'true'}),body:''},15000).then(function(r){if(!r.ok)throw new Error(humanErr(r.status));curFolder=n;msg.textContent='文件夹「'+n+'」已建好，上传的文件会进这里';list()}).catch(function(e){msg.textContent=e.message})};
+ document.getElementById('driveBatchDl').onclick=function(){selected().forEach(function(it,i){setTimeout(function(){downloadFile((it.folder==='root'?'':folderKey(it.folder)+'/')+it.key,document.getElementById('driveBatchDl'))},i*800)})};
+ document.getElementById('driveBatchMove').onclick=function(){var f=pickFolder();if(!f)return;var sel=selected();Promise.all(sel.map(function(it){return moveObj(fullKey(it),uid()+'/files/'+(f==='root'?'':folderKey(f)+'/')+it.key)})).then(function(){msg.textContent='已移动 '+sel.length+' 个';list()}).catch(function(e){msg.textContent=e.message})};
+ document.getElementById('driveBatchDel').onclick=function(){var sel=selected();if(!confirm(inTrash?'彻底删除选中的 '+sel.length+' 个？找不回来。':'把选中的 '+sel.length+' 个移到回收站？'))return;var job=inTrash?delObj(sel.map(fullKey)):Promise.all(sel.map(function(it){return moveObj(fullKey(it),uid()+'/trash/'+(it.folder==='root'?'':folderKey(it.folder)+'/')+it.key)}));job.then(function(){msg.textContent='已删除 '+sel.length+' 个';list()}).catch(function(e){msg.textContent=e.message})};
  function gateText(t,showLogin){var g=document.getElementById('driveGateText');if(g)g.textContent=t;
   var lb=document.getElementById('driveLogin');if(lb)lb.hidden=!showLogin;
   document.getElementById('driveGate').style.display='block';document.getElementById('driveMain').style.display='none';}
@@ -8109,7 +8176,7 @@ route();
    if(!uid()){reject(new Error('登录已过期，重新登录再上传。'));return}
    if(isBlockedFile(f,name)){reject(new Error('这类文件不能上传（网页 / SVG / 脚本类已禁止）。'));return}
    var xhr=new XMLHttpRequest();
-   xhr.open('POST',SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+storageKey(name));
+   xhr.open('POST',SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+(window.__driveFolderKey?window.__driveFolderKey():'')+storageKey(name));
    xhr.setRequestHeader('apikey',SUPABASE_ANON_KEY);
    xhr.setRequestHeader('Authorization','Bearer '+userTok());
    xhr.setRequestHeader('Content-Type',f.type||'application/octet-stream');
@@ -11098,8 +11165,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.313",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.313"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.314",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.314"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11108,7 +11175,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.313、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.314、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
