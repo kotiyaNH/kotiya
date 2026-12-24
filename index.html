@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.302" />
-<meta name="kotiya-changelog" content="26.1.2.302 全屏菜单动画修复：条目逐个浮现、背景模糊渐入、退场逆序可打断，个人页面编号08改09。" />
+<meta name="kotiya-page" content="26.1.2.303" />
+<meta name="kotiya-changelog" content="26.1.2.303 档案详情卡比例修复：详情选中卡缩小并改近方比例、高度封顶，卡内补字段行填满空白。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -3587,6 +3587,25 @@ html[data-style="archive"][data-theme="dark"] #archiveHall .arch-atmo::before{
 #archiveHall .arch-card .c-rule{height:1px;background:var(--arch-line);margin:14px 0 12px;position:relative}
 #archiveHall .arch-card .c-rule i{position:absolute;left:0;top:-2.5px;width:6px;height:6px;background:var(--arch-ink)}
 #archiveHall .arch-card .c-sum{font-size:13px;line-height:1.7;color:var(--arch-ink-2)}
+#archiveHall .arch-card .c-fields{display:none}
+#archStage[data-mode="detail"] .arch-card.selected .c-fields{
+  display:grid;gap:0;margin-top:20px;border-top:1px solid var(--arch-line);
+}
+#archiveHall .arch-card .c-fields>span{
+  display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  padding:11px 0;border-bottom:1px solid var(--arch-line);min-width:0;
+}
+#archiveHall .arch-card .c-fields i{
+  font-style:normal;font-size:10px;letter-spacing:1.4px;color:var(--arch-muted);flex-shrink:0;
+}
+#archiveHall .arch-card .c-fields b{
+  font-size:13px;font-weight:500;line-height:1.45;color:var(--arch-ink);text-align:right;
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#archStage:is([data-layout="compact"],[data-layout="portrait"]) .arch-card.selected .c-fields{margin-top:12px}
+#archStage:is([data-layout="compact"],[data-layout="portrait"]) .arch-card .c-fields>span{padding:7px 0}
+#archStage:is([data-layout="compact"],[data-layout="portrait"]) .arch-card .c-fields>span:nth-child(n+4){display:none}
+#archStage:is([data-layout="compact"],[data-layout="portrait"]) .arch-card .c-fields b{font-size:11px}
 #archiveHall .arch-card .c-foot{margin-top:auto;font-size:10px;letter-spacing:1.4px;color:var(--arch-muted);display:flex;justify-content:space-between}
 #archiveHall .arch-card:not(.selected) .c-sum,
 #archiveHall .arch-card:not(.selected) .c-foot,
@@ -4849,7 +4868,7 @@ html[data-style="koi"] .menu-overlay.open{background:rgba(10,14,16,.78)!importan
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.302</span>
+          <span>Page 26.1.2.303</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10932,8 +10951,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.302",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.302"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.303",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.303"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10942,7 +10961,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.302、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.303、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11163,7 +11182,7 @@ requestAnimationFrame(tick)})();</script>
     b.innerHTML =
       '<span class="c-in"><span class="c-code"><b></b><span></span></span>' +
       '<span class="c-title"></span><span class="c-en"></span>' +
-      '<span class="c-rule"><i></i></span><span class="c-sum"></span>' +
+      '<span class="c-rule"><i></i></span><span class="c-sum"></span><span class="c-fields"></span>' +
       '<span class="c-foot"><span></span><span>↗</span></span></span>';
     b.addEventListener("click", () => {
       if (mode === "detail" || !isHallActive()) return;
@@ -11179,7 +11198,7 @@ requestAnimationFrame(tick)})();</script>
     });
     b._r = {code:b.querySelector(".c-code b"), col:b.querySelector(".c-code span"),
       title:b.querySelector(".c-title"), en:b.querySelector(".c-en"),
-      sum:b.querySelector(".c-sum"), foot:b.querySelector(".c-foot span")};
+      sum:b.querySelector(".c-sum"), fields:b.querySelector(".c-fields"), foot:b.querySelector(".c-foot span")};
     arrayEl.appendChild(b); pool.push(b);
   }
 
@@ -11218,6 +11237,13 @@ requestAnimationFrame(tick)})();</script>
           el._r.title.textContent = f.title;
           el._r.en.textContent = v.en;
           el._r.sum.textContent = f.sum;
+          el._r.fields.textContent = "";
+          v.fields.forEach(fd => {
+            const row = document.createElement("span");
+            const k = document.createElement("i"); k.textContent = fd[0];
+            const val = document.createElement("b"); val.textContent = fd[1]; val.title = fd[1];
+            row.append(k, val); el._r.fields.appendChild(row);
+          });
           el._r.foot.textContent = v.meta;
           el.setAttribute("aria-label", "档案 " + f.code + " " + f.title);
         }
@@ -11251,17 +11277,17 @@ requestAnimationFrame(tick)})();</script>
           const det = sel && mode === "detail";
           x = (det ? (portrait ? w / 2 : w * 0.27) : CX + laneX * fdl + rowX * fdr) - W / 2;
           y = (det ? (portrait ? h * (h < 640 ? 0.32 : 0.29) : h * 0.46) : CY + laneY * fdl + rowY * fdr + arc * k - lift) - H / 2;
-          sc = det ? (portrait ? 1.15 : 1.1) : 140 / (140 + 4.21 * fdl - 0.302 * fdr);
+          sc = det ? (portrait ? 1.02 : 0.98) : 140 / (140 + 4.21 * fdl - 0.302 * fdr);
           shY = det ? (portrait ? -0.03 : -0.071) : -0.542;
-          sy = det ? (portrait ? 0.78 : 0.56) : 1;
+          sy = det ? (portrait ? 0.80 : 0.74) : 1;
         } else {
           const det = sel && mode === "detail";
-          const cx = det ? (w < 1440 ? 430 : 550) : CX + laneX * fdl + rowX * fdr;
-          const cy = det ? 560 : CY + laneY * fdl + rowY * fdr + arc - lift;
+          const cx = det ? (w < 1440 ? 400 : 480) : CX + laneX * fdl + rowX * fdr;
+          const cy = det ? 540 : CY + laneY * fdl + rowY * fdr + arc - lift;
           x = cx - W / 2; y = cy - H / 2;
-          sc = det ? (w < 1440 ? 1.55 : 2.15) : 140 / (140 + 4.21 * fdl - 0.302 * fdr);
+          sc = det ? (w < 1440 ? 1.18 : 1.38) : 140 / (140 + 4.21 * fdl - 0.302 * fdr);
           shY = det ? -0.063 : -0.542;
-          sy = det ? 0.56 : 1;
+          sy = det ? 0.74 : 1;
         }
         if (sel && mode !== "detail") sc *= 1.07;
 
