@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.312" />
-<meta name="kotiya-changelog" content="26.1.2.312 旧页面适配二批：档案风格残留蓝/圆角/阴影清零，浮层统一方形发丝线。" />
+<meta name="kotiya-page" content="26.1.2.313" />
+<meta name="kotiya-changelog" content="26.1.2.313 旧页面适配二批：档案风格残留蓝/圆角/阴影清零，浮层统一方形发丝线。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4919,7 +4919,7 @@ html[data-style="archive"] .tag,html[data-style="archive"] .pill{border-radius:0
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.312</span>
+          <span>Page 26.1.2.313</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5765,7 +5765,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.312",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"tidepool",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.313",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场，HDR 屏上闪光按 HDR 亮度呈现。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -8039,7 +8039,10 @@ route();
   if(dot>0&&BLOCKED_EXT[extOf(base)])base=base.slice(0,dot);
   return base||'file';
  }
- function errText(r,fallback){return r.text().then(function(t){var m='';try{var j=JSON.parse(t);m=j.message||j.error||''}catch(e){m=t.slice(0,120)}return fallback+'（'+r.status+(m?' '+m:'')+'）'})}
+ function storageKey(name){var bytes=new TextEncoder().encode(name),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b)});var b64=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');var ext=extOf(name);return 'f_'+b64+'.'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+(ext?'.'+ext:'')}
+ function displayName(key){if(!/^f_[A-Za-z0-9_-]+\.[a-z0-9]+(\.[a-z0-9]+)?$/i.test(key))return key;try{var b64=key.slice(2).split('.')[0].replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';var bin=atob(b64),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return new TextDecoder().decode(bytes)}catch(e){return key}}
+ function humanErr(status){if(status===400)return '文件名或格式不被接受，改个名字再试。';if(status===401||status===403)return '登录已过期或没有上传权限，重新登录再试。';if(status===409)return '同名文件已存在。';if(status===413)return '文件太大了，单文件上限约 50MB。';if(status>=500)return '服务器忙，稍后再试。';return '上传失败，检查网络后重试。'}
+ function errText(r,fallback){return r.text().then(function(){return fallback+'，稍后再试。'})}
  function fetchTimeout(url,opts,ms){
   if(!('AbortController' in window))return fetch(url,opts);
   var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},ms);
@@ -8051,7 +8054,7 @@ route();
   var old=btn.textContent; btn.textContent='下载中…'; btn.disabled=true;
   fetchTimeout(SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+name.split('/').map(encodeURIComponent).join('/'),{headers:authHeaders()},60000)
   .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()})
-  .then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);msg.textContent='已开始下载 '+name;btn.textContent=old;btn.disabled=false})
+  .then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=displayName(name);document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);msg.textContent='已开始下载 '+displayName(name);btn.textContent=old;btn.disabled=false})
   .catch(function(e){msg.textContent='下载失败：'+e.message+'，重新登录或稍后再试。';btn.textContent=old;btn.disabled=false});
  }
  var listSeq=0;
@@ -8068,7 +8071,7 @@ route();
    function fmt(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB'}
    document.getElementById('driveUsage').innerHTML='<div style="display:flex;justify-content:space-between;font-size:14px"><span>已上传 '+fmt(used)+(truncated?'（仅统计前 100 个）':'')+'</span><span>剩余公共空间 '+fmt(Math.max(0,total-used))+' / 1 GB</span></div><div style="height:8px;border-radius:99px;background:rgba(140,160,200,.3);margin-top:8px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,used/total*100)+'%;background:#2997ff;border-radius:99px"></div></div>';
    if(!items.length){el.innerHTML='<p>网盘还是空的，选个文件上传吧。</p>';return}
-   el.innerHTML=(truncated?'<p class="hint">文件超过 100 个，这里仅列出前 100 个。</p>':'')+items.map(function(f){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(140,160,200,.25)"><span style="word-break:break-all">'+esc(f.name)+'<br><small style="opacity:.65">'+fmt((f.metadata&&f.metadata.size)||0)+'</small></span><button type="button" class="auth-primary" data-drive-dl="'+esc(f.name)+'" style="border:none;border-radius:999px;padding:9px 18px;cursor:pointer;flex:none">下载</button></div>'}).join('');
+   el.innerHTML=(truncated?'<p class="hint">文件超过 100 个，这里仅列出前 100 个。</p>':'')+items.map(function(f){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(140,160,200,.25)"><span style="word-break:break-all">'+esc(displayName(f.name))+'<br><small style="opacity:.65">'+fmt((f.metadata&&f.metadata.size)||0)+'</small></span><button type="button" class="auth-primary" data-drive-dl="'+esc(f.name)+'" style="border:none;border-radius:999px;padding:9px 18px;cursor:pointer;flex:none">下载</button></div>'}).join('');
    el.querySelectorAll('[data-drive-dl]').forEach(function(b){b.onclick=function(){downloadFile(b.getAttribute('data-drive-dl'),b)}});
   }).catch(function(e){if(seq!==listSeq)return;msg.textContent=(e&&e.name==='AbortError')?'读取超时，检查网络后重试。':(e.message||'读取失败，稍后再试。');});
  }
@@ -8106,7 +8109,7 @@ route();
    if(!uid()){reject(new Error('登录已过期，重新登录再上传。'));return}
    if(isBlockedFile(f,name)){reject(new Error('这类文件不能上传（网页 / SVG / 脚本类已禁止）。'));return}
    var xhr=new XMLHttpRequest();
-   xhr.open('POST',SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+encodeURIComponent(name));
+   xhr.open('POST',SUPABASE_URL+'/storage/v1/object/drive/'+uid()+'/files/'+storageKey(name));
    xhr.setRequestHeader('apikey',SUPABASE_ANON_KEY);
    xhr.setRequestHeader('Authorization','Bearer '+userTok());
    xhr.setRequestHeader('Content-Type',f.type||'application/octet-stream');
@@ -8132,11 +8135,10 @@ route();
     msg.textContent='同名文件已存在，改名上传 '+renamed+'…';
     return uploadOnce(f,renamed,btn).then(function(x2){
      if(x2.status>=200&&x2.status<300)return renamed;
-     throw new Error('上传失败（'+x2.status+' '+(x2.responseText||'').slice(0,120)+'）');
+     throw new Error(humanErr(x2.status));
     });
    }
-   var hint=xhr.status===413?'，文件可能超过单文件上限（免费版约 50MB）':'';
-   throw new Error('上传失败（'+xhr.status+' '+(xhr.responseText||'').slice(0,120)+'）'+hint);
+   throw new Error(humanErr(xhr.status));
   }).then(function(name){
    msg.textContent='上传成功：'+name; document.getElementById('driveFile').value=''; var _rn=document.getElementById('driveRename'); if(_rn)_rn.value=''; var _rw=document.getElementById('driveRenameWrap'); if(_rw)_rw.hidden=true; btn.disabled=false; list();
   }).catch(function(e){msg.textContent=e.message||'上传失败。';btn.disabled=false});
@@ -11096,8 +11098,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.312",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.312"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.313",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.313"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11106,7 +11108,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.312、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.313、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
