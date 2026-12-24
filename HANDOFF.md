@@ -23,18 +23,21 @@
 - 密钥不进仓库/文档；Supabase 前端 publishable key 可公开，service_role 永不。
 
 ## 待办
+- **回归待重补（`de4d2ee` 被 `b47717c` 旧基线覆盖）**：`syncThemeColor` 去重并原地改 `meta[name="theme-color"]`、`applyTheme` 仅在无 `setThemeColor` 的旧壳调 `setDarkTheme`、`recheck` 仅在系统深浅真变化时调 `applySettings`、`applySettings` 属性写入去重、首帧 koi 深色 `#071426`→`#10161a` 对齐——当前 `.303` 代码中均缺失，下批网页修复需重补。
 - 档案风格真机验收（手机竖/横、平板、深浅）。
-- iOS workflow 仍 `cp index.html` 进包（与不内置设计不符）：connector 推 workflow 403，需网页编辑删 cp+改 test；本批 IPA 交付前手动剥 index.html。死图标三文件同理待删（connector delete_file 试）。
+- iOS workflow 仍 `cp index.html` 进包（与不内置设计不符）：connector 推 workflow 403，需网页编辑删 cp+改 test；死图标三文件已于 `47429e9`/`2dc2f1d`/`fde24ae` 删除，勿再列待删。
+- 原生壳遗留（随下批 App 发版一起改，不单独构建）：Android `ThemeBridge.setDarkTheme` 仍硬编码 `#101611`/`#e7f0ec`；iOS `themeJS` 写 `'auto'`（网页端仅认 `system`/`light`/`dark`，回退跟随系统）；iOS `kotiyaAppearance` 监听无条件 `setAttribute('data-theme', ...)`；双端硬编码 UA `KotiyaKoi/1.10.15`。
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 交接同步（无代码变更）：核验远端 `.303` 线上一致；发现 `de4d2ee`（首版 `.297` 止闪提交）被后续 `b47717c`（`.297` 夜间大批逻辑高危）旧基线覆盖导致 5 项止闪改动在 `.303` 缺失，已补回待办；清理已删除的 3 个死图标待办并补齐原生壳遗留清单。
 - 2026-12-24 .303 档案详情卡比例修复（kotiya 截图 K-033 管理卡拉太长大片空白）：详情选中卡桌面 scale 1.55/2.15→1.18/1.38、sy .56→.74 改近方比例（视觉约 447×450 / 523×526 stage px，高度封顶）、中心左移上移；竖屏 scale 1.15→1.02、横屏 1.1→.98 且 sy .56→.74；卡内新增 c-fields 字段行（详情选中才显示，真实 fields 数据 textContent 填充，移动端只显前 3 行）填满中段空白，页脚仍沉底。
 - 2026-12-24 .302 全屏菜单动画修复：根源 openMenu 同帧 hidden=false+加.open 过渡无起点，后置规则覆盖条目 transition 且第9项无延迟；改双 rAF 入场、条目逐个浮现（50ms stagger 含按钮项）、像素风背景模糊渐入（blur0→22）、退场逆序延迟+720ms 后 hidden/inert、序号令牌可打断重开、Esc/× 焦点回菜单钮、reduced-motion 全关；个人页面编号 08→09（三处 JS 写死）；menuAuth 直删 .open 改走 closeMenu。
 - 2026-12-24 .301 手机竖屏首页重排（像素风格，按预览图）：四按钮顶部一行改沉底2x2拇指区、大字只留两行压淡固定顶部天空不再切人物、默认背景减模糊人物完整露出、标题 kotiya 之家落按钮上方、声明条全宽沉底；按钮折射玻璃（backdrop blur14+saturate195%+亮度、边缘高光/内阴影弯曲，Chrome 叠 SVG feDisplacementMap 真位移折射，iOS Safari 自动降级模糊高光，减少透明度偏好关模糊）。档案/终端/海报/桌面不变。
 - 2026-12-24 .300 逻辑中批：权限缓存绑 token 防换号串权限+fetchPerms/checkStudy 序号、网盘列表 15s/下载 60s/上传 180s 超时+超 100 截断提示、隐私弹窗代次防旧回调关新弹窗、缓存页序号防异步覆盖日志页+删失败不再报成功、设置写前合并+storage 事件多标签同步、路由 slug decodeURIComponent、留言 100/后台 200 截断提示、adminToken/cookie/本地留言存储容错。
 - 2026-12-24 .299 动画：档案过冲全覆盖（auth/灯箱/确认/公告/隐私/学习/后台/作品/toast/菜单/弹簧改 300ms 入场曲线无过冲）、浮层本体 backdrop 清除、过渡开关全局生效（原只关 view 入场）、雪花只在首页非档案跑+reduced/过渡关实时停、tilt 档案守卫+rAF 节流+reduced 实时、选卡脉冲 3.2s→1.8s、解密 mask/backdrop 量化写入、idle 用户活跃时停 rAF、visualViewport 合并、switch 去 transition:all、will-change 收窄、scribble 档案不生成。
 - 2026-12-24 .298 UI+语义：日志/缓存 sheet 层级 350→1002 不再被抽屉遮、cookie 层级压菜单修正+档案钮对比 1.1→墨底纸字、个人页去照片玻璃底/圆角、抽屉 CLOSE 52px 溢出、热区 44（顶栏/公告×/toast/分段/检索分类/风格 pill/计算键）、开关轨道居中+关态对比、公告去 emoji+安全区、金色小字 hover 改 gold-text、--gold/--muted 档案重定义、发丝线加深、长用户名截断、320 品牌缩放、确认框矮屏可滚、button type/input aria-label/图片 lazy/11 main 改 1 main+10 section、版本文案与 manifest 深灰底同步。
-- 2026-12-24 .297 夜间大批逻辑高危：检索关闭后大厅 inert 不解除、公告×误开弹窗/读取失败误清、登录防重+catch+模式快照、学习验证回车刷新、定时取消查结果、token刷新登出竞态、品牌登录后仍开登录框、留言/后台/定时列表序号+数组守卫、更新检查404误报最新、Worker/开屏下载超时、确认框队列、拖拽suppress过期、菜单/灯箱焦点被inert挡。
+- 2026-12-24 .297 夜间大批逻辑高危（`b47717c`，注：覆盖了先前的 `de4d2ee` 止闪提交）：检索关闭后大厅 inert 不解除、公告×误开弹窗/读取失败误清、登录防重+catch+模式快照、学习验证回车刷新、定时取消查结果、token刷新登出竞态、品牌登录后仍开登录框、留言/后台/定时列表序号+数组守卫、更新检查404误报最新、Worker/开屏下载超时、确认框队列、拖拽suppress过期、菜单/灯箱焦点被inert挡。
 - 2026-12-24 .296 档案深色背景改深灰#1a1a1a（paper/pond/fog/nav/frost/开屏/视频门/学习区底/首帧，元素面板字段线灰字保留绿调）；管理后台特色（状态概览条SESSION/MODULES/SYNC/TERMINAL、首模块宽排大字、用户模块金边、账号行收尾）；档案标题.thin去描边改实色弱化。
 - 2026-12-24 .295 查漏+动画：更新弹窗z400→10003（原在抽屉/背景层后）；残留蓝绿清（隐私勾/权限开关/用户标签/公告钮/背景模糊滑杆/确认框/画中画钮/回顶钮/网盘用量条/cookie过冲动画）；档案动画按原仓库语言（入300ms cubic-bezier(.22,1,.36,1)/出200ms cubic-bezier(.4,0,1,1)无过冲，列表stagger 30ms、hover字段色、模态rise、按钮按压1px，减少动态关闭）。
 - 2026-12-24 主 App iOS v1.10.18（build54，仅iOS改动安卓不重构建）：开屏档案绿调（深#101611/浅暖纸，KO墨纸/TIYA金，粒子金，加载条蓝→金）、LaunchScreen颜色资产+WebView底色档案色不白闪、开屏等页面就绪才揭（最短1.35s/上限3.5s）+点按打断跳过+减少动态直达。
