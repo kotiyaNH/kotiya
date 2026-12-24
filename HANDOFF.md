@@ -1,9 +1,9 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.319。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.320。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.319`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.320`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：每次启动默认播开屏动画、可跳过直接进站；第一次进站先看完开屏视频再播动画、不可跳过；点重新播放视频+动画都播、不可跳过（`kotiya-boot-seen` 只记是否第一次见动画）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
@@ -30,6 +30,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .320 再优化：删 .310-.317 死 HDR/白闪 CSS 与过期 HDR 文案（.319 已去视觉层，代码仍残留）；转场 70→55ms/帧共 .715s、275ms 遮盖换页，设置/关于抽屉路由不闪转场；渐进模糊只留顶带 52px 2/5px、底带取消（无底栏纯糊内容）；全站过冲缓动清零改档案缓动；关于/艺术展/工具箱/设置旧文案与 slogan 砍短；隐私进度条蓝改金。
 - 2026-12-24 .319 转场闪光还原：kotiya 指闪光动画糊成一坨。根源 .310-.317 在原素材上叠 HDR 增益图 screen 混合 + .311 brightness(1.35) saturate(1.25) + 径向白闪 opacity 1，三层增亮把手绘帧洗糊。删 HDR img 与白闪、filter:none，只留 NopiA 原帧；精灵图从原 PNG 重出 1024×576/帧（旧 800×450 竖屏 cover 放大更糊），文件反降至 1.28MB。遮盖帧（第 5 帧 280-350ms）315ms 换页不变。
 - 2026-12-24 .318 渐进模糊收克制：.317 顶/底 104px 4 层 2/6/14/28px 糊成一坨盖内容，改顶带 64px+安全区、底带 28px+安全区，2 层 3/8px 窄 mask，边缘渐进、内容区不糊。
 - 2026-12-24 .317 转场真 HDR：PQ AVIF 换增益图 JPEG（UltraHDR hdrgm，峰值约 2.5 档/1130 尼特）裁闪光形状 screen 混合，仅 dynamic-range:high 启用、SDR 降级原转场；真渐进模糊：顶/底各 4 层 backdrop-filter（2/6/14/28px）mask 分段叠加，越靠边缘越糊，全局应用。
