@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.307" />
-<meta name="kotiya-changelog" content="26.1.2.307 继续播放页加「从头重播」；切后台继续播放（画中画/后台音频）不暂停，回前台不中断不清零。" />
+<meta name="kotiya-page" content="26.1.2.308" />
+<meta name="kotiya-changelog" content="26.1.2.308 开屏视频回前台/退出画中画自动续播（意图标记+pause兜底+多段重试）；看过一次给跳过按钮，第一次不能跳；视频播完必接开屏动画再进站，后台播完等回前台播。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4878,7 +4878,7 @@ html[data-style="koi"] .menu-overlay.open{background:rgba(10,14,16,.78)!importan
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.307</span>
+          <span>Page 26.1.2.308</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -8321,11 +8321,33 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     if(target>3){try{vid.currentTime=target;glog('resume seek to '+fmtT(target)+' / '+fmtT(d));}catch(e){glog('resume seek fail '+(e&&e.message));return;}}
     seekDone=true;
   }
-  /* 切后台继续播放（画中画/后台音频），不暂停；系统强行暂停/清零时回前台从保存点续上，不中断清零 */
-  var bgT=0;
+  /* 切后台继续播放（画中画/后台音频），不暂停；回前台/退出画中画自动续播。
+     .308：旧版回前台只 play() 一次，且系统常在 visibilitychange 之后才真正 pause，
+     那次检查看到的还是 playing，随后就停住没人再拉。改成意图标记 wantPlay +
+     pause 事件兜底 + 多段延迟重试，play 被拒也不立刻弹「点一下」。 */
+  var bgT=0,wantPlay=false,resumeTimers=[],resumeStamps=[];
+  function clearResumeTimers(){resumeTimers.forEach(clearTimeout);resumeTimers=[];}
+  function scheduleResume(why){
+    if(!wantPlay||vid.ended||failed||!gate.isConnected||document.hidden)return;
+    var now=Date.now();
+    resumeStamps=resumeStamps.filter(function(t){return now-t<10000;});
+    if(resumeStamps.length>=8){glog('auto-resume throttled ('+why+'), wait for tap');
+      if(!failed&&!vid.ended)showTap('点一下继续播放','带声音播放 · 看完进入开屏动画',function(){hint.style.display='none';resumeStamps=[];tryPlay();});
+      return;}
+    clearResumeTimers();
+    [0,150,400,1000,2200,4500].forEach(function(ms,i,arr){
+      resumeTimers.push(setTimeout(function(){
+        if(!wantPlay||vid.ended||failed||!gate.isConnected||document.hidden||!vid.paused)return;
+        resumeStamps.push(Date.now());
+        glog('auto-resume '+why+' try '+(i+1)+' at '+fmtT(vid.currentTime));
+        tryPlay({auto:true,final:i===arr.length-1});
+      },ms));
+    });
+  }
   function gateBackground(){
     saveProgress(true);bgT=Math.max(vid.currentTime||0,bgT);
-    if(!started||vid.ended||vid.paused)return;
+    if(started&&!vid.ended)wantPlay=true;
+    if(!wantPlay||vid.ended||vid.paused)return;
     glog('background: keep playing at '+fmtT(bgT)+', try PiP');
     try{
       if(vid.webkitSupportsPresentationMode&&vid.webkitSupportsPresentationMode('picture-in-picture')&&vid.webkitPresentationMode!=='picture-in-picture')vid.webkitSetPresentationMode('picture-in-picture');
@@ -8333,14 +8355,21 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     }catch(e){glog('background PiP fail '+(e&&e.name)+', audio keeps playing');}
   }
   function gateForeground(){
-    if(!started||vid.ended)return;
+    if((!started&&!wantPlay)||vid.ended||failed)return;
+    wantPlay=true;
     var target=Math.max(bgT,resumeAt||0);
     if(target>3&&vid.currentTime<target-2){try{vid.currentTime=target;glog('foreground restore to '+fmtT(target));}catch(e){}}
-    if(vid.paused){glog('foreground resume play at '+fmtT(vid.currentTime));tryPlay();}
+    scheduleResume('foreground');
   }
   document.addEventListener('visibilitychange',function(){if(document.hidden)gateBackground();else gateForeground();});
   window.addEventListener('pagehide',function(){gateBackground();});
   window.addEventListener('pageshow',function(){if(!document.hidden)gateForeground();});
+  window.addEventListener('focus',function(){if(!document.hidden)gateForeground();});
+  vid.addEventListener('leavepictureinpicture',function(){scheduleResume('leave PiP');});
+  vid.addEventListener('webkitpresentationmodechanged',function(){
+    if(vid.webkitPresentationMode==='inline')scheduleResume('webkit inline');
+  });
+  vid.addEventListener('webkitendfullscreen',function(){scheduleResume('end fullscreen');});
   /* 继续播放页「从头重播」：清进度、从 0 播 */
   var replayBtn=document.createElement('button');
   replayBtn.type='button';replayBtn.id='gateReplayBtn';replayBtn.textContent='从头重播';replayBtn.hidden=true;
@@ -8353,7 +8382,17 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
   }
   function markSeenLocal(){try{localStorage.setItem('kotiya-gate-seen','1');if(uname)localStorage.setItem('kotiya-gate-seen-'+uname,'1');}catch(e){}}
   function uploadMarker(){if(!uid||!utoken)return;fetch(SB+'/storage/v1/object/drive/gate-seen/'+uid+'.json',{method:'POST',headers:{'apikey':SBKEY,'Authorization':'Bearer '+utoken,'x-upsert':'true','Content-Type':'application/json'},body:JSON.stringify({name:uname,seen_at:new Date().toISOString(),page:(document.querySelector('meta[name="kotiya-page"]')||{}).content||''})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
-  if(replay){var sk=document.createElement('button');sk.textContent='跳过';sk.style.cssText='position:absolute;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));right:calc(20px + env(safe-area-inset-right,0px));z-index:2;background:rgba(20,20,20,.08);color:#141414;border:0;border-radius:999px;padding:12px 24px;font-size:15px;min-height:44px';sk.onclick=function(){localStorage.removeItem('kotiya-gate-replay');removeGate();};gate.appendChild(sk);}
+  /* 跳过按钮：第一次看不能跳；已经看过一次（重看模式/有续播进度/本机已标记看过）才给跳过 */
+  var seenBefore=replay||resumeAt>3;
+  try{seenBefore=seenBefore||!!localStorage.getItem('kotiya-gate-seen')||(uname&&!!localStorage.getItem('kotiya-gate-seen-'+uname));}catch(e){}
+  if(seenBefore){var sk=document.createElement('button');sk.type='button';sk.id='gateSkipBtn';sk.textContent='跳过';sk.setAttribute('aria-label','跳过开屏视频');
+    var _dark=document.documentElement.getAttribute('data-theme')==='dark';
+    sk.style.cssText='position:absolute;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));right:calc(20px + env(safe-area-inset-right,0px));z-index:3;border:0;border-radius:999px;padding:12px 24px;font-size:15px;min-height:44px;cursor:pointer;'
+      +(_dark?'background:rgba(255,255,255,.14);color:#e2e8dc':'background:rgba(20,20,20,.08);color:#141414');
+    sk.onclick=function(){wantPlay=false;clearResumeTimers();try{vid.pause();}catch(e){}
+      if(replay){localStorage.removeItem('kotiya-gate-replay');removeGate();}
+      else enter(true);};
+    gate.appendChild(sk);}
   gate.addEventListener('contextmenu',function(e){e.preventDefault();});
   /* 开屏滚动锁：只在开屏真正显示（startGate）时才加，进站/跳过必解。
      .137 起无条件加锁、但已看过/后台关闭等快速通道只 gate.remove() 没解锁，
@@ -8363,45 +8402,63 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
   /* 顺序：第一次先看完开屏视频，再播开屏动画，之后都不重复、不能跳过。
      视频已看过但动画没播过的，补播一次动画。手动重看(replay)两段都播、可跳过。 */
   var bootSeen=false;try{bootSeen=!!localStorage.getItem('kotiya-boot-seen');}catch(e){}
-  function playBootThenEnter(){
-    if(bootSeen&&!replay){removeGate();return;}
+  var bootPending=false;
+  /* forceBoot：本次视频真正播完(ended)必须接开屏动画，不受 bootSeen 挡
+     （旧版 bootSeen 已标记时 ended 直接进站，看起来就是播完不接动画）。
+     后台/PiP 里播完的，等回前台再播动画，免得 rAF 不跑被看门狗吞掉。 */
+  function playBootThenEnter(forceBoot){
+    if(bootPending)return;
+    if(bootSeen&&!replay&&!forceBoot){removeGate();return;}
+    if(document.hidden){
+      bootPending=true;glog('boot deferred until foreground');
+      var onVis=function(){if(document.hidden)return;document.removeEventListener('visibilitychange',onVis);bootPending=false;playBootThenEnter(forceBoot);};
+      document.addEventListener('visibilitychange',onVis);
+      return;
+    }
+    bootPending=true;
     document.documentElement.classList.add('kotiya-gate-lock');
     var tries=0;
     (function attempt(){
       var fn=window.__kotiyaPlayArchiveBoot;
       if(typeof fn==='function'){
         gate.remove();
-        fn({force:true,noSkip:!replay,onDone:function(){
+        var done=false;
+        var finish=function(){if(done)return;done=true;bootPending=false;
           try{localStorage.setItem('kotiya-boot-seen','1');}catch(e){}
-          document.documentElement.classList.remove('kotiya-gate-lock');
-        }});
+          document.documentElement.classList.remove('kotiya-gate-lock');};
+        setTimeout(finish,27000); /* 动画回调万一不回，不锁死页面 */
+        try{fn({force:true,noSkip:!replay,onDone:finish});}
+        catch(e){glog('boot fn throw '+(e&&e.name));finish();}
         return;
       }
-      if(++tries>20){glog('boot fn unavailable, enter site');removeGate();return;}
+      if(++tries>40){glog('boot fn unavailable, enter site');bootPending=false;removeGate();return;}
       setTimeout(attempt,150);
     })();
   }
-  function enter(markSeen){if(markSeen){clearProgress();markSeenLocal();uploadMarker();}localStorage.removeItem('kotiya-gate-replay');playBootThenEnter();}
+  function enter(markSeen,forceBoot){wantPlay=false;clearResumeTimers();if(markSeen){clearProgress();markSeenLocal();uploadMarker();}localStorage.removeItem('kotiya-gate-replay');playBootThenEnter(forceBoot);}
   function showTap(msg,subMsg,action){
     txt.textContent=msg;if(subMsg)sub.textContent=subMsg;
     hint.style.display='flex';hint.style.cursor='pointer';hint.removeAttribute('aria-disabled');hint.removeAttribute('aria-busy');hint.setAttribute('aria-label',msg);if(document.activeElement===document.body||gate.contains(document.activeElement))try{hint.focus({preventScroll:true});}catch(e){}
     hint.onclick=function(){hint.onclick=null;action();};
   }
-  function tryPlay(){
+  function tryPlay(opts){
+    opts=opts||{};
+    if(!opts.auto)wantPlay=true;
     applyResume();
     glog('play() '+vstate());
     var p;try{p=vid.play();}catch(e){glog('play throw '+(e&&e.name)+' '+(e&&e.message));p=null;}
     if(p&&p.then)p.then(function(){glog('play ok '+vstate());},function(e){glog('play reject '+(e&&e.name)+' '+(e&&e.message)+' '+vstate());
-      if(!failed&&!vid.ended){showTap(started?'点一下继续播放':'点一下开始播放','带声音播放 · 看完进入开屏动画',function(){
+      if(opts.auto&&!opts.final)return; /* 自动续播重试中，不弹「点一下」打断 */
+      if(!failed&&!vid.ended&&!document.hidden){showTap(started?'点一下继续播放':'点一下开始播放','带声音播放 · 看完进入开屏动画',function(){
         hint.style.display='none';tryPlay();
       });showReplayBtn(started&&vid.currentTime>3?function(){hint.style.display='none';try{vid.currentTime=0;}catch(e){}tryPlay();}:null);}
     });
   }
   ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','waiting','stalled','suspend','abort','emptied'].forEach(function(ev){vid.addEventListener(ev,function(){glog(ev+' '+vstate());if(ev==='loadedmetadata'||ev==='canplay')applyResume();});});
   vid.addEventListener('timeupdate',function(){saveProgress(false);var pb=document.getElementById('gatePlayBar');if(pb&&isFinite(vid.duration)&&vid.duration>0)pb.style.width=(vid.currentTime/vid.duration*100)+'%';});
-  vid.addEventListener('playing',function(){started=true;hint.style.display='none';showReplayBtn(null);glog('playing '+vstate());});
-  vid.addEventListener('pause',function(){glog('pause '+vstate());saveProgress(true);});
-  vid.addEventListener('ended',function(){glog('ended');enter(true);});
+  vid.addEventListener('playing',function(){started=true;wantPlay=true;clearResumeTimers();hint.style.display='none';showReplayBtn(null);glog('playing '+vstate());});
+  vid.addEventListener('pause',function(){glog('pause '+vstate());saveProgress(true);if(wantPlay&&!vid.ended)scheduleResume('pause');});
+  vid.addEventListener('ended',function(){glog('ended, then boot');enter(true,true);});
   vid.addEventListener('error',function(){if(!window.__gateDirect){window.__gateDirect=1;seekDone=false;vid.src=window.__KOTIYA_SB__.url+'/storage/v1/object/public/assets/gate-v3.mp4';vid.load();tryPlay();return;}glog('VIDEO ERROR code='+(vid.error?vid.error.code:'?')+' msg='+(vid.error?vid.error.message:'')+' '+vstate()+' src='+(vid.currentSrc||'').slice(0,60));
     if(started)return;failed=true;
     showGateLog();showTap('视频加载不出来','点一下进入',function(){enter(false);});
@@ -11027,8 +11084,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.307",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.307"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.308",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.308"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11037,7 +11094,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.307、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.308、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
