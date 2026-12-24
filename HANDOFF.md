@@ -1,11 +1,11 @@
 # 交接文档 · kotiya 个人网站
 
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.304。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-24，网页 26.1.2.305。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.304`（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.305`（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
-- 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画 `?boot=1` 重播（默认不自动播，避免与 videoGate 冲突）。
+- 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：第一次进站先看完开屏视频再播开屏动画、不能跳过，之后不重复（`kotiya-boot-seen`；视频已看动画未播的补播一次；手动重看可跳过）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
 - 学习区 .21 / 缓存 v23；主 App iOS v1.10.18/Android v1.10.17（热更新跟随网页）；管理 App 2.8.16，**包永不公开，只私发**。
 
@@ -29,6 +29,7 @@
 - 公告条测试文案仍在，kotiya 说删才删。
 
 ## 时间线（简短，倒序追加）
+- 2026-12-24 .305 开屏顺序恢复（kotiya 截图 .304 深色白屏浅字）：第一次先视频后开屏动画、不能跳过、之后不重复；白屏根源深色 `#gateVid` 底 `#1a1a1a` 被 `filter:invert` 反成近白盖满屏，改透明底；提示字深浅对比、日志默认隐藏（`?gate-debug=1`/出错才显）、缓存检查 3s 超时不卡；开屏动画任意风格可播（force/noSkip/onDone）。
 - 2026-12-24 .304 重补 .297 止闪五项（核实 `de4d2ee` 被 `b47717c` 旧基线覆盖、.303 确缺失后按原 diff 补回）：`syncThemeColor` 去重（`_lastKey`）+ theme-color meta 原地更新不删建、`applyTheme` 仅无 `setThemeColor` 旧壳且真变化才调 `setDarkTheme`、`recheck` 系统深浅真变化才 `applySettings`、`applySettings` 属性 `_setIf` 去重、首帧 koi 深色 `#071426`→`#10161a`（含系统变化回调）+ 初始 theme-color `#e8e5e1`。原生壳遗留项保留待办随下批 App 改。
 - 2026-12-24 交接同步（无代码变更）：核验远端 `.303` 线上一致；发现 `de4d2ee`（首版 `.297` 止闪提交）被后续 `b47717c`（`.297` 夜间大批逻辑高危）旧基线覆盖导致 5 项止闪改动在 `.303` 缺失，已补回待办；清理已删除的 3 个死图标待办并补齐原生壳遗留清单。
 - 2026-12-24 .303 档案详情卡比例修复（kotiya 截图 K-033 管理卡拉太长大片空白）：详情选中卡桌面 scale 1.55/2.15→1.18/1.38、sy .56→.74 改近方比例（视觉约 447×450 / 523×526 stage px，高度封顶）、中心左移上移；竖屏 scale 1.15→1.02、横屏 1.1→.98 且 sy .56→.74；卡内新增 c-fields 字段行（详情选中才显示，真实 fields 数据 textContent 填充，移动端只显前 3 行）填满中段空白，页脚仍沉底。

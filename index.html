@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.304" />
-<meta name="kotiya-changelog" content="26.1.2.304 重补 .297 止闪五项：theme-color 去重原地更新、旧壳才调 setDarkTheme、recheck 真变化才刷新、applySettings 属性去重、首帧 koi 深色对齐。" />
+<meta name="kotiya-page" content="26.1.2.305" />
+<meta name="kotiya-changelog" content="26.1.2.305 开屏顺序恢复：第一次先看完视频再播开屏动画、不能跳过、之后不重复；修深色开屏白屏（视频底色反色）、日志默认隐藏、缓存检查超时不卡。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -1795,7 +1795,7 @@ html[data-style="koi"] #view-home .hero-cta{margin-top:auto;justify-content:spac
 
 
 /* .137 更新弹窗防被切 + 开屏滚动锁（关键 CSS 放文末，压过前面补丁层） */
-html.kotiya-gate-lock:has(#videoGate),html.kotiya-gate-lock:has(#videoGate) body{overflow:hidden!important;height:100dvh!important;overscroll-behavior:none!important}
+html.kotiya-gate-lock,html.kotiya-gate-lock body{overflow:hidden!important;height:100dvh!important;overscroll-behavior:none!important}
 #videoGate{touch-action:none!important;overscroll-behavior:none!important}
 .update-dialog{position:fixed!important;inset:0!important;z-index:400!important;display:none;align-items:center!important;justify-content:center!important;padding:16px!important;box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:rgba(8,12,24,.45)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .update-dialog.open{display:flex!important}
@@ -3109,7 +3109,6 @@ html[data-style="archive"][data-theme="dark"]{
 
 /* Visibility switching between archive hall and original site */
 html:not([data-style="archive"]) #archiveHall,
-html:not([data-style="archive"]) #archBoot,
 html:not([data-style="archive"]) #archSearchModal,
 html:not([data-style="archive"]) #archToast{display:none!important}
 
@@ -3853,17 +3852,17 @@ html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.selected::
 
 /* Boot screen (triggered only via ?boot=1 or replay button) */
 #archBoot{
-  position:fixed;inset:0;z-index:250;overflow:hidden;cursor:pointer;
+  position:fixed;inset:0;z-index:10001;overflow:hidden;cursor:pointer;
   background:radial-gradient(ellipse at 51% 48%,#e7e7e1 0%,#e3e1dc 76%,#e4dfdb 100%);
-  color:var(--arch-ink);
+  color:var(--arch-ink,#080a08);
 }
-html[data-theme="dark"] #archBoot{
+html[data-theme="dark"] #archBoot{color:var(--arch-ink,#e0e3dc);
   background:radial-gradient(ellipse at 51% 48%,#222222 0%,#1a1a1a 76%,#141414 100%);
 }
 #archBoot[hidden]{display:none}
 #archBoot .b-stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;will-change:transform}
 #archBoot .b-bg{position:absolute;inset:0;opacity:.09;filter:blur(3px)}
-#archBoot .b-white{position:absolute;inset:0;background:var(--arch-paper);opacity:0;pointer-events:none}
+#archBoot .b-white{position:absolute;inset:0;background:var(--arch-paper,#e8e5e1);opacity:0;pointer-events:none}
 #archBoot .b-access{position:absolute;left:800px;top:532px;width:420px;font-size:18px;white-space:nowrap;opacity:0}
 #archBoot .b-logo{position:absolute;left:518px;top:462px;width:296px;height:177px;opacity:0}
 #archBoot .b-logo svg{width:100%;height:100%;overflow:visible}
@@ -3879,11 +3878,11 @@ html[data-theme="dark"] #archBoot{
 #archBoot .b-scan svg{width:1920px;height:1080px}
 #archBoot .b-perm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26.5px;white-space:nowrap;opacity:0}
 #archBoot .b-welcome{position:absolute;left:720px;top:403px;width:480px;height:340px;text-align:center;font-weight:700;opacity:0;transform-origin:50% 44%}
-#archBoot .b-panel{position:absolute;top:-59px;left:5px;width:470px;height:392px;background:var(--arch-ink);opacity:0}
+#archBoot .b-panel{position:absolute;top:-59px;left:5px;width:470px;height:392px;background:var(--arch-ink,#080a08);opacity:0}
 #archBoot .b-whead{position:relative;z-index:1;font-size:55px;line-height:65px;white-space:nowrap}
 #archBoot .b-company{position:absolute;top:67px;left:35px;width:410px;height:60px}
 #archBoot .b-company strong{display:block;position:absolute;inset:0;padding:5px 8px;font-size:48px;line-height:50px;white-space:nowrap;letter-spacing:-.5px;font-weight:700}
-#archBoot .b-hl{background:var(--arch-ink);color:var(--arch-paper);clip-path:inset(0 100% 0 0)}
+#archBoot .b-hl{background:var(--arch-ink,#080a08);color:var(--arch-paper,#e8e5e1);clip-path:inset(0 100% 0 0)}
 #archBoot .b-db{position:absolute;top:134px;left:0;width:100%;font-size:36px;line-height:43px;white-space:nowrap;opacity:0}
 #archBoot .b-wlogo{position:absolute;top:187px;left:138.5px;width:203px;height:121px;opacity:0}
 #archBoot .b-skip{
@@ -3904,7 +3903,7 @@ html[data-theme="dark"] #archBoot{
 #archBoot{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #archBoot .b-stage{transform:translate(-50%,-50%)}
 html[data-theme="dark"] #videoGate{background:#1a1a1a!important}
-html[data-theme="dark"] #gateVid{background:#1a1a1a!important;filter:invert(1) hue-rotate(180deg)}
+html[data-theme="dark"] #gateVid{background:transparent!important;filter:invert(1) hue-rotate(180deg)}
 html[data-theme="dark"] #gateHint{color:#e2e8dc!important}
 html[data-theme="dark"] #gateBar{background:#c5a16b!important}
 html[data-theme="dark"] #gateLog{color:#b3bfa9!important;background:rgba(26,26,26,.72)!important;border-color:rgba(179,191,169,.25)!important}
@@ -4868,7 +4867,7 @@ html[data-style="koi"] .menu-overlay.open{background:rgba(10,14,16,.78)!importan
 
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.304</span>
+          <span>Page 26.1.2.305</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5286,11 +5285,11 @@ html[data-style="koi"] .menu-overlay.open{background:rgba(10,14,16,.78)!importan
 
 <div id="videoGate" role="dialog" aria-modal="true" aria-label="开屏视频" style="position:fixed;inset:0;z-index:10002;background:#f2f0ea">
 <video id="gateVid" playsinline webkit-playsinline preload="auto" style="width:100vw;height:100dvh;object-fit:contain;background:#f2f0ea;pointer-events:none;display:block"></video>
-<button type="button" id="gateHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
-<div style="font-size:13px;letter-spacing:.35em;opacity:.55">KO.TIYA.</div>
-<div id="gateHintText" style="font-size:22px;font-weight:600">点一下下载资源</div><div style="width:220px;height:6px;background:rgba(20,20,20,.15);border-radius:3px;overflow:hidden"><div id="gateBar" style="width:0;height:100%;background:#fff;transition:width .2s"></div></div>
-<div id="gateHintSub" style="font-size:13px;opacity:.55"></div>
-</button><div id="gatePlayBar" style="position:absolute;left:0;bottom:0;height:3px;width:0;background:#ff3b2f;z-index:3;pointer-events:none;transition:width .3s linear"></div><div id="gateLog" style="position:absolute;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:2;color:#9fe8a9;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:8px;pointer-events:none;max-height:40vh;overflow:hidden;text-align:left"></div></div>
+<button type="button" id="gateHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#141414;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
+<div style="font-size:13px;letter-spacing:.35em;opacity:.8">KO.TIYA.</div>
+<div id="gateHintText" style="font-size:22px;font-weight:600">点一下下载资源</div><div style="width:220px;height:6px;background:rgba(20,20,20,.15);border-radius:3px;overflow:hidden"><div id="gateBar" style="width:0;height:100%;background:#141414;transition:width .2s"></div></div>
+<div id="gateHintSub" style="font-size:13px;opacity:.85"></div>
+</button><div id="gatePlayBar" style="position:absolute;left:0;bottom:0;height:3px;width:0;background:#ff3b2f;z-index:3;pointer-events:none;transition:width .3s linear"></div><div id="gateLog" style="display:none;position:absolute;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:2;color:#9fe8a9;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:8px;pointer-events:none;max-height:40vh;overflow:hidden;text-align:left"></div></div>
 
 <!-- 学习区模块改为下载后按需加载，见文末 study-module 管理器（主站覆盖层，不动 kotiya-anki/） -->
 <!-- 管理缓存已改站内页面,见文末 kotiya-sheet -->
@@ -8280,6 +8279,8 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
       sub=document.getElementById('gateHintSub'),started=false,failed=false,
       logEl=document.getElementById('gateLog'),logT0=Date.now(),logLines=[];
   function vstate(){return 'rs='+vid.readyState+' ns='+vid.networkState+' t='+vid.currentTime.toFixed(1)+'/'+(isFinite(vid.duration)?vid.duration.toFixed(1):'?')+' '+vid.videoWidth+'x'+vid.videoHeight+' muted='+vid.muted+' paused='+vid.paused;}
+  var gateDebug=_pq.get('gate-debug')==='1';if(gateDebug&&logEl)logEl.style.display='';
+  function showGateLog(){if(logEl)logEl.style.display='';}
   function glog(m){m=String(m).replace(/https?:\/\/\S+/g,'[asset]').replace(/ua=\S+/g,'').replace(/user=\S+/g,'user=account').replace(/src=\S+/g,'src=[asset]');logLines.push(((Date.now()-logT0)/1000).toFixed(1)+'s '+m);if(logLines.length>14)logLines.shift();if(logEl)logEl.textContent=logLines.join('\n');}
   glog('kotiya boot');glog('version '+((document.querySelector('meta[name="kotiya-page"]')||{}).content||''));glog('gate asset check');
   var SB=window.__KOTIYA_SB__.url,SBKEY=window.__KOTIYA_SB__.key;
@@ -8320,7 +8321,28 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
      导致进站后 html 仍 overflow:hidden，整个网页划不动（.141 修）。 */
   ['touchmove','wheel'].forEach(function(ev){gate.addEventListener(ev,function(e){e.preventDefault();},{passive:false});});
   function removeGate(){document.documentElement.classList.remove('kotiya-gate-lock');gate.remove();}
-  function enter(markSeen){if(markSeen){clearProgress();markSeenLocal();uploadMarker();}localStorage.removeItem('kotiya-gate-replay');removeGate();}
+  /* 顺序：第一次先看完开屏视频，再播开屏动画，之后都不重复、不能跳过。
+     视频已看过但动画没播过的，补播一次动画。手动重看(replay)两段都播、可跳过。 */
+  var bootSeen=false;try{bootSeen=!!localStorage.getItem('kotiya-boot-seen');}catch(e){}
+  function playBootThenEnter(){
+    if(bootSeen&&!replay){removeGate();return;}
+    document.documentElement.classList.add('kotiya-gate-lock');
+    var tries=0;
+    (function attempt(){
+      var fn=window.__kotiyaPlayArchiveBoot;
+      if(typeof fn==='function'){
+        gate.remove();
+        fn({force:true,noSkip:!replay,onDone:function(){
+          try{localStorage.setItem('kotiya-boot-seen','1');}catch(e){}
+          document.documentElement.classList.remove('kotiya-gate-lock');
+        }});
+        return;
+      }
+      if(++tries>20){glog('boot fn unavailable, enter site');removeGate();return;}
+      setTimeout(attempt,150);
+    })();
+  }
+  function enter(markSeen){if(markSeen){clearProgress();markSeenLocal();uploadMarker();}localStorage.removeItem('kotiya-gate-replay');playBootThenEnter();}
   function showTap(msg,subMsg,action){
     txt.textContent=msg;if(subMsg)sub.textContent=subMsg;
     hint.style.display='flex';hint.style.cursor='pointer';hint.removeAttribute('aria-disabled');hint.removeAttribute('aria-busy');hint.setAttribute('aria-label',msg);if(document.activeElement===document.body||gate.contains(document.activeElement))try{hint.focus({preventScroll:true});}catch(e){}
@@ -8331,7 +8353,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     glog('play() '+vstate());
     var p;try{p=vid.play();}catch(e){glog('play throw '+(e&&e.name)+' '+(e&&e.message));p=null;}
     if(p&&p.then)p.then(function(){glog('play ok '+vstate());},function(e){glog('play reject '+(e&&e.name)+' '+(e&&e.message)+' '+vstate());
-      if(!failed&&!vid.ended)showTap(started?'点一下继续播放':'点一下开始播放','带声音播放 · 看完才能进入',function(){
+      if(!failed&&!vid.ended)showTap(started?'点一下继续播放':'点一下开始播放','带声音播放 · 看完进入开屏动画',function(){
         hint.style.display='none';tryPlay();
       });
     });
@@ -8343,7 +8365,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
   vid.addEventListener('ended',function(){glog('ended');enter(true);});
   vid.addEventListener('error',function(){if(!window.__gateDirect){window.__gateDirect=1;seekDone=false;vid.src=window.__KOTIYA_SB__.url+'/storage/v1/object/public/assets/gate-v3.mp4';vid.load();tryPlay();return;}glog('VIDEO ERROR code='+(vid.error?vid.error.code:'?')+' msg='+(vid.error?vid.error.message:'')+' '+vstate()+' src='+(vid.currentSrc||'').slice(0,60));
     if(started)return;failed=true;
-    showTap('视频加载不出来','点一下进入',function(){enter(false);});
+    showGateLog();showTap('视频加载不出来','点一下进入',function(){enter(false);});
   },true);
   var bar=document.getElementById('gateBar');
   var GATE_URL=window.__KOTIYA_SB__.url+'/storage/v1/object/public/assets/gate-v3.mp4';
@@ -8354,21 +8376,23 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     /* 先查缓存再决定按钮文案：命中就不用再下载 34MB。
        旧版用相对键 'gate-v3.mp4'，解析成本站 /gate-v3.mp4(404)，
        缓存永远存不进去，每次打开都重新下载。 */
+    var cacheDecided=false;
+    function cacheTap(m){if(cacheDecided)return;cacheDecided=true;showGateTap(m||null);}
+    setTimeout(function(){if(!cacheDecided){glog('cache check timeout 3s, direct');cacheTap(null);}},3000);
     gateCache().then(function(c){
-      if(!c){glog('cache unavailable, will fetch direct');showGateTap(null);return;}
-      /* 清掉旧版相对键的残留条目 */
+      if(!c){glog('cache unavailable, will fetch direct');cacheTap(null);return;}
       ['gate.mp4','gate-v2.mp4','gate-v3.mp4'].forEach(function(k){try{c.delete(new URL(k,location.href).href);}catch(e){}});
       return c.match(GATE_URL).then(function(m){
         glog(m?'cache hit '+GATE_URL:'cache miss, will download once then store');
-        showGateTap(m||null);
+        cacheTap(m||null);
       });
-    }).catch(function(){showGateTap(null);});
+    }).catch(function(){cacheTap(null);});
   }
   function showGateTap(cachedResp){
     if(resumeAt>3)glog('resume point '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):''));
     showTap(resumeAt>3?'点一下继续播放':(cachedResp?'点一下播放':'点一下下载资源'),
-      resumeAt>3?('上次看到 '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):'')+' · '+(cachedResp?'已缓存':'下载完从上次继续')+' · 看完才能进入')
-                :(cachedResp?'已缓存 · 看完才能进入':'下载完自动播放 · 看完才能进入'),
+      resumeAt>3?('上次看到 '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):'')+' · '+(cachedResp?'已缓存':'下载完从上次继续')+' · 看完进入开屏动画')
+                :(cachedResp?'已缓存 · 看完进入开屏动画':'下载完自动播放 · 看完进入开屏动画'),
       function(){loadGate(cachedResp);});
   }
   function loadGate(cachedResp){
@@ -8396,7 +8420,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
             }).catch(function(e){glog('cache store fail '+(e&&e.name)+' '+(e&&e.message));});
           }
           vid.src=URL.createObjectURL(blob);glog('blob src set, load()');vid.load();
-          showTap('点一下播放',resumeAt>3?('从上次 '+fmtT(resumeAt)+' 继续 · 看完才能进入'):'下载完成 · 看完才能进入',function(){hint.style.display='none';tryPlay();setTimeout(function(){if(!started&&!failed){glog('2.5s not started, muted retry');vid.muted=true;tryPlay();}},2500);setTimeout(function(){if(!started&&!failed){failed=true;glog('8s timeout not started');showTap('视频播放不出来','点一下进入',function(){enter(false);});}},8000);});return;
+          showTap('点一下播放',resumeAt>3?('从上次 '+fmtT(resumeAt)+' 继续 · 看完进入开屏动画'):'下载完成 · 看完进入开屏动画',function(){hint.style.display='none';tryPlay();setTimeout(function(){if(!started&&!failed){glog('2.5s not started, muted retry');vid.muted=true;tryPlay();}},2500);setTimeout(function(){if(!started&&!failed){failed=true;glog('8s timeout not started');showGateLog();showTap('视频播放不出来','点一下进入',function(){enter(false);});}},8000);});return;
         }
         chunks.push(x.value);got+=x.value.length;
         var pct=total?Math.round(got/total*100):0;
@@ -8411,7 +8435,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
       if(fromCache){glog('cache read fail, clear and refetch '+(e&&e.message));
         gateCache().then(function(c){return c&&c.delete(GATE_URL);}).then(function(){loadGate(null);});
         return;}
-      failed=true;glog('DOWNLOAD ERROR '+(e&&e.name)+' '+(e&&e.message||e));showTap('下载失败','点一下进入',function(){enter(false);});
+      failed=true;glog('DOWNLOAD ERROR '+(e&&e.name)+' '+(e&&e.message||e));showGateLog();showTap('下载失败','点一下进入',function(){enter(false);});
     });
   }
   /* 后台开关 gate_enabled + 按账号判断是否看过。重看(replay)不受开关影响。 */
@@ -8422,7 +8446,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
   else if(cachedEnabled==='0'||localSeen){
     /* 快速通道：本机已看过或上次已知后台关闭，直接进站不黑屏等网络；后台刷新开关缓存供下次用 */
     glog('gate fast pass cachedEnabled='+cachedEnabled+' localSeen='+localSeen);
-    removeGate();
+    playBootThenEnter();
     fetch(SB+'/rest/v1/site_config?select=value&key=eq.gate_enabled',{headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY}})
       .then(function(r){return r.ok?r.json():[];})
       .then(function(rows){var v=rows&&rows[0]?String(rows[0].value).trim().toLowerCase():'';
@@ -8435,11 +8459,11 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     function decide(enabled,accountSeen,why){
       if(decided)return;decided=true;
       glog('gate decide enabled='+enabled+' user='+(uname||'(guest)')+' accountSeen='+accountSeen+' '+why);
-      if(!enabled){removeGate();return;}
+      if(!enabled){playBootThenEnter();return;}
       if(uname){
-        if(accountSeen||localStorage.getItem('kotiya-gate-seen-'+uname)){markSeenLocal();removeGate();return;}
-        var _pq2=new URLSearchParams(location.search);if(_pq2.get('admin-preview')==='1'||_pq2.get('preview')==='1'){removeGate();return;} if(localStorage.getItem('kotiya-gate-seen')){glog('legacy local seen -> record to account');markSeenLocal();uploadMarker();removeGate();return;}
-      }else if(localStorage.getItem('kotiya-gate-seen')){removeGate();return;}
+        if(accountSeen||localStorage.getItem('kotiya-gate-seen-'+uname)){markSeenLocal();playBootThenEnter();return;}
+        var _pq2=new URLSearchParams(location.search);if(_pq2.get('admin-preview')==='1'||_pq2.get('preview')==='1'){removeGate();return;} if(localStorage.getItem('kotiya-gate-seen')){glog('legacy local seen -> record to account');markSeenLocal();uploadMarker();playBootThenEnter();return;}
+      }else if(localStorage.getItem('kotiya-gate-seen')){playBootThenEnter();return;}
       startGate();
     }
     var cfgP=fetch(SB+'/rest/v1/site_config?select=value&key=eq.gate_enabled',{headers:{'apikey':SBKEY,'Authorization':'Bearer '+SBKEY}})
@@ -9319,7 +9343,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
    网页就绪时若原生注册了 webkit.messageHandlers.kotiyaWeb，会收到
    {type:'ready',version,actions}；分享时若注册了 kotiyaShare 处理器，
    会收到 {title,text,url} 并由原生弹系统分享面板，否则走 Web Share / 复制链接。
-   开屏规则不变：画中画只是换个窗口看，仍须看完才能进入，快进会被拉回。
+   开屏规则不变：画中画只是换个窗口看，仍须看完进入开屏动画，快进会被拉回。
    ============================================================ */
 (function(){
   var ACTIONS=['home','work','drawings','about','tools','guestbook','study','settings','profile','calculator','drive','replay-gate','check-update','share','pip'];
@@ -10962,8 +10986,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.304",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.304"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.305",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.305"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.18 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -10972,7 +10996,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.304、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.305、学习区 2026-12-22.21（v23）、主 App iOS v1.10.18 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -11892,7 +11916,7 @@ requestAnimationFrame(tick)})();</script>
   modal.addEventListener("click", e => { if (e.target === modal) closeSearch(); });
 
   /* Boot animation (only on ?boot=1 or replay button) */
-  let bootDone = true, bootTimer = 0, bootPortrait = false, bootTok = 0;
+  let bootDone = true, bootTimer = 0, bootPortrait = false, bootTok = 0, bootNoSkip = false, bootOnDone = null;
   function fitBoot() {
     bootPortrait = innerWidth < innerHeight;
     boot.classList.toggle("b-portrait", bootPortrait);
@@ -11902,9 +11926,14 @@ requestAnimationFrame(tick)})();</script>
   function endBoot() {
     if (bootDone) return;
     bootDone = true; bootTok++; clearTimeout(bootTimer); boot.hidden = true; syncBgInert();
+    const cb = bootOnDone; bootOnDone = null; bootNoSkip = false; if (cb) cb();
   }
-  function startBoot() {
-    if (reduced || !isArchiveStyle()) { archToast(reduced ? "当前系统启用了减少动态效果" : "请先切换到「档案」风格"); return; }
+  function startBoot(opts) {
+    opts = opts || {};
+    if (!opts.force && (reduced || !isArchiveStyle())) { archToast(reduced ? "当前系统启用了减少动态效果" : "请先切换到「档案」风格"); return; }
+    if (opts.force && reduced) { if (opts.onDone) opts.onDone(); return; }
+    bootNoSkip = !!opts.noSkip; bootOnDone = opts.onDone || null;
+    const skipBtn = $("archBootSkip"); if (skipBtn) skipBtn.style.display = bootNoSkip ? "none" : "";
     bootDone = false; boot.hidden = false; clearTimeout(bootTimer); const myBootTok = ++bootTok;
     bootTimer = setTimeout(endBoot, 22500);
     fitBoot();
@@ -12031,8 +12060,8 @@ requestAnimationFrame(tick)})();</script>
       requestAnimationFrame(frame);
     })(t0);
   }
-  boot.addEventListener("pointerdown", endBoot);
-  $("archBootSkip").addEventListener("click", endBoot);
+  boot.addEventListener("pointerdown", () => { if (!bootNoSkip) endBoot(); });
+  $("archBootSkip").addEventListener("click", () => { if (!bootNoSkip) endBoot(); });
   window.__kotiyaPlayArchiveBoot = startBoot;
 
   /* Wire Archive Nav Buttons directly to real site controls */
@@ -12066,7 +12095,7 @@ requestAnimationFrame(tick)})();</script>
   /* Unified keydown dispatcher (strictly guarded by isHallActive) */
   document.addEventListener("keydown", e => {
     if (e.isComposing) return;
-    if (!boot.hidden && e.key !== "Tab") { e.preventDefault(); endBoot(); return; }
+    if (!boot.hidden && e.key !== "Tab") { e.preventDefault(); if (!bootNoSkip) endBoot(); return; }
     const key = e.key, lower = key.toLowerCase();
     if (!modal.hidden) {
       if (key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSearch(); }
