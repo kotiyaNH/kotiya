@@ -12,9 +12,9 @@
 
 **结果**：锦鲤趋光性显著，快速甩动光标可致种群惊散（p < 0.05，目测）。留言板、学习区、网盘、计算器各模块运行稳定。安卓与 iOS 客户端完成同步部署，网页内容支持热更新，正式版数据见 [Releases](https://github.com/kotiyaNH/kotiya/releases)。
 
-**版本**（截至 2026-12-24）：网页 26.1.2.325、学习区 2026-12-22.21（模块缓存 v23）、主 App 正式版 iOS v1.10.18 / 安卓 v1.10.17。
+**版本**（截至 2026-12-25）：网页 26.1.2.326、学习区 2026-12-22.21（模块缓存 v23）、主 App 正式版 iOS v1.10.18 / 安卓 v1.10.17。
 
-**版本体系说明**：三套编号互不从属。网页为 `年份后两位.大版本.小版本.总更新次数`（如 26.1.2.325，每次上线总号 +1）；学习区为 `日期.当日序号`（如 2026-12-22.21，模块缓存另有 v 号）；主 App 为语义化 `v主.次.补丁`，双端版本号与构建号同步递增。App 不内置网页，启动时联网检查网页新版并弹窗提示更新，校验通过才替换缓存。
+**版本体系说明**：三套编号互不从属。网页为 `年份后两位.大版本.小版本.总更新次数`（如 26.1.2.326，每次上线总号 +1）；学习区为 `日期.当日序号`（如 2026-12-22.21，模块缓存另有 v 号）；主 App 为语义化 `v主.次.补丁`，双端版本号与构建号同步递增。App 不内置网页，启动时联网检查网页新版并弹窗提示更新，校验通过才替换缓存。
 
 **讨论**：本研究未解决任何实际问题。但数据表明，一个人慢慢改一个网站，本身就是目的。
 
@@ -37,7 +37,7 @@
 
 **网页**：任意静态托管即可。仓库根目录整体发布（`index.html`、`images/`、`kotiya-anki/`、`manifest.webmanifest`、`page-manifest.json`），并确保 `_headers` 生效（Cloudflare Pages 原生支持；其他平台需等价配置 CSP 与缓存头：`index.html` 不缓存、图片长缓存、学习区 wasm/zip 中缓存）。本地预览：`python3 -m http.server` 后访问根路径。
 
-**后端（Supabase）**：前端直连 Supabase REST/Storage，仅使用 publishable key，安全性依赖 RLS 与 Storage policy，不在前端放高权限密钥。复现需自建项目并配置：表 `guestbook`（留言）、`site_config`（公告等站点配置）、`scheduled_announcements`（定时公告，pg_cron 每分钟发布）、`user_permissions`（权限），及 RPC；Storage bucket `drive`（网盘，私有，登录后按用户目录读写）与 `assets`（头像等）。原则：匿名仅可读公开内容，写入须登录，管理员写操作按邮箱白名单 policy 放行。表结构与 policy 细节以线上项目为准，本文不列具体账号与密钥。
+**后端（Supabase）**：前端直连 Supabase REST/Storage，仅使用 publishable key，安全性依赖 RLS 与 Storage policy，不在前端放高权限密钥。复现需自建项目并配置：表 `guestbook`（留言）、`site_config`（公告等站点配置）、`scheduled_announcements`（定时公告，pg_cron 每分钟发布）、`user_permissions`（权限），及 RPC；Storage bucket `drive`（网盘，私有，登录后按用户目录读写）与 `assets`（头像、开屏视频 gate-v4.mp4 默认/ gate-v3.mp4 旧版可选，后台可上传替换，配置 site_config.gate_video）。原则：匿名仅可读公开内容，写入须登录，管理员写操作按邮箱白名单 policy 放行。表结构与 policy 细节以线上项目为准，本文不列具体账号与密钥。
 
 **双端构建**：安卓走 GitHub Actions `build-apk.yml`（ubuntu + JDK 17 + Gradle，产出未签名 APK，发布前本地固定签名）；iOS 走 `build-ipa.yml`，runner 为 Groundbox `groundbox-macos-6vcpu`（XcodeGen 生成工程，未签名 IPA，侧载重签），GitHub macOS/Codemagic 为兜底。改网页只热更新，不重打包 App；改原生壳才双端同步升版构建。
 
@@ -136,3 +136,5 @@
 <!-- deploy 26.1.2.324 -->
 
 <!-- deploy 26.1.2.325 -->
+
+<!-- deploy: 26.1.2.326 -->
