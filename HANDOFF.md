@@ -1,5 +1,7 @@
 # 交接文档 · kotiya 个人网站
 
+- 2026-12-25 网页 26.1.2.328：MC 宣传页全矢量化——幻想万华 logo PNG 描摹为 SVG 路径（evenodd 切洞、保原图形，独立文件 ~/workspace/mc-promo-page/fantasy-wanhua-logo.svg），大字标题转字体轮廓路径（中文 Noto Serif CJK SC、拉丁 Liberation Serif，生成器 ~/workspace/mc-promo-page/vectorize.py+build_page.py）；强调色可切换：默认米黄、右上圆点或 ?accent=cream/white/red 换白/红（红色保留为选项，localStorage 记选择），logo 图形/方块/标点/下划线随强调色、字标随主色。页面 37.7KB 无位图。
+
 - 2026-12-25 网页 26.1.2.327：MC 音乐工坊宣传页单独分页上线 https://kotiya.kz.ci/mc/（仓库 `mc/index.html`，黑底米黄/红/黑白四色、英式衬线极简大字五屏：一台手机→47,567 音符→G#m9→94×94/246/23,047 块→下载地址+幻想万华标识，logo base64 内嵌自包含，手机/桌面适配；源 ~/workspace/mc-promo-page/）；主站入口：档案「实验」详情按钮 + 作品页 MC 音乐工坊项目卡 overview/steps；站内 .325 残留版本文案同步 .327。宣传视频结尾地址即此分页。
 
 - 2026-12-25 网页 26.1.2.326：开屏视频配套同步——后台下拉/提示、设置未下载与删除确认、下载提示统一标注新视频 2分50秒/约40MB；og:video 指向 gate-v4 分享预览；README/HANDOFF 对齐已上传状态。主/管理 App 无原生开屏视频逻辑，WebView 热更新自动跟随，不重构建。
@@ -7,10 +9,10 @@
 - 2026-12-25 网页 26.1.2.325：开屏视频换新默认 gate-v4.mp4（原片 HEVC 43MB/170s 转 H.264 40MB 兼容浏览器，文件 ~/workspace/kotiya-gate-video/gate-v4.mp4，已传 Supabase assets 桶并验证可播；加载失败自动回退旧 gate-v3 不断播）；后台「开屏视频」加选择新/旧/自定义、上传并启用（50MB 内、进度显示）、恢复默认，配置 site_config.gate_video；启用开关与跳过规则（首看/重看不可跳过、普通启动动画可跳过）保留；门禁底改纯黑配新视频。本地自查 10 轮全过。
 
 - 2026-12-24 主 App iOS v1.10.21（build57，仅iOS安卓暂停）：删原生顶栏 ultraThinMaterial 模糊灰带，状态栏到页面纯黑衔接（LaunchBackground/WebView 深色已纯黑）。
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-25，网页 26.1.2.327。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-25，网页 26.1.2.328。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.327`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.328`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：每次启动默认播开屏动画、可跳过直接进站；第一次进站先看完开屏视频再播动画、不可跳过；点重新播放视频+动画都播、不可跳过（`kotiya-boot-seen` 只记是否第一次见动画）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
