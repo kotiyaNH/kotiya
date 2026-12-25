@@ -46,6 +46,8 @@ targets:
         NSCameraUsageDescription: 用于拍照上传文件
         NSPhotoLibraryUsageDescription: 用于选择图片上传
         NSSupportsLiveActivities: true
+        UIBackgroundModes:
+          - audio
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations:
           - zh-Hans

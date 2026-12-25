@@ -3,6 +3,7 @@ package ci.kz.kotiya.koi;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
+import android.app.PictureInPictureParams;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -18,6 +19,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.util.Rational;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -97,6 +99,7 @@ public class MainActivity extends Activity {
     private FrameLayout rootView;
     private boolean nightMode = false;
     private boolean pageDark = false;
+    private volatile boolean gatePlaying = false;
     private float topInsetCssPx = 0f;
     private float bottomInsetCssPx = 0f;
     private boolean pageLoaded = false;
@@ -497,6 +500,12 @@ public class MainActivity extends Activity {
             }, "kotiya-blob-save").start();
         }
 
+        /** Gate video playing state: drives auto PiP on leave. */
+        @JavascriptInterface
+        public void setGatePlaying(final boolean playing) {
+            gatePlaying = playing;
+        }
+
         /** Called from the page whenever its theme changes. */
         @JavascriptInterface
         public void setDarkTheme(final boolean dark) {
@@ -511,6 +520,22 @@ public class MainActivity extends Activity {
                     applySystemBarsAppearance();
                 }
             });
+        }
+    }
+
+    /** Auto PiP: leaving while the gate video plays floats it.
+     *  Web-side requestPictureInPicture needs a user gesture, so the
+     *  shell does it here, gated by the page-reported playing flag. */
+    @Override
+    public void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (gatePlaying && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && !isInPictureInPictureMode()) {
+            try {
+                enterPictureInPictureMode(new PictureInPictureParams.Builder()
+                        .setAspectRatio(new Rational(16, 9))
+                        .build());
+            } catch (Exception ignored) {}
         }
     }
 

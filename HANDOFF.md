@@ -1,5 +1,6 @@
 # 交接文档 · kotiya 个人网站
 
+- 2026-12-26 网页 26.1.2.334：开屏视频画中画修复（kotiya 真机报：切后台不自动 PiP、回前台提示已进入却没窗口）——根因 iOS 在 visibilitychange(hidden) 程序化调 webkitSetPresentationMode 只改状态不出窗口，且 video 缺 autopictureinpicture 系统不会自动浮窗；修：删后台程序化 PiP 调用、video 加 autopictureinpicture 属性+autoPictureInPicture 属性交系统自动画中画（需系统「自动开始画中画」开）、回前台清假 PiP 状态拉回 inline 续播、MediaSession enterpictureinpicture 供 Chrome 自动 PiP、手动「画中画」按钮（用户手势）保留；配套原生：iOS project.yml 加 UIBackgroundModes audio（下次构建生效）、安卓 manifest supportsPictureInPicture+MainActivity onUserLeaveHint 按网页 setGatePlaying 标记进 PiP（下次构建生效），网页热更新先行。
 - 2026-12-26 网页 26.1.2.333：配套全改新设计（kotiya 批准预览）——实验/详情/艺术展/关于/工具箱/学习/留言/个人/管理/设置十页统一编号引导、衬线大字出血、金色重音、页脚 kotiya. 终章；顶栏衬线斜体、菜单巨字编号；旧大块绿底/描边空心字清除，透明底+发丝线+金色方点，表单下划线聚焦金线；设置/登录/计算器/灯箱/更新/隐私/确认/公告/Cookie 浮层统一方角发丝线金色硬影；标题揭幕/编号左入/内容错峰/终章浮现动画补齐，播完释放，尊重减少动态。
 - 2026-12-26 网页 26.1.2.332：实验卡片 AI 图换极简版（kotiya 批准预览，嫌上一版太繁杂）——六张单主体大留白两色（深绿黑底+米黄金线：锦鲤/手机/音符/书/齿轮/计算器），按卡片 3:2 以主体为中心裁切、640px JPEG 内嵌，卡片与详情页同步；六图约 47KB（旧版约 290KB），页面明显变轻。源图 ~/workspace/kotiya-site-ai-art-minimal/。
 
@@ -18,10 +19,10 @@
 - 2026-12-25 网页 26.1.2.325：开屏视频换新默认 gate-v4.mp4（原片 HEVC 43MB/170s 转 H.264 40MB 兼容浏览器，文件 ~/workspace/kotiya-gate-video/gate-v4.mp4，已传 Supabase assets 桶并验证可播；加载失败自动回退旧 gate-v3 不断播）；后台「开屏视频」加选择新/旧/自定义、上传并启用（50MB 内、进度显示）、恢复默认，配置 site_config.gate_video；启用开关与跳过规则（首看/重看不可跳过、普通启动动画可跳过）保留；门禁底改纯黑配新视频。本地自查 10 轮全过。
 
 - 2026-12-24 主 App iOS v1.10.21（build57，仅iOS安卓暂停）：删原生顶栏 ultraThinMaterial 模糊灰带，状态栏到页面纯黑衔接（LaunchBackground/WebView 深色已纯黑）。
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-26，网页 26.1.2.333。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-26，网页 26.1.2.334。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.333`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.334`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（`page-manifest.json` 同步，sha256 见 manifest）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：每次启动默认播开屏动画、可跳过直接进站；第一次进站先看完开屏视频再播动画、不可跳过；点重新播放视频+动画都播、不可跳过（`kotiya-boot-seen` 只记是否第一次见动画）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
