@@ -2541,3 +2541,47 @@ html[data-style="poster"][data-theme="light"] #kotiyaAnkiQtModals { --ka-accent-
   .ka-reviewer-bar .ka-nav-btn { font-size: 0; }
   .ka-reviewer-bar .ka-btn.sm { padding: 6px 8px; }
 }
+
+/* .335 学习区内部适配 archive 新设计:浅/深两色纪律,去蓝强调去圆角。
+   只作用 html[data-style="archive"],koi/terminal/poster 怀旧保留不动。 */
+html[data-style="archive"] #view-study .ka-root,
+html[data-style="archive"] #kotiyaAnkiQtModals{
+  --ka-bg:#e8e5e1;--ka-chrome:#e8e5e1;--ka-surface:#edebe4;--ka-surface-2:#e7e3d9;
+  --ka-hover:#e2dccf;--ka-text:#080a08;--ka-muted:#655f52;
+  --ka-border:#aaa59a;--ka-divider:rgba(101,95,82,.28);
+  --ka-accent:#7f5a33;--ka-accent-soft:rgba(155,114,71,.16);--ka-on-accent:#e8e5e1;
+  --ka-switch-off:#c9c2b2;--ka-switch-on:#9b7247;--ka-switch-thumb:#e8e5e1;--ka-switch-on-thumb:#e8e5e1;
+  --ka-new:#7f5a33;--ka-lrn:#8a4b2a;--ka-rev:#4c5a43;
+  --ka-good:#4c5a43;--ka-again:#8a4b2a;--ka-hard:#9b7247;--ka-easy:#655f52;
+  --ka-shadow:8px 8px 0 rgba(155,114,71,.35);--ka-radius:0;
+}
+html[data-style="archive"][data-theme="dark"] #view-study .ka-root,
+html[data-style="archive"][data-theme="dark"] #kotiyaAnkiQtModals{
+  --ka-bg:#000000;--ka-chrome:#000000;--ka-surface:#1c261e;--ka-surface-2:#263327;
+  --ka-hover:#263327;--ka-text:#e0e3dc;--ka-muted:#a9b5a4;
+  --ka-border:#526153;--ka-divider:rgba(82,97,83,.55);
+  --ka-accent:#c5a16b;--ka-accent-soft:rgba(197,161,107,.16);--ka-on-accent:#000000;
+  --ka-switch-off:#263327;--ka-switch-on:#c5a16b;--ka-switch-thumb:#e0e3dc;--ka-switch-on-thumb:#000000;
+  --ka-new:#c5a16b;--ka-lrn:#d29a6b;--ka-rev:#a9b5a4;
+  --ka-good:#a9b5a4;--ka-again:#d29a6b;--ka-hard:#c5a16b;--ka-easy:#a9b5a4;
+  --ka-shadow:8px 8px 0 rgba(197,161,107,.45);--ka-radius:0;
+}
+html[data-style="archive"] #view-study .ka-root :is(.ka-btn,.ka-card,.ka-modal-card,.ka-deck-row,.ka-overview-box,.ka-input,.ka-pill,.ka-tab-btn,.ka-grade-btn,.ka-show-answer-btn,.ka-study-now-btn,.ka-sync-box,.ka-fsrs-card,.ka-more-panel,.ka-toast),
+html[data-style="archive"] #kotiyaAnkiQtModals :is(.ka-modal-card,.ka-btn,.ka-input){border-radius:0!important}
+html[data-style="archive"] #view-study .ka-root :is(.ka-overview-title,.ka-deck-name,.ka-brand-tag){font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+html[data-style="archive"] #view-study .ka-root .ka-deck-row{border-bottom:1px solid var(--ka-divider);transition:background .2s,padding-left .3s cubic-bezier(.22,1,.36,1)}
+html[data-style="archive"] #view-study .ka-root .ka-deck-row:hover{background:var(--ka-hover);padding-left:14px}
+html[data-style="archive"] #view-study .ka-root :is(.ka-btn.primary,.ka-show-answer-btn,.ka-study-now-btn){box-shadow:none;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s cubic-bezier(.22,1,.36,1)}
+html[data-style="archive"] #view-study .ka-root :is(.ka-btn.primary,.ka-show-answer-btn,.ka-study-now-btn):hover{transform:translateY(-2px);box-shadow:5px 5px 0 var(--ka-accent)}
+html[data-style="archive"] #view-study .ka-root .ka-input{background:transparent!important;border:0!important;border-bottom:1px solid var(--ka-border)!important}
+html[data-style="archive"] #view-study .ka-root .ka-input:focus{border-bottom-color:var(--ka-accent)!important;box-shadow:0 1px 0 var(--ka-accent);outline:none}
+html[data-style="archive"] #view-study .ka-root .ka-switch,html[data-style="archive"] #view-study .ka-root .ka-switch-thumb{border-radius:0!important}
+html[data-style="archive"] #view-study .ka-root .ka-sync-bar-fill{background:var(--ka-accent)!important}
+@media (prefers-reduced-motion:reduce){html[data-style="archive"] #view-study .ka-root :is(.ka-deck-row,.ka-btn){transition:none!important}}
+
+@keyframes kaArchiveRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html[data-style="archive"] #view-study .ka-root :is(.ka-deck-row,.ka-overview-box,.ka-card){animation:kaArchiveRise .5s cubic-bezier(.22,1,.36,1) backwards}
+html[data-style="archive"] #view-study .ka-root .ka-deck-row:nth-child(2){animation-delay:.05s}
+html[data-style="archive"] #view-study .ka-root .ka-deck-row:nth-child(3){animation-delay:.1s}
+html[data-style="archive"] #view-study .ka-root .ka-deck-row:nth-child(n+4){animation-delay:.15s}
+@media (prefers-reduced-motion:reduce){html[data-style="archive"] #view-study .ka-root :is(.ka-deck-row,.ka-overview-box,.ka-card){animation:none!important}}
