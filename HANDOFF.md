@@ -1,9 +1,11 @@
 # 交接文档 · kotiya 个人网站
 
-- 2026-12-25 网页 26.1.2.325：开屏视频换新默认 gate-v4.mp4（原片 HEVC 43MB/170s 转 H.264 40MB 兼容浏览器，文件 ~/workspace/kotiya-gate-video/gate-v4.mp4，待传 Supabase assets 桶；传好前自动回退旧 gate-v3 不断播）；后台「开屏视频」加选择新/旧/自定义、上传并启用（50MB 内、进度显示）、恢复默认，配置 site_config.gate_video；启用开关与跳过规则（首看/重看不可跳过、普通启动动画可跳过）保留；门禁底改纯黑配新视频。本地自查 10 轮全过。
+- 2026-12-25 网页 26.1.2.326：开屏视频配套同步——后台下拉/提示、设置未下载与删除确认、下载提示统一标注新视频 2分50秒/约40MB；og:video 指向 gate-v4 分享预览；README/HANDOFF 对齐已上传状态。主/管理 App 无原生开屏视频逻辑，WebView 热更新自动跟随，不重构建。
+
+- 2026-12-25 网页 26.1.2.325：开屏视频换新默认 gate-v4.mp4（原片 HEVC 43MB/170s 转 H.264 40MB 兼容浏览器，文件 ~/workspace/kotiya-gate-video/gate-v4.mp4，已传 Supabase assets 桶并验证可播；加载失败自动回退旧 gate-v3 不断播）；后台「开屏视频」加选择新/旧/自定义、上传并启用（50MB 内、进度显示）、恢复默认，配置 site_config.gate_video；启用开关与跳过规则（首看/重看不可跳过、普通启动动画可跳过）保留；门禁底改纯黑配新视频。本地自查 10 轮全过。
 
 - 2026-12-24 主 App iOS v1.10.21（build57，仅iOS安卓暂停）：删原生顶栏 ultraThinMaterial 模糊灰带，状态栏到页面纯黑衔接（LaunchBackground/WebView 深色已纯黑）。
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-25，网页 26.1.2.325。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-25，网页 26.1.2.326。
 
 ## 现状
 - 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.325`（`page-manifest.json` 同步，sha256 见 manifest）。

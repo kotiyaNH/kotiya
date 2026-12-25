@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.325" />
-<meta name="kotiya-changelog" content="26.1.2.325 开屏视频换新（gate-v4）+ 后台可上传/选择/恢复默认，旧视频与启用开关、跳过规则保留。" />
+<meta name="kotiya-page" content="26.1.2.326" />
+<meta name="kotiya-changelog" content="26.1.2.326 开屏视频配套同步：后台/设置标注新视频时长大小、删除与缓存文案、分享预览与文档对齐 gate-v4。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -87,6 +87,10 @@
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:locale" content="zh_CN" />
+<meta property="og:video" content="https://zfiadjblxybzfgqmdsby.supabase.co/storage/v1/object/public/assets/gate-v4.mp4" />
+<meta property="og:video:type" content="video/mp4" />
+<meta property="og:video:width" content="1280" />
+<meta property="og:video:height" content="720" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="kotiya — 个人网站" />
 <meta name="twitter:description" content="kotiya 的个人网站：档案终端式个人主页，作品、画作、学习区与留言板，记录日常与实验。" />
@@ -5114,13 +5118,13 @@ html[data-style="archive"] header.nav{
         <span class="hint" id="gateAdminHint"></span></div>
         <div class="row"><label for="gateVideoSelect">当前开屏视频</label>
         <select id="gateVideoSelect" aria-label="选择开屏视频">
-          <option value="gate-v4.mp4">新视频（默认）</option>
+          <option value="gate-v4.mp4">新视频（默认 · 2分50秒 · 约40 MB）</option>
           <option value="gate-v3.mp4">旧视频</option>
         </select>
         <button class="btn ghost" type="button" id="gateVideoDefault">恢复默认</button></div>
         <div class="row"><input id="gateVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" aria-label="上传新的开屏视频">
         <button class="btn solid" type="button" id="gateVideoUpload">上传并启用</button></div>
-        <p class="hint" id="gateVideoHint">上传 mp4/webm/mov，50 MB 以内。上传完自动切换，旧视频保留可随时选回。</p>
+        <p class="hint" id="gateVideoHint">当前默认新视频 2分50秒、约40 MB。上传 mp4/webm/mov，50 MB 以内，上传完自动切换，旧视频保留可随时选回。</p>
       </form>
       <form class="guest-form" id="studyVerifyForm">
         <p class="hint">免验 30 天。游客填 guest。</p>
@@ -8625,7 +8629,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     if(resumeAt>3)glog('resume point '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):''));
     showTap(resumeAt>3?'点一下继续播放':(cachedResp?'点一下播放':'点一下下载资源'),
       resumeAt>3?('上次看到 '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):'')+' · '+(cachedResp?'已缓存':'下载完从上次继续')+' · 看完进入开屏动画')
-                :(cachedResp?'已缓存 · 看完进入开屏动画':'下载完自动播放 · 看完进入开屏动画'),
+                :(cachedResp?'已缓存 · 看完进入开屏动画' :'下载约40 MB，下载完自动播放 · 看完进入开屏动画'),
       function(){loadGate(cachedResp);});
     showReplayBtn(resumeAt>3?function(){loadGate(cachedResp);}:null);
   }
@@ -9420,7 +9424,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     if(!gateEl&&!studyEl)return;
     var _row=$('setModulesRow');if(location.hash.indexOf('#/settings')!==0&&!document.querySelector('.settings-drawer.open')&&!(_row&&_row.getClientRects().length))return;
     cacheSize(GATE_CACHE).then(function(info){
-      if(gateEl)gateEl.textContent=info&&info.size?("已下载 · "+fmtMB(info.size)+"（重看开屏时直接播放）"):"未下载（下次看开屏时自动下载，）";
+      if(gateEl)gateEl.textContent=info&&info.size?("已下载 · "+fmtMB(info.size)+"（重看开屏时直接播放）"):"未下载（下次看开屏时自动下载，当前视频约40 MB）";
     });
     Promise.all([checkModule(),cacheSize(MODULE_CACHE),oldCachesSize()]).then(function(a){
       var size=(a[1]&&a[1].size)||0,oldSize=a[2]||0;
@@ -9428,7 +9432,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     });
   }
   async function deleteGateVideo(){
-    if(!(await kotiyaConfirm("删除这台设备上的开屏视频？\n再次看开屏（重看或还没看过）时要重新下载。已看记录和播放进度保留。")))return;
+    if(!(await kotiyaConfirm("删除这台设备上的开屏视频？\n再次看开屏（重看或还没看过）时要重新下载（当前视频约40 MB）。已看记录和播放进度保留。")))return;
     var done=function(){log("gate video cache deleted");refreshSettings();alert("开屏视频已删除。下次看开屏时重新下载。");};
     if(hasCaches())caches.delete(GATE_CACHE).then(done,done);else done();
   }
@@ -10651,16 +10655,16 @@ syncOverlayLock();syncBackTop();
       setBusy(btn,false,"删除视频");
       if(!info.exists){
         var st=$("setGateVideoStatus");
-        if(st)st.textContent="未下载（下次看开屏时自动下载，）";
+        if(st)st.textContent="未下载（下次看开屏时自动下载，当前视频约40 MB）";
         toast("开屏视频还没下载到这台设备，不用删。下次看开屏时会自动下载。");
         return;
       }
-      showConfirm("删除开屏视频？","删除这台设备上的开屏视频。再次看开屏（重看或还没看过）时要重新下载。已看记录和播放进度保留。","删除视频",function(){
+      showConfirm("删除开屏视频？","删除这台设备上的开屏视频。再次看开屏（重看或还没看过）时要重新下载（当前视频约40 MB）。已看记录和播放进度保留。","删除视频",function(){
         setBusy(btn,true,"删除中…");
         var done=function(){
           setBusy(btn,false,"删除视频");
           var st=$("setGateVideoStatus");
-          if(st)st.textContent="未下载（下次看开屏时自动下载，）";
+          if(st)st.textContent="未下载（下次看开屏时自动下载，当前视频约40 MB）";
           toast("开屏视频已删除。下次看开屏时重新下载。");
         };
         if(hasCaches())caches.delete(GATE_CACHE).then(done,done);else done();
