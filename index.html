@@ -31,8 +31,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.332" />
-<meta name="kotiya-changelog" content="26.1.2.332 实验卡片换极简 AI 图：单主体、大留白、深绿黑底配米黄金线，页面更轻。" />
+<meta name="kotiya-page" content="26.1.2.333" />
+<meta name="kotiya-changelog" content="26.1.2.333 配套全改新设计：所有子页、入口、浮层统一编号引导、衬线出血、两色纪律与页脚终章，动画补齐。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -4776,6 +4776,123 @@ html[data-style="archive"] .panel-art{border-bottom:1px solid var(--arch-line)}
 #archStage[data-layout="portrait"] .arch-finale{font-size:110px;bottom:90px}
 .work-hint::before{content:"02 / 05 · ";color:var(--arch-gold-text,#c5a16b);letter-spacing:.2em}
 </style>
+<style id="kotiya-v333">
+/* .333 配套全改新设计:所有子页/入口/浮层统一先结果·编号·衬线出血·两色·页脚终章,动画补齐 */
+html[data-style="archive"]{--new-serif:Georgia,"Songti SC","Noto Serif CJK SC",serif;--new-ease:cubic-bezier(.22,1,.36,1)}
+html[data-style="archive"] body:not(.route-home){background:var(--arch-paper)!important}
+html[data-style="archive"] body:not(.route-home) .page{position:relative;isolation:isolate;padding-bottom:150px}
+html[data-style="archive"] body:not(.route-home) .page::before{display:block;margin-bottom:22px;font-size:11px;letter-spacing:.34em;color:var(--arch-gold-text);transform-origin:left center}
+html[data-style="archive"] #view-work .page::before{content:"02 / 05 · 实验"}
+html[data-style="archive"] #view-project .page::before{content:"02 / 05 · 详情"}
+html[data-style="archive"] #view-drawings .page::before{content:"03 / 05 · 艺术展"}
+html[data-style="archive"] #view-about .page::before{content:"04 / 05 · 关于"}
+html[data-style="archive"] #view-tools .page::before{content:"05 / 05 · 工具箱"}
+html[data-style="archive"] #view-study .page::before{content:"04 / 05 · 学习"}
+html[data-style="archive"] #view-guestbook .page::before{content:"05 / 05 · 留言"}
+html[data-style="archive"] #view-profile .page::before{content:"04 / 05 · 个人"}
+html[data-style="archive"] #view-admin .page::before{content:"05 / 05 · 管理"}
+html[data-style="archive"] #view-settings .page::before{content:"05 / 05 · 设置"}
+html[data-style="archive"] body:not(.route-home) .page::after{content:"kotiya.";position:absolute;right:-.12em;bottom:-.18em;z-index:-1;font-family:var(--new-serif);font-style:italic;font-size:clamp(110px,19vw,260px);line-height:.8;color:var(--arch-ink);opacity:.1;pointer-events:none;user-select:none}
+html[data-style="archive"] body:not(.route-home) .page h1{font-family:var(--new-serif);font-weight:600;letter-spacing:-.015em;line-height:1.02;margin-left:-.045em;text-transform:none}
+html[data-style="archive"] body:not(.route-home) .page h1 .thin{color:var(--arch-gold-text)!important;-webkit-text-stroke:0!important;font-style:italic;font-weight:500}
+html[data-style="archive"] body:not(.route-home) .lede{color:var(--arch-muted)!important;border-left:2px solid var(--arch-gold);padding-left:18px}
+html[data-style="archive"] body:not(.route-home) .foot{position:relative;background:transparent!important;margin-top:90px;padding-top:26px}
+html[data-style="archive"] .brand-word{font-family:var(--new-serif);font-style:italic;font-size:1.22rem;letter-spacing:0!important;text-transform:lowercase}
+html[data-style="archive"] .brand-mark{font-family:var(--new-serif);font-style:italic}
+html[data-style="archive"] .nav-links a{position:relative}
+html[data-style="archive"] .nav-links a::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:1px;background:var(--arch-gold);transform:scaleX(0);transform-origin:left;transition:transform .32s var(--new-ease)}
+html[data-style="archive"] .nav-links a:hover::after,html[data-style="archive"] .nav-links a[aria-current="page"]::after{transform:scaleX(1)}
+html[data-style="archive"] .style-btn,html[data-style="archive"] .theme-btn,html[data-style="archive"] .menu-btn{transition:color .2s,border-color .2s,transform .2s var(--new-ease)}
+html[data-style="archive"] .style-btn:hover,html[data-style="archive"] .theme-btn:hover,html[data-style="archive"] .menu-btn:hover{transform:translateY(-1px)}
+/* 去大块绿底:透明+发丝线+金色方点,两色纪律 */
+html[data-style="archive"] body:not(.route-home) :is(.panel,.detail-hero,.drawing,.guest-card,.guest-empty,.guest-form,.contact-band,.study-module-card,.admin-user-card,.next-project){background:transparent!important;border:0!important;border-top:1px solid var(--arch-line)!important;box-shadow:none!important}
+html[data-style="archive"] body:not(.route-home) :is(.panel,.detail-hero,.drawing,.guest-card,.guest-form,.contact-band,.study-module-card,.next-project){position:relative}
+html[data-style="archive"] body:not(.route-home) :is(.panel,.detail-hero,.guest-card,.guest-form,.contact-band,.study-module-card,.next-project)::before{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;background:var(--arch-gold);z-index:2}
+html[data-style="archive"] .panel-body h2,html[data-style="archive"] .detail-grid h2,html[data-style="archive"] .contact-band h2,html[data-style="archive"] .next-project .np-title,html[data-style="archive"] .profile-name{font-family:var(--new-serif);font-weight:600;letter-spacing:-.01em}
+html[data-style="archive"] .panel-art,html[data-style="archive"] .detail-hero{border-bottom:1px solid var(--arch-line)!important}
+html[data-style="archive"] .panel-art img,html[data-style="archive"] .detail-hero img{transition:transform .7s var(--new-ease)}
+html[data-style="archive"] .panel:hover .panel-art img,html[data-style="archive"] .detail-hero:hover img{transform:scale(1.025)}
+html[data-style="archive"] .panel-link,html[data-style="archive"] .back-link,html[data-style="archive"] .calc-open-link{color:var(--arch-gold-text)!important;text-decoration:none}
+html[data-style="archive"] .panel-link::after,html[data-style="archive"] .calc-open-link::after{content:" →";display:inline-block;transition:transform .28s var(--new-ease)}
+html[data-style="archive"] .panel-link:hover::after,html[data-style="archive"] .calc-open-link:hover::after{transform:translateX(6px)}
+html[data-style="archive"] .work-progress .seg span{height:2px;transition:background .25s,transform .35s var(--new-ease);transform-origin:left}
+html[data-style="archive"] .work-progress .seg.on span{transform:scaleY(2)}
+html[data-style="archive"] .arrow-btn{transition:background .2s,color .2s,transform .25s var(--new-ease),box-shadow .25s var(--new-ease)}
+html[data-style="archive"] .arrow-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:5px 5px 0 var(--arch-gold)}
+html[data-style="archive"] .next-project{transition:background .25s,color .25s,transform .3s var(--new-ease),box-shadow .3s var(--new-ease)}
+html[data-style="archive"] .next-project:hover{background:var(--arch-ink)!important;color:var(--arch-paper)!important;transform:translateY(-3px);box-shadow:8px 8px 0 var(--arch-gold)}
+html[data-style="archive"] .meta-list div,html[data-style="archive"] .steps li{transition:background .22s,padding-left .3s var(--new-ease)}
+html[data-style="archive"] .meta-list div:hover,html[data-style="archive"] .steps li:hover{background:var(--arch-field);padding-left:12px}
+/* 工具箱/关于/设置/后台:编号行 */
+html[data-style="archive"] :is(.tools-list,.settings-list) .setting-row,html[data-style="archive"] .services li{background:transparent!important;border:0!important;border-bottom:1px solid var(--arch-line)!important;transition:background .22s,padding-left .3s var(--new-ease)}
+html[data-style="archive"] :is(.tools-list,.settings-list) .setting-row:hover,html[data-style="archive"] .services li:hover{background:var(--arch-field)!important;padding-left:12px}
+html[data-style="archive"] .tools-list .setting-row h3,html[data-style="archive"] .services h3{font-family:var(--new-serif);font-size:1.35rem;font-weight:600}
+html[data-style="archive"] .tools-list .mono,html[data-style="archive"] .services .mono{font-family:var(--new-serif);font-style:italic;font-size:1.05rem}
+html[data-style="archive"] .admin-mod{background:transparent!important;border:0!important;border-bottom:1px solid var(--arch-line)!important;transition:background .22s,padding-left .3s var(--new-ease),transform .25s var(--new-ease)}
+html[data-style="archive"] .admin-mod:hover{background:var(--arch-field)!important;padding-left:58px;transform:translateY(-2px)}
+html[data-style="archive"] .admin-mod b{font-family:var(--new-serif);font-size:1.15rem}
+/* 留言/表单:下划线输入,聚焦金线生长 */
+html[data-style="archive"] .guest-form{padding:34px 0 8px!important}
+html[data-style="archive"] body:not(.route-home) :is(.guest-form input,.guest-form textarea,.auth-card input,input[type="text"],input[type="password"],input[type="email"],input[type="search"],input[type="number"],input[type="datetime-local"],select,textarea){background:transparent!important;border:0!important;border-bottom:1px solid var(--arch-line)!important;padding-left:2px!important;transition:border-color .25s,box-shadow .35s var(--new-ease)}
+html[data-style="archive"] body:not(.route-home) :is(.guest-form input,.guest-form textarea,input,select,textarea):focus{border-bottom-color:var(--arch-gold)!important;box-shadow:0 1px 0 var(--arch-gold)!important;outline:none}
+html[data-style="archive"] .guest-card{padding:26px 0!important}
+html[data-style="archive"] .guest-card h2{font-family:var(--new-serif);font-size:1.3rem}
+html[data-style="archive"] .guest-empty{border-bottom:1px dashed var(--arch-line)!important;padding:44px 0!important;font-family:var(--new-serif);font-size:1.15rem}
+/* 按钮统一 */
+html[data-style="archive"] .btn{transition:background .2s,color .2s,border-color .2s,transform .25s var(--new-ease),box-shadow .25s var(--new-ease)!important}
+html[data-style="archive"] .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:5px 5px 0 var(--arch-gold)!important}
+html[data-style="archive"] .btn:active:not(:disabled){transform:translateY(0);box-shadow:2px 2px 0 var(--arch-gold)!important}
+html[data-style="archive"] .tag{transition:border-color .2s,color .2s,transform .25s var(--new-ease)}
+html[data-style="archive"] .tag:hover{border-color:var(--arch-gold)!important;color:var(--arch-gold-text)!important;transform:translateY(-2px)}
+/* 艺术展 */
+html[data-style="archive"] .drawing{transition:transform .35s var(--new-ease),box-shadow .35s var(--new-ease)}
+html[data-style="archive"] .drawing:hover{transform:translateY(-6px);box-shadow:8px 8px 0 var(--arch-gold)!important}
+html[data-style="archive"] .drawing .art{background:transparent!important;overflow:hidden}
+html[data-style="archive"] .drawing .art :is(img,svg){transition:transform .6s var(--new-ease)}
+html[data-style="archive"] .drawing:hover .art :is(img,svg){transform:scale(1.04)}
+/* 菜单入口:巨字衬线+编号+终章 */
+html[data-style="archive"] .menu-overlay{background:var(--arch-paper)!important}
+html[data-style="archive"] .menu-overlay::after{content:"kotiya.";position:absolute;right:-.1em;bottom:-.16em;font-family:var(--new-serif);font-style:italic;font-size:clamp(110px,24vw,280px);line-height:.8;color:var(--arch-ink);opacity:.1;pointer-events:none}
+html[data-style="archive"] .menu-list a,html[data-style="archive"] .menu-list button{font-family:var(--new-serif);font-weight:600;transition:transform .5s var(--new-ease),opacity .35s,color .2s,padding-left .3s var(--new-ease)}
+html[data-style="archive"] .menu-list a:hover,html[data-style="archive"] .menu-list button:hover{color:var(--arch-gold-text)!important;padding-left:14px}
+html[data-style="archive"] .menu-index{font-family:var(--new-serif);font-style:italic}
+html[data-style="archive"] .menu-overlay.open .menu-list li:nth-child(9) :is(a,button){transition-delay:.53s}
+/* 抽屉/浮层统一 */
+html[data-style="archive"] :is(.auth-card,.update-card,.calc-card,.lb-card,.kd-card,.privacy-card,.kotiya-sheet,.announce,.cookie-bar){background:var(--arch-paper)!important;color:var(--arch-ink)!important;border:1px solid var(--arch-line)!important;box-shadow:10px 10px 0 color-mix(in srgb,var(--arch-gold) 55%,transparent)!important}
+html[data-style="archive"] :is(.auth-card,.update-card,.calc-card,.lb-card,.kd-card,.privacy-card) :is(h2,h3){font-family:var(--new-serif);font-weight:600}
+html[data-style="archive"] .settings-drawer .drawer-panel{box-shadow:-10px 0 0 color-mix(in srgb,var(--arch-gold) 35%,transparent)!important}
+html[data-style="archive"] .settings-drawer .drawer-head h2{font-family:var(--new-serif)!important}
+html[data-style="archive"] .calc-key{transition:background .18s,color .18s,transform .18s var(--new-ease)}
+html[data-style="archive"] .calc-key:hover{transform:translateY(-2px)}
+html[data-style="archive"] .segmented button{transition:background .22s,color .22s,transform .22s var(--new-ease)}
+html[data-style="archive"] .segmented button:active{transform:scale(.96)}
+/* 新动画:标题揭幕/编号线生长/内容错峰/终章浮现,播完释放 */
+@keyframes new-guide{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes new-title{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-24px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+@keyframes new-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes new-finale{from{opacity:0;transform:translateY(36px)}to{opacity:.1;transform:none}}
+@keyframes new-menu-finale{from{opacity:0;transform:translateY(36px)}to{opacity:.1;transform:none}}
+html[data-style="archive"] body:not(.route-home) .view.active .page::before{animation:new-guide .55s var(--new-ease) backwards}
+html[data-style="archive"] body:not(.route-home) .view.active .page h1{animation:new-title .72s var(--new-ease) .05s backwards}
+html[data-style="archive"] body:not(.route-home) .view.active .page::after{animation:new-finale .9s var(--new-ease) .25s backwards}
+html[data-style="archive"] body:not(.route-home) .view.active .page>*{animation:new-rise .62s var(--new-ease) backwards}
+html[data-style="archive"] body:not(.route-home) .view.active .page>*:nth-child(2){animation-delay:.08s}
+html[data-style="archive"] body:not(.route-home) .view.active .page>*:nth-child(3){animation-delay:.16s}
+html[data-style="archive"] body:not(.route-home) .view.active .page>*:nth-child(4){animation-delay:.24s}
+html[data-style="archive"] body:not(.route-home) .view.active .page>*:nth-child(5){animation-delay:.32s}
+html[data-style="archive"] body:not(.route-home) .view.active .page>*:nth-child(n+6){animation-delay:.4s}
+html[data-style="archive"] body:not(.route-home) .view.active :is(.tools-list>*,.services li,.guest-card,.drawing,.admin-mod,.meta-list div,.steps li,.settings-list .setting-row){animation:new-rise .58s var(--new-ease) backwards}
+html[data-style="archive"] body:not(.route-home) .view.active :is(.tools-list>*,.services li,.guest-card,.drawing,.admin-mod,.meta-list div,.steps li,.settings-list .setting-row):nth-child(2){animation-delay:.07s}
+html[data-style="archive"] body:not(.route-home) .view.active :is(.tools-list>*,.services li,.guest-card,.drawing,.admin-mod,.meta-list div,.steps li,.settings-list .setting-row):nth-child(3){animation-delay:.14s}
+html[data-style="archive"] body:not(.route-home) .view.active :is(.tools-list>*,.services li,.guest-card,.drawing,.admin-mod,.meta-list div,.steps li,.settings-list .setting-row):nth-child(4){animation-delay:.21s}
+html[data-style="archive"] body:not(.route-home) .view.active :is(.tools-list>*,.services li,.guest-card,.drawing,.admin-mod,.meta-list div,.steps li,.settings-list .setting-row):nth-child(n+5){animation-delay:.28s}
+html[data-style="archive"] .menu-overlay.open::after{animation:new-menu-finale .8s var(--new-ease) .2s backwards}
+html[data-style="archive"] :is(.auth-overlay.open .auth-card,.update-dialog:not([hidden]) .update-card,.calc-overlay.open .calc-card,.lightbox.open .lb-card,.kd-back .kd-card){animation:new-rise .5s var(--new-ease) backwards}
+html[data-style="archive"] .settings-drawer.open .setting-row{animation:new-rise .5s var(--new-ease) backwards!important}
+html[data-transitions="off"] body:not(.route-home) .view.active .page::before,html[data-transitions="off"] body:not(.route-home) .view.active .page h1,html[data-transitions="off"] body:not(.route-home) .view.active .page::after,html[data-transitions="off"] body:not(.route-home) .view.active .page>*,html[data-transitions="off"] .menu-overlay.open::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){html[data-style="archive"] body:not(.route-home) .view.active .page::before,html[data-style="archive"] body:not(.route-home) .view.active .page h1,html[data-style="archive"] body:not(.route-home) .view.active .page::after,html[data-style="archive"] body:not(.route-home) .view.active .page>*,html[data-style="archive"] .menu-overlay.open::after{animation:none!important}html[data-style="archive"] :is(.btn,.arrow-btn,.drawing,.next-project,.panel-art img,.detail-hero img){transition:none!important}}
+@media (max-width:760px){html[data-style="archive"] body:not(.route-home) .page{padding-bottom:120px}html[data-style="archive"] body:not(.route-home) .page h1{font-size:clamp(2.7rem,13vw,4rem)}html[data-style="archive"] .tools-list .setting-row>.btn{width:auto;min-width:132px}html[data-style="archive"] .guest-form{padding-top:26px!important}}
+</style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -4955,7 +5072,7 @@ html[data-style="archive"] .panel-art{border-bottom:1px solid var(--arch-line)}
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.332</span>
+          <span>Page 26.1.2.333</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5750,7 +5867,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.332",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.333",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -11247,8 +11364,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.332",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.332"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
+     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.333",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.333"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11257,7 +11374,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.332、学习区 2026-12-22.21（v23）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.333、学习区 2026-12-22.21（v23）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
