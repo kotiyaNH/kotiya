@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.338" />
-<meta name="kotiya-changelog" content="26.1.2.338 间距体系：4倍数令牌层级、亲密性分组、真实视觉间距合并计算，页边24卡间16卡内24标题说明8，学习区升v26、MC页与404对齐。" />
+<meta name="kotiya-page" content="26.1.2.339" />
+<meta name="kotiya-changelog" content="26.1.2.339 花屏与配套修复：风格切换斜纹层缩小去skew防iOS横线撕裂、像素个人页卡片对齐编号不切边、其他主题背景模糊恢复、开屏视频流式播放少下载、后台换视频保存校验、工坊入口恢复。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -838,14 +838,14 @@
   #styleWipe{
     position:fixed; inset:-12% -30%; z-index:200; pointer-events:none;
     background:repeating-linear-gradient(-45deg,#141414 0 54px,#ffd900 54px 108px);
-    transform:translateX(-130%) skewX(-12deg);
+    transform:translate3d(-102%,0,0);
     visibility:hidden;
   }
   #styleWipe.run{ visibility:visible; animation:style-wipe .78s cubic-bezier(.7,0,.2,1) both; }
   @keyframes style-wipe{
-    0%{ transform:translateX(-130%) skewX(-12deg); }
-    45%,55%{ transform:translateX(0) skewX(-12deg); }
-    100%{ transform:translateX(130%) skewX(-12deg); }
+    0%{ transform:translate3d(-102%,0,0); }
+    45%,55%{ transform:translate3d(0,0,0); }
+    100%{ transform:translate3d(102%,0,0); }
   }
   @media (max-width:560px){
     .nav{ gap:4px; padding-left:12px; padding-right:12px; }
@@ -5176,6 +5176,7 @@ html[data-style="archive"] :is(.danger,.btn.danger,.ks-danger){color:var(--arch-
     <li><a href="#/guestbook" data-menu-nav="guestbook"><span class="menu-index">07</span>留言</a></li>
     <li><a href="#/settings" data-menu-nav="settings"><span class="menu-index">08</span>设置</a></li>
     <li><button type="button" id="menuAuth"><span class="menu-index">09</span>个人 · 登录</button></li>
+    <li><a href="/mc/"><span class="menu-index">10</span>MC 音乐工坊</a></li>
   </ul>
   <p class="menu-foot">kotiya. 个人档案 · 2026</p>
 </div>
@@ -5220,7 +5221,7 @@ html[data-style="archive"] :is(.danger,.btn.danger,.ks-danger){color:var(--arch-
           <p><span>档案</span><b id="archBrandTotal">11</b></p>
           <div class="arch-guide">01 / 11</div>
           <div class="arch-result"><b>11 份档案 · 6 个实验</b><span>先看结果，再翻档案。</span>
-            <nav class="arch-quick" aria-label="快捷入口"><a href="#/work">实验 →</a><a href="#/study">学习区</a><a href="#/tools">工具箱</a></nav>
+            <nav class="arch-quick" aria-label="快捷入口"><a href="#/work">实验 →</a><a href="/mc/">MC 音乐工坊 →</a><a href="#/study">学习区</a><a href="#/tools">工具箱</a></nav>
           </div>
         </div>
 
@@ -5293,7 +5294,7 @@ html[data-style="archive"] :is(.danger,.btn.danger,.ks-danger){color:var(--arch-
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>已上线</span>
-          <span>网页 26.1.2.338</span>
+          <span>网页 26.1.2.339</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -5482,13 +5483,13 @@ html[data-style="archive"] :is(.danger,.btn.danger,.ks-danger){color:var(--arch-
         <span class="hint" id="gateAdminHint"></span></div>
         <div class="row"><label for="gateVideoSelect">当前开屏视频</label>
         <select id="gateVideoSelect" aria-label="选择开屏视频">
-          <option value="gate-v4.mp4">新视频（默认 · 2分50秒 · 约40 MB）</option>
+          <option value="gate-v4.mp4">新视频（默认 · 2分50秒 · 流式播放）</option>
           <option value="gate-v3.mp4">旧视频</option>
         </select>
         <button class="btn ghost" type="button" id="gateVideoDefault">恢复默认</button></div>
         <div class="row"><input id="gateVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" aria-label="上传新的开屏视频">
         <button class="btn solid" type="button" id="gateVideoUpload">上传并启用</button></div>
-        <p class="hint" id="gateVideoHint">当前默认新视频 2分50秒、约40 MB。上传 mp4/webm/mov，50 MB 以内，上传完自动切换，旧视频保留可随时选回。</p>
+        <p class="hint" id="gateVideoHint">当前默认新视频 2分50秒，边下边播不用等整包。上传 mp4/webm/mov，50 MB 以内，上传完自动切换，旧视频保留可随时选回。</p>
       </form>
       <form class="guest-form" id="studyVerifyForm">
         <p class="hint">免验 30 天。游客填 guest。</p>
@@ -5731,7 +5732,7 @@ html[data-style="archive"] :is(.danger,.btn.danger,.ks-danger){color:var(--arch-
 </div>
 
 <div id="videoGate" role="dialog" aria-modal="true" aria-label="开屏视频" style="position:fixed;inset:0;z-index:10002;background:#000">
-<video id="gateVid" playsinline webkit-playsinline autopictureinpicture preload="auto" style="width:100vw;height:100dvh;object-fit:contain;background:#000;pointer-events:none;display:block"></video>
+<video id="gateVid" playsinline webkit-playsinline autopictureinpicture preload="metadata" style="width:100vw;height:100dvh;object-fit:contain;background:#000;pointer-events:none;display:block"></video>
 <button type="button" id="gateHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f5f5f5;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
 <div style="font-size:13px;letter-spacing:.35em;opacity:.8">KO.TIYA.</div>
 <div id="gateHintText" style="font-size:22px;font-weight:600">点一下下载资源</div><div id="gateBarTrack" style="width:220px;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden"><div id="gateBar" style="width:0;height:100%;background:#f5f5f5;transition:width .2s"></div></div>
@@ -6094,7 +6095,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.338",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.339",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -6949,12 +6950,12 @@ function switchStyle(next){
   styleSwitching=true;
   wipe.classList.toggle('poster-wipe',next==='poster');
   wipe.classList.toggle('archive-wipe',next==='archive');
-  wipe.classList.add('run');
+  wipe.classList.add('run');root.classList.add('style-switching');
   var ease='cubic-bezier(.7,0,.2,1)';
-  var from=wipePhase==='out'?getComputedStyle(wipe).transform:'translateX(-130%) skewX(-12deg)';
+  var from=wipePhase==='out'?getComputedStyle(wipe).transform:'translate3d(-102%,0,0)';
   if(wipeAnim){try{wipeAnim.cancel();}catch(e){}}
   var wasOut=wipePhase==='out';wipePhase='in';
-  var inn=wipe.animate([{transform:from},{transform:'translateX(0) skewX(-12deg)'}],
+  var inn=wipe.animate([{transform:from},{transform:'translate3d(0,0,0)'}],
     {duration:wasOut?200:340,easing:ease,fill:'forwards'});
   wipeAnim=inn;
   var swapAndOut=function(){
@@ -6963,7 +6964,7 @@ function switchStyle(next){
     requestAnimationFrame(function(){requestAnimationFrame(function(){
       if(tok!==wipeTok)return;
       wipePhase='out';
-      var out=wipe.animate([{transform:'translateX(0) skewX(-12deg)'},{transform:'translateX(130%) skewX(-12deg)'}],
+      var out=wipe.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(102%,0,0)'}],
         {duration:340,easing:ease,fill:'forwards'});
       wipeAnim=out;
       var finish=function(){
@@ -6973,12 +6974,13 @@ function switchStyle(next){
         done(tok);
       };
       if(out.finished&&out.finished.then)out.finished.then(finish).catch(finish);
-      else setTimeout(finish,360);
+      setTimeout(finish,520);
     });});
   };
   if(inn.finished&&inn.finished.then)inn.finished.then(swapAndOut).catch(swapAndOut);
   else setTimeout(swapAndOut,360);
   setTimeout(function(){if(tok===wipeTok&&wipePhase==='in')swapAndOut();},1200);
+  setTimeout(function(){if(tok!==wipeTok||!wipePhase)return;wipe.classList.remove('run');if(wipeAnim){try{wipeAnim.cancel();}catch(e){}}if(kotiyaSettings.style!==wipeTarget)apply();root.classList.remove('style-switching');styleSwitching=false;wipePhase=null;wipeTarget=null;wipeAnim=null;},1800);
 }
 document.getElementById('styleBtn').addEventListener('click', function(){
   var order = ['archive', 'koi', 'terminal', 'poster'];
@@ -8981,15 +8983,27 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
   }
   function showGateTap(cachedResp){
     if(resumeAt>3)glog('resume point '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):''));
-    showTap(resumeAt>3?'点一下继续播放':(cachedResp?'点一下播放':'点一下下载资源'),
-      resumeAt>3?('上次看到 '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):'')+' · '+(cachedResp?'已缓存':'下载完从上次继续')+' · 看完进入开屏动画')
-                :(cachedResp?'已缓存 · 看完进入开屏动画' :'下载约40 MB，下载完自动播放 · 看完进入开屏动画'),
+    showTap(resumeAt>3?'点一下继续播放':'点一下播放',
+      resumeAt>3?('上次看到 '+fmtT(resumeAt)+(resumeDur?' / '+fmtT(resumeDur):'')+' · 边下边播，从上次继续 · 看完进入开屏动画')
+                :'边下边播，不用等整包下载 · 看完进入开屏动画',
       function(){loadGate(cachedResp);});
     showReplayBtn(resumeAt>3?function(){loadGate(cachedResp);}:null);
   }
   function loadGate(cachedResp){
     showReplayBtn(null);
-    var fromCache=!!cachedResp;
+    /* .339 流式播放:不再 fetch 整包 40MB blob 才播。直连 src 走 Range
+       边下边播,续播 seek 只下需要的段;已缓存才走 blob。下载量从
+       「整包必下」变成「看到哪下到哪」。 */
+    if(!cachedResp){
+      hint.style.display='none';hint.onclick=null;
+      vid.preload='auto';vid.src=GATE_URL;vid.load();
+      glog('stream src set (range), no full download');
+      tryPlay();
+      setTimeout(function(){if(!started&&!failed){glog('2.5s not started, muted retry');vid.muted=true;tryPlay();}},2500);
+      setTimeout(function(){if(!started&&!failed){failed=true;glog('12s timeout not started');showGateLog();showTap('视频播放不出来','点一下进入',function(){enter(false);});}},12000);
+      return;
+    }
+    var fromCache=true;
     txt.textContent=fromCache?'读取缓存中 0%':'下载中 0%';sub.textContent='';hint.style.cursor='default';hint.onclick=null;hint.setAttribute('aria-disabled','true');hint.setAttribute('aria-busy','true');
     glog(fromCache?'cache read start':'fetch start');
     var respP=cachedResp?Promise.resolve(cachedResp):Promise.race([fetch(GATE_URL),
@@ -9098,9 +9112,15 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     .catch(function(){cur=true;render();if(hint)hint.textContent='当前状态读取失败，按已启用显示。';});
   function saveCfg(key,value,okMsg){
     return freshTok().then(function(tok){
-      return __kotiyaFetch(SB+'/rest/v1/site_config',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},body:JSON.stringify({key:key,value:value})});
+      if(!tok)throw new Error('登录已过期，重新登录后台再试');
+      return __kotiyaFetch(SB+'/rest/v1/site_config?on_conflict=key',{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=representation'},body:JSON.stringify({key:key,value:value})});
     }).then(function(r){
-      if(!r.ok)throw new Error('save '+r.status);
+      if(!r.ok)return r.text().catch(function(){return '';}).then(function(t){throw new Error('保存失败 '+r.status+(t?'：'+String(t).slice(0,120):''));});
+      return r.json().catch(function(){return null;}).then(function(rows){
+        if(rows&&rows.length&&String(rows[0].value)!==String(value))throw new Error('保存未生效，请重试');
+        return r;
+      });
+    }).then(function(r){
       if(key==='gate_video'){curFile=value;try{localStorage.setItem('kotiya-gate-video',value);}catch(e){}renderFile();}
       if(vhint&&okMsg)vhint.textContent=okMsg;
       return true;
@@ -9116,14 +9136,14 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
   };
   if(sel)sel.onchange=function(){
     var v=sel.value;sel.disabled=true;if(vhint)vhint.textContent='切换中…';
-    saveCfg('gate_video',v,'已切换，访客刷新后看这个视频。').catch(function(){
-      if(vhint)vhint.textContent='切换失败，重新登录再试。';renderFile();
+    saveCfg('gate_video',v,'已切换，访客刷新后看这个视频。').catch(function(e){
+      if(vhint)vhint.textContent='切换失败：'+(e&&e.message||'重新登录再试');renderFile();
     }).then(function(){sel.disabled=false;});
   };
   if(defBtn)defBtn.onclick=function(){
     defBtn.disabled=true;if(vhint)vhint.textContent='恢复默认中…';
-    saveCfg('gate_video','gate-v4.mp4','已恢复默认新视频。').catch(function(){
-      if(vhint)vhint.textContent='恢复失败，重新登录再试。';
+    saveCfg('gate_video','gate-v4.mp4','已恢复默认新视频。').catch(function(e){
+      if(vhint)vhint.textContent='恢复失败：'+(e&&e.message||'重新登录再试');
     }).then(function(){defBtn.disabled=false;});
   };
   if(upBtn)upBtn.onclick=function(){
@@ -9135,6 +9155,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     var name='gate-custom-'+Date.now()+'.'+ext;
     upBtn.disabled=true;if(vhint)vhint.textContent='上传中 0%';
     freshTok().then(function(tok){
+      if(!tok)throw new Error('登录已过期，重新登录后台再试');
       return new Promise(function(resolve,reject){
         var xhr=new XMLHttpRequest();
         xhr.open('POST',SB+'/storage/v1/object/assets/'+name);
@@ -9143,7 +9164,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
         xhr.setRequestHeader('x-upsert','true');
         xhr.setRequestHeader('Content-Type',f.type||'video/mp4');
         xhr.upload.onprogress=function(e){if(e.lengthComputable&&vhint)vhint.textContent='上传中 '+Math.round(e.loaded/e.total*100)+'%';};
-        xhr.onload=function(){(xhr.status>=200&&xhr.status<300)?resolve():reject(new Error('upload '+xhr.status));};
+        xhr.onload=function(){(xhr.status>=200&&xhr.status<300)?resolve():reject(new Error('上传失败 '+xhr.status+(xhr.responseText?'：'+String(xhr.responseText).slice(0,120):'')));};
         xhr.onerror=function(){reject(new Error('upload network'));};
         xhr.timeout=300000;
         xhr.ontimeout=function(){reject(new Error('upload timeout'));};
@@ -11672,8 +11693,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.338",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.338"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.339",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.339"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
      body:["当前是「档案」风格。点右上角 ◆ 或进设置，可在档案、像素、个人终端、瑞士海报之间切换。。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11682,7 +11703,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.338、学习区 2026-12-26.3（v26）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.339、学习区 2026-12-26.3（v26）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -13017,6 +13038,54 @@ html[data-style="archive"] :is(.kotiya-toast,.cookie-bar,.announce){padding:var(
 /* 页脚:组距24链接gap16内距8 */
 html[data-style="archive"] .foot{padding:var(--sp6);gap:var(--sp4)}
 html[data-style="archive"] .foot a{padding:var(--sp2) 0}
+</style>
+<style id="kotiya-v339">
+/* .339 花屏:wipe 层原 inset:-20% -45%(190vw×140vh)+skewX,iOS 合成撕成
+   横线花屏(黑黄斜纹被横向拉撕)。改视口大小、去 skew、translate3d。 */
+#styleWipe{inset:0!important;width:100%;height:100lvh;transform:translate3d(-102%,0,0);contain:strict;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#styleWipe.run{will-change:transform}
+html.style-switching #snowCanvas,html.style-switching #pondCanvas{visibility:hidden}
+/* 工坊入口:菜单第10项入场延迟+手机菜单收紧防溢出 */
+.menu-overlay.open .menu-list li:nth-child(9) :is(a,button){transition-delay:.53s}
+.menu-overlay.open .menu-list li:nth-child(10) a{transition-delay:.59s}
+@media(max-width:760px){.menu-list{margin-top:6vh}.menu-list a,.menu-list button{font-size:clamp(1.7rem,8vw,2.4rem);padding:5px 0}}
+#archiveHall .arch-quick{flex-wrap:wrap}
+/* 像素个人页:去双层内边距(view 28/22 + page),卡片同宽对齐,
+   间距只留 gap 不叠 margin,涂鸦按钮不溢出,编号在卡内不切边 */
+html[data-style="koi"] #view-profile{padding:0!important;border-radius:0}
+html[data-style="koi"] #view-profile .page{max-width:800px}
+html[data-style="koi"] #profileBody{width:100%;min-width:0}
+html[data-style="koi"] #view-profile .settings-list{max-width:none;margin-top:24px;gap:16px}
+html[data-style="koi"] #view-profile .setting-row{margin-bottom:0!important;width:100%;box-sizing:border-box;overflow:visible;counter-increment:profrow}
+html[data-style="koi"] #view-profile .settings-list{counter-reset:profrow}
+html[data-style="koi"] #view-profile .setting-row .s-text{flex:1 1 200px;min-width:0}
+html[data-style="koi"] #view-profile .setting-row h2{overflow:visible;padding-left:0}
+html[data-style="koi"] #view-profile .setting-row h2::before{content:counter(profrow,decimal-leading-zero)"  ";font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;color:var(--m-sub);vertical-align:2px}
+html[data-style="koi"] #view-profile .scribble-btn{min-width:0!important;max-width:100%;flex:0 1 auto;padding:14px 20px!important;box-sizing:border-box}
+html[data-style="koi"] #view-profile .scribble-btn svg{inset:-4px -8px;width:calc(100% + 16px);height:calc(100% + 8px)}
+html[data-style="koi"] .profile-head{margin:8px 0 8px}
+@media(max-width:560px){
+  html[data-style="koi"] #view-profile .setting-row{flex-direction:column;align-items:stretch}
+  html[data-style="koi"] #view-profile .setting-row .btn{width:100%;justify-content:center;text-align:center;box-sizing:border-box}
+  html[data-style="koi"] .profile-head{gap:16px}
+}
+/* 其他主题背景模糊恢复:背景层不再只限像素。终端/海报/档案显示同一
+   模糊背景(滑杆值,含 15%),主题色 85% 罩面保语言与可读,卡片保持实底 */
+html.has-custom-bg:not([data-style="koi"]) #kotiyaCustomBg{display:block!important}
+html[data-style="terminal"] #kotiyaCustomBg::after{background:rgba(236,233,224,.85)}
+html[data-style="terminal"][data-theme="dark"] #kotiyaCustomBg::after{background:rgba(13,13,12,.85)}
+html[data-style="poster"] #kotiyaCustomBg::after{background:rgba(242,240,234,.85)}
+html[data-style="poster"][data-theme="dark"] #kotiyaCustomBg::after{background:rgba(10,10,10,.85)}
+html[data-style="archive"] #kotiyaCustomBg{display:block!important}
+html[data-style="archive"] #kotiyaCustomBg::after{background:rgba(var(--arch-paper-rgb),.88)}
+html.has-custom-bg:not([data-style="koi"]) body{background-color:transparent!important}
+html[data-style="terminal"] .pond,html[data-style="poster"] .pond{background-color:transparent!important}
+html[data-style="archive"] body{background:transparent!important}
+html[data-style="archive"] #archiveHall{background:rgba(var(--arch-paper-rgb),.72)}
+html[data-style="archive"] .nav{background:rgba(var(--arch-paper-rgb),.88)!important}
+@media(prefers-reduced-transparency:reduce){
+  html.has-custom-bg:not([data-style="koi"]) #kotiyaCustomBg{display:none!important}
+}
 </style>
 </body>
 </html>
