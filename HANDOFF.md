@@ -1,4 +1,5 @@
 # 交接文档 · kotiya 个人网站
+- 2026-12-26 网页 26.1.2.338：间距体系（kotiya 批准预览）——4 倍数令牌 --sp1..--sp16、层级页边24/卡间16/卡内24/标题说明8/图标文字4、亲密性同组8异组16、真实视觉间距合并计算（页头叠加140px+收至96+safe、列表父子三层叠加解除、hover位移统一16）；档案层生效、怀旧三风格不动；学习区档案层同步升 2026-12-26.3/缓存v26与sw同号、FILES清单同步；MC页与404间距对齐；README/manifest配套同步。
 - 2026-12-26 许可证变更：本项目改以 PolyForm Noncommercial 1.0.0（非商用）+ 排除 Anthropic 附加条款提供，见 LICENSE；此前以 GPL 取得的副本仍按 GPL 授权（适用时），第三方组件按各自许可证。
 
 - 2026-12-26 网页 26.1.2.337：35项清单全修一批（kotiya 批准按清单全修，预览待批准上线）——动画：删旧 both!important/hover压死/2777收窄，浮层visibility退场、列表门控错峰、状态过渡、按压反馈、大厅新层入场、动画关闭守卫JS（animOff）、错峰补齐、箭头去重；页面：编号真源KOTIYA_PAGES统一菜单/顶栏/落地眉/大厅K码、抽屉中文编号行、大厅去终端英文、11档案指称与检索去重、伪页面正名、学习外壳标题、个人/后台内层、站内未找到+404.html+noscript、对外文案统一11档案6实验；逻辑：网盘取消恢复按钮、滚动恢复串页、抽屉滑动方向、学习权限收回踢出、开屏用户暂停不拉回、设置关于返回循环及30中低16项；配套：学习区去蓝关玻璃独立页档案化升2026-12-26.2/缓存v25与sw同号、OG/图标/maskable档案版、MC页分享栏色下载直达releases、双端壳旧色只改代码未构建、文档对齐。残留：离线SW单独一版真机验、网盘上传取消待定交互、Anki实例真停待teardown。
@@ -23,14 +24,14 @@
 - 2026-12-25 网页 26.1.2.325：开屏视频换新默认 gate-v4.mp4（原片 HEVC 43MB/170s 转 H.264 40MB 兼容浏览器，文件 ~/workspace/kotiya-gate-video/gate-v4.mp4，已传 Supabase assets 桶并验证可播；加载失败自动回退旧 gate-v3 不断播）；后台「开屏视频」加选择新/旧/自定义、上传并启用（50MB 内、进度显示）、恢复默认，配置 site_config.gate_video；启用开关与跳过规则（首看/重看不可跳过、普通启动动画可跳过）保留；门禁底改纯黑配新视频。本地自查 10 轮全过。
 
 - 2026-12-24 主 App iOS v1.10.21（build57，仅iOS安卓暂停）：删原生顶栏 ultraThinMaterial 模糊灰带，状态栏到页面纯黑衔接（LaunchBackground/WebView 深色已纯黑）。
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-26，网页 26.1.2.337。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-26，网页 26.1.2.338。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.337`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（不在 page-manifest 内，manifest 只含根 index.html）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.338`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（不在 page-manifest 内，manifest 只含根 index.html）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：每次启动默认播开屏动画、可跳过直接进站；第一次进站先看完开屏视频再播动画、不可跳过；点重新播放视频+动画都播、不可跳过（`kotiya-boot-seen` 只记是否第一次见动画）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
-- 学习区 2026-12-26.2 / 模块缓存 v25（sw 同号）；主 App iOS v1.10.21/Android v1.10.17（热更新跟随网页）；管理 App 2.9.0，**包永不公开，只私发**。
+- 学习区 2026-12-26.3 / 模块缓存 v26（sw 同号）；主 App iOS v1.10.21/Android v1.10.17（热更新跟随网页）；管理 App 2.9.0，**包永不公开，只私发**。
 
 ## 部署铁律
 - `[skip ci]` 会连 GitHub Pages 部署一起跳过。推 `index.html`+`page-manifest.json` 用 `[skip ci]` 后，**必须再推一个不带 `[skip ci]` 的 README 提交**触发部署，然后轮询线上 manifest 版本确认。

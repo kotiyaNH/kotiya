@@ -2596,3 +2596,13 @@ html[data-style="archive"] .ka-btn.primary,html[data-style="archive"] .ka-show-a
 html[data-style="archive"] .ka-modal-backdrop{background:rgba(0,0,0,.48)}
 html[data-style="archive"] .ka-toast{background:#080a08;color:#e8e5e1;border:1px solid #aaa59a}
 html[data-style="archive"][data-theme="dark"] .ka-toast{background:#1c261e;color:#e0e3dc;border-color:#526153}
+
+/* v338 间距体系(档案层):页边24/组32/卡16/标题说明8/图标4,行间发丝线不叠margin */
+html[data-style="archive"] .ka-root :is(.ka-deck-row,.ka-overview-box,.ka-card,.ka-fsrs-card,.ka-sync-box){padding:16px;margin:0}
+html[data-style="archive"] .ka-root .ka-deck-row{gap:16px}
+html[data-style="archive"] .ka-root .ka-deck-row:hover{padding-left:16px}
+html[data-style="archive"] .ka-root :is(.ka-btn,.ka-grade-btn,.ka-show-answer-btn,.ka-study-now-btn){padding:12px 16px;gap:4px}
+html[data-style="archive"] .ka-root :is(.ka-tab-btn,.ka-pill){padding:8px 12px;gap:4px}
+html[data-style="archive"] .ka-root .ka-input{padding:12px 16px}
+html[data-style="archive"] .ka-root :is(.ka-modal-card){padding:24px}
+html[data-style="archive"] .ka-root :is(.ka-overview-title,.ka-deck-name){margin:0 0 8px}
