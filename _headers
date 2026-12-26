@@ -9,6 +9,10 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/page-manifest.json
+  Cache-Control: no-cache
+/404.html
+  Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: public, max-age=86400
 /images/*

@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-26.3";
+  var STUDY_VERSION = "2026-12-27.1";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -505,20 +505,12 @@
           btn.textContent = "更新中…";
           var done = function () { close(); location.reload(); };
           try { localStorage.removeItem("kotiya-study-module"); } catch (_) {}
+          /* .341 不再预删模块缓存：主站增量迁移复用未变更文件，只下变更部分 */
           var flushFirst = (self.vfs && self.vfs.flush)
             ? self.vfs.flush().catch(function () {})
             : Promise.resolve();
           flushFirst.then(function () {
-            if (window.caches && caches.keys) {
-              Promise.race([
-                caches.keys().then(function (names) {
-                  return Promise.all(names.filter(function (n) {
-                    return n.indexOf("kotiya-study-module-") === 0 ||
-                      n.indexOf("kotiya-anki-offline-") === 0;
-                  }).map(function (n) { return caches.delete(n).catch(function () {}); }));
-                }),
-                new Promise(function (resolve) { setTimeout(resolve, 3000); })
-              ]).then(done, done);
+            if (false) {
             } else {
               done();
             }
@@ -1232,7 +1224,8 @@
     }
 
     this.loadQueue();
-    this.render();
+    /* .341 评分只刷新学习视图，不再全量重建菜单/工具栏 */
+    if (this.tab === "study") this.renderStudy(); else this.render();
   };
 
   KotiyaAnkiApp.prototype.undo = function () {
@@ -1243,8 +1236,7 @@
       this.backend.call("undo");
       this._navFuture = [];
       this.toast("已撤销：" + st.undo);
-      if (this.tab === "study") this.loadQueue();
-      this.render();
+      if (this.tab === "study") { this.loadQueue(); this.renderStudy(); } else this.render();
     } catch (e) {
       this.toast("撤销失败: " + e.message);
     }
@@ -1258,8 +1250,7 @@
       this.backend.call("redo");
       this._navFuture = [];
       this.toast("已重做：" + st.redo);
-      if (this.tab === "study") this.loadQueue();
-      this.render();
+      if (this.tab === "study") { this.loadQueue(); this.renderStudy(); } else this.render();
     } catch (e) {
       this.toast("重做失败: " + e.message);
     }
@@ -1659,9 +1650,15 @@
       overflowWrap.classList.remove("open");
       moreMenuBtn.setAttribute("aria-expanded", "false");
     });
-    document.addEventListener("click", function (e) {
-      if (!overflowWrap.contains(e.target)) overflowWrap.classList.remove("open");
-    });
+    /* .341 单例监听：旧版每次 render 新增一个 document 监听且永不移除（真泄漏） */
+    if (!this._menuDocClickInstalled) {
+      this._menuDocClickInstalled = true;
+      var selfMenu = this;
+      document.addEventListener("click", function (e) {
+        var w = selfMenu.mount && selfMenu.mount.querySelector(".ka-menu-overflow");
+        if (w && !w.contains(e.target)) w.classList.remove("open");
+      });
+    }
     overflowWrap.appendChild(moreMenuBtn);
     overflowWrap.appendChild(overflowItems);
     left.appendChild(overflowWrap);
@@ -3076,7 +3073,10 @@
       cb.onchange = function () {
         if (cb.checked) self.browserSelected.add(cid);
         else self.browserSelected.delete(cid);
-        self.render();
+        /* .341 只更新本行选中态，不全表重建（保滚动/焦点） */
+        row.classList.toggle("selected", cb.checked);
+        var bar = self.mount && self.mount.querySelector(".ka-browser-batch-count");
+        if (bar) bar.textContent = "已选 " + self.browserSelected.size + " 张";
       };
       var span = document.createElement("div");
       span.style.cssText = "flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer";
