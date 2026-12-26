@@ -1,5 +1,6 @@
 # 交接文档 · kotiya 个人网站
 
+- 2026-12-26 网页 26.1.2.337：35项清单全修一批（kotiya 批准按清单全修，预览待批准上线）——动画：删旧 both!important/hover压死/2777收窄，浮层visibility退场、列表门控错峰、状态过渡、按压反馈、大厅新层入场、动画关闭守卫JS（animOff）、错峰补齐、箭头去重；页面：编号真源KOTIYA_PAGES统一菜单/顶栏/落地眉/大厅K码、抽屉中文编号行、大厅去终端英文、11档案指称与检索去重、伪页面正名、学习外壳标题、个人/后台内层、站内未找到+404.html+noscript、对外文案统一11档案6实验；逻辑：网盘取消恢复按钮、滚动恢复串页、抽屉滑动方向、学习权限收回踢出、开屏用户暂停不拉回、设置关于返回循环及30中低16项；配套：学习区去蓝关玻璃独立页档案化升2026-12-26.2/缓存v25与sw同号、OG/图标/maskable档案版、MC页分享栏色下载直达releases、双端壳旧色只改代码未构建、文档对齐。残留：离线SW单独一版真机验、网盘上传取消待定交互、Anki实例真停待teardown。
 - 2026-12-26 网页 26.1.2.336：真机三修（kotiya 截图：上下仍黑带、终章压控件、开屏旧 ANALYSIS OS）——黑带根因三处不一致：档案深色 --paper/--pond 仍 #1a1a1a 与纯黑 theme-color 不一致、boot 渐变灰 #222/#1a1a1a、iOS Safari 动态改已有 theme-color 不重绘上下栏；修：--paper/--pond/nav/frost 全纯黑、boot 平色与 arch-paper 全同色、theme-color 浅/深 media 两条同色且每次变色删旧建新强制重绘、color-scheme 只报当前深浅、manifest theme/background 改纯黑。终章：竖屏移至 16% 高度右出血 72px 淡至 .06 不压阵列导航/计数，桌面/子页/菜单终章缩小淡化让位。开屏全文案新语言：kotiya. / 01-11 个人档案 / 先看结果再翻档案、正在打开档案、身份确认·kotiya、正在整理档案、可以进了、欢迎来到 kotiya.档案、11 份档案·6 个实验、跳过去 ENTER SYSTEM、橙点改金、跳过按钮安全区下移防裁；配套大厅页脚/检索/详情文案去旧终端英文。动画时序不动。
 - 2026-12-26 网页 26.1.2.335：沉浸+剩余适配（kotiya 批准预览，档案唯一新风格、像素/终端/海报怀旧保留）——全页上下沉浸（html/body 底色随档案深纯黑/浅米黄与 theme-color 同步、开屏铺满 100lvh、安全区沿用既有 calc）；学习区内部 archive 浅/深两色去蓝去圆角（学习区升 2026-12-26.1、模块缓存 v24、styles.css 清单 size/sha 同步）、开屏文案衬线出血编号金线、boot 去旧语言、大厅阵列/详情/检索/toast、后台/网盘内部、浮层内部（隐私去绿去回弹）统一；编号 01-11 真递进；动画补齐（新适配区错峰入场/揭幕，backwards 释放，尊重减少动态）。
 - 2026-12-26 网页 26.1.2.334：开屏视频画中画修复（kotiya 真机报：切后台不自动 PiP、回前台提示已进入却没窗口）——根因 iOS 在 visibilitychange(hidden) 程序化调 webkitSetPresentationMode 只改状态不出窗口，且 video 缺 autopictureinpicture 系统不会自动浮窗；修：删后台程序化 PiP 调用、video 加 autopictureinpicture 属性+autoPictureInPicture 属性交系统自动画中画（需系统「自动开始画中画」开）、回前台清假 PiP 状态拉回 inline 续播、MediaSession enterpictureinpicture 供 Chrome 自动 PiP、手动「画中画」按钮（用户手势）保留；配套原生：iOS project.yml 加 UIBackgroundModes audio（下次构建生效）、安卓 manifest supportsPictureInPicture+MainActivity onUserLeaveHint 按网页 setGatePlaying 标记进 PiP（下次构建生效），网页热更新先行。
@@ -21,14 +22,14 @@
 - 2026-12-25 网页 26.1.2.325：开屏视频换新默认 gate-v4.mp4（原片 HEVC 43MB/170s 转 H.264 40MB 兼容浏览器，文件 ~/workspace/kotiya-gate-video/gate-v4.mp4，已传 Supabase assets 桶并验证可播；加载失败自动回退旧 gate-v3 不断播）；后台「开屏视频」加选择新/旧/自定义、上传并启用（50MB 内、进度显示）、恢复默认，配置 site_config.gate_video；启用开关与跳过规则（首看/重看不可跳过、普通启动动画可跳过）保留；门禁底改纯黑配新视频。本地自查 10 轮全过。
 
 - 2026-12-24 主 App iOS v1.10.21（build57，仅iOS安卓暂停）：删原生顶栏 ultraThinMaterial 模糊灰带，状态栏到页面纯黑衔接（LaunchBackground/WebView 深色已纯黑）。
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-26，网页 26.1.2.336。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-26，网页 26.1.2.337。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.336`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（`page-manifest.json` 同步，sha256 见 manifest）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.337`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（不在 page-manifest 内，manifest 只含根 index.html）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：每次启动默认播开屏动画、可跳过直接进站；第一次进站先看完开屏视频再播动画、不可跳过；点重新播放视频+动画都播、不可跳过（`kotiya-boot-seen` 只记是否第一次见动画）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
-- 学习区 .21 / 缓存 v23；主 App iOS v1.10.21/Android v1.10.17（热更新跟随网页）；管理 App 2.9.0，**包永不公开，只私发**。
+- 学习区 2026-12-26.2 / 模块缓存 v25（sw 同号）；主 App iOS v1.10.21/Android v1.10.17（热更新跟随网页）；管理 App 2.9.0，**包永不公开，只私发**。
 
 ## 部署铁律
 - `[skip ci]` 会连 GitHub Pages 部署一起跳过。推 `index.html`+`page-manifest.json` 用 `[skip ci]` 后，**必须再推一个不带 `[skip ci]` 的 README 提交**触发部署，然后轮询线上 manifest 版本确认。

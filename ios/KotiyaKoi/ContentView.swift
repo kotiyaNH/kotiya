@@ -601,10 +601,10 @@ enum HotUpdate {
         <!doctype html><html><head><meta charset=utf-8>
         <meta name=viewport content='width=device-width,initial-scale=1'>
         <style>body{font-family:-apple-system;text-align:center;
-        padding:38vh 24px 0;background:#e7f0ec;color:#223}
+        padding:38vh 24px 0;background:#e8e5e1;color:#223}
         @media(prefers-color-scheme:dark){body{background:#000;color:#e8eef4}}
         button{font-size:16px;padding:10px 28px;border:0;border-radius:999px;
-        background:#f28b8b;color:#fff}</style></head><body>
+        background:#9b7247;color:#fff}</style></head><body>
         <p>没网。连上后点重试。</p>
         <button onclick="webkit.messageHandlers.kotiya.postMessage('retryLoad')">重试</button>
         </body></html>

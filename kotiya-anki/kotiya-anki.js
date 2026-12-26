@@ -44,7 +44,7 @@
     for (var i = 0; i < 25; i++) {
       var d = document.createElement("div");
       d.dataset.i = i;
-      d.style.cssText = "width:48px;height:48px;border-radius:50%;background:rgba(120,140,180,.18);display:grid;place-items:center;font-size:22px";
+      d.style.cssText = "width:48px;height:48px;border-radius:50%;background:rgba(101,95,82,.18);display:grid;place-items:center;font-size:22px";
       d.textContent = "●";
       box.appendChild(d);
     }
@@ -61,7 +61,7 @@
       if (seq[seq.length - 1] !== best) {
         seq.push(best);
         var t = box.children[best];
-        t.style.background = "#2997ff";
+        t.style.background = "#9b7247";
         t.style.color = "#fff";
       }
     }
@@ -72,7 +72,7 @@
       down = true;
       seq = [];
       Array.prototype.forEach.call(box.children, function (c) {
-        c.style.background = "rgba(120,140,180,.18)";
+        c.style.background = "rgba(101,95,82,.18)";
         c.style.color = "";
       });
       hit(e);

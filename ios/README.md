@@ -45,5 +45,3 @@ cd ios && xcodegen generate && open KotiyaKoi.xcodeproj
 
 免费 Apple ID 签名有效期为 7 天，到期后需重新签名/刷新；
 付费 Apple Developer 账号则可走 TestFlight 分发。
-
-<!-- v1.10.16 build 52: native top blur, audit batch, no bundled page -->

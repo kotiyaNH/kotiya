@@ -11,3 +11,5 @@ kotiya 网站学习页的 Anki 网页端（独立版本号 3.0），基于官方
 ## 致谢与许可
 - 基于 Anki（`ankitects/anki`, AGPL-3.0-or-later）、AnkiDroid（`ankidroid/Anki-Android`, GPL-3.0-or-later）与 FSRS 算法。
 - 本目录新增的 Rust/Python 派生与适配部分遵循 AGPL-3.0-or-later / GPL-3.0-or-later。
+
+当前学习区版本见 `version.json`（模块缓存与 sw 同号，发版整套升）。

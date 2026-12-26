@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-26.1";
+  var STUDY_VERSION = "2026-12-26.2";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -3156,7 +3156,7 @@
     entries.slice(0, 30).forEach(function (e, i) {
       var tot = (e.mature || 0) + (e.young || 0) + (e.learn || 0);
       var h = (tot / maxBar) * 130;
-      fctx.fillStyle = "#1d6df2";
+      fctx.fillStyle = "#9b7247";
       fctx.fillRect(10 + i * 20, 145 - h, 14, h);
     });
     fctx.fillStyle = "#888";
@@ -3184,7 +3184,7 @@
       var cell = document.createElement("div");
       cell.className = "ka-heat-cell";
       cell.title = dt + ": " + cnt;
-      if (cnt > 0) cell.style.background = "rgba(29,109,242," + Math.min(1, 0.25 + cnt * 0.15) + ")";
+      if (cnt > 0) cell.style.background = "rgba(155,114,71," + Math.min(1, 0.25 + cnt * 0.15) + ")";
       hg.appendChild(cell);
     }
   };

@@ -2,7 +2,7 @@
   "name": "kotiya",
   "short_name": "kotiya",
   "lang": "zh-CN",
-  "description": "kotiya 的个人网站：档案终端式个人主页，作品、画作、学习区与留言板，记录日常与实验。",
+  "description": "kotiya 的个人档案：11 份档案、6 个实验。实验、艺术展、工具箱、学习区与留言板，先看结果，再翻档案。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,22 +10,29 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "images/favicon.svg?v=162",
+      "src": "images/favicon.svg?v=337",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "images/icon-192.png?v=162",
+      "src": "images/icon-192.png?v=337",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/icon-512.png?v=162",
+      "src": "images/icon-512.png?v=337",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "images/icon-maskable-512.png?v=337",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/"
 }
