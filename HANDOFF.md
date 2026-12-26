@@ -1,5 +1,6 @@
 # 交接文档 · kotiya 个人网站
-- 2026-12-27 网页 26.1.2.341（本地预览未上线）：P0 清单四路并行审计汇总——开屏：PiP 内暂停算用户意图不顶回（定时器复查+后台不重武装）、静音重试出现「开声音」按钮（五处样式配套）、进度按正在播文件读写换片不串片、后台保存空数组回读校验不假成功；弹窗：统一层背景 inert+Tab 陷阱+回焦栈+closing 不算 open+网盘/链式断焦补聚焦、路由后焦点移交标题、公告条键盘可达、菜单 dialog 标注；网盘：上传可取消（取消后列表对账）、单文件下载按钮变取消、批量顺序队列可取消；学习区增量：旧缓存 copy-forward 复用未变更文件、下载逐文件复用、取消保留已校验部分断点续传，升版只下变更（约 447KB）；Anki A 期：评分/撤销/重做只刷新学习视图、菜单 document 监听单例防泄漏、浏览勾选不全表重建、更新不预删缓存，学习区升 2026-12-27.1/缓存 v27 全同步点；性能文本项：_headers 补 page-manifest/404 no-cache、MC 页 IO 无 JS 兜底+过渡收窄、六图补宽高。六图外链/default-bg 转 WebP 需二进制上传且旧 App 壳路径待真机，未做；转场图授权只可内嵌不外链。待 kotiya 批准预览后推送。
+- 2026-12-27 网页 26.1.2.342 紧急修（按钮全点不了）：根因 .341 背景 inert 只听 overlay class + body childList，开屏动画 endBoot/检索弹窗只改 hidden 不触发解锁，boot 结束整页 inert 挂死所有按钮（jsdom 复现：boot 后/搜索关后 btnDead=true，菜单路径正常）。修：补听 archBoot/archSearchModal 的 hidden 变化、endBoot/startBoot 显式 syncOverlayLock、pointerdown 自愈兜底（无顶层弹窗却挂锁立刻解）、初始 sync 一次。jsdom 两套 harness 17 项全过（gate/boot/搜索/菜单/确认框/嵌套逐层/快速通道/自愈/重播）。教训：加背景锁必须枚举全部顶层元素的显隐信号（class/hidden/增删），且留自愈兜底，preflight 必跑「进站后按钮可点」用例。
+- 2026-12-27 网页 26.1.2.341（已上线）：P0 清单四路并行审计汇总——开屏：PiP 内暂停算用户意图不顶回（定时器复查+后台不重武装）、静音重试出现「开声音」按钮（五处样式配套）、进度按正在播文件读写换片不串片、后台保存空数组回读校验不假成功；弹窗：统一层背景 inert+Tab 陷阱+回焦栈+closing 不算 open+网盘/链式断焦补聚焦、路由后焦点移交标题、公告条键盘可达、菜单 dialog 标注；网盘：上传可取消（取消后列表对账）、单文件下载按钮变取消、批量顺序队列可取消；学习区增量：旧缓存 copy-forward 复用未变更文件、下载逐文件复用、取消保留已校验部分断点续传，升版只下变更（约 447KB）；Anki A 期：评分/撤销/重做只刷新学习视图、菜单 document 监听单例防泄漏、浏览勾选不全表重建、更新不预删缓存，学习区升 2026-12-27.1/缓存 v27 全同步点；性能文本项：_headers 补 page-manifest/404 no-cache、MC 页 IO 无 JS 兜底+过渡收窄、六图补宽高。六图外链/default-bg 转 WebP 需二进制上传且旧 App 壳路径待真机，未做；转场图授权只可内嵌不外链。已批准推送上线。
 - 2026-12-26 网页 26.1.2.340（已上线）：极致打磨四路审计汇总——编号真源统一（页眉以 KOTIYA_PAGES 为准、MC 菜单改 ↗ 不撞号）、页顶96/顶栏下划线与88%玻璃/子页背景透出等旧层压新层修复、后台 hover 不压编号、抽屉内距24、触摸目标44、金底对比度、横屏左右 safe-area、浮层 safe padding、公告条右内距、tags 不叠距、浮层双rAF时序、轮播屏外 inert、MC 页 IntersectionObserver 滚动入场+换色过渡、GPL 残留文案改 PolyForm。已批准推送上线。
 - 2026-12-26 网页 26.1.2.339：真机多修一批——①风格切换花屏：wipe 层 inset:-20% -45%（190vw×140vh）+skewX 在 iOS 合成撕成横线黑黄花屏，改视口大小去 skew 用 translate3d、切换期藏雪/鱼 canvas、1800ms 看门狗防卡屏；②像素个人页：去 view+page 双层内边距、卡片同宽、gap 不叠 margin、涂鸦按钮 min-width220 溢出去掉手机整行、卡内编号 counter 不切边；③其他主题背景模糊恢复：背景层不再只限像素，终端/海报/档案显示同一模糊背景（滑杆值含 15%），主题色 85% 罩面保可读；④开屏下载优化：原 fetch 整包 40MB blob 才播，改直连 Range 流式边下边播、续播只下需要的段，preload metadata；⑤后台换开屏视频：保存加 on_conflict=key+return=representation 回读校验、空 token 明确报错、失败提示带状态码与响应；⑥工坊入口恢复：菜单第 10 项 MC 音乐工坊、档案快捷入口加 MC 工坊。README/manifest 配套同步。
 - 2026-12-26 网页 26.1.2.338：间距体系（kotiya 批准预览）——4 倍数令牌 --sp1..--sp16、层级页边24/卡间16/卡内24/标题说明8/图标文字4、亲密性同组8异组16、真实视觉间距合并计算（页头叠加140px+收至96+safe、列表父子三层叠加解除、hover位移统一16）；档案层生效、怀旧三风格不动；学习区档案层同步升 2026-12-26.3/缓存v26与sw同号、FILES清单同步；MC页与404间距对齐；README/manifest配套同步。
@@ -27,14 +28,14 @@
 - 2026-12-25 网页 26.1.2.325：开屏视频换新默认 gate-v4.mp4（原片 HEVC 43MB/170s 转 H.264 40MB 兼容浏览器，文件 ~/workspace/kotiya-gate-video/gate-v4.mp4，已传 Supabase assets 桶并验证可播；加载失败自动回退旧 gate-v3 不断播）；后台「开屏视频」加选择新/旧/自定义、上传并启用（50MB 内、进度显示）、恢复默认，配置 site_config.gate_video；启用开关与跳过规则（首看/重看不可跳过、普通启动动画可跳过）保留；门禁底改纯黑配新视频。本地自查 10 轮全过。
 
 - 2026-12-24 主 App iOS v1.10.21（build57，仅iOS安卓暂停）：删原生顶栏 ultraThinMaterial 模糊灰带，状态栏到页面纯黑衔接（LaunchBackground/WebView 深色已纯黑）。
-> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-27，网页 26.1.2.341（本地预览）。
+> 长期维护，改完任何一批都更新本文件。最后更新：2026-12-27，网页 26.1.2.342。
 
 ## 现状
-- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.341`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（不在 page-manifest 内，manifest 只含根 index.html）。
+- 线上：https://kotiya.kz.ci ，单文件 `index.html`，版本 `26.1.2.342`；宣传分页 `mc/index.html` → https://kotiya.kz.ci/mc/（不在 page-manifest 内，manifest 只含根 index.html）。
 - 四套风格可切换：**档案（默认）** / 像素（koi） / 个人终端 / 瑞士海报。顶栏 ◆ 与设置面板 `#setStyle`（档案风格为 RhineLabUI 终端模态、非抽屉；其余风格抽屉） 切换，`data-style` 驱动。
 - 档案风格源自 LBEILC/RhineLabUI（MIT，版权头保留在文件内）：5×8 无限循环阵列、拖拽惯性、FLIP 详情、解密扫描、检索（`/`、`Ctrl/Cmd+K`）、开场动画：每次启动默认播开屏动画、可跳过直接进站；第一次进站先看完开屏视频再播动画、不可跳过；点重新播放视频+动画都播、不可跳过（`kotiya-boot-seen` 只记是否第一次见动画）。
 - 11 个真实视图全保留：home/about/profile/work/project/drawings/study/tools/guestbook/settings/admin，后端 Supabase（项目 ref 见代码，RLS 已收紧：drive 私有桶、gate-seen 按 uid 隔离）。
-- 学习区 2026-12-26.3 / 模块缓存 v26（sw 同号）；主 App iOS v1.10.21/Android v1.10.17（热更新跟随网页）；管理 App 2.9.0，**包永不公开，只私发**。
+- 学习区 2026-12-27.1 / 模块缓存 v27（sw 同号）；主 App iOS v1.10.21/Android v1.10.17（热更新跟随网页）；管理 App 2.9.0，**包永不公开，只私发**。
 
 ## 部署铁律
 - `[skip ci]` 会连 GitHub Pages 部署一起跳过。推 `index.html`+`page-manifest.json` 用 `[skip ci]` 后，**必须再推一个不带 `[skip ci]` 的 README 提交**触发部署，然后轮询线上 manifest 版本确认。
