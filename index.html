@@ -26,13 +26,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" content="#e8e5e1" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8e5e1" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.335" />
-<meta name="kotiya-changelog" content="26.1.2.335 沉浸加剩余适配：全页上下沉浸底色同步，学习区内部/开屏/大厅阵列/后台网盘/浮层内部统一新设计，编号01-11真递进，动画补齐。" />
+<meta name="kotiya-page" content="26.1.2.336" />
+<meta name="kotiya-changelog" content="26.1.2.336 真机三修：上下黑带根治（底色/theme-color/开屏全同色，Safari栏色强制重绘）、终章不压控件、开屏全文案新语言。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -116,7 +117,7 @@
       dark = !!(window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
-    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#000000':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#10161a':'#e7f0ec');document.documentElement.style.background=_p2;var _tm2=document.querySelector('meta[name="theme-color"]');if(_tm2)_tm2.setAttribute('content',_p2);}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
+    window.__kotiyaSystemDark = dark; if(window.matchMedia){var mq=window.matchMedia('(prefers-color-scheme: dark)');var onCh=function(e){window.__kotiyaSystemDark=e.matches;var _t=null;try{_t=JSON.parse(localStorage.getItem('kotiya-settings')||'{}').theme;}catch(_e){}if(_t!=='dark'&&_t!=='light'){document.documentElement.setAttribute('data-theme',e.matches?'dark':'light');document.documentElement.style.colorScheme=e.matches?'dark':'light';var _st2=document.documentElement.getAttribute('data-style');var _p2=_st2==='archive'?(e.matches?'#000000':'#e8e5e1'):_st2==='terminal'?(e.matches?'#0d0d0c':'#ece9e0'):_st2==='poster'?(e.matches?'#0a0a0a':'#f2f0ea'):(e.matches?'#10161a':'#e7f0ec');document.documentElement.style.background=_p2;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute('content',_p2);});}};if(mq.addEventListener)mq.addEventListener('change',onCh);else if(mq.addListener)mq.addListener(onCh);}
     try {
       var _savedTheme = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').theme;
       if (_savedTheme === 'dark' || _savedTheme === 'light') dark = _savedTheme === 'dark';
@@ -130,8 +131,8 @@
     /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
     var _st=document.documentElement.getAttribute('data-style');
     var _pond=_st==='archive'?(dark?'#000000':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#10161a':'#e7f0ec');
-    var _tm=document.querySelector('meta[name="theme-color"]'); if(_tm)_tm.setAttribute('content',_pond);
-    var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content','light dark');
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute('content',_pond);});
+    var _cs=document.querySelector('meta[name="color-scheme"]'); if(_cs)_cs.setAttribute('content',dark?'dark':'light');
     document.documentElement.style.colorScheme=dark?'dark':'light';
     document.documentElement.style.background=_pond;
   })();
@@ -3077,14 +3078,14 @@ html[data-style="archive"]{
   --arch-bottom-edge:max(12px,env(safe-area-inset-bottom));
 }
 html[data-style="archive"][data-theme="dark"]{
-  --paper:#1a1a1a;
+  --paper:#000000;
   --surface:#1c261e;
-  --pond:#1a1a1a;
+  --pond:#000000;
   --ink:#e0e3dc;
   --ink-soft:#a9b5a4;
   --line:#526153;
   --accent:#c5a16b;
-  --nav-bg:rgba(26,26,26,.92);
+  --nav-bg:rgba(0,0,0,.92);
   --shadow:0 18px 44px rgba(0,0,0,.45);
 
   --arch-paper:#000000;
@@ -3102,9 +3103,9 @@ html[data-style="archive"][data-theme="dark"]{
   --arch-sel:#263327;
   --arch-bar:#263327;
   --arch-scan:#c5a16b;
-  --arch-frost:rgba(26,26,26,.48);
+  --arch-frost:rgba(0,0,0,.48);
   --arch-sel-bg:#c5a16b;
-  --arch-sel-ink:#1a1a1a;
+  --arch-sel-ink:#000000;
 }
 
 /* Style wipe band for archive */
@@ -3431,7 +3432,7 @@ html[data-style="archive"] .settings-drawer .btn:hover:not(:disabled){background
 html[data-style="archive"] .settings-drawer input[type="range"]{accent-color:var(--arch-gold);min-height:44px}
 html[data-style="archive"] .settings-drawer :focus-visible{outline:2px solid var(--arch-focus);outline-offset:4px}
 html[data-style="archive"] .settings-drawer .drawer-panel::after{
-  content:"KOTIYA ARCHIVE · PERSONAL TERMINAL\00a0\00a0\00a0\00a0POWERED BY KOTIYA";
+  content:"kotiya. 个人档案\00a0\00a0\00a0\00a0先看结果，再翻档案";
   display:block;margin-top:32px;padding-top:18px;border-top:1px solid var(--arch-line);
   font-size:9px;letter-spacing:1px;color:var(--arch-muted);
 }
@@ -3860,11 +3861,11 @@ html[data-style="archive"][data-theme="dark"] #archiveHall .arch-card.selected::
 /* Boot screen (triggered only via ?boot=1 or replay button) */
 #archBoot{
   position:fixed;inset:0;z-index:10001;overflow:hidden;cursor:pointer;
-  background:radial-gradient(ellipse at 51% 48%,#e7e7e1 0%,#e3e1dc 76%,#e4dfdb 100%);
+  background:#e8e5e1;
   color:var(--arch-ink,#080a08);
 }
 html[data-theme="dark"] #archBoot{color:var(--arch-ink,#e0e3dc);
-  background:radial-gradient(ellipse at 51% 48%,#222222 0%,#1a1a1a 76%,#141414 100%);
+  background:#000000;
 }
 #archBoot[hidden]{display:none}
 #archBoot .b-stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;will-change:transform}
@@ -3886,14 +3887,14 @@ html[data-theme="dark"] #archBoot{color:var(--arch-ink,#e0e3dc);
 #archBoot .b-perm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26.5px;white-space:nowrap;opacity:0}
 #archBoot .b-welcome{position:absolute;left:720px;top:403px;width:480px;height:340px;text-align:center;font-weight:700;opacity:0;transform-origin:50% 44%}
 #archBoot .b-panel{position:absolute;top:-59px;left:5px;width:470px;height:392px;background:var(--arch-ink,#080a08);opacity:0}
-#archBoot .b-whead{position:relative;z-index:1;font-size:55px;line-height:65px;white-space:nowrap}
+#archBoot .b-whead{position:relative;z-index:1;font-family:Georgia,"Songti SC",serif;font-style:italic;font-weight:500;font-size:55px;line-height:65px;white-space:nowrap}
 #archBoot .b-company{position:absolute;top:67px;left:35px;width:410px;height:60px}
-#archBoot .b-company strong{display:block;position:absolute;inset:0;padding:5px 8px;font-size:48px;line-height:50px;white-space:nowrap;letter-spacing:-.5px;font-weight:700}
+#archBoot .b-company strong{display:block;position:absolute;inset:0;padding:5px 8px;font-family:Georgia,"Songti SC",serif;font-style:italic;font-weight:500;font-size:48px;line-height:50px;white-space:nowrap;letter-spacing:-.5px;font-weight:700}
 #archBoot .b-hl{background:var(--arch-ink,#080a08);color:var(--arch-paper,#e8e5e1);clip-path:inset(0 100% 0 0)}
-#archBoot .b-db{position:absolute;top:134px;left:0;width:100%;font-size:36px;line-height:43px;white-space:nowrap;opacity:0}
+#archBoot .b-db{position:absolute;top:134px;left:0;width:100%;font-size:30px;letter-spacing:.08em;color:var(--arch-gold-text,#c5a16b);line-height:43px;white-space:nowrap;opacity:0}
 #archBoot .b-wlogo{position:absolute;top:187px;left:138.5px;width:203px;height:121px;opacity:0}
 #archBoot .b-skip{
-  position:absolute;right:max(36px,env(safe-area-inset-right));top:max(36px,env(safe-area-inset-top));
+  position:absolute;right:max(36px,env(safe-area-inset-right));top:calc(max(36px,env(safe-area-inset-top)) + 6px);
   font-size:14px;letter-spacing:1.1px;opacity:.75;min-height:44px;display:inline-flex;align-items:center;
   border:0;background:none;color:var(--arch-ink);cursor:pointer;
 }
@@ -3904,7 +3905,7 @@ html[data-theme="dark"] #archBoot{color:var(--arch-ink,#e0e3dc);
 #archBoot.b-portrait .b-brand{left:596px;top:-80px}
 #archBoot.b-portrait .b-powered{left:596px;right:auto;top:1040px;bottom:auto;font-size:22px}
 #archBoot.b-portrait .b-perm{font-size:34px}
-#archBoot.b-portrait .b-skip{right:max(20px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));font-size:13px}
+#archBoot.b-portrait .b-skip{right:max(20px,env(safe-area-inset-right));top:calc(max(16px,env(safe-area-inset-top)) + 10px);font-size:13px}
 
 /* .293 开屏三修:深色绿调/文字等比/视频门禁深色 */
 #archBoot{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
@@ -4413,7 +4414,7 @@ html[data-style="archive"] #kotiyaAnkiQtModals{
 }
 html[data-style="archive"][data-theme="dark"] #view-study .ka-root,
 html[data-style="archive"][data-theme="dark"] #kotiyaAnkiQtModals{
-  --ka-bg:#1a1a1a!important;--ka-chrome:#141d16!important;--ka-surface:#1c261e!important;
+  --ka-bg:#000000!important;--ka-chrome:#141d16!important;--ka-surface:#1c261e!important;
   --ka-surface-2:#263327!important;--ka-hover:#2c3a2e!important;--ka-text:#e0e3dc!important;
   --ka-muted:#a9b5a4!important;--ka-border:#526153!important;--ka-divider:#39463a!important;
   --ka-accent:#c5a16b!important;--ka-accent-soft:#263327!important;--ka-on-accent:#1a1a1a!important;
@@ -4771,9 +4772,9 @@ html[data-style="archive"] .panel-art{border-bottom:1px solid var(--arch-line)}
 #archiveHall .arch-quick a{pointer-events:auto;color:var(--arch-ink);text-decoration:none;border:1px solid var(--arch-line);padding:9px 14px;font-size:13px;background:rgba(var(--arch-paper-rgb),.55)}
 #archiveHall .arch-quick a:hover{color:var(--arch-gold-text);border-color:var(--arch-gold)}
 #archiveHall .arch-guide{margin-top:14px;font-size:11px;letter-spacing:.28em;color:var(--arch-gold-text)}
-#archiveHall .arch-finale{position:absolute;right:-.08em;bottom:34px;z-index:1;font-family:Georgia,serif;font-style:italic;font-size:clamp(90px,17vw,240px);line-height:.8;color:var(--arch-ink);opacity:.13;pointer-events:none;user-select:none}
+#archiveHall .arch-finale{position:absolute;right:-.08em;bottom:72px;z-index:0;font-family:Georgia,serif;font-style:italic;font-size:clamp(90px,17vw,240px);line-height:.8;color:var(--arch-ink);opacity:.09;pointer-events:none;user-select:none}
 #archStage[data-layout="portrait"] .arch-result b{font-size:21px}
-#archStage[data-layout="portrait"] .arch-finale{font-size:110px;bottom:90px}
+#archStage[data-layout="portrait"] .arch-finale{font-size:72px;bottom:auto;top:16%;right:-.3em;opacity:.06}
 .work-hint::before{content:"02 / 05 · ";color:var(--arch-gold-text,#c5a16b);letter-spacing:.2em}
 </style>
 <style id="kotiya-v333">
@@ -4792,7 +4793,7 @@ html[data-style="archive"] #view-guestbook .page::before{content:"05 / 05 · 留
 html[data-style="archive"] #view-profile .page::before{content:"04 / 05 · 个人"}
 html[data-style="archive"] #view-admin .page::before{content:"05 / 05 · 管理"}
 html[data-style="archive"] #view-settings .page::before{content:"05 / 05 · 设置"}
-html[data-style="archive"] body:not(.route-home) .page::after{content:"kotiya.";position:absolute;right:-.12em;bottom:-.18em;z-index:-1;font-family:var(--new-serif);font-style:italic;font-size:clamp(110px,19vw,260px);line-height:.8;color:var(--arch-ink);opacity:.1;pointer-events:none;user-select:none}
+html[data-style="archive"] body:not(.route-home) .page::after{content:"kotiya.";position:absolute;right:-.12em;bottom:-.04em;z-index:-1;font-family:var(--new-serif);font-style:italic;font-size:clamp(80px,15vw,200px);line-height:.8;color:var(--arch-ink);opacity:.07;pointer-events:none;user-select:none}
 html[data-style="archive"] body:not(.route-home) .page h1{font-family:var(--new-serif);font-weight:600;letter-spacing:-.015em;line-height:1.02;margin-left:-.045em;text-transform:none}
 html[data-style="archive"] body:not(.route-home) .page h1 .thin{color:var(--arch-gold-text)!important;-webkit-text-stroke:0!important;font-style:italic;font-weight:500}
 html[data-style="archive"] body:not(.route-home) .lede{color:var(--arch-muted)!important;border-left:2px solid var(--arch-gold);padding-left:18px}
@@ -4852,7 +4853,7 @@ html[data-style="archive"] .drawing .art :is(img,svg){transition:transform .6s v
 html[data-style="archive"] .drawing:hover .art :is(img,svg){transform:scale(1.04)}
 /* 菜单入口:巨字衬线+编号+终章 */
 html[data-style="archive"] .menu-overlay{background:var(--arch-paper)!important}
-html[data-style="archive"] .menu-overlay::after{content:"kotiya.";position:absolute;right:-.1em;bottom:-.16em;font-family:var(--new-serif);font-style:italic;font-size:clamp(110px,24vw,280px);line-height:.8;color:var(--arch-ink);opacity:.1;pointer-events:none}
+html[data-style="archive"] .menu-overlay::after{content:"kotiya.";position:absolute;right:-.1em;bottom:-.04em;font-family:var(--new-serif);font-style:italic;font-size:clamp(80px,18vw,220px);line-height:.8;color:var(--arch-ink);opacity:.07;pointer-events:none}
 html[data-style="archive"] .menu-list a,html[data-style="archive"] .menu-list button{font-family:var(--new-serif);font-weight:600;transition:transform .5s var(--new-ease),opacity .35s,color .2s,padding-left .3s var(--new-ease)}
 html[data-style="archive"] .menu-list a:hover,html[data-style="archive"] .menu-list button:hover{color:var(--arch-gold-text)!important;padding-left:14px}
 html[data-style="archive"] .menu-index{font-family:var(--new-serif);font-style:italic}
@@ -4870,8 +4871,8 @@ html[data-style="archive"] .segmented button:active{transform:scale(.96)}
 @keyframes new-guide{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 @keyframes new-title{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-24px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
 @keyframes new-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes new-finale{from{opacity:0;transform:translateY(36px)}to{opacity:.1;transform:none}}
-@keyframes new-menu-finale{from{opacity:0;transform:translateY(36px)}to{opacity:.1;transform:none}}
+@keyframes new-finale{from{opacity:0;transform:translateY(36px)}to{opacity:.07;transform:none}}
+@keyframes new-menu-finale{from{opacity:0;transform:translateY(36px)}to{opacity:.07;transform:none}}
 html[data-style="archive"] body:not(.route-home) .view.active .page::before{animation:new-guide .55s var(--new-ease) backwards}
 html[data-style="archive"] body:not(.route-home) .view.active .page h1{animation:new-title .72s var(--new-ease) .05s backwards}
 html[data-style="archive"] body:not(.route-home) .view.active .page::after{animation:new-finale .9s var(--new-ease) .25s backwards}
@@ -5007,6 +5008,13 @@ html[data-style="archive"] #archToast{animation:v335Rise .4s var(--new-ease) bac
 @media (prefers-reduced-motion:reduce){html[data-style="archive"] :is(.admin-perm-row,.ks-row,.module-item,#archSearchResults button,#archSearchModal .s-panel,#gateHint,#archToast){animation:none!important}}
 html[data-anim="off"] :is(.admin-perm-row,.ks-row,.module-item,#archSearchResults button,#archSearchModal .s-panel,#gateHint,#archToast){animation:none!important}
 </style>
+<style id="kotiya-v336">
+/* .336 真机三修:上下黑带(底色/theme-color/boot 全同色)/终章不压控件/开屏新语言 */
+html[data-style="archive"],html[data-style="archive"] body{background:var(--arch-paper)!important}
+#archBoot .b-bg{opacity:.05}
+#archBoot .b-auth,#archBoot .b-access,#archBoot .b-perm{font-family:Georgia,"Songti SC",serif;font-style:italic;letter-spacing:.06em}
+#archBoot .b-brand .l2{color:var(--arch-gold-text,#c5a16b)}
+</style>
 </head>
 <body>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -5141,7 +5149,7 @@ html[data-anim="off"] :is(.admin-perm-row,.ks-row,.module-item,#archSearchResult
         <button type="button" class="arch-back-btn" id="archBackBtn" aria-label="返回阵列">←<span>返回阵列</span><small>ESC</small></button>
         <div class="arch-caption" aria-hidden="true">
           <span id="archCaptionCode">K-001</span>
-          <div id="archCaptionText">PERSONAL ARCHIVE — KOTIYA</div>
+          <div id="archCaptionText">kotiya. 个人档案</div>
         </div>
 
         <div class="arch-detail" id="archDetail" aria-label="档案详情" aria-hidden="true" inert>
@@ -5185,13 +5193,13 @@ html[data-anim="off"] :is(.admin-perm-row,.ks-row,.module-item,#archSearchResult
 
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
-          <span><span class="arch-status-light"></span>SYSTEM ONLINE</span>
-          <span>Page 26.1.2.335</span>
+          <span><span class="arch-status-light"></span>已上线</span>
+          <span>Page 26.1.2.336</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
           <span class="spacer"></span>
-          <span id="archFooterMode">ARRAY / 5 COLUMNS</span>
+          <span id="archFooterMode">五列档案</span>
           <span>© kotiya</span>
           <span>转场素材 © <a href="https://nopia31.booth.pm/items/9211336" target="_blank" rel="noopener noreferrer">NopiA</a></span>
         </div>
@@ -5981,7 +5989,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.335",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.336",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -6039,14 +6047,13 @@ function syncThemeColor(){
   var _cs=document.querySelector('meta[name="color-scheme"]');
   if(_cs)_cs.setAttribute('content',_dark?'dark':'light');
   _r.style.colorScheme=_dark?'dark':'light';
-  var _metas=document.querySelectorAll('meta[name="theme-color"]');
-  if(_metas.length===1){
-    if(_metas[0].getAttribute('content')!==pond)_metas[0].setAttribute('content',pond);
-  } else {
-    _metas.forEach(function(m){m.remove();});
-    var _nm=document.createElement('meta');_nm.setAttribute('name','theme-color');_nm.setAttribute('content',pond);
+  /* iOS Safari 改已有 theme-color 不重绘上下栏:每次颜色变化删旧建新(浅/深 media 两条同色,系统深浅与站内深浅不一致也不露黑带) */
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.remove();});
+  ['light','dark'].forEach(function(sc){
+    var _nm=document.createElement('meta');_nm.setAttribute('name','theme-color');
+    _nm.setAttribute('media','(prefers-color-scheme: '+sc+')');_nm.setAttribute('content',pond);
     document.head.appendChild(_nm);
-  }
+  });
   try {
     if (window.KotiyaShell && KotiyaShell.setThemeColor) {
       KotiyaShell.setThemeColor(pond, _dark);
@@ -11407,7 +11414,7 @@ requestAnimationFrame(tick)})();</script>
         <circle cx="1450" cy="648" r="348"/>
       </g>
     </svg>
-    <div class="b-brand" id="archBootBrand"><div class="l1">KOTIYA</div><div class="l2">PERSONAL ARCHIVE</div><div class="l3">ANALYSIS OS</div></div>
+    <div class="b-brand" id="archBootBrand"><div class="l1">kotiya<i style="font-style:normal;color:var(--arch-gold)">.</i></div><div class="l2">01 / 11 · 个人档案</div><div class="l3">先看结果，再翻档案。</div></div>
     <div class="b-access" id="archBootAccess"></div>
     <div class="b-logo" id="archBootLogo">
       <svg viewBox="0 0 310 185" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -11422,8 +11429,8 @@ requestAnimationFrame(tick)})();</script>
       <svg viewBox="0 0 1920 1080" aria-hidden="true">
         <g id="archBootRings" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path/><path stroke="var(--arch-paper)"/><path/><path/><path/><path/>
-          <circle class="b-dot" r="8" fill="#ed821b" stroke="none"/>
-          <circle class="b-dot" r="8" fill="#ed821b" stroke="none"/>
+          <circle class="b-dot" r="8" fill="#c5a16b" stroke="none"/>
+          <circle class="b-dot" r="8" fill="#c5a16b" stroke="none"/>
           <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
           <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
           <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
@@ -11435,27 +11442,27 @@ requestAnimationFrame(tick)})();</script>
           <circle id="archBootCore" cx="959.5" cy="539.5" r="5" fill="currentColor" stroke="none"/>
         </g>
       </svg>
-      <div class="b-perm" id="archBootPerm">PERMISSION AUTHORIZED</div>
+      <div class="b-perm" id="archBootPerm">可以进了</div>
     </div>
     <div class="b-welcome" id="archBootWelcome">
       <div class="b-panel" id="archBootPanel"></div>
-      <div class="b-whead" id="archBootWhead">WELCOME TO</div>
-      <div class="b-company" id="archBootCompany"><strong>KOTIYA ARCHIVE</strong><strong class="b-hl" id="archBootHl" aria-hidden="true">KOTIYA ARCHIVE</strong></div>
-      <div class="b-db" id="archBootDb">PERSONAL DATABASE</div>
+      <div class="b-whead" id="archBootWhead">欢迎来到</div>
+      <div class="b-company" id="archBootCompany"><strong>kotiya. 档案</strong><strong class="b-hl" id="archBootHl" aria-hidden="true">kotiya. 档案</strong></div>
+      <div class="b-db" id="archBootDb">11 份档案 · 6 个实验</div>
       <svg class="b-wlogo" id="archBootWlogo" viewBox="0 0 310 145" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         <path d="M20 15H290V128H20Z M70 15V128 M70 72L170 15 M105 52L190 128" fill="none" stroke="currentColor" stroke-width="26"/>
       </svg>
     </div>
-    <div class="b-powered" id="archBootPowered">POWERED BY <b>KOTIYA</b></div>
+    <div class="b-powered" id="archBootPowered">kotiya. 个人档案</div>
     <div class="b-white" id="archBootWhite"></div>
   </div>
-  <button type="button" class="b-skip" id="archBootSkip">点击跳过 ENTER SYSTEM <span>↗</span></button>
+  <button type="button" class="b-skip" id="archBootSkip">点击跳过 <span>↗</span></button>
 </div>
 
 <div id="archSearchModal" hidden>
   <div class="s-panel" role="dialog" aria-modal="true" aria-label="检索档案">
-    <div class="s-top"><span>kotiya / ARCHIVE DIRECTORY</span></div>
-    <h2 class="s-h2">ARCHIVE INDEX <small>内部档案检索</small></h2>
+    <div class="s-top"><span>kotiya. / 档案目录</span></div>
+    <h2 class="s-h2">档案检索 <small>编号、标题或关键词</small></h2>
     <div class="s-cats" id="archSearchCats"></div>
     <div class="s-head">
       <span>检索</span>
@@ -11490,8 +11497,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：五列档案终端与原站四种风格一键切换。", meta:"入口 · 26.1.2.335",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.335"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.336",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.336"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
      body:["当前为「档案」风格（基于 LBEILC/RhineLabUI 改编）。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "本终端直连原站全部 11 个真实功能页：实验、艺术展、学习区、工具箱、计算器、留言板、个人页、设置与管理后台。"],
      notes:["五列 × 八行循环档案阵列（共 40 槽位）","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11500,7 +11507,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","GPL-2.0（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.335、学习区 2026-12-26.1（v24）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.336、学习区 2026-12-26.1（v24）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -12489,7 +12496,7 @@ requestAnimationFrame(tick)})();</script>
     (function frame(now) {
       if (bootDone || myBootTok !== bootTok) return;
       const app = 1.76 + (now - t0) / 1000, t = app + 5, f = Math.floor(t * 25 + 0.00001), fr = t * 25;
-      $("archBootAccess").textContent = "ACCESS PERMISSION REQUIRED".slice(0, f < 170 ? 0 : accessCounts[Math.min(17, f - 170)]);
+      $("archBootAccess").textContent = "正在打开档案".slice(0, f < 170 ? 0 : accessCounts[Math.min(17, f - 170)]);
       $("archBootAccess").style.opacity = f >= 170 && f < 227 ? (f === 226 ? 0.25 : 1) : 0;
       const logo = $("archBootLogo");
       logo.style.opacity = t >= 9.16 && t < 19.48 ? 1 : 0;
@@ -12499,7 +12506,7 @@ requestAnimationFrame(tick)})();</script>
       const contour = $("archBootContour");
       contour.style.strokeDasharray = len + " " + (1 - len); contour.style.strokeDashoffset = -st;
       contour.setAttribute("stroke-width", track([[229,0.25],[230,2.8],[231,8],[232,16],[233,23.5],[234,26]], fr));
-      const letters = typed("KOTIYA·OS", f, 232, 255);
+      const letters = typed("kotiya.", f, 232, 255);
       if ($("archBootLetters").textContent !== letters) $("archBootLetters").textContent = letters;
       const ss = track([[246,0],[247,0.4],[248,0.63],[250,0.83],[252,0.94],[254,0.985],[256,1]], fr);
       $("archBootPlus").style.opacity = $("archBootMinus").style.opacity = ss > 0 ? 1 : 0;
@@ -12508,18 +12515,18 @@ requestAnimationFrame(tick)})();</script>
       $("archBootMinus").setAttribute("d", "M" + (-mw / 2) + " 0h" + mw);
       $("archBootMinus").setAttribute("transform", "translate(" + track([[246,155],[248,206.14],[250,223.47],[252,231.77],[254,236.06],[260,237.1]], fr) + " 70) scale(" + ss + ")");
       let auth = "";
-      if (f < 363) { auth = typed("ID CONFIRMED", f, 282, 295); if (f >= 320) auth += " : " + typed("KOTIYA", f, 321, 339); }
-      else if (f < 421) auth = typed("REQUEST RECEIVED", f, 367, 389);
-      else { auth = typed("START PROCESSING", f, 423, 440); if (f >= 449) auth += ".".repeat(Math.min(3, 1 + Math.floor((f - 449) / 4))); }
+      if (f < 363) { auth = typed("身份确认", f, 282, 295); if (f >= 320) auth += " · " + typed("kotiya", f, 321, 339); }
+      else if (f < 421) auth = typed("收到请求", f, 367, 389);
+      else { auth = typed("正在整理档案", f, 423, 440); if (f >= 449) auth += ".".repeat(Math.min(3, 1 + Math.floor((f - 449) / 4))); }
       $("archBootAuthText").textContent = auth; $("archBootAuth").style.opacity = f >= 281 && f < 487 ? 1 : 0;
       for (let i = 0; i < 3; i++) {
         const local = fr - 278 - i * 2;
         brandLines[i].style.opacity = track([[-1,0],[0,0.4],[1,0.65],[2,0.88],[3,1]], local);
         brandLines[i].style.transform = "translateX(" + track(brandX.map((x, j) => [j, x]), local) + "px)";
       }
-      const pl = typed("POWERED BY KOTIYA", f, 279, 295).length;
+      const pl = typed("kotiya. 个人档案", f, 279, 295).length;
       $("archBootPowered").style.opacity = pl > 0 ? 1 : 0;
-      $("archBootPowered").style.clipPath = "inset(0 " + (100 * (1 - pl / 17)) + "% 0 0)";
+      $("archBootPowered").style.clipPath = "inset(0 " + (100 * (1 - pl / 12)) + "% 0 0)";
       const scanOn = t >= 19.48 && t < 22.76; $("archBootScan").style.opacity = scanOn ? 1 : 0;
       if (scanOn) {
         const glitch = [525, 526, 528, 529].includes(f);
