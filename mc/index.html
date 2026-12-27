@@ -5,31 +5,31 @@
 <meta name="description" content="一台手机把 MIDI 变成 Minecraft 音乐塔。47,567 音符 · 94×94 · 高 246。">
 <meta name="theme-color" content="#FAF9F5">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="../images/favicon.svg?v=337" type="image/svg+xml">
+<link rel="icon" href="../images/favicon.svg?v=349" type="image/svg+xml">
 <meta property="og:title" content="MC 音乐工坊">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="kotiya">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:description" content="一台手机把 MIDI 变成 Minecraft 音乐塔。47,567 音符 · 94×94 · 高 246。">
-<meta property="og:image" content="https://kotiya.kz.ci/images/mc-og.jpg?v=337">
+<meta property="og:image" content="https://kotiya.kz.ci/images/mc-og.jpg?v=349">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="MC 音乐工坊：一台手机把 MIDI 变成 Minecraft 音乐塔">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="MC 音乐工坊">
 <meta name="twitter:description" content="一台手机把 MIDI 变成 Minecraft 音乐塔。47,567 音符 · 94×94 · 高 246。">
-<meta name="twitter:image" content="https://kotiya.kz.ci/images/mc-og.jpg?v=337">
+<meta name="twitter:image" content="https://kotiya.kz.ci/images/mc-og.jpg?v=349">
 <meta name="twitter:image:alt" content="MC 音乐工坊：一台手机把 MIDI 变成 Minecraft 音乐塔">
 <meta property="og:url" content="https://kotiya.kz.ci/mc/">
 <link rel="canonical" href="https://kotiya.kz.ci/mc/">
-<script>/* .348 橙线：跟站内主题 localStorage kotiya-settings（theme/transitions），没设跟系统；默认浅奶油纸 */
+<script>/* .349 橙线：跟站内主题 localStorage kotiya-settings（theme/transitions），没设跟系统；默认浅奶油纸 */
 (function(){var s={};try{s=JSON.parse(localStorage.getItem('kotiya-settings')||'{}')}catch(e){}
 var dark=s.theme==='dark'||(s.theme!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
 var r=document.documentElement;r.dataset.theme=dark?'dark':'light';r.style.colorScheme=dark?'dark':'light';
 r.dataset.transitions=s.transitions===false?'off':'on';
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#1a1714':'#FAF9F5');})();</script>
 <style>
-/* .348 橙线 duet：奶油纸/暖黑、陶土橙多线游荡（纯线无圆点）、衬线矢量大字、极简。
+/* .349 橙线 duet：奶油纸/暖黑、陶土橙多线游荡（纯线无圆点）、衬线矢量大字、极简。
    深浅跟站内主题/系统：浅=奶油纸（duet 默认），深=暖黑（接宣传黑底）。间距 4 倍数。 */
 :root{--paper:#FAF9F5;--ink:#2b2118;--muted:#6f6257;--orange:#D97757;--accent:#ad5330;
 --echo:#efddcb;--line:rgba(43,33,24,.16);--proof-bg:#fffdf8;--cell:#e9dfd2;--edge:24px}
@@ -73,7 +73,7 @@ left:calc(env(safe-area-inset-left,0px) + 24px);z-index:9;display:inline-flex;al
 min-height:44px;color:var(--ink);border:0;font-size:15px;letter-spacing:.15em}
 .back:hover{color:var(--accent)}
 .proof{--split:50%;position:relative;height:min(52vh,460px);margin-top:32px;
-border:1px solid var(--line);overflow:hidden;touch-action:none;cursor:ew-resize;z-index:2;background:var(--proof-bg)}
+border:1px solid var(--line);overflow:hidden;touch-action:pan-y;cursor:ew-resize;z-index:2;background:var(--proof-bg)}
 .proof:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
 .roll,.tower{position:absolute;inset:0}
 .roll i{position:absolute;height:3px;background:var(--orange);opacity:.85}
@@ -200,7 +200,7 @@ if(proof){
   setSplit(v);e.preventDefault();});
 }
 })();
-/* .348 橙线引擎（与主站 duet 同口径）：多线完全动态游荡、纯线无圆点、指针/滚动微扰；
+/* .349 橙线引擎（与主站 duet 同口径）：多线完全动态游荡、纯线无圆点、指针/滚动微扰；
    关动画（站内 transitions=off）/减少动态时预跑定格静线，不循环。 */
 (function(){
 var svg=document.getElementById('duetLines');if(!svg)return;

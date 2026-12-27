@@ -2851,3 +2851,10 @@ html[data-transitions="off"] :is(.ka-root *,#kotiyaAnkiQtModals *)::after{animat
 html[data-style="duet"] .ka-root .ka-grid-2{gap:16px}
 html[data-style="duet"] .ka-root :is(.ka-grid-2,.ka-sync-grid) :is(.ka-card,.ka-sync-box){margin:0}
 html[data-style="duet"] .ka-root .ka-sync-grid{gap:16px}
+
+/* .349 与主站同语言：画廊杂志层级、渐亮渐暗、间距4倍数 */
+:root{--v349-orange:#D97757}
+button,a,input,textarea,select{transition:background-color .45s ease,color .45s ease,border-color .45s ease,transform .35s ease,opacity .45s ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--v349-orange);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

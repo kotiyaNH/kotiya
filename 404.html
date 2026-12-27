@@ -2,15 +2,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FAF9F5">
-<script>/* .348 橙线：跟站内主题 localStorage kotiya-settings（theme/transitions），没设跟系统；默认浅奶油纸 */
+<script>/* .349 橙线：跟站内主题 localStorage kotiya-settings（theme/transitions），没设跟系统；默认浅奶油纸 */
 (function(){var s={};try{s=JSON.parse(localStorage.getItem('kotiya-settings')||'{}')}catch(e){}
 var dark=s.theme==='dark'||(s.theme!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
 var r=document.documentElement;r.dataset.theme=dark?'dark':'light';r.style.colorScheme=dark?'dark':'light';
 r.dataset.transitions=s.transitions===false?'off':'on';
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#1a1714':'#FAF9F5');})();</script>
-<link rel="icon" href="/images/favicon.svg?v=337" type="image/svg+xml">
+<link rel="icon" href="/images/favicon.svg?v=349" type="image/svg+xml">
 <title>没找到 — kotiya</title><style>
-/* .348 橙线 duet：奶油纸/暖黑、陶土橙多线游荡（纯线无圆点）、衬线大标题、极简。
+/* .349 橙线 duet：奶油纸/暖黑、陶土橙多线游荡（纯线无圆点）、衬线大标题、极简。
    深浅跟站内主题 localStorage kotiya-settings，没设跟系统。间距 4 倍数。 */
 :root{--paper:#FAF9F5;--ink:#2b2118;--muted:#6f6257;--orange:#D97757;--accent:#ad5330;--line:rgba(43,33,24,.16)}
 html[data-theme="dark"]{--paper:#1a1714;--ink:#f2ead9;--muted:#b3a58f;--accent:#D97757;--line:rgba(242,234,217,.18)}
@@ -42,10 +42,10 @@ html[data-transitions="off"] *,html[data-transitions="off"] *::before,html[data-
 </style></head><body>
 <svg id="duetLines" aria-hidden="true"></svg>
 <main><div class="no">404</div>
-<h1>没找到这一页</h1><p>链接可能打错了，或者这一页已经搬走。</p>
-<a href="/">回到首页 →</a></main>
+<h1>没找到这一页</h1>
+<a href="/">首页</a> <a href="/mc/">工坊</a> <a href="/#/study">学习</a></main>
 <script>
-/* .348 橙线引擎（与主站 duet 同口径）：多线完全动态游荡、纯线无圆点、指针/滚动微扰；
+/* .349 橙线引擎（与主站 duet 同口径）：多线完全动态游荡、纯线无圆点、指针/滚动微扰；
    关动画（站内 transitions=off）/减少动态时预跑定格静线，不循环。 */
 (function(){
 var svg=document.getElementById('duetLines');if(!svg)return;
