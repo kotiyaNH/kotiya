@@ -1475,7 +1475,7 @@ body.ka-anki-fs {
 .ka-qt-list-item.active { border-color: var(--ka-accent); background: var(--ka-accent-soft); }
 .ka-qt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ka-qt-table th, .ka-qt-table td { border: 1px solid var(--ka-border); padding: 6px 8px; text-align: left; }
-.ka-qt-webview { width: 100%; min-height: 260px; border: 1px solid var(--ka-border); border-radius: 6px; background: #fff; }
+.ka-qt-webview { width: 100%; min-height: 260px; border: 1px solid var(--ka-border); border-radius: 6px; background: var(--ka-surface); color: var(--ka-text); }
 .ka-qt-group-title { font-weight: 700; font-size: 13px; color: var(--ka-muted); margin-bottom: 6px; }
 
 .ka-io-stage {
@@ -2543,43 +2543,59 @@ html[data-style="poster"][data-theme="light"] #kotiyaAnkiQtModals { --ka-accent-
 }
 
 /* .335 学习区内部适配 archive 新设计:浅/深两色纪律,去蓝强调去圆角。
-   只作用 html[data-style="archive"],koi/terminal/poster 怀旧保留不动。 */
+   只作用 html[data-style="archive"],koi/terminal/poster 怀旧保留不动。
+   变量口径与主站 index.html 档案最终值对齐(勿回退初始值):
+   gold #9b7247 / gold-text #7f5a33 / line 浅 #8f897c 深 #5f705f
+   (主站后置覆盖,非初始 #aaa59a/#526153);硬影卡 8px 金35%、浮层
+   10px 金55%、按钮 hover 5px(浅金55%/深实金),同主站。
+   选择器带 #view-study 分支:压过上方 html[data-style][data-theme="dark"]
+   #view-study 语义色(ID 权重),否则档案深色 new/easy 被蓝 #66b3ff/#38bdf8 盖死。 */
+html[data-style="archive"]{--ka-gold:#9b7247;--ka-gold-text:#7f5a33}
+html[data-style="archive"][data-theme="dark"]{--ka-gold:#c5a16b;--ka-gold-text:#c5a16b}
+html[data-style="archive"] #view-study .ka-root,
 html[data-style="archive"] .ka-root,
 html[data-style="archive"] #kotiyaAnkiQtModals{
   --ka-bg:#e8e5e1;--ka-chrome:#e8e5e1;--ka-surface:#edebe4;--ka-surface-2:#e7e3d9;
   --ka-hover:#e2dccf;--ka-text:#080a08;--ka-muted:#655f52;
-  --ka-border:#aaa59a;--ka-divider:rgba(101,95,82,.28);
-  --ka-accent:#7f5a33;--ka-accent-text:#7f5a33;--ka-accent-soft:rgba(155,114,71,.16);--ka-on-accent:#e8e5e1;
-  --ka-switch-off:#c9c2b2;--ka-switch-on:#9b7247;--ka-switch-thumb:#e8e5e1;--ka-switch-on-thumb:#e8e5e1;
-  --ka-new:#7f5a33;--ka-lrn:#8a4b2a;--ka-rev:#4c5a43;
-  --ka-good:#4c5a43;--ka-again:#8a4b2a;--ka-hard:#9b7247;--ka-easy:#655f52;
-  --ka-shadow:8px 8px 0 rgba(155,114,71,.35);--ka-radius:0;
+  --ka-border:#8f897c;--ka-divider:rgba(143,137,124,.4);
+  --ka-accent:var(--ka-gold);--ka-accent-text:var(--ka-gold-text);
+  --ka-accent-soft:color-mix(in srgb,var(--ka-gold) 16%,transparent);--ka-on-accent:#e8e5e1;
+  --ka-switch-off:#c9c2b2;--ka-switch-on:var(--ka-gold);--ka-switch-thumb:#e8e5e1;--ka-switch-on-thumb:#e8e5e1;
+  --ka-new:var(--ka-gold-text);--ka-lrn:#8a4b2a;--ka-rev:#4c5a43;
+  --ka-good:#4c5a43;--ka-again:#8a4b2a;--ka-hard:var(--ka-gold);--ka-easy:#655f52;
+  --ka-shadow:8px 8px 0 color-mix(in srgb,var(--ka-gold) 35%,transparent);--ka-radius:0;
 }
+html[data-style="archive"][data-theme="dark"] #view-study .ka-root,
 html[data-style="archive"][data-theme="dark"] .ka-root,
 html[data-style="archive"][data-theme="dark"] #kotiyaAnkiQtModals{
   --ka-bg:#000000;--ka-chrome:#000000;--ka-surface:#1c261e;--ka-surface-2:#263327;
   --ka-hover:#263327;--ka-text:#e0e3dc;--ka-muted:#a9b5a4;
-  --ka-border:#526153;--ka-divider:rgba(82,97,83,.55);
-  --ka-accent:#c5a16b;--ka-accent-text:#c5a16b;--ka-accent-soft:rgba(197,161,107,.16);--ka-on-accent:#000000;
-  --ka-switch-off:#263327;--ka-switch-on:#c5a16b;--ka-switch-thumb:#e0e3dc;--ka-switch-on-thumb:#000000;
-  --ka-new:#c5a16b;--ka-lrn:#d29a6b;--ka-rev:#a9b5a4;
-  --ka-good:#a9b5a4;--ka-again:#d29a6b;--ka-hard:#c5a16b;--ka-easy:#a9b5a4;
-  --ka-shadow:8px 8px 0 rgba(197,161,107,.45);--ka-radius:0;
+  --ka-border:#5f705f;--ka-divider:rgba(95,112,95,.55);
+  --ka-accent:var(--ka-gold);--ka-accent-text:var(--ka-gold-text);
+  --ka-accent-soft:color-mix(in srgb,var(--ka-gold) 16%,transparent);--ka-on-accent:#000000;
+  --ka-switch-off:#263327;--ka-switch-on:var(--ka-gold);--ka-switch-thumb:#e0e3dc;--ka-switch-on-thumb:#000000;
+  --ka-new:var(--ka-gold-text);--ka-lrn:#d29a6b;--ka-rev:#a9b5a4;
+  --ka-good:#a9b5a4;--ka-again:#d29a6b;--ka-hard:var(--ka-gold);--ka-easy:#a9b5a4;
+  --ka-shadow:8px 8px 0 color-mix(in srgb,var(--ka-gold) 45%,transparent);--ka-radius:0;
 }
 html[data-style="archive"] .ka-root :is(.ka-btn,.ka-card,.ka-modal-card,.ka-deck-row,.ka-overview-box,.ka-input,.ka-pill,.ka-tab-btn,.ka-grade-btn,.ka-show-answer-btn,.ka-study-now-btn,.ka-sync-box,.ka-fsrs-card,.ka-more-panel,.ka-toast),
 html[data-style="archive"] #kotiyaAnkiQtModals :is(.ka-modal-card,.ka-btn,.ka-input){border-radius:0!important}
 html[data-style="archive"] .ka-root :is(.ka-overview-title,.ka-deck-name,.ka-brand-tag){font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif}
-html[data-style="archive"] .ka-root .ka-deck-row{border-bottom:1px solid var(--ka-divider);transition:background .2s,padding-left .3s cubic-bezier(.22,1,.36,1)}
-html[data-style="archive"] .ka-root .ka-deck-row:hover{background:var(--ka-hover);padding-left:14px}
+html[data-style="archive"] .ka-root .ka-deck-row{border-bottom:1px solid var(--ka-divider);transition:background .2s}
+/* 牌组行内距16 hover仍16:只变色(杀基础层 translateX(2px) 漂移);
+   列表行位移16口径在 ks-row/setting-row(左距0→16),见文末补齐块 */
+html[data-style="archive"] .ka-root .ka-deck-row:hover{background:var(--ka-hover);transform:none}
 html[data-style="archive"] .ka-root :is(.ka-btn.primary,.ka-show-answer-btn,.ka-study-now-btn){box-shadow:none;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s cubic-bezier(.22,1,.36,1)}
-html[data-style="archive"] .ka-root :is(.ka-btn.primary,.ka-show-answer-btn,.ka-study-now-btn):hover{transform:translateY(-2px);box-shadow:5px 5px 0 var(--ka-accent)}
+html[data-style="archive"] .ka-root :is(.ka-btn.primary,.ka-show-answer-btn,.ka-study-now-btn):hover{transform:translateY(-2px);box-shadow:5px 5px 0 color-mix(in srgb,var(--ka-gold) 55%,transparent)}
+html[data-style="archive"][data-theme="dark"] .ka-root :is(.ka-btn.primary,.ka-show-answer-btn,.ka-study-now-btn):hover{box-shadow:5px 5px 0 var(--ka-gold)}
 html[data-style="archive"] .ka-root .ka-input{background:transparent!important;border:0!important;border-bottom:1px solid var(--ka-border)!important}
 html[data-style="archive"] .ka-root .ka-input:focus{border-bottom-color:var(--ka-accent)!important;box-shadow:0 1px 0 var(--ka-accent);outline:none}
 html[data-style="archive"] .ka-root .ka-switch,html[data-style="archive"] .ka-root .ka-switch-thumb{border-radius:0!important}
-html[data-style="archive"] .ka-root .ka-sync-bar-fill{background:var(--ka-accent)!important}
+/* done/error 语义色不被 accent 盖死 */
+html[data-style="archive"] .ka-root .ka-sync-bar-fill:not(.done):not(.error){background:var(--ka-accent)!important}
 @media (prefers-reduced-motion:reduce){html[data-style="archive"] .ka-root :is(.ka-deck-row,.ka-btn){transition:none!important}}
 
-@keyframes kaArchiveRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes kaArchiveRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 html[data-style="archive"] .ka-root :is(.ka-deck-row,.ka-overview-box,.ka-card){animation:kaArchiveRise .5s cubic-bezier(.22,1,.36,1) backwards}
 html[data-style="archive"] .ka-root .ka-deck-row:nth-child(2){animation-delay:.05s}
 html[data-style="archive"] .ka-root .ka-deck-row:nth-child(3){animation-delay:.1s}
@@ -2587,15 +2603,19 @@ html[data-style="archive"] .ka-root .ka-deck-row:nth-child(n+4){animation-delay:
 @media (prefers-reduced-motion:reduce){html[data-style="archive"] .ka-root :is(.ka-deck-row,.ka-overview-box,.ka-card){animation:none!important}}
 
 /* .337 档案关玻璃:实底无糊无光晕方角(含 body 直挂 toast) */
-html[data-style="archive"] .ka-root{background-image:none}
-html[data-style="archive"] :is(.ka-root,.ka-menubar,.ka-toolbar,.ka-bottom-bar,.ka-reviewer-bar,.ka-deck-table,.ka-card,.ka-overview-box,.ka-fsrs-card,.ka-more-panel,.ka-sync-box,.ka-tab-btn,.ka-btn,.ka-sound-btn,.ka-modal-backdrop,.ka-modal-card,.ka-sync-float,.ka-toast){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+html[data-style="archive"] .ka-root{background-image:none;box-shadow:var(--ka-shadow);border-color:var(--ka-border)}
+html[data-style="archive"] :is(.ka-root,.ka-menubar,.ka-toolbar,.ka-bottom-bar,.ka-reviewer-bar,.ka-deck-table,.ka-card,.ka-overview-box,.ka-fsrs-card,.ka-more-panel,.ka-sync-box,.ka-tab-btn,.ka-btn,.ka-sound-btn,.ka-modal-backdrop,.ka-modal-card,.ka-sync-float,.ka-toast,.ka-qt-webview){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
 html[data-style="archive"] :is(.ka-menubar,.ka-toolbar,.ka-bottom-bar,.ka-reviewer-bar,.ka-modal-head){background-color:var(--ka-chrome)}
 html[data-style="archive"] :is(.ka-deck-table,.ka-card,.ka-overview-box,.ka-fsrs-card,.ka-more-panel,.ka-sync-box,.ka-modal-card,.ka-sync-float){background-color:var(--ka-surface)}
 html[data-style="archive"] :is(.ka-btn,.ka-sound-btn){background-color:var(--ka-surface-2)}
-html[data-style="archive"] .ka-btn.primary,html[data-style="archive"] .ka-show-answer-btn{background-image:none}
+/* 玻璃层软影/内高光全关:卡与栏无影靠发丝线,浮层走主站硬影口径 */
+html[data-style="archive"] :is(.ka-menubar,.ka-toolbar,.ka-bottom-bar,.ka-reviewer-bar,.ka-deck-table,.ka-card,.ka-overview-box,.ka-fsrs-card,.ka-more-panel,.ka-sync-box,.ka-tab-btn,.ka-btn,.ka-sound-btn){box-shadow:none}
+html[data-style="archive"] :is(.ka-modal-card,.ka-sync-float){box-shadow:10px 10px 0 color-mix(in srgb,var(--ka-gold) 55%,transparent)}
+/* primary 底色须压过上方 .ka-btn surface-2(权重更高曾把主按钮盖成浅底纸字) */
+html[data-style="archive"] .ka-btn.primary,html[data-style="archive"] .ka-show-answer-btn{background-color:var(--ka-accent);color:var(--ka-on-accent);border-color:var(--ka-accent);background-image:none}
 html[data-style="archive"] .ka-modal-backdrop{background:rgba(0,0,0,.48)}
-html[data-style="archive"] .ka-toast{background:#080a08;color:#e8e5e1;border:1px solid #aaa59a}
-html[data-style="archive"][data-theme="dark"] .ka-toast{background:#1c261e;color:#e0e3dc;border-color:#526153}
+html[data-style="archive"] .ka-toast{background:#080a08;color:#e8e5e1;border:1px solid #8f897c;box-shadow:6px 6px 0 var(--ka-gold)}
+html[data-style="archive"][data-theme="dark"] .ka-toast{background:#1c261e;color:#e0e3dc;border-color:#5f705f}
 
 /* v338 间距体系(档案层):页边24/组32/卡16/标题说明8/图标4,行间发丝线不叠margin */
 html[data-style="archive"] .ka-root :is(.ka-deck-row,.ka-overview-box,.ka-card,.ka-fsrs-card,.ka-sync-box){padding:16px;margin:0}
@@ -2606,3 +2626,67 @@ html[data-style="archive"] .ka-root :is(.ka-tab-btn,.ka-pill){padding:8px 12px;g
 html[data-style="archive"] .ka-root .ka-input{padding:12px 16px}
 html[data-style="archive"] .ka-root :is(.ka-modal-card){padding:24px}
 html[data-style="archive"] .ka-root :is(.ka-overview-title,.ka-deck-name){margin:0 0 8px}
+
+/* 档案层补齐:间距4倍数(ks浮层+学习区容器)/蓝残留覆盖/动效与透明度。
+   间距走主站 --sp token(独立页无 token 时 fallback 同值)。
+   ks-* 本体在主站 index.html,此处只加档案层覆盖(styles.css 加载后生效);
+   ks-row hover 选位移16:与主站最终口径一致(行左距0→16,同 setting-row/
+   menu-list),旧层 +6(16→22)已被主站 v338/v340 覆盖,不再沿用。 */
+html[data-style="archive"] .ks-head{gap:var(--sp4,16px);padding:calc(var(--sp4,16px) + max(env(safe-area-inset-top,0px),var(--top-padding,0px))) var(--sp6,24px) var(--sp3,12px)}
+html[data-style="archive"] .ks-body{padding:var(--sp2,8px) var(--sp6,24px) calc(var(--sp6,24px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+html[data-style="archive"] .ks-note{margin:0 0 var(--sp4,16px)}
+html[data-style="archive"] .ks-actions{gap:var(--sp2,8px);margin:0 0 var(--sp4,16px)}
+html[data-style="archive"] :is(.ks-btn,.ks-back){padding:var(--sp3,12px) var(--sp4,16px)}
+html[data-style="archive"] .ks-log{padding:var(--sp4,16px)}
+html[data-style="archive"] .kotiya-sheet .ks-row{padding:var(--sp4,16px) 0;margin:0;gap:var(--sp4,16px)}
+html[data-style="archive"] .kotiya-sheet .ks-row:hover{padding-left:var(--sp4,16px)}
+html[data-style="archive"] .ka-root .ka-main{padding:var(--sp6,24px)}
+html[data-style="archive"] .ka-root .ka-main.ka-main-study{padding:0}
+html[data-style="archive"] .ka-root .ka-menubar{gap:var(--sp1,4px);padding:var(--sp1,4px) var(--sp3,12px)}
+html[data-style="archive"] .ka-root .ka-toolbar{gap:var(--sp1,4px);padding:var(--sp2,8px) var(--sp3,12px)}
+html[data-style="archive"] .ka-root .ka-bottom-bar{gap:var(--sp2,8px);padding:var(--sp3,12px) var(--sp4,16px) calc(var(--sp3,12px) + env(safe-area-inset-bottom,0px))}
+html[data-style="archive"] .ka-root .ka-reviewer-bar{gap:var(--sp2,8px);padding:var(--sp3,12px) var(--sp4,16px) calc(var(--sp3,12px) + env(safe-area-inset-bottom,0px))}
+html[data-style="archive"] .ka-root .ka-grade-group{gap:var(--sp2,8px)}
+html[data-style="archive"] .ka-root .ka-more-panel{gap:var(--sp2,8px)}
+html[data-style="archive"] .ka-root .ka-overview-stats{gap:var(--sp2,8px) var(--sp4,16px)}
+html[data-style="archive"] .ka-root .ka-card-stage hr#answer{margin:var(--sp4,16px) 0}
+html[data-style="archive"] :is(.ka-modal-head){padding:var(--sp3,12px) var(--sp4,16px)}
+html[data-style="archive"] :is(.ka-modal-body){padding:var(--sp4,16px);gap:var(--sp2,8px)}
+@media (max-width:640px){
+  html[data-style="archive"] .ka-root .ka-main{padding:var(--sp4,16px)}
+  html[data-style="archive"] .ka-root .ka-main.ka-main-study{padding:0}
+  html[data-style="archive"] .ka-root .ka-reviewer-bar{gap:var(--sp1,4px);padding:var(--sp2,8px) var(--sp2,8px) calc(var(--sp2,8px) + env(safe-area-inset-bottom,0px))}
+}
+/* accent 改金后,accent 当文字色处走 gold-text(保对比,同主站 --arch-focus 浅色口径);
+   焦点圈同理。填充/边框/图表仍走 gold。 */
+html[data-style="archive"] .ka-root :is(.ka-sync-step-badge.active,.ka-sync-float-hint,.ka-export-text-btn){color:var(--ka-gold-text)}
+html[data-style="archive"] .ka-root :focus-visible{outline-color:var(--ka-gold-text)}
+/* 蓝残留覆盖:图片遮挡框原硬编码蓝 rgba(11,99,206,.78)→金;
+   评分/危险按钮边框原硬编码 rgba(含 easy 蓝)→语义变量派生;
+   FSRS 警告条橙→金软底。旗标色/白板笔色/打字差异色为功能色,不动。 */
+html[data-style="archive"] .ka-root .ka-io-box{background:color-mix(in srgb,var(--ka-gold) 78%,transparent);color:var(--ka-on-accent)}
+html[data-style="archive"] .ka-root .ka-btn.again{border-color:color-mix(in srgb,var(--ka-again) 45%,transparent)}
+html[data-style="archive"] .ka-root .ka-btn.hard{border-color:color-mix(in srgb,var(--ka-hard) 45%,transparent)}
+html[data-style="archive"] .ka-root .ka-btn.good{border-color:color-mix(in srgb,var(--ka-good) 50%,transparent)}
+html[data-style="archive"] .ka-root .ka-btn.easy{border-color:color-mix(in srgb,var(--ka-easy) 45%,transparent)}
+html[data-style="archive"] .ka-root .ka-btn.danger{border-color:color-mix(in srgb,var(--ka-again) 40%,transparent)}
+html[data-style="archive"] .ka-root .ka-fsrs-status.warn{background:var(--ka-accent-soft);border-color:var(--ka-gold)}
+/* 方角补漏:菜单/导航/图标/FSRS钮/Qt列表/热力格/模拟卡/同步条(旗标圆点保留) */
+html[data-style="archive"] .ka-root :is(.ka-menu-item,.ka-nav-btn,.ka-icon-btn,.ka-fsrs-btn,.ka-qt-list-item,.ka-heat-cell,.ka-sim-kpi,.ka-sim-chart-box,.ka-sync-bar,.ka-sync-bar-fill,.ka-browser-row,.ka-export-text-btn){border-radius:0!important}
+/* reduced-motion:学习区全量关过渡/动画(原名单漏 tab/开关/同步条/ks 等) */
+@media (prefers-reduced-motion:reduce){
+  .ka-root *,.ka-root *::before,.ka-root *::after,
+  #kotiyaAnkiQtModals *,#kotiyaAnkiQtModals *::before,#kotiyaAnkiQtModals *::after,
+  .ka-toast,html[data-style="archive"] .kotiya-sheet *{animation:none!important;transition:none!important}
+}
+/* reduced-transparency:档案层本已实底无糊;其余风格玻璃层在此关糊转实底 */
+@media (prefers-reduced-transparency:reduce){
+  .ka-root :is(.ka-menubar,.ka-toolbar,.ka-bottom-bar,.ka-reviewer-bar,.ka-modal-head){background-color:var(--ka-chrome)}
+  .ka-root :is(.ka-deck-table,.ka-card,.ka-overview-box,.ka-fsrs-card,.ka-more-panel,.ka-sync-box,.ka-tab-btn.active){background-color:var(--ka-surface)}
+  .ka-root :is(.ka-btn:not(.primary),.ka-sound-btn){background-color:var(--ka-surface-2)}
+  .ka-root,.ka-root *,.ka-modal-backdrop,.ka-modal-card,.ka-sync-float,.ka-toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .ka-modal-card,.ka-sync-float{background-color:var(--ka-surface)}
+  .ka-toast{background-color:#1f1f1f}
+  html[data-style="archive"] .ka-toast{background-color:#080a08}
+  html[data-style="archive"][data-theme="dark"] .ka-toast{background-color:#1c261e}
+}
