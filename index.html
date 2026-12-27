@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.343" />
-<meta name="kotiya-changelog" content="26.1.2.343 全修一批：浮层层级判定统一治卡死、开屏状态机看门狗、编号撞号、默认背景漏进档案、玻璃参数统一、安全头收窄。" />
+<meta name="kotiya-page" content="26.1.2.344" />
+<meta name="kotiya-changelog" content="26.1.2.344 开屏重做：无文字描述版，只留中央衬线大字加金点细线与进度，跳过纯文字无箭头，状态栏与开屏同色；海报横线花屏根治（wipe 纯色、海报终端关 backdrop 与 canvas、切换藏背景层后强制重绘）。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -261,7 +261,7 @@
   .lede{ font-size:clamp(1.05rem,2vw,1.3rem); line-height:1.55; color:var(--ink-soft); max-width:58ch; margin:0; }
   .foot{
     border-top:1px solid var(--line); margin-top:80px; padding-top:22px;
-    display:flex; flex-wrap:wrap; gap:12px 28px; justify-content:space-between;
+    display:flex; flex-wrap:wrap; gap:12px 28px; justify-content:flex-end;
     font-family:"IBM Plex Mono",monospace; font-size:12.5px; color:var(--ink-soft);
   }
   .foot a{ color:var(--cobalt); text-underline-offset:3px; padding:6px 0; display:inline-block; }
@@ -5290,7 +5290,7 @@ html[data-style="archive"] :is(.danger,.btn.danger,.ks-danger){color:var(--arch-
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>已上线</span>
-          <span>网页 26.1.2.343</span>
+          <span>网页 26.1.2.344</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -6091,7 +6091,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.343",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.344",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -6933,6 +6933,10 @@ function switchStyle(next){
       if(tok!==wipeTok)return;
       root.classList.remove('style-switching');
       styleSwitching=false;wipePhase=null;wipeTarget=null;wipeAnim=null;
+      /* .344 切换后强制重绘一帧，清 iOS 合成瓦片撕裂残留 */
+      var _bg=document.getElementById('kotiyaCustomBg');
+      if(_bg){_bg.style.transform='translateZ(0) scale(1.001)';requestAnimationFrame(function(){_bg.style.transform='';});}
+      document.body.style.transform='translateZ(0)';requestAnimationFrame(function(){document.body.style.transform='';});
     });});
   };
   if(reduced||kotiyaSettings.transitions===false||!wipe||!wipe.animate){
@@ -7278,10 +7282,7 @@ function adminToken(){ try{return (localStorage.getItem('kotiya-admin-token')||s
    撤销失败/超时也照常清本机，不把人卡在登录态。 */
 function kotiyaRevokeToken(tok){
   if(!tok||!sbReady())return Promise.resolve();
-  if(dlState[name]){msg.textContent='这个文件正在下载，点「取消下载」可停。';return Promise.resolve(false);}
-  var ctrl=extCtrl||(('AbortController' in window)?new AbortController():null);
-  if(ctrl)dlState[name]=ctrl;
-  var dlTimer=setTimeout(function(){if(ctrl)ctrl.abort();},180000); /* 超时覆盖 blob 读取全程 */
+  var ctrl=('AbortController' in window)?new AbortController():null;
   var timer=ctrl?setTimeout(function(){ctrl.abort();},3000):null;
   return __kotiyaFetch(SUPABASE_URL+'/auth/v1/logout',{method:'POST',
     headers:sbHeaders({'Authorization':'Bearer '+tok}),
@@ -8411,7 +8412,9 @@ route();
  document.addEventListener('keydown',function(e){if(e.key==='Escape')ov.classList.remove('open')});
  var SUPABASE_URL=window.__KOTIYA_SB__.url,SUPABASE_ANON_KEY=window.__KOTIYA_SB__.key;
  function headers(){return{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY}}
- function userTok(){try{return (JSON.parse(localStorage.getItem('kotiya-user')||'{}').token)||SUPABASE_ANON_KEY}catch(e){return SUPABASE_ANON_KEY}}
+ function userTok(){try{var t=(JSON.parse(localStorage.getItem('kotiya-user')||'{}').token)||'';if(t)return t;
+   /* .344 只登了后台管理员时网盘也认这份登录（权限仍以服务端 my_permissions 为准） */
+   return localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token')||SUPABASE_ANON_KEY}catch(e){return SUPABASE_ANON_KEY}}
  function uid(){try{var t=userTok().split('.')[1].replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(atob(t)).sub||''}catch(e){return ''}}
  function authHeaders(){return{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+userTok()}}
  function esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -8442,7 +8445,10 @@ route();
  var dlState={}; /* .343 下载状态数据层：key->ctrl，重渲染恢复取消态、防重复下 */
  function downloadFile(name,btn,trash,extCtrl){
   if(!uid()){msg.textContent='登录已过期，重新登录再下载。';return Promise.resolve(false)}
-  var ctrl=('AbortController' in window)?new AbortController():null;
+  if(dlState[name]){msg.textContent='这个文件正在下载，点「取消下载」可停。';return Promise.resolve(false);}
+  var ctrl=extCtrl||(('AbortController' in window)?new AbortController():null);
+  if(ctrl)dlState[name]=ctrl;
+  var dlTimer=setTimeout(function(){if(ctrl)ctrl.abort();},180000); /* 超时覆盖 blob 读取全程 */
   var old=null,oldClick=null;
   if(btn){old=btn.textContent;oldClick=btn.onclick;btn.disabled=false;btn.textContent='取消下载';
     btn.onclick=function(){if(ctrl)ctrl.abort();};}
@@ -8572,7 +8578,10 @@ route();
  }
  function checkDrivePerm(){
   gateText('正在检查你的网盘权限…',false);
-  if(!window.__kotiyaMyPerms){gateText('权限检查还没准备好，稍后再试。',false);return;}
+  if(!window.__kotiyaMyPerms){gateText('正在检查你的网盘权限…',false);
+    var _tries=0,_wait=setInterval(function(){_tries++;
+      if(window.__kotiyaMyPerms){clearInterval(_wait);checkDrivePerm();}
+      else if(_tries>20){clearInterval(_wait);gateText('权限检查还没准备好，刷新页面再试。',false);}},250);return;}
   var _seq=++drivePermSeq;
   window.__kotiyaMyPerms(true).then(function(res){ if(_seq!==drivePermSeq)return;
    if(res.state==='admin'||(res.state==='ok'&&res.perms&&(res.perms.is_admin||res.perms.drive))){enterDrive(res.perms||{is_admin:true,drive:true,drive_upload:true});return;}
@@ -9458,7 +9467,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
    }
    var cb=pending;pending=null;
    var _g=gen;
-   setTimeout(function(){if(_g!==gen)return;close();if(cb)cb()},was?120:520);
+   setTimeout(function(){if(_g!==gen)return;close();if(cb)setTimeout(cb,340);},was?120:520); /* 等隐私层退场完再开网盘，浮层栈不打架 */
  };
  declineBtn.onclick=function(){
    gen++;pending=null;
@@ -10951,7 +10960,9 @@ syncOverlayLock();syncBackTop();
       if(!t)return {state:'guest',perms:null};
       return fetchPerms(t);});}
     var u=userObj();
-    if(!u||!u.token)return Promise.resolve({state:'guest',perms:null});
+    if(!u||!u.token){
+      if(adminToken())return freshAdminToken().then(function(t){return t?fetchPerms(t):{state:'guest',perms:null};});
+      return Promise.resolve({state:'guest',perms:null});}
     if(!force&&cache&&cacheKey===u.token&&Date.now()-cacheAt<30000)return Promise.resolve(cache);
     var tokP=Promise.resolve(u.token);
     var exp=jwtExp(u.token);
@@ -10960,7 +10971,10 @@ syncOverlayLock();syncBackTop();
     if(u.refresh&&(!exp||exp-Date.now()<60000)){
       tokP=window.__kotiyaRefreshUserToken();
     }
-    return tokP.then(function(tok){return fetchPerms(tok);});
+    return tokP.then(function(tok){return fetchPerms(tok);}).then(function(res){
+      if((res.state==='guest'||res.state==='error')&&adminToken())
+        return freshAdminToken().then(function(t){return t?fetchPerms(t):res;});
+      return res;});
   };
   /* ---------- 学习区权限门 ---------- */
   var studyBlocked=false;
@@ -11831,58 +11845,12 @@ requestAnimationFrame(tick)})();</script>
 <div id="archToast" role="status" aria-live="polite"></div>
 
 <div id="archBoot" role="dialog" aria-label="启动画面" hidden>
-  <div class="b-stage" id="archBootStage">
-    <svg class="b-bg" id="archBootBg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <g fill="none" stroke="currentColor" stroke-width="2" opacity=".4">
-        <path d="M-210 705C-45 705 182 704 247 567C337 377 99 306 4 435S27 680 169 631C309 584 227 314 279 111S568-113 568-113"/>
-        <path d="M1560-80C1374 114 1671 168 1601 323S1371 367 1431 480S1692 666 1559 787S1329 886 1498 1130"/>
-        <circle cx="1450" cy="648" r="346"/>
-        <circle cx="1450" cy="648" r="348"/>
-      </g>
-    </svg>
-    <div class="b-brand" id="archBootBrand"><div class="l1">kotiya<i style="font-style:normal;color:var(--arch-gold)">.</i></div><div class="l2">01 / 11 · 个人档案</div><div class="l3">先看结果，再翻档案。</div></div>
-    <div class="b-access" id="archBootAccess"></div>
-    <div class="b-logo" id="archBootLogo">
-      <svg viewBox="0 0 310 185" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <path id="archBootContour" d="M20 15H290V128H20Z M70 15V128 M70 72L170 15 M105 52L190 128" fill="none" stroke="currentColor" stroke-width="26" pathLength="1"/>
-        <path id="archBootPlus" d="M44 70h50M69 45v50" fill="none" stroke="currentColor" stroke-width="15"/>
-        <path id="archBootMinus" d="M219 70h44" fill="none" stroke="currentColor" stroke-width="15"/>
-        <text id="archBootLetters" x="20" y="174" font-size="16" font-weight="700" letter-spacing="14" fill="currentColor"></text>
-      </svg>
-    </div>
-    <div class="b-auth" id="archBootAuth"><b>▪</b><span id="archBootAuthText"></span></div>
-    <div class="b-scan" id="archBootScan">
-      <svg viewBox="0 0 1920 1080" aria-hidden="true">
-        <g id="archBootRings" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path/><path stroke="var(--arch-paper)"/><path/><path/><path/><path/>
-          <circle class="b-dot" r="8" fill="#c5a16b" stroke="none"/>
-          <circle class="b-dot" r="8" fill="#c5a16b" stroke="none"/>
-          <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
-          <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
-          <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
-          <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
-          <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
-          <circle class="b-sat" r="0" fill="currentColor" stroke="none"/>
-          <circle class="b-cap" r="0" fill="currentColor" stroke="none"/>
-          <circle class="b-cap" r="0" fill="var(--arch-paper)" stroke="none"/>
-          <circle id="archBootCore" cx="959.5" cy="539.5" r="5" fill="currentColor" stroke="none"/>
-        </g>
-      </svg>
-      <div class="b-perm" id="archBootPerm">可以进了</div>
-    </div>
-    <div class="b-welcome" id="archBootWelcome">
-      <div class="b-panel" id="archBootPanel"></div>
-      <div class="b-whead" id="archBootWhead">欢迎来到</div>
-      <div class="b-company" id="archBootCompany"><strong>kotiya. 档案</strong><strong class="b-hl" id="archBootHl" aria-hidden="true">kotiya. 档案</strong></div>
-      <div class="b-db" id="archBootDb">11 份档案 · 6 个实验</div>
-      <svg class="b-wlogo" id="archBootWlogo" viewBox="0 0 310 145" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-        <path d="M20 15H290V128H20Z M70 15V128 M70 72L170 15 M105 52L190 128" fill="none" stroke="currentColor" stroke-width="26"/>
-      </svg>
-    </div>
-    <div class="b-powered" id="archBootPowered">kotiya. 个人档案</div>
-    <div class="b-white" id="archBootWhite"></div>
+  <div class="b-top"><button type="button" class="b-skip" id="archBootSkip">跳过</button></div>
+  <div class="b-center" id="archBootCenter">
+    <div class="b-word" aria-label="kotiya."><span>k</span><span>o</span><span>t</span><span>i</span><span>y</span><span>a</span><span class="b-dot">.</span></div>
+    <div class="b-rule"><i id="archBootRule"></i></div>
   </div>
-  <button type="button" class="b-skip" id="archBootSkip">点击跳过 <span>↗</span></button>
+  <div class="b-progress"><i id="archBootProgress"></i></div>
 </div>
 
 <div id="archSearchModal" hidden>
@@ -11923,8 +11891,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.343",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.343"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.344",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.344"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
      body:["当前是「档案」风格。点右上角 ◆ 或进设置，可在档案、像素、个人终端、瑞士海报之间切换。。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11933,7 +11901,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.343、学习区 2026-12-27.2（v28）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.344、学习区 2026-12-27.2（v28）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -12858,15 +12826,10 @@ requestAnimationFrame(tick)})();</script>
 
   /* Boot animation (only on ?boot=1 or replay button) */
   let bootDone = true, bootTimer = 0, bootPortrait = false, bootTok = 0, bootNoSkip = false, bootOnDone = null;
-  function fitBoot() {
-    bootPortrait = innerWidth < innerHeight;
-    boot.classList.toggle("b-portrait", bootPortrait);
-    const sc = bootPortrait ? Math.min(innerWidth / 820, innerHeight / 1500) : Math.min(innerWidth / 1920, (innerHeight / 1080) * 1.22);
-    $("archBootStage").style.transform = "translate(-50%,-50%) scale(" + sc + ")";
-  }
+  function fitBoot() { bootPortrait = innerWidth < innerHeight; boot.classList.toggle("b-portrait", bootPortrait); }
   function endBoot() {
     if (bootDone) return;
-    bootDone = true; bootTok++; clearTimeout(bootTimer); boot.hidden = true; syncBgInert();
+    bootDone = true; bootTok++; clearTimeout(bootTimer); boot.hidden = true; boot.style.opacity = ""; syncBgInert();
     if (window.__kotiyaSyncOverlayLock) window.__kotiyaSyncOverlayLock(); /* .342: 进站必解背景 inert */
     const cb = bootOnDone; bootOnDone = null; bootNoSkip = false; if (cb) cb();
   }
@@ -12876,130 +12839,36 @@ requestAnimationFrame(tick)})();</script>
     if (opts.force && animOff()) { if (opts.onDone) opts.onDone(); return; }
     bootNoSkip = !!opts.noSkip; bootOnDone = opts.onDone || null;
     const skipBtn = $("archBootSkip"); if (skipBtn) skipBtn.style.display = bootNoSkip ? "none" : "";
-    bootDone = false; boot.hidden = false; clearTimeout(bootTimer); const myBootTok = ++bootTok;
+    bootDone = false; boot.hidden = false; boot.style.opacity = "1"; clearTimeout(bootTimer); const myBootTok = ++bootTok;
     if (window.__kotiyaSyncOverlayLock) window.__kotiyaSyncOverlayLock();
-    bootTimer = setTimeout(endBoot, 22500);
     fitBoot();
-    const prog = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-    const smooth = p => p * p * (3 - 2 * p);
-    const typed = (text, f, a, b) => text.slice(0, f < a ? 0 : Math.min(text.length, 1 + Math.floor((f - a) * (text.length - 1) / (b - a))));
-    const track = (keys, fr) => {
-      if (fr <= keys[0][0]) return keys[0][1];
-      const L = keys.length - 1; if (fr >= keys[L][0]) return keys[L][1];
-      const slope = i => (keys[i + 1][1] - keys[i][1]) / (keys[i + 1][0] - keys[i][0]);
-      const tan = i => {
-        if (i === 0) return slope(0); if (i === L) return slope(L - 1);
-        const a = slope(i - 1), b = slope(i); if (a * b <= 0) return 0;
-        const h0 = keys[i][0] - keys[i - 1][0], h1 = keys[i + 1][0] - keys[i][0];
-        return (2 * h1 + h0 + h1 + 2 * h0) / ((2 * h1 + h0) / a + (h1 + 2 * h0) / b);
-      };
-      let i = 0; while (fr > keys[i + 1][0]) i++;
-      const h = keys[i + 1][0] - keys[i][0], p = (fr - keys[i][0]) / h;
-      return (2 * p ** 3 - 3 * p ** 2 + 1) * keys[i][1] + (p ** 3 - 2 * p ** 2 + p) * h * tan(i) + (-2 * p ** 3 + 3 * p ** 2) * keys[i + 1][1] + (p ** 3 - p ** 2) * h * tan(i + 1);
-    };
-    const arc = (r, st, sw) => {
-      const pt = a => (960 + Math.cos(a) * r) + "," + (540 + Math.sin(a) * r);
-      if (sw >= Math.PI * 1.999) return "M" + pt(st) + "A" + r + "," + r + " 0 1 1 " + pt(st + Math.PI) + "A" + r + "," + r + " 0 1 1 " + pt(st + Math.PI * 2);
-      return "M" + pt(st) + "A" + r + "," + r + " 0 " + (sw > Math.PI ? 1 : 0) + " 1 " + pt(st + sw);
-    };
-    const RAD = Math.PI / 180;
-    const paths = $("archBootRings").querySelectorAll("path"), dots = boot.querySelectorAll(".b-dot");
-    const sats = boot.querySelectorAll(".b-sat"), caps = boot.querySelectorAll(".b-cap");
-    const scanK={radius:[[487,2000],[492,1540],[497,1095],[500,895.5],[505,650],[510,492],[515,385.5],[520,320.5],[524,287.5],[527,275],[530,270],[535,265.5],[540,262],[545,258],[550,255],[555,252.5],[560,250],[568,246]],
- whiteRadius:[[487,1500],[492,1011],[497,737],[500,619],[505,470.5],[510,374],[515,310.5],[520,272],[524,253.5],[527,248],[530,246],[535,242],[540,238],[545,235],[550,232.5],[555,230],[560,227.5],[568,224]],
- outerStart:[[487,470],[492,364],[497,276],[500,226],[505,159.75],[510,98.75],[515,49.25],[520,13.25],[524,-9],[527,-23],[530,-36.25],[535,-53],[540,-66.25],[545,-75.75],[550,-82.75],[560,-89],[568,-90]],
- outerSweep:[[487,30],[492,105],[497,170],[500,199],[505,241.5],[510,270.25],[515,295.75],[520,313.25],[527,331],[530,336.75],[535,344.5],[540,350.75],[545,355],[550,358],[560,360],[568,360]],
- whiteStart:[[487,-100],[492,-30],[497,72],[500,107],[505,140],[510,172],[515,196],[520,213.75],[527,234.5],[530,241],[535,249.75],[540,256.75],[545,262.25],[550,265.75],[560,269.5],[568,270]],
- whiteSweep:[[487,30],[492,105],[497,170],[500,200],[505,241.25],[510,272.75],[515,295.5],[520,313.75],[527,330.5],[530,335.5],[535,343.5],[540,349.5],[545,354],[550,357],[560,360],[568,360]],
- innerRadius:[[487,124.5],[492,123],[500,117.5],[505,112],[510,107.5],[515,104],[520,101.5],[530,97],[540,94],[550,91.5],[560,90],[568,88.5]],
- innerStart:[[487,-20],[492,14],[497,69.25],[500,93.25],[505,121.25],[510,141],[515,155.5],[520,166.5],[527,178],[530,181],[540,192],[550,197.75],[568,201.5]],
- innerSweep:[[487,0],[492,22.5],[497,55.75],[500,70.25],[505,87.25],[510,99],[515,108],[520,115],[527,123.5],[530,127],[540,131],[550,134],[568,136]],
- orbit:[[487,70],[492,33],[497,-57.2],[500,-96],[505,-140.8],[510,-172.3],[515,-195.5],[520,-213.5],[527,-234],[530,-238.8],[540,-254.7],[550,-264],[560,-268.8],[568,-270]],
- orbitRadius:[[487,270],[495,236],[500,224],[505,214],[510,206],[515,199],[520,193],[530,185],[540,179.5],[550,174.5],[560,171.5],[568,169]],
- dotRadius:[[487,0],[492,1],[500,5.6],[510,7],[520,7.8],[530,8],[568,8]]};
-    const accessCounts=[1,1,3,4,5,6,9,11,12,14,17,18,19,20,22,23,25,26];
- const brandX=[234,216,181,143,115,94,78,65,54,45,38,31,26,21,17,13,10,8,6,4,3,2,1,0];
- const drawS=[[229,-.02],[232,-.0095],[235,.048],[238,.109],[241,.1425],[244,.164],[247,.1785],[250,.19],[253,.1985],[256,.205],[259,.2095],[261,.2115],[264,.211]];
- const drawE=[[229,-.0198],[232,.047],[235,.365],[238,.7045],[241,.884],[244,.996],[247,1.0685],[250,1.1175],[253,1.15],[256,1.17],[259,1.181],[261,1.184],[264,1.1835]];
- const cutK=[[420,.1835],[435,.2],[450,.2925],[460,.421],[470,.614],[480,.827],[486,.9365]];
- const leftK=[[260,814],[265,794],[270,691],[275,601],[280,556],[285,533],[290,521],[294,518]];
- const hlK=[[588,4],[589,39],[592,225],[593,261],[594,288],[595,310],[596,328],[598,356],[600,375],[602,389],[604,398],[606,405],[608,408],[610,410],[611,410]];
-    const brandLines = $("archBootBrand").children, t0 = performance.now();
+    const DUR = 5200, t0 = performance.now();
+    bootTimer = setTimeout(endBoot, DUR + 600);
+    const letters = boot.querySelectorAll(".b-word span");
+    const ruleEl = $("archBootRule"),
+          progEl = $("archBootProgress"), centerEl = $("archBootCenter");
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const ease = p => 1 - Math.pow(1 - p, 3);
     (function frame(now) {
       if (bootDone || myBootTok !== bootTok) return;
-      const app = 1.76 + (now - t0) / 1000, t = app + 5, f = Math.floor(t * 25 + 0.00001), fr = t * 25;
-      $("archBootAccess").textContent = "正在打开档案".slice(0, f < 170 ? 0 : accessCounts[Math.min(17, f - 170)]);
-      $("archBootAccess").style.opacity = f >= 170 && f < 227 ? (f === 226 ? 0.25 : 1) : 0;
-      const logo = $("archBootLogo");
-      logo.style.opacity = t >= 9.16 && t < 19.48 ? 1 : 0;
-      logo.style.transform = "translate(" + (bootPortrait ? (track(leftK, fr) - 518) * 0.27 : track(leftK, fr) - 520) + "px,1px)";
-      const cut = track(cutK, fr), st = fr < 420 ? track(drawS, fr) : cut + 0.0275, en = fr < 420 ? track(drawE, fr) : cut + 1;
-      const len = Math.max(0, Math.min(1, en - st));
-      const contour = $("archBootContour");
-      contour.style.strokeDasharray = len + " " + (1 - len); contour.style.strokeDashoffset = -st;
-      contour.setAttribute("stroke-width", track([[229,0.25],[230,2.8],[231,8],[232,16],[233,23.5],[234,26]], fr));
-      const letters = typed("kotiya.", f, 232, 255);
-      if ($("archBootLetters").textContent !== letters) $("archBootLetters").textContent = letters;
-      const ss = track([[246,0],[247,0.4],[248,0.63],[250,0.83],[252,0.94],[254,0.985],[256,1]], fr);
-      $("archBootPlus").style.opacity = $("archBootMinus").style.opacity = ss > 0 ? 1 : 0;
-      $("archBootPlus").setAttribute("transform", "translate(" + track([[246,155],[248,104],[250,86.52],[252,78.48],[254,74.26],[260,72.6]], fr) + " 70) rotate(" + track([[255,0],[257,-22],[258,-45],[260,-70],[265,-87],[270,-90]], fr) + ") scale(" + ss + ") translate(-69 -70)");
-      const mw = track([[246,15],[256,15],[257,23],[258,31],[260,38],[262,42],[264,44],[268,46]], fr);
-      $("archBootMinus").setAttribute("d", "M" + (-mw / 2) + " 0h" + mw);
-      $("archBootMinus").setAttribute("transform", "translate(" + track([[246,155],[248,206.14],[250,223.47],[252,231.77],[254,236.06],[260,237.1]], fr) + " 70) scale(" + ss + ")");
-      let auth = "";
-      if (f < 363) { auth = typed("身份确认", f, 282, 295); if (f >= 320) auth += " · " + typed("kotiya", f, 321, 339); }
-      else if (f < 421) auth = typed("收到请求", f, 367, 389);
-      else { auth = typed("正在整理档案", f, 423, 440); if (f >= 449) auth += ".".repeat(Math.min(3, 1 + Math.floor((f - 449) / 4))); }
-      $("archBootAuthText").textContent = auth; $("archBootAuth").style.opacity = f >= 281 && f < 487 ? 1 : 0;
-      for (let i = 0; i < 3; i++) {
-        const local = fr - 278 - i * 2;
-        brandLines[i].style.opacity = track([[-1,0],[0,0.4],[1,0.65],[2,0.88],[3,1]], local);
-        brandLines[i].style.transform = "translateX(" + track(brandX.map((x, j) => [j, x]), local) + "px)";
-      }
-      const pl = typed("kotiya. 个人档案", f, 279, 295).length;
-      $("archBootPowered").style.opacity = pl > 0 ? 1 : 0;
-      $("archBootPowered").style.clipPath = "inset(0 " + (100 * (1 - pl / 12)) + "% 0 0)";
-      const scanOn = t >= 19.48 && t < 22.76; $("archBootScan").style.opacity = scanOn ? 1 : 0;
-      if (scanOn) {
-        const glitch = [525, 526, 528, 529].includes(f);
-        const rings = $("archBootRings");
-        rings.setAttribute("transform", "translate(960 540) scale(" + (glitch ? 1.94 : 1) + ") translate(-960 -540)");
-        rings.style.opacity = glitch ? 0.32 : track([[487,0],[488,0.18],[490,0.6],[493,1]], fr);
-        paths[0].setAttribute("d", arc(track(scanK.radius, fr), RAD * track(scanK.outerStart, fr), RAD * track(scanK.outerSweep, fr)));
-        paths[1].setAttribute("d", arc(track(scanK.whiteRadius, fr), RAD * track(scanK.whiteStart, fr), RAD * track(scanK.whiteSweep, fr)));
-        const ins = RAD * track(scanK.innerStart, fr), inr = track(scanK.innerRadius, fr), insw = RAD * track(scanK.innerSweep, fr);
-        paths[2].setAttribute("d", arc(inr, ins, insw)); paths[3].setAttribute("d", arc(inr, ins + Math.PI, insw));
-        const orb = RAD * track(scanK.orbit, fr), or = track(scanK.orbitRadius, fr);
-        dots.forEach((d, i) => { d.setAttribute("cx", 960 + Math.cos(orb + i * Math.PI) * or); d.setAttribute("cy", 540 + Math.sin(orb + i * Math.PI) * or); d.setAttribute("r", track(scanK.dotRadius, fr)); });
-        const flash = [546, 547, 549, 550].includes(f);
-        $("archBootCore").style.opacity = t >= 21.84 ? 1 : 0;
-        $("archBootCore").setAttribute("r", flash ? 42.9 : track([[545,0],[548,7.96],[551,9.89],[555,11.08],[559,11.45],[568,11.27]], fr));
-        sats.forEach((d, i) => {
-          const ph = RAD * track([[543,0],[568,-180]], fr) + i * Math.PI / 3, dist = track([[543,60],[568,42]], fr);
-          d.setAttribute("cx", 959.5 + Math.cos(ph) * dist); d.setAttribute("cy", 539.5 + Math.sin(ph) * dist);
-          d.setAttribute("r", track([[0,0],[3,2],[6,3.2]], fr - 548 - i * 3));
-        });
-        caps[0].setAttribute("cx", 960 + Math.cos(RAD * track(scanK.outerStart, fr) + RAD * track(scanK.outerSweep, fr)) * track(scanK.radius, fr));
-        caps[0].setAttribute("cy", 540 + Math.sin(RAD * track(scanK.outerStart, fr) + RAD * track(scanK.outerSweep, fr)) * track(scanK.radius, fr));
-        caps[0].setAttribute("r", track([[487,45],[504,35],[510,20],[515,10],[520,5],[525,2.5],[535,2],[550,0]], fr));
-        caps[1].setAttribute("cx", 960 + Math.cos(RAD * track(scanK.whiteStart, fr)) * track(scanK.whiteRadius, fr));
-        caps[1].setAttribute("cy", 540 + Math.sin(RAD * track(scanK.whiteStart, fr)) * track(scanK.whiteRadius, fr));
-        caps[1].setAttribute("r", track([[487,40],[492,30],[497,22],[502,16],[507,10],[512,5],[520,1.5],[540,0]], fr));
-        const perm = $("archBootPerm");
-        perm.style.opacity = t < 21.8 ? prog(t, 19.48, 19.88) : track([[545,1],[546,0.4],[547,0.3],[548,0.25],[549,0.1],[550,0.04],[551,0]], fr);
-        perm.style.letterSpacing = track([[487,12],[492,9],[497,6],[500,4.5],[505,2.6],[510,1.4],[515,.6],[520,.2],[527,0],[568,0]], fr) + "px";
-      }
-      const exit = smooth(prog(t, 26.56, 26.92)), wel = $("archBootWelcome");
-      wel.style.opacity = t >= 22.76 && t < 26.92 ? 1 - Math.pow(exit, 3) : 0;
-      wel.style.transform = "scale(" + ((bootPortrait ? 1.38 : 1) * (1 - 0.46 * exit)) + ")";
-      const fi = f - 569;
-      $("archBootPanel").style.opacity = fi >= 0 && fi < 7 ? [1, 0, 0.28, 0, 1, 0, 0][fi] : 0;
-      $("archBootCompany").style.opacity = f >= 588 && ![590, 591].includes(f) ? ([594, 595].includes(f) ? 0.65 : 1) : 0;
-      $("archBootHl").style.clipPath = "inset(0 " + (100 * (1 - track(hlK, fr) / 410)) + "% 0 0)";
-      $("archBootDb").style.opacity = f < 626 || [628, 629, 631, 634].includes(f) ? 0 : 1;
-      $("archBootWlogo").style.opacity = f >= 588 ? 1 : 0;
-      $("archBootWhite").style.opacity = smooth(prog(t, 26.16, 26.88));
-      if (app >= 21.92) { endBoot(); return; }
+      const t = now - t0;
+      /* 跳过：淡入后静置，不抢中央 */
+      const topIn = ease(clamp01(t / 600));
+      if (skipBtn && !bootNoSkip) skipBtn.style.opacity = 0.75 * topIn;
+      /* 中央大字逐字上浮（可中断：跳过即停在当前帧离场） */
+      letters.forEach((el, i) => {
+        const p = ease(clamp01((t - 240 - i * 90) / 720));
+        el.style.opacity = p;
+        el.style.transform = "translateY(" + (28 * (1 - p)) + "px)";
+      });
+      /* 金线生长 + 底部进度同源 */
+      ruleEl.style.transform = "scaleX(" + ease(clamp01((t - 700) / 3800)) + ")";
+      progEl.style.transform = "scaleX(" + clamp01(t / DUR) + ")";
+      /* 退场：中央微缩、整层淡出，进站不硬切 */
+      const exit = ease(clamp01((t - (DUR - 480)) / 480));
+      centerEl.style.transform = "scale(" + (1 - 0.03 * exit) + ")";
+      boot.style.opacity = String(1 - exit);
+      if (t >= DUR) { endBoot(); return; }
       requestAnimationFrame(frame);
     })(t0);
   }
@@ -13454,6 +13323,44 @@ html[data-style="archive"] .settings-drawer .drawer-panel::after{content:none!im
 html[data-transitions="off"] .auth-card,html[data-transitions="off"] .calc-card,
 html[data-transitions="off"] .drawer-panel,html[data-transitions="off"] .view.active>*{transition:none!important;animation:none!important}
 </style>
+<style id="kotiya-v344-boot">
+/* .344 开屏重做：无文字描述版。只留中央衬线大字+金点+细线+进度，
+   跳过纯文字无箭头，深纯黑/浅米黄与状态栏同色 */
+#archBoot{background:#e8e5e1;color:#080a08}
+html[data-theme="dark"] #archBoot{background:#000;color:#e0e3dc}
+#archBoot .b-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(max(24px,env(safe-area-inset-top)) + 8px) max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left))}
+#archBoot .b-skip{position:static;font-family:Georgia,"Songti SC",serif;font-style:italic;font-size:15px;letter-spacing:.08em;
+  min-width:44px;min-height:44px;padding:0 4px;display:inline-flex;align-items:center;justify-content:flex-end;
+  border:0;background:none;color:inherit;opacity:0;cursor:pointer}
+#archBoot .b-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px}
+#archBoot .b-word{font-family:Georgia,"Songti SC",serif;font-style:italic;font-weight:500;
+  font-size:clamp(64px,17vw,132px);line-height:1;letter-spacing:-.01em;display:flex}
+#archBoot .b-word span{display:inline-block;opacity:0;will-change:transform,opacity}
+#archBoot .b-word .b-dot{color:var(--arch-gold,#9b7247);font-style:normal}
+html[data-theme="dark"] #archBoot .b-word .b-dot{color:#c5a16b}
+#archBoot .b-rule{width:min(320px,64vw);height:1px;margin-top:32px;background:currentColor;opacity:.18;position:relative}
+#archBoot .b-rule i{position:absolute;inset:0;background:var(--arch-gold,#9b7247);transform-origin:left;transform:scaleX(0)}
+html[data-theme="dark"] #archBoot .b-rule i{background:#c5a16b}
+#archBoot .b-progress{position:absolute;left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));
+  bottom:calc(max(24px,env(safe-area-inset-bottom)) + 8px);height:1px;background:currentColor;opacity:.16}
+#archBoot .b-progress i{display:block;height:100%;background:var(--arch-gold,#9b7247);transform-origin:left;transform:scaleX(0)}
+html[data-theme="dark"] #archBoot .b-progress i{background:#c5a16b}
+
+/* .344 海报横线花屏根治：wipe 重复斜纹渐变整屏平移是 iOS 瓦片撕裂源，
+   改纯色扫过（金边一条）；海报/终端是平面语言，全关 backdrop-filter，
+   藏雪/鱼 canvas；切换期间藏背景模糊大层，切换后 JS 强制重绘 */
+#styleWipe{background:#141414!important;border-right:4px solid #ffd900}
+#styleWipe.poster-wipe{background:#0a0a0a!important;border-right:4px solid #ffd900}
+#styleWipe.archive-wipe{background:#20221d!important;border-right:4px solid #c5a16b}
+html[data-style="poster"] *,html[data-style="poster"] *::before,html[data-style="poster"] *::after,
+html[data-style="terminal"] *,html[data-style="terminal"] *::before,html[data-style="terminal"] *::after{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-style="poster"] #snowCanvas,html[data-style="poster"] #pondCanvas,
+html[data-style="terminal"] #snowCanvas,html[data-style="terminal"] #pondCanvas{display:none!important}
+html.style-switching #kotiyaCustomBg{visibility:hidden}
+</style>
+
 <script id="kotiya-v343-js">
 (function(){
 /* 浮层入场统一：open 同帧先加 v343-pre 起点，双 rAF 移除走 transition */
@@ -13475,13 +13382,15 @@ function syncPond(){try{
 }catch(e){}}
 new MutationObserver(syncPond).observe(document.documentElement,{attributes:true,attributeFilter:['data-transitions']});
 syncPond();
-/* 开屏期间 theme-color 恒黑，进站恢复（浅色档案不再米黄带压黑开屏） */
+/* .344 开屏 theme-color 跟随开屏底色（视频门恒黑、boot 浅米黄/深纯黑），进站恢复，治顶部灰带 */
 var savedTC=null;
 function syncTC(){
   var gate=document.getElementById('videoGate'),boot=document.getElementById('archBoot');
-  var busy=(gate&&!gate.hidden)||(boot&&!boot.hidden);
+  var gateBusy=gate&&!gate.hidden, bootBusy=boot&&!boot.hidden;
+  var busy=gateBusy||bootBusy;
+  var busyColor=gateBusy?'#000000':(document.documentElement.getAttribute('data-theme')==='dark'?'#000000':'#e8e5e1');
   document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){
-    if(busy){if(m.dataset.v343orig===undefined)m.dataset.v343orig=m.content;m.content='#000000';}
+    if(busy){if(m.dataset.v343orig===undefined)m.dataset.v343orig=m.content;m.content=busyColor;}
     else if(m.dataset.v343orig!==undefined){m.content=m.dataset.v343orig;delete m.dataset.v343orig;}
   });
 }
