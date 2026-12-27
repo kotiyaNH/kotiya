@@ -2,33 +2,33 @@
   "name": "kotiya",
   "short_name": "kotiya",
   "lang": "zh-CN",
-  "description": "kotiya 的个人档案：11 份档案、6 个实验。实验、艺术展、工具箱、学习区与留言板，先看结果，再翻档案。",
+  "description": "kotiya. 实验、学习、工坊。",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
   "icons": [
     {
-      "src": "images/favicon.svg?v=337",
+      "src": "images/favicon.svg?v=348",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "images/icon-192.png?v=337",
+      "src": "images/icon-192.png?v=348",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/icon-512.png?v=337",
+      "src": "images/icon-512.png?v=348",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/icon-maskable-512.png?v=337",
+      "src": "images/icon-maskable-512.png?v=348",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

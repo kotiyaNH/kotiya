@@ -44,8 +44,7 @@
     for (var i = 0; i < 25; i++) {
       var d = document.createElement("div");
       d.dataset.i = i;
-      d.style.cssText = "width:48px;height:48px;border-radius:50%;background:rgba(101,95,82,.18);display:grid;place-items:center;font-size:22px";
-      d.textContent = "●";
+      d.style.cssText = "width:48px;height:48px;border-radius:8px;background:rgba(128,120,110,.18)";
       box.appendChild(d);
     }
     function hit(e) {
@@ -61,8 +60,7 @@
       if (seq[seq.length - 1] !== best) {
         seq.push(best);
         var t = box.children[best];
-        t.style.background = "#9b7247";
-        t.style.color = "#fff";
+        t.style.background = "#D97757";
       }
     }
     box.addEventListener("pointerdown", function (e) {
@@ -72,8 +70,7 @@
       down = true;
       seq = [];
       Array.prototype.forEach.call(box.children, function (c) {
-        c.style.background = "rgba(101,95,82,.18)";
-        c.style.color = "";
+        c.style.background = "rgba(128,120,110,.18)";
       });
       hit(e);
     });
@@ -121,7 +118,7 @@
         return app.start();
       })
       .catch(function (err) {
-        host.innerHTML = '<div style="padding:20px;color:#ef4444">kotiya-anki 加载出错：' + String(err && err.message || err) + "</div>";
+        host.innerHTML = '<div style="padding:20px;color:#B33A2B">kotiya-anki 加载出错：' + String(err && err.message || err) + "</div>";
       });
   }
 

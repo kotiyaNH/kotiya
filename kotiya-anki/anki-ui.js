@@ -24,7 +24,7 @@
   // Study module version. Bump together with kotiya-anki/version.json on
   // every study-area release; the running module compares itself against
   // the published version.json and prompts when a newer build exists.
-  var STUDY_VERSION = "2026-12-27.2";
+  var STUDY_VERSION = "2026-12-27.3";
 
   var STARTER_CARDS = [
     ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
@@ -2470,7 +2470,7 @@
       var fb = document.createElement("button");
       fb.type = "button";
       fb.className = "ka-btn sm";
-      fb.innerHTML = '<span class="ka-flag-dot" style="background:' + fl.color + ';border:1px solid var(--ka-border)"></span>' + (fl.id === 0 ? "清旗" : fl.name);
+      fb.innerHTML = '<span class="ka-flag-swatch" style="background:' + fl.color + ';border:1px solid var(--ka-border)"></span>' + (fl.id === 0 ? "清旗" : fl.name);
       fb.onclick = function () { self.setCardFlag(cardId, fl.id); };
       flagRow.appendChild(fb);
     });
@@ -2481,7 +2481,7 @@
     wbWrap.innerHTML =
       '<div class="ka-row" style="margin-bottom:6px;justify-content:space-between">' +
       '<span style="font-size:12px;font-weight:600;color:var(--ka-muted)">白板练字</span>' +
-      '<div class="ka-row"><button type="button" class="ka-btn sm" id="kaWbPen">蓝笔</button><button type="button" class="ka-btn sm" id="kaWbRed">红笔</button><button type="button" class="ka-btn sm" id="kaWbErase">橡皮</button><button type="button" class="ka-btn sm" id="kaWbClear">清空</button></div>' +
+      '<div class="ka-row"><button type="button" class="ka-btn sm" id="kaWbPen">主笔</button><button type="button" class="ka-btn sm" id="kaWbRed">红笔</button><button type="button" class="ka-btn sm" id="kaWbErase">橡皮</button><button type="button" class="ka-btn sm" id="kaWbClear">清空</button></div>' +
       '</div><canvas class="ka-whiteboard" id="kaWbCanvas" width="660" height="200"></canvas>';
     morePanel.appendChild(wbWrap);
 
@@ -2497,9 +2497,15 @@
     var wbSave = function () {
       try { self._wbByCard[cardId] = canvas.toDataURL(); } catch (_) {}
     };
-    var penColor = "#0b63ce", penWidth = 3, erasing = false, drawing = false;
-    wbWrap.querySelector("#kaWbPen").onclick = function () { erasing = false; penColor = "#0b63ce"; penWidth = 3; };
-    wbWrap.querySelector("#kaWbRed").onclick = function () { erasing = false; penColor = "#c81e1e"; penWidth = 3; };
+    // Resolve pen colors lazily: at render time the panel is not yet in
+    // the document, so theme vars would not resolve yet.
+    function wbPenColor(name, fallback) {
+      var v = (getComputedStyle(wbWrap).getPropertyValue(name) || "").trim();
+      return v || fallback;
+    }
+    var penColor = null, penWidth = 3, erasing = false, drawing = false;
+    wbWrap.querySelector("#kaWbPen").onclick = function () { erasing = false; penColor = wbPenColor("--ka-accent-text", "#B4532A"); penWidth = 3; };
+    wbWrap.querySelector("#kaWbRed").onclick = function () { erasing = false; penColor = wbPenColor("--ka-again", "#B33A2B"); penWidth = 3; };
     wbWrap.querySelector("#kaWbErase").onclick = function () { erasing = true; penWidth = 18; };
     wbWrap.querySelector("#kaWbClear").onclick = function () {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2510,6 +2516,7 @@
       return { x: (ev.clientX - r.left) * (canvas.width / r.width), y: (ev.clientY - r.top) * (canvas.height / r.height) };
     }
     canvas.addEventListener("pointerdown", function (ev) {
+      if (!penColor) penColor = wbPenColor("--ka-accent-text", "#B4532A");
       drawing = true;
       try { canvas.setPointerCapture(ev.pointerId); } catch (_) {}
       var p = canvasPos(ev);
@@ -3150,18 +3157,24 @@
     fdCard.innerHTML = '<h3>未来到期预测 (Future Due)</h3><canvas id="kaFutureCanvas" width="640" height="170" style="width:100%;height:170px"></canvas>';
     host.appendChild(fdCard);
     var entries = (g.futureDue && g.futureDue.futureDue) || [];
-    var fctx = fdCard.querySelector("#kaFutureCanvas").getContext("2d");
     var maxBar = 1;
     entries.slice(0, 30).forEach(function (e) { maxBar = Math.max(maxBar, (e.mature || 0) + (e.young || 0) + (e.learn || 0)); });
-    entries.slice(0, 30).forEach(function (e, i) {
-      var tot = (e.mature || 0) + (e.young || 0) + (e.learn || 0);
-      var h = (tot / maxBar) * 130;
-      fctx.fillStyle = "#9b7247";
-      fctx.fillRect(10 + i * 20, 145 - h, 14, h);
+    // Draw after mount (rAF): theme vars only resolve in-document.
+    requestAnimationFrame(function () {
+      var fdVars = getComputedStyle(fdCard);
+      var fdAccent = (fdVars.getPropertyValue("--ka-accent") || "").trim() || "#D97757";
+      var fdMuted = (fdVars.getPropertyValue("--ka-muted") || "").trim() || "#6E675E";
+      var fctx = fdCard.querySelector("#kaFutureCanvas").getContext("2d");
+      entries.slice(0, 30).forEach(function (e, i) {
+        var tot = (e.mature || 0) + (e.young || 0) + (e.learn || 0);
+        var h = (tot / maxBar) * 130;
+        fctx.fillStyle = fdAccent;
+        fctx.fillRect(10 + i * 20, 145 - h, 14, h);
+      });
+      fctx.fillStyle = fdMuted;
+      fctx.font = "11px sans-serif";
+      fctx.fillText("未来 30 天每日到期量（峰值 " + maxBar + " 张）", 10, 164);
     });
-    fctx.fillStyle = "#888";
-    fctx.font = "11px sans-serif";
-    fctx.fillText("未来 30 天每日到期量（峰值 " + maxBar + " 张）", 10, 164);
 
     // 84-day heatmap from review logs (via search + card lastReviewTimeSecs)
     var heatCard = document.createElement("div");
@@ -3184,7 +3197,7 @@
       var cell = document.createElement("div");
       cell.className = "ka-heat-cell";
       cell.title = dt + ": " + cnt;
-      if (cnt > 0) cell.style.background = "rgba(155,114,71," + Math.min(1, 0.25 + cnt * 0.15) + ")";
+      if (cnt > 0) cell.style.background = "color-mix(in srgb, var(--ka-accent) " + Math.round(Math.min(1, 0.25 + cnt * 0.15) * 100) + "%, transparent)";
       hg.appendChild(cell);
     }
   };
@@ -6264,7 +6277,7 @@
     floatEl.style.display = "none";
     floatEl.innerHTML =
       '<div class="ka-sync-float-top">' +
-        '<span class="ka-sync-float-title"><span class="ka-sync-float-dot"></span><span class="ka-sync-float-label">同步中…</span></span>' +
+        '<span class="ka-sync-float-title"><span class="ka-sync-float-mark"></span><span class="ka-sync-float-label">同步中…</span></span>' +
         '<span class="ka-sync-float-hint">展开</span>' +
       '</div>' +
       '<div class="ka-sync-float-bar"><div class="ka-sync-bar-fill indeterminate"></div></div>' +
@@ -8040,9 +8053,9 @@
       '<polyline fill="none" stroke="var(--ka-hard)" stroke-width="2.2" points="' + memPts.join(" ") + '"/>' +
       '</svg>' +
       '<div class="ka-sim-legend">' +
-      '<span><i class="ka-sim-dot" style="background:var(--ka-rev)"></i>每日复习（左轴）</span>' +
-      '<span><i class="ka-sim-dot" style="background:var(--ka-new)"></i>每日新卡（左轴）</span>' +
-      '<span><i class="ka-sim-dot" style="background:var(--ka-hard)"></i>累计记住量（右轴）</span>' +
+      '<span><i class="ka-sim-swatch" style="background:var(--ka-rev)"></i>每日复习（左轴）</span>' +
+      '<span><i class="ka-sim-swatch" style="background:var(--ka-new)"></i>每日新卡（左轴）</span>' +
+      '<span><i class="ka-sim-swatch" style="background:var(--ka-hard)"></i>累计记住量（右轴）</span>' +
       '</div>';
   };
 
@@ -8070,7 +8083,7 @@
       memPts.push(x.toFixed(1) + "," + yMem.toFixed(1));
       if (r.pct === activePct) {
         markers.push('<line x1="' + x.toFixed(1) + '" y1="' + padT + '" x2="' + x.toFixed(1) + '" y2="' + (padT + ph) + '" stroke="var(--ka-accent)" stroke-dasharray="4 3" stroke-width="1.5"/>');
-        markers.push('<circle cx="' + x.toFixed(1) + '" cy="' + yCost.toFixed(1) + '" r="4" fill="var(--ka-again)"/>');
+        markers.push('<line x1="' + x.toFixed(1) + '" y1="' + (yCost - 6).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + (yCost + 6).toFixed(1) + '" stroke="var(--ka-again)" stroke-width="2.5"/>');
       }
     }
 
@@ -8094,9 +8107,9 @@
       '<polyline fill="none" stroke="var(--ka-rev)" stroke-width="2.2" points="' + memPts.join(" ") + '"/>' +
       '</svg>' +
       '<div class="ka-sim-legend">' +
-      '<span><i class="ka-sim-dot" style="background:var(--ka-again)"></i>日均预计耗时（分钟，左轴）</span>' +
-      '<span><i class="ka-sim-dot" style="background:var(--ka-rev)"></i>期末记住量（右轴）</span>' +
-      '<span><i class="ka-sim-dot" style="background:var(--ka-accent)"></i>当前保留率 (' + activePct + '%)</span>' +
+      '<span><i class="ka-sim-swatch" style="background:var(--ka-again)"></i>日均预计耗时（分钟，左轴）</span>' +
+      '<span><i class="ka-sim-swatch" style="background:var(--ka-rev)"></i>期末记住量（右轴）</span>' +
+      '<span><i class="ka-sim-swatch" style="background:var(--ka-accent)"></i>当前保留率 (' + activePct + '%)</span>' +
       '</div>';
   };
 
