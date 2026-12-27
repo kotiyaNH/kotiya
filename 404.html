@@ -23,4 +23,15 @@ a{color:inherit;border:1px solid currentColor;padding:12px 16px;text-decoration:
 a:hover{transform:translateY(-2px);box-shadow:5px 5px 0 var(--accent)}
 </style></head><body><main><div class="no">— / 11 · 未找到</div>
 <h1>没找到这一页</h1><p>链接可能打错了，或者这一页已经搬走。</p>
-<a href="/">回到首页 →</a></main></body></html>
+<a href="/">回到首页 →</a></main>
+<style id="v346-404">
+/* .346 404 入场/hover过渡/宽屏/横屏矮高/reduced */
+main{width:min(640px,100%);animation:v346in .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes v346in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(44px,min(11vw,18svh),96px)}
+a{transition:transform .2s ease,box-shadow .2s ease}
+@media(hover:none){a:hover{transform:none;box-shadow:none}}
+@media(min-width:1280px){body{padding:48px}}
+@media(prefers-reduced-motion:reduce){main{animation:none}a{transition:none}}
+</style>
+</body></html>

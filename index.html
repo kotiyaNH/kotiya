@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.345" />
-<meta name="kotiya-changelog" content="26.1.2.345 花屏真根因修复：.338 全局替换 v25→v26 误伤 NopiA 转场精灵图 base64 一字，恢复原素材并加解码校验门；转场加看门狗清理，海报终端玻璃全关规则提特异性。" />
+<meta name="kotiya-page" content="26.1.2.346" />
+<meta name="kotiya-changelog" content="26.1.2.346 电脑+手机横屏适配与老页面动画补齐：平板顶栏收菜单、宽屏档、横屏矮高统一层、怀旧入场恢复与浮层退场。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -5290,7 +5290,7 @@ html[data-style="archive"] :is(.danger,.btn.danger,.ks-danger){color:var(--arch-
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span><span class="arch-status-light"></span>已上线</span>
-          <span>网页 26.1.2.345</span>
+          <span>网页 26.1.2.346</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -6091,7 +6091,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.345",tags:["档案","像素","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.346",tags:["档案","像素","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -8224,7 +8224,7 @@ var pond = (function(){
   window.__kotiyaReseed = function(){ if(W > 0) seedFish(); };
   window.__kotiyaResetFed = function(){ fed = 0; fedEl.textContent = '0'; };
   return {
-    start: function(){ if(document.documentElement.getAttribute('data-transitions')==='off')return; /* .343 关动画停锦鲤 */
+    start: function(){ if(document.documentElement.getAttribute('data-transitions')==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)return; /* .343 关动画停锦鲤 */
       if(document.documentElement.classList.contains('has-default-bg') || document.documentElement.getAttribute('data-style')!=='koi'){ this.stop(); return; }
       if(running) return;
       resize();
@@ -8259,6 +8259,7 @@ route();
     el.addEventListener('click',function(ev){if(Date.now()<suppressUntil){ev.preventDefault();ev.stopPropagation();}},true);
     el.addEventListener('pointerdown', function(e){
       if(document.documentElement.getAttribute('data-style')!=='koi' || dragging) return;
+      if(window.__kotiyaAnimOff&&window.__kotiyaAnimOff()) return; /* .346 关动画停拖拽 */
       sx=e.clientX; sy=e.clientY; dragging=true; moved=false; pid=e.pointerId;
       try{ el.setPointerCapture(e.pointerId); }catch(_e){}
     });
@@ -9452,7 +9453,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
    try{localStorage.setItem(KEY,VER)}catch(e){}
    ov.classList.add('agreed');
    agreeBtn.textContent='✓ 已同意';
-   if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+   if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches&&!(window.__kotiyaAnimOff&&window.__kotiyaAnimOff())){
      var cols=['#2997ff','#34c759','#ffcc00','#ff8a8a'];
      for(var i=0;i<14;i++){
        var d=document.createElement('span');d.className='dot';
@@ -11723,7 +11724,7 @@ syncOverlayLock();syncBackTop();
   var pond=document.getElementById('pond'); if(!pond) return;
   var rows={forEach:function(f){pond.querySelectorAll('.marquee-row').forEach(f);}};
   var raf=null,tx=0,ty=0;
-  function active(){var r=document.documentElement;return r.classList.contains('has-default-bg') && r.getAttribute('data-style')==='koi';}
+  function active(){var r=document.documentElement;return r.classList.contains('has-default-bg') && r.getAttribute('data-style')==='koi' && !(window.__kotiyaAnimOff&&window.__kotiyaAnimOff());}
   function apply(){
     raf=null; if(!active()){rows.forEach(function(r){r.style.transform='';});return;}
     rows.forEach(function(r,i){
@@ -11770,7 +11771,7 @@ syncOverlayLock();syncBackTop();
   var _tRaf=0,_tEv=null;
   document.addEventListener('pointermove',function(e){
     if(e.pointerType!=='mouse')return;
-    if((_tmq&&_tmq.matches)||document.documentElement.getAttribute('data-style')==='archive')return;
+    if((_tmq&&_tmq.matches)||document.documentElement.getAttribute('data-style')==='archive'||(window.__kotiyaAnimOff&&window.__kotiyaAnimOff()))return;
     _tEv=e; if(_tRaf)return;
     _tRaf=requestAnimationFrame(function(){_tRaf=0;var e=_tEv;if(!e)return;
     var c=e.target.closest?e.target.closest(sel):null;
@@ -11888,8 +11889,8 @@ requestAnimationFrame(tick)})();</script>
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.345",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.345"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.346",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.346"],["风格","档案 / 像素 / 终端 / 海报"],["双端","主 App iOS v1.10.21 / 安卓 v1.10.17"]],
      body:["当前是「档案」风格。点右上角 ◆ 或进设置，可在档案、像素、个人终端、瑞士海报之间切换。。点击右上角 ◆ 或进入设置可随时在档案、像素、个人终端、瑞士海报四种风格之间无缝切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -11898,7 +11899,7 @@ requestAnimationFrame(tick)})();</script>
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.345、学习区 2026-12-27.2（v28）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
+           "三套版本号彼此独立：网页 26.1.2.346、学习区 2026-12-27.2（v28）、主 App iOS v1.10.21 / 安卓 v1.10.17。"],
      notes:["界面与代码开源，images/ 素材不在 GPL 范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -12008,7 +12009,7 @@ requestAnimationFrame(tick)})();</script>
     const h = vp.clientHeight || innerHeight;
     const portrait = w / h < 1.05;
     const coarse = matchMedia("(pointer: coarse)").matches;
-    const compact = !portrait && (w < 1100 || (coarse && h < 600));
+    const compact = !portrait && (w < 1280 || (coarse && h < 600)); /* .346 笔记本真实像素 */
     return {w, h, portrait, compact, mobile: portrait || compact, land: compact};
   }
   function fit() {
@@ -12023,7 +12024,7 @@ requestAnimationFrame(tick)})();</script>
     } else {
       const s = h / 1080;
       stage.style.left = "50%"; stage.style.top = "50%";
-      stage.style.width = (w / s) + "px"; stage.style.height = "1080px";
+      stage.style.width = Math.min(w / s, 2048) + "px"; /* .346 超宽舞台封顶防拉散 */ stage.style.height = "1080px";
       stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
     }
   }
@@ -13421,6 +13422,311 @@ function tokenAlive(t){try{var p=t.split('.')[1].replace(/-/g,'+').replace(/_/g,
 try{var _u=JSON.parse(localStorage.getItem('kotiya-user')||'null');
   if(_u&&_u.token&&!tokenAlive(_u.token)&&!_u.refresh){
     localStorage.removeItem('kotiya-user');}}catch(e){}
+})();
+</script>
+
+<style id="kotiya-v346-responsive-anim">
+/* .346 电脑+手机横屏适配 & 老页面动画补齐。
+   档案唯一新风格，怀旧只补动画/宽度不改形态；间距4倍数；
+   入场≤.45s+延迟≤.2s，出场.2s，可中断（transition/animation both 播完释放）。 */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+@keyframes v346-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes v346-fade{from{opacity:0}to{opacity:1}}
+@keyframes v346-pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ===== 动画：怀旧被压死页恢复（实验/学习整页 L2775 压死） ===== */
+html:not([data-style="archive"]) #view-work.active .kicker,
+html:not([data-style="archive"]) #view-work.active h1,
+html:not([data-style="archive"]) #view-work.active .work-controls,
+html:not([data-style="archive"]) #view-study.active .page>h1,
+html:not([data-style="archive"]) #view-study.active .page>p{
+  animation:v346-rise .45s cubic-bezier(.22,1,.36,1) both!important;opacity:1}
+html:not([data-style="archive"]) #view-work.active h1{animation-delay:.05s!important}
+html:not([data-style="archive"]) #view-work.active .work-controls{animation-delay:.1s!important}
+html:not([data-style="archive"]) #view-work.active .work-viewport{
+  animation:v346-rise .45s .15s cubic-bezier(.22,1,.36,1) both!important;opacity:1}
+html:not([data-style="archive"]) #view-study.active .page>p{animation-delay:.05s!important}
+/* 怀旧列表 stagger：画廊/留言/工具/个人/服务/后台模块/用户卡/详情面板 */
+html:not([data-style="archive"]) .view.active :is(.drawing,.guest-card,.admin-mod,.admin-user-card,.panel,.detail-hero),
+html:not([data-style="archive"]) .view.active :is(.tools-list,.settings-list) .setting-row,
+html:not([data-style="archive"]) .view.active .services li{
+  animation:v346-rise .45s cubic-bezier(.22,1,.36,1) both}
+html:not([data-style="archive"]) .view.active :is(.drawing,.guest-card,.admin-mod,.admin-user-card):nth-child(2),
+html:not([data-style="archive"]) .view.active :is(.tools-list,.settings-list) .setting-row:nth-child(2),
+html:not([data-style="archive"]) .view.active .services li:nth-child(2){animation-delay:.05s}
+html:not([data-style="archive"]) .view.active :is(.drawing,.guest-card,.admin-mod,.admin-user-card):nth-child(3),
+html:not([data-style="archive"]) .view.active :is(.tools-list,.settings-list) .setting-row:nth-child(3),
+html:not([data-style="archive"]) .view.active .services li:nth-child(3){animation-delay:.1s}
+html:not([data-style="archive"]) .view.active :is(.drawing,.guest-card,.admin-mod,.admin-user-card):nth-child(4),
+html:not([data-style="archive"]) .view.active :is(.tools-list,.settings-list) .setting-row:nth-child(4),
+html:not([data-style="archive"]) .view.active .services li:nth-child(4){animation-delay:.15s}
+html:not([data-style="archive"]) .view.active :is(.drawing,.guest-card,.admin-mod,.admin-user-card):nth-child(n+5),
+html:not([data-style="archive"]) .view.active :is(.tools-list,.settings-list) .setting-row:nth-child(n+5),
+html:not([data-style="archive"]) .view.active .services li:nth-child(n+5){animation-delay:.2s}
+/* 重渲染不重播全表（JS 标记 seen 后只新条目播） */
+#guestbookList[data-v346-seen]>.guest-card,#adminDriveList[data-v346-seen]>.guest-card{animation:none}
+#guestbookList>.guest-card.v346-new,#adminDriveList>.guest-card.v346-new{
+  animation:v346-rise .35s cubic-bezier(.22,1,.36,1) both!important}
+.guest-card.v346-out{opacity:0;transform:translateY(-8px);transition:opacity .2s,transform .2s}
+/* 海报大字一次性入场（平面形态不动）；终端列表短位移 */
+html[data-style="poster"] #view-home.active .big-name{animation:v346-rise .5s cubic-bezier(.22,1,.36,1) both}
+html[data-style="terminal"] .view.active :is(.drawing,.guest-card,.admin-mod){animation-duration:.35s}
+html[data-style="poster"] .view.active :is(.drawing,.guest-card,.admin-mod){animation-duration:.38s}
+/* hero CTA / 菜单 / 隐私 / 终章 时长封顶，总预算≤.8s */
+.hero-cta .btn{animation-duration:.5s}
+.hero-cta .btn:nth-child(1){animation-delay:.15s}.hero-cta .btn:nth-child(2){animation-delay:.2s}
+.hero-cta .btn:nth-child(3){animation-delay:.25s}.hero-cta .btn:nth-child(4){animation-delay:.3s}
+.menu-overlay.open .menu-list li:nth-child(2) :is(a,button){transition-delay:.09s}
+.menu-overlay.open .menu-list li:nth-child(3) :is(a,button){transition-delay:.13s}
+.menu-overlay.open .menu-list li:nth-child(4) :is(a,button){transition-delay:.17s}
+.menu-overlay.open .menu-list li:nth-child(5) :is(a,button){transition-delay:.21s}
+.menu-overlay.open .menu-list li:nth-child(6) :is(a,button){transition-delay:.25s}
+.menu-overlay.open .menu-list li:nth-child(7) :is(a,button){transition-delay:.29s}
+.menu-overlay.open .menu-list li:nth-child(n+8) :is(a,button){transition-delay:.32s}
+#privacyOverlay.open .privacy-body section{animation-delay:.12s!important}
+#privacyOverlay.open .privacy-body section:nth-child(n+3){animation-delay:.24s!important}
+html[data-style="archive"] body:not(.route-home) .view.active .page::after{animation-duration:.7s;animation-delay:.1s}
+#archiveHall .arch-finale{animation-duration:.7s;animation-delay:.1s}
+/* 抽屉关于 services 并入行 stagger；怀旧抽屉行时长封顶 */
+.settings-drawer.open .services li{animation:v346-rise .4s cubic-bezier(.22,1,.36,1) both}
+.settings-drawer.open .services li:nth-child(2){animation-delay:.05s}
+.settings-drawer.open .services li:nth-child(3){animation-delay:.1s}
+.settings-drawer.open .services li:nth-child(n+4){animation-delay:.15s}
+html:not([data-style="archive"]) .settings-drawer.open .setting-row{animation-duration:.4s}
+html:not([data-style="archive"]) .settings-drawer.open .setting-row:nth-child(n+6){animation-delay:.2s}
+/* 浮层退场：display:none 改 visibility 显隐，怀旧不再硬切 */
+.calc-overlay{display:grid!important;place-items:center;visibility:hidden;opacity:0;pointer-events:none;
+  transition:opacity .2s cubic-bezier(.4,0,1,1),visibility 0s linear .2s}
+.calc-overlay.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
+.lightbox{display:grid!important;place-items:center;visibility:hidden;opacity:0;pointer-events:none;
+  transition:opacity .2s cubic-bezier(.4,0,1,1),visibility 0s linear .2s}
+.lightbox.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
+.update-dialog{display:flex!important;visibility:hidden;opacity:0;pointer-events:none;
+  transition:opacity .2s cubic-bezier(.4,0,1,1),visibility 0s linear .2s}
+.update-dialog.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .32s ease,visibility 0s}
+#kotiyaAnnounce{display:flex;visibility:hidden;opacity:0;pointer-events:none;
+  transition:opacity .2s cubic-bezier(.4,0,1,1),visibility 0s linear .2s}
+#kotiyaAnnounce.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .28s ease,visibility 0s}
+#kotiyaAnnounce .ka-card{animation:none}
+#kotiyaAnnounce.open .ka-card{animation:v346-pop .32s cubic-bezier(.22,1,.36,1) both}
+.kotiya-sheet{display:flex;visibility:hidden;opacity:0;pointer-events:none;transform:translateY(16px);
+  transition:opacity .2s cubic-bezier(.4,0,1,1),transform .2s cubic-bezier(.4,0,1,1),visibility 0s linear .2s}
+.kotiya-sheet.open{visibility:visible;opacity:1;pointer-events:auto;transform:none;
+  transition:opacity .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),visibility 0s}
+.kotiya-sheet.open .ks-row{animation:v346-rise .35s cubic-bezier(.22,1,.36,1) both}
+.kotiya-sheet.open .ks-row:nth-child(2){animation-delay:.05s}
+.kotiya-sheet.open .ks-row:nth-child(n+3){animation-delay:.1s}
+/* 公告条/cookie 退场通用（原只有档案定义） */
+.announce.v337-out,.cookie-bar.v337-out{opacity:0;transform:translateY(-8px);
+  transition:opacity .2s cubic-bezier(.4,0,1,1),transform .2s cubic-bezier(.4,0,1,1)}
+.cookie-bar.v337-out{transform:translateY(8px)}
+/* 确认框（kotiyaConfirmBox 版）入场+按钮反馈 */
+#kotiyaConfirmBox{animation:v346-fade .2s ease both}
+#kotiyaConfirmBox>div{animation:v346-pop .28s cubic-bezier(.22,1,.36,1) both}
+#kotiyaConfirmBox button{min-height:44px;padding:8px 16px;cursor:pointer;
+  transition:transform .15s ease,opacity .15s ease}
+#kotiyaConfirmBox button:hover{opacity:.85}
+#kotiyaConfirmBox button:active{transform:scale(.97)}
+/* 灯箱切图淡入（JS 换 src 时加类）；检索结果打开 stagger */
+.lb-art.v346-swap{animation:v346-fade .18s ease both}
+#archSearchModal.open #archSearchResults button{animation:v346-rise .3s cubic-bezier(.22,1,.36,1) both}
+#archSearchModal.open #archSearchResults button:nth-child(2){animation-delay:.04s}
+#archSearchModal.open #archSearchResults button:nth-child(3){animation-delay:.08s}
+#archSearchModal.open #archSearchResults button:nth-child(n+4){animation-delay:.12s}
+/* hover/按压反馈补齐 + 触摸不粘滞 */
+html:not([data-style="archive"]) :is(.setting-row,.services li,.guest-card,.admin-mod){
+  transition:background-color .18s ease,transform .18s ease}
+@media(hover:hover) and (pointer:fine){
+  html:not([data-style="archive"]) .admin-mod:hover{transform:translateY(-4px)}
+  html:not([data-style="archive"]) .panel-art img{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+  html:not([data-style="archive"]) .panel:hover .panel-art img{transform:scale(1.02)}
+}
+@media(hover:none){
+  .btn:hover,.drawing:hover,.admin-mod:hover,.panel-art img{transform:none!important}
+}
+/* 关动画/减少动态全停（新层） */
+html[data-transitions="off"] :is(.calc-overlay,.lightbox,.update-dialog,#kotiyaAnnounce,.kotiya-sheet,
+  #kotiyaConfirmBox,#kotiyaConfirmBox>div,.lb-art.v346-swap){animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+  :is(.calc-overlay,.lightbox,.update-dialog,#kotiyaAnnounce,.kotiya-sheet){transition:none!important}
+  #kotiyaAnnounce.open .ka-card,.kotiya-sheet.open .ks-row,#kotiyaConfirmBox,#kotiyaConfirmBox>div,
+  .lb-art.v346-swap,#archSearchModal.open #archSearchResults button{animation:none!important}
+  html:not([data-style="archive"]) .view.active :is(.drawing,.guest-card,.admin-mod,.admin-user-card,.panel,.detail-hero),
+  html:not([data-style="archive"]) #view-work.active :is(.kicker,h1,.work-controls,.work-viewport),
+  html[data-style="poster"] #view-home.active .big-name{animation:none!important}
+}
+
+/* ===== 桌面/平板 ===== */
+/* 平板顶栏溢出（档案）：≤900 收进菜单，901-1100 去编号与标签 */
+@media(max-width:900px){
+  html[data-style="archive"] .nav-links{display:none!important}
+  html[data-style="archive"] .nav .menu-btn{display:grid!important;margin-left:auto}
+}
+@media(min-width:901px) and (max-width:1100px){
+  html[data-style="archive"] .nav-no{display:none}
+  html[data-style="archive"] .nav .nav-links a{padding:8px}
+  html[data-style="archive"] header.nav{padding-left:24px!important;padding-right:24px!important}
+  html[data-style="archive"] :is(#styleLabel,#themeLabel){display:none}
+}
+/* 宽屏档 ≥1600：档案内容放宽、顶栏与内容左缘对齐、终章出血恢复 */
+@media(min-width:1600px){
+  html[data-style="archive"] body:not(.route-home) .page{max-width:1440px!important;
+    padding-left:64px!important;padding-right:64px!important}
+  html[data-style="archive"] body:not(.route-home) .page h1{font-size:clamp(86px,5.5vw,112px)}
+  html[data-style="archive"] .lede{font-size:22px}
+  html[data-style="archive"] header.nav{
+    padding-left:max(64px,calc((100vw - 1440px)/2 + 64px))!important;
+    padding-right:max(64px,calc((100vw - 1440px)/2 + 64px))!important}
+  html[data-style="archive"] body:not(.route-home) .page::after{font-size:clamp(200px,13vw,256px)}
+  #view-study .ka-root{max-width:min(1280px,100%)}
+}
+/* 限宽/列数被旧 !important 劫持恢复 */
+html[data-style="archive"] #view-admin .page{max-width:1060px!important}
+html[data-style="archive"] #view-admin .admin-modules{grid-template-columns:1fr 1fr!important}
+@media(min-width:901px){html[data-style="archive"] .panel{flex-basis:100%;width:100%}}
+@media(max-width:900px){.panel{margin-inline:auto}}
+@media(min-width:1280px){
+  html[data-style="archive"] #view-tools .tools-list{grid-template-columns:1fr 1fr!important;gap:0 48px!important}
+  html[data-style="archive"] :is(.services,.guestbook-list){gap:16px!important}
+  html[data-style="archive"] #view-settings .settings-list{display:grid;grid-template-columns:1fr 1fr;
+    column-gap:48px;max-width:none}
+  html[data-style="archive"] .guest-form{max-width:880px}
+  .menu-overlay{padding-left:max(48px,calc((100vw - 1280px)/2 + 48px));
+    padding-right:max(48px,calc((100vw - 1280px)/2 + 48px))}
+  body.has-announce .page{padding-top:148px}
+}
+@media(min-width:700px) and (max-width:900px){
+  html[data-style="archive"] .gallery{grid-template-columns:repeat(3,1fr)}
+}
+/* 抽屉/搜索容器 4 倍数；cookie/公告桌面限宽居中（不用 transform，免动画冲突） */
+html[data-style="archive"] .settings-drawer .drawer-panel{width:min(928px,100%)!important;
+  height:min(784px,100%);padding:0 48px 32px!important}
+#archSearchModal .s-panel{width:min(1152px,100%);padding:24px 48px}
+.cookie-bar{left:max(16px,calc((100vw - 720px)/2))!important;
+  right:max(16px,calc((100vw - 720px)/2))!important}
+.announce{left:max(16px,calc((100vw - 880px)/2));right:max(16px,calc((100vw - 880px)/2))}
+/* 大厅 compact 终章不压导航；矮屏笔记本字号补偿 */
+#archStage[data-layout="compact"] .arch-finale{font-size:96px;bottom:96px}
+@media(min-width:1280px) and (max-height:820px){
+  #archiveHall .arch-nav button{font-size:19px}
+  #archiveHall .arch-file-summary{font-size:21px}
+  #archiveHall :is(.arch-hint,.arch-footer){font-size:16px}
+}
+/* 热区 44：基础按钮/分段/登录钮 */
+.btn{min-height:44px}
+.segmented button{min-height:44px}
+.auth-card .btn{min-height:44px}
+
+/* ===== 手机横屏矮高（统一层，压过按宽度分的平板/桌面档） ===== */
+@media(orientation:landscape) and (max-height:500px){
+  /* 顶栏/公告/子页顶距 */
+  header.nav{padding-top:2px!important;padding-bottom:2px!important;
+    padding-left:calc(var(--sl) + 16px)!important;padding-right:calc(var(--sr) + 16px)!important}
+  .nav-links{display:none!important}
+  .nav .menu-btn{display:grid!important;margin-left:auto}
+  .announce{top:52px;left:calc(var(--sl) + 16px);right:calc(var(--sr) + 16px)}
+  body:not(.route-home) .page{padding-top:64px!important;
+    padding-left:calc(var(--sl) + 24px)!important;padding-right:calc(var(--sr) + 24px)!important}
+  body.has-announce:not(.route-home) .page{padding-top:104px!important}
+  body:not(.route-home) .page h1{font-size:clamp(30px,9svh,44px)!important}
+  /* 菜单两列一屏放下，关闭钮固定不随滚 */
+  .menu-overlay{padding-left:calc(var(--sl) + 24px);padding-right:calc(var(--sr) + 24px);padding-top:16px}
+  .menu-list{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;margin-top:16px!important}
+  .menu-list li a,.menu-list li button{font-size:clamp(24px,7svh,32px)!important;
+    padding:4px 0!important;min-height:44px;align-items:center}
+  .menu-close{position:fixed;top:8px;right:calc(var(--sr) + 8px);z-index:2}
+  .menu-foot{margin-top:16px}
+  /* 学习区：容器不再只剩一条缝，标题行让位 */
+  #view-study .page{padding-top:56px!important}
+  #view-study .page>h1,#view-study #studyFsBtn{display:none!important}
+  #view-study .ka-root{height:calc(100dvh - 64px)!important;max-height:calc(100dvh - 64px)!important;
+    min-height:0!important}
+  #patternLock{grid-template-columns:repeat(5,36px)!important;gap:10px!important;margin:16px 0!important}
+  #view-study .ka-main{padding-left:calc(var(--sl) + 16px);padding-right:calc(var(--sr) + 16px)}
+  /* 大厅 callout/finale 不互压 */
+  #archStage[data-layout="compact"] .arch-callout{top:max(72px,18%)!important}
+  #archStage[data-layout="compact"] .arch-file-summary{
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  #archStage[data-layout="compact"] .arch-file-summary small{display:none}
+  #archStage[data-layout="compact"] .arch-finale{font-size:clamp(56px,22svh,88px);
+    bottom:64px;opacity:.05}
+  /* 开屏 gate/boot：字号按 svh，避刘海，跳过在右上 */
+  html[data-style="archive"] #gateHint{font-size:clamp(28px,11svh,44px)!important;
+    padding:0 calc(var(--sr) + 24px) calc(var(--sb) + 24px) calc(var(--sl) + 24px)!important}
+  #gateReplayBtn{left:auto;transform:none;right:calc(var(--sr) + 20px);
+    bottom:calc(var(--sb) + 16px)}
+  #archBoot .b-word{font-size:clamp(52px,20svh,96px)!important}
+  #archBoot .b-rule{margin-top:16px!important}
+  #archBoot .b-top{justify-content:flex-end;
+    padding-left:calc(var(--sl) + 16px);padding-right:calc(var(--sr) + 16px)}
+  /* 头图/面板图限高，怀旧 hero 顶距压回 */
+  .detail-hero img,.panel-art img{height:min(42svh,320px);aspect-ratio:auto;object-fit:cover}
+  .panel{min-height:0!important}
+  #view-home .hero{padding-top:56px!important;padding-bottom:56px!important}
+  #view-home .hero-cta{flex-direction:row!important;flex-wrap:wrap}
+  /* 抽屉头压缩+安全区 */
+  .settings-drawer{padding-left:var(--sl)!important;padding-right:var(--sr)!important}
+  .settings-drawer .drawer-panel{padding-left:calc(var(--sl) + 16px)!important;
+    padding-right:calc(var(--sr) + 16px)!important}
+  .drawer-head .kicker{display:none}
+  .drawer-head h2{font-size:22px!important}
+  .drawer-head{margin-bottom:8px!important}
+  html[data-style="archive"] .settings-drawer .drawer-panel{padding-top:16px!important}
+  /* 浮层限高内滚+安全区 */
+  .calc-overlay,.lightbox{align-items:start;padding-left:calc(var(--sl) + 16px);
+    padding-right:calc(var(--sr) + 16px)}
+  .calc-card,.lb-card{max-height:calc(100dvh - 24px);overflow-y:auto}
+  .calc-history{display:none}
+  .lb-art svg{max-height:34svh}
+  #archSearchModal .s-h2{font-size:20px}
+  #archSearchModal .s-cats{flex-wrap:nowrap;overflow-x:auto}
+  #archSearchModal .s-top{display:none}
+  .kotiya-toast{width:min(480px,calc(100vw - var(--sl) - var(--sr) - 32px))}
+  .cookie-bar{left:calc(var(--sl) + 16px)!important;right:calc(var(--sr) + 16px)!important;
+    bottom:calc(var(--sb) + 16px)}
+}
+</style>
+
+<script id="kotiya-v346-js">
+(function(){
+/* 关动画停 JS：pond 改 __kotiyaPond（原 window.pond 是元素，停不掉） */
+function animOff(){return window.__kotiyaAnimOff?window.__kotiyaAnimOff():
+  document.documentElement.getAttribute('data-transitions')==='off';}
+function syncPond(){try{if(animOff()&&window.__kotiyaPond)window.__kotiyaPond.stop();}catch(e){}}
+new MutationObserver(syncPond).observe(document.documentElement,
+  {attributes:true,attributeFilter:['data-transitions']});
+syncPond();
+/* 更新框/公告弹窗/sheet 入场起点（原观察名单类名对不上 update-dialog） */
+document.querySelectorAll('.update-dialog,#kotiyaAnnounce,.kotiya-sheet').forEach(function(el){
+  new MutationObserver(function(){
+    if(el.classList.contains('open')&&!el._v346in){
+      el._v346in=true;el.classList.add('v343-pre');
+      requestAnimationFrame(function(){requestAnimationFrame(function(){
+        el.classList.remove('v343-pre');});});
+    }else if(!el.classList.contains('open')){el._v346in=false;el.classList.remove('v343-pre');}
+  }).observe(el,{attributes:true,attributeFilter:['class']});
+});
+/* 列表重渲染不重播全表：首次播完标记 seen，之后只单条新增播 */
+['guestbookList','adminDriveList'].forEach(function(id){
+  var el=document.getElementById(id);if(!el)return;
+  new MutationObserver(function(muts){
+    if(!el.hasAttribute('data-v346-seen')){
+      setTimeout(function(){el.setAttribute('data-v346-seen','1');},700);return;
+    }
+    var added=[];
+    muts.forEach(function(m){m.addedNodes.forEach(function(n){
+      if(n.nodeType===1&&n.classList.contains('guest-card'))added.push(n);});});
+    if(added.length===1&&!animOff())added[0].classList.add('v346-new');
+  }).observe(el,{childList:true});
+});
+/* 灯箱切图淡入 */
+var lbArt=document.querySelector('.lb-art');
+if(lbArt)new MutationObserver(function(){
+  if(animOff())return;
+  lbArt.classList.remove('v346-swap');void lbArt.offsetWidth;
+  lbArt.classList.add('v346-swap');
+}).observe(lbArt,{childList:true,subtree:true});
 })();
 </script>
 </body>

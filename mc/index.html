@@ -190,4 +190,33 @@ section:first-of-type .idx{top:calc(56px + env(safe-area-inset-top))}
  }
 })();
 </script>
-<style id="v340-io">html:not(.v341-js) section>*{opacity:1!important;transform:none!important}section>*{animation:none!important;opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}section.in>*{opacity:1;transform:none}section.in>*:nth-child(2){transition-delay:.08s}section.in>*:nth-child(3){transition-delay:.16s}body,section,.vec path,.logo path{transition-property:background-color,color,border-color;transition-duration:.3s}@media(prefers-reduced-motion:reduce){section>*{opacity:1;transform:none;transition:none}}</style><script>var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}})},{threshold:.18});document.documentElement.classList.add("v341-js");document.querySelectorAll("section").forEach(function(s){io.observe(s)});</script></body></html>
+<style id="v340-io">html:not(.v341-js) section>*{opacity:1!important;transform:none!important}section>*{animation:none!important;opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}section.in>*{opacity:1;transform:none}section.in>*:nth-child(2){transition-delay:.08s}section.in>*:nth-child(3){transition-delay:.16s}body,section,.vec path,.logo path{transition-property:background-color,color,border-color;transition-duration:.3s}@media(prefers-reduced-motion:reduce){section>*{opacity:1;transform:none;transition:none}}</style><script>var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}})},{threshold:.18});document.documentElement.classList.add("v341-js");document.querySelectorAll("section").forEach(function(s){io.observe(s)});</script>
+<style id="v346-responsive">
+/* .346 MC页桌面限宽+平板字号+手机横屏矮高+安全区余量+链接热区 */
+a.dl-early,.foot-links a{display:inline-flex;align-items:center;min-height:44px}
+.back{left:calc(env(safe-area-inset-left,0px) + 24px)}
+.switch{right:calc(env(safe-area-inset-right,0px) + 24px)}
+section{padding-left:calc(env(safe-area-inset-left,0px) + var(--edge));
+  padding-right:calc(env(safe-area-inset-right,0px) + var(--edge))}
+@media(min-width:900px){:root{--edge:clamp(64px,7vw,96px)}}
+@media(min-width:1600px){
+  section{padding-left:max(var(--edge),calc((100vw - 1440px)/2));
+    padding-right:max(var(--edge),calc((100vw - 1440px)/2))}
+  .proof{max-width:1280px;height:min(52vh,520px)}
+}
+@media(min-width:700px) and (max-width:899px){
+  h1{font-size:clamp(72px,11vw,104px)}
+  .num{font-size:clamp(96px,16vw,160px)}
+}
+@media(orientation:landscape) and (max-height:500px){
+  section{padding-top:6vh;padding-bottom:calc(6vh + env(safe-area-inset-bottom,0px))}
+  h1{font-size:clamp(44px,min(13.5vw,23svh),96px)}
+  .num{font-size:clamp(56px,min(19vw,30svh),128px)}
+  .stairs .num{font-size:min(14.5vw,24svh)}
+  .proof{height:36svh}
+  .logo{width:min(44vw,34svh)}
+  .idx{top:calc(16px + env(safe-area-inset-top,0px));
+    left:calc(env(safe-area-inset-left,0px) + var(--edge))}
+}
+</style>
+</body></html>
