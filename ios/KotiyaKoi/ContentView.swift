@@ -36,7 +36,7 @@ struct ContentView: View {
             VStack {
                 GeometryReader { geo in
                     Capsule()
-                        .fill(Color(red: 0.77, green: 0.63, blue: 0.42))
+                        .fill(Color(red: 0.851, green: 0.467, blue: 0.341))
                         .frame(width: geo.size.width * progress, height: 3)
                         .opacity(progress > 0 && progress < 1 ? 1 : 0)
                         .animation(.easeOut(duration: 0.25), value: progress)
@@ -79,7 +79,7 @@ struct ContentView: View {
 
 /// Launch splash v2 (approved preview): diagonal light sweep,
 /// KOTIYA letters decrypt from blur/glyphs one by one (KO paper,
-/// TIYA gold), tracking settles, gold seal dot lands, then the
+/// TIYA orange), tracking settles, then the
 /// whole mark lifts and fades into the page. No particles.
 struct SplashView: View {
     @Environment(\.colorScheme) private var scheme
@@ -87,7 +87,6 @@ struct SplashView: View {
     @State private var sweep = false
     @State private var revealed = 0
     @State private var settled = false
-    @State private var sealed = false
     @State private var lifting = false
     private let glyphs = ["#", "/", "%", "@", "&", "*"]
     private let letters = Array("KOTIYA")
@@ -95,13 +94,13 @@ struct SplashView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                (scheme == .dark ? Color.black
-                                 : Color(red: 0.910, green: 0.898, blue: 0.882))
+                (scheme == .dark ? Color(red: 0.102, green: 0.090, blue: 0.078)
+                                 : Color(red: 0.980, green: 0.976, blue: 0.961))
                     .ignoresSafeArea()
                 // Diagonal light sweep across the empty field.
                 LinearGradient(colors: [.clear,
                     (scheme == .dark ? Color.white.opacity(0.14)
-                                     : Color(red: 0.61, green: 0.45, blue: 0.28).opacity(0.16)),
+                                     : Color(red: 0.851, green: 0.467, blue: 0.341).opacity(0.16)),
                     .clear],
                     startPoint: .topLeading, endPoint: .bottomTrailing)
                     .frame(width: geo.size.width * 0.55)
@@ -109,34 +108,27 @@ struct SplashView: View {
                     .offset(x: sweep ? geo.size.width * 0.85 : -geo.size.width * 0.85)
                     .opacity(sweep ? 0 : 1)
                     .allowsHitTesting(false)
-                VStack(spacing: 22) {
-                    HStack(spacing: settled ? 10 : 34) {
+                VStack(spacing: 24) {
+                    HStack(spacing: settled ? 8 : 32) {
                         ForEach(letters.indices, id: \.self) { i in
                             Text(revealed > i ? String(letters[i]) : glyphs[i])
                                 .font(.system(size: UIDevice.current.userInterfaceIdiom == .pad ? 84 : 56,
                                               weight: .black, design: .monospaced))
                                 .foregroundStyle(i < 2
-                                    ? (scheme == .dark ? Color(red: 0.92, green: 0.91, blue: 0.88)
-                                                       : Color(red: 0.08, green: 0.09, blue: 0.08))
-                                    : (scheme == .dark ? Color(red: 0.77, green: 0.63, blue: 0.42)
-                                                       : Color(red: 0.61, green: 0.45, blue: 0.28)))
+                                    ? (scheme == .dark ? Color(red: 0.949, green: 0.918, blue: 0.851)
+                                                       : Color(red: 0.169, green: 0.129, blue: 0.094))
+                                    : Color(red: 0.851, green: 0.467, blue: 0.341))
                                 .blur(radius: revealed > i ? 0 : 7)
                                 .opacity(revealed > i ? 1 : 0)
                         }
                     }
-                    Circle()
-                        .fill(scheme == .dark ? Color(red: 0.77, green: 0.63, blue: 0.42)
-                                              : Color(red: 0.61, green: 0.45, blue: 0.28))
-                        .frame(width: 9, height: 9)
-                        .scaleEffect(sealed ? 1 : 2.6)
-                        .opacity(sealed ? 1 : 0)
                 }
                 .offset(y: lifting ? -46 : 0)
                 .opacity(lifting ? 0 : 1)
             }
         }
         .onAppear {
-            if reduceMotion { revealed = 6; settled = true; sealed = true; return }
+            if reduceMotion { revealed = 6; settled = true; return }
             withAnimation(.easeInOut(duration: 0.85)) { sweep = true }
             for i in 0..<6 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25 + Double(i) * 0.13) {
@@ -145,9 +137,6 @@ struct SplashView: View {
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.90) {
                 withAnimation(.easeOut(duration: 0.6)) { settled = true }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.35) {
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.8)) { sealed = true }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.80) {
                 withAnimation(.easeIn(duration: 0.5)) { lifting = true }
@@ -197,7 +186,7 @@ struct KoiWebView: UIViewRepresentable {
 
         // Follow system light/dark: stored manual theme must not
         // override the device appearance in the app.
-        let themeJS = "(function(){try{var k='kotiya-settings';var o=JSON.parse(localStorage.getItem(k)||'{}');if(!o.theme){o.theme='auto';localStorage.setItem(k,JSON.stringify(o));}}catch(e){}})();"
+        let themeJS = "(function(){try{var k='kotiya-settings';var o=JSON.parse(localStorage.getItem(k)||'{}');if(!o.theme||o.theme==='auto'){o.theme='system';localStorage.setItem(k,JSON.stringify(o));}}catch(e){}})();"
         configuration.userContentController.addUserScript(
             WKUserScript(source: themeJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         // Keep the app cache small: drop HTTP/disk caches each
@@ -216,8 +205,8 @@ struct KoiWebView: UIViewRepresentable {
         webView.isOpaque = false
         let archiveBg = UIColor { trait in
             trait.userInterfaceStyle == .dark
-                ? UIColor.black
-                : UIColor(red: 0.910, green: 0.898, blue: 0.882, alpha: 1)
+                ? UIColor(red: 0.102, green: 0.090, blue: 0.078, alpha: 1)
+                : UIColor(red: 0.980, green: 0.976, blue: 0.961, alpha: 1)
         }
         webView.backgroundColor = archiveBg
         webView.scrollView.backgroundColor = archiveBg
@@ -467,7 +456,7 @@ struct KoiWebView: UIViewRepresentable {
         var routeObserver: NSObjectProtocol?
         var appearanceObserver: NSObjectProtocol?
         weak var webViewRef: WKWebView? {
-            didSet { if appearanceObserver == nil { appearanceObserver = NotificationCenter.default.addObserver(forName: .init("kotiyaAppearance"), object: nil, queue: .main) { [weak self] n in let dark = (n.object as? Bool) ?? false; self?.webViewRef?.evaluateJavaScript("window.__kotiyaSystemDark=\(dark);document.documentElement.setAttribute('data-theme','\(dark ? "dark" : "light")');if(typeof applySettings==='function')applySettings();") } } }
+            didSet { if appearanceObserver == nil { appearanceObserver = NotificationCenter.default.addObserver(forName: .init("kotiyaAppearance"), object: nil, queue: .main) { [weak self] n in let dark = (n.object as? Bool) ?? false; self?.webViewRef?.evaluateJavaScript("window.__kotiyaSystemDark=\(dark);if(typeof applySettings==='function')applySettings();") } } }
         }
         var lastReportedProgress: Double = -1
         func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
@@ -601,10 +590,10 @@ enum HotUpdate {
         <!doctype html><html><head><meta charset=utf-8>
         <meta name=viewport content='width=device-width,initial-scale=1'>
         <style>body{font-family:-apple-system;text-align:center;
-        padding:38vh 24px 0;background:#e8e5e1;color:#223}
-        @media(prefers-color-scheme:dark){body{background:#000;color:#e8eef4}}
-        button{font-size:16px;padding:10px 28px;border:0;border-radius:999px;
-        background:#9b7247;color:#fff}</style></head><body>
+        padding:38vh 24px 0;background:#FAF9F5;color:#2b2118}
+        @media(prefers-color-scheme:dark){body{background:#1a1714;color:#f2ead9}}
+        button{font-size:16px;min-height:44px;padding:8px 32px;border:0;border-radius:999px;
+        background:#ad5330;color:#fff}</style></head><body>
         <p>没网。连上后点重试。</p>
         <button onclick="webkit.messageHandlers.kotiya.postMessage('retryLoad')">重试</button>
         </body></html>
