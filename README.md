@@ -75,7 +75,7 @@ iOS 构建：`build-ipa.yml`，Groundbox macOS。产出未签名 IPA。侧载重
 
 问题走 [Issues](https://github.com/kotiyaNH/kotiya/issues)。附版本号与截图。
 
-<!-- deploy: 26.1.2.357 live -->
+<!-- deploy: 26.1.2.357 live 2026-12-29 -->
 
 ## 许可证
 
