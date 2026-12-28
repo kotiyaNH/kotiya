@@ -7,7 +7,6 @@ on:
       - main
     paths:
       - "ios/**"
-      - "index.html"
       - "kotiya-anki/**"
       - "images/**"
       - ".github/workflows/build-ipa.yml"
@@ -22,7 +21,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: groundbox-macos-6vcpu
+    runs-on: macos-14
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,13 +34,11 @@ jobs:
           xcodegen --version
           xcodebuild -version
 
-      - name: Bundle the website and generate the app icon
+      - name: Generate the app icon
         run: |
-          cp index.html ios/KotiyaKoi/index.html
           python3 ios/scripts/make_icon.py \
             ios/KotiyaKoi/Assets.xcassets/AppIcon.appiconset/AppIcon.png
-          ls -lh ios/KotiyaKoi/index.html \
-            ios/KotiyaKoi/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          ls -lh ios/KotiyaKoi/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 
       - name: Generate Xcode project
         working-directory: ios
@@ -65,7 +62,7 @@ jobs:
         run: |
           APP_PATH="build/Build/Products/Release-iphoneos/KotiyaKoi.app"
           test -d "$APP_PATH"
-          test -f "$APP_PATH/index.html"
+          test ! -f "$APP_PATH/index.html"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP_PATH/Info.plist"
           rm -rf Payload kotiya-koi-unsigned.ipa
