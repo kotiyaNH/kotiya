@@ -130,7 +130,7 @@ public class MainActivity extends Activity {
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         nightMode = night;
         pageDark = night;
-        int pondColor = Color.parseColor(night ? "#000000" : "#e8e5e1");
+        int pondColor = Color.parseColor(night ? "#1a1714" : "#FAF9F5");
 
         Window window = getWindow();
         window.setStatusBarColor(Color.TRANSPARENT);
@@ -513,7 +513,7 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     pageDark = dark;
-                    int pondColor = Color.parseColor(dark ? "#000000" : "#e8e5e1");
+                    int pondColor = Color.parseColor(dark ? "#1a1714" : "#FAF9F5");
                     themeColor = pondColor; updateTopFrost();
                     if (rootView != null) rootView.setBackgroundColor(pondColor);
                     if (webView != null) webView.setBackgroundColor(pondColor);
@@ -719,10 +719,10 @@ public class MainActivity extends Activity {
         String html = "<!doctype html><html><head><meta charset=utf-8>"
                 + "<meta name=viewport content='width=device-width,initial-scale=1'>"
                 + "<style>body{font-family:sans-serif;text-align:center;"
-                + "padding:38vh 24px 0;background:#e8e5e1;color:#223}"
-                + "@media(prefers-color-scheme:dark){body{background:#000000;color:#e8eef4}}"
-                + "button{font-size:16px;padding:10px 28px;border:0;border-radius:999px;"
-                + "background:#9b7247;color:#fff}</style></head><body>"
+                + "padding:38vh 24px 0;background:#FAF9F5;color:#2b2118}"
+                + "@media(prefers-color-scheme:dark){body{background:#1a1714;color:#f2ead9}}"
+                + "button{font-size:16px;min-height:44px;padding:8px 32px;border:0;border-radius:999px;"
+                + "background:#ad5330;color:#fff}</style></head><body>"
                 + "<p>首次打开需要联网下载网页内容</p>"
                 + "<p>请检查网络连接后重试</p>"
                 + "<button onclick='KotiyaShell.retryLoad()'>重试</button>"
