@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.357" />
-<meta name="kotiya-changelog" content="26.1.2.357 首页默认恢复明日方舟档案终端，橙线可选；平板横屏走桌面；海报终端橙线首页修复；网盘分类人话说明；重看开屏可跳过；左上角账号区收紧；开屏去黄框去灰底拉伸。" />
+<meta name="kotiya-page" content="26.1.2.358" />
+<meta name="kotiya-changelog" content="26.1.2.358 开屏视频完整显示黑边不裁切，未播放黑屏盖住原生灰按钮只留点一下播放；画中画按钮移右下命中区48。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -9823,7 +9823,7 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span>已上线</span>
-          <span>网页 26.1.2.357</span>
+          <span>网页 26.1.2.358</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10237,7 +10237,7 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
 </div>
 
 <div id="videoGate" role="dialog" aria-modal="true" aria-label="开屏视频" style="position:fixed;inset:0;z-index:10002;background:#000">
-<video id="gateVid" playsinline webkit-playsinline autopictureinpicture preload="metadata" style="width:100vw;height:100dvh;object-fit:contain;background:#000;pointer-events:none;display:block"></video>
+<video id="gateVid" playsinline webkit-playsinline autopictureinpicture preload="metadata" style="width:100vw;height:100dvh;object-fit:contain;background:#000;pointer-events:none;display:block;opacity:0"></video>
 <button type="button" id="gateHint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f5f5f5;font-family:system-ui,-apple-system,sans-serif;text-align:center;padding:24px;box-sizing:border-box">
 <div style="font-size:13px;letter-spacing:.35em;opacity:.8">KO.TIYA.</div>
 <div id="gateHintText" style="font-size:22px;font-weight:600">点一下下载资源</div><div id="gateBarTrack" style="width:220px;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden"><div id="gateBar" style="width:0;height:100%;background:#f5f5f5;transition:width .2s"></div></div>
@@ -10594,7 +10594,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.357",tags:["档案","橙线","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.358",tags:["档案","橙线","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -13050,7 +13050,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
   }
   ['loadstart','loadedmetadata','loadeddata','canplay','canplaythrough','waiting','stalled','suspend','abort','emptied'].forEach(function(ev){vid.addEventListener(ev,function(){glog(ev+' '+vstate());if(ev==='loadedmetadata'||ev==='canplay')applyResume();});});
   vid.addEventListener('timeupdate',function(){saveProgress(false);var pb=document.getElementById('gatePlayBar');if(pb&&isFinite(vid.duration)&&vid.duration>0)pb.style.width=(vid.currentTime/vid.duration*100)+'%';});
-  vid.addEventListener('playing',function(){started=true;failed=false;hint.onclick=null;startStallWatch();wantPlay=true;window.__kotiyaGateUserPaused=false;clearResumeTimers();hint.style.display='none';showReplayBtn(null);syncSoundBtn();glog('playing '+vstate());});
+  vid.addEventListener('playing',function(){vid.style.opacity='1';started=true;failed=false;hint.onclick=null;startStallWatch();wantPlay=true;window.__kotiyaGateUserPaused=false;clearResumeTimers();hint.style.display='none';showReplayBtn(null);syncSoundBtn();glog('playing '+vstate());});
   vid.addEventListener('pause',function(){glog('pause '+vstate());saveProgress(true);
     /* .341 PiP 窗口内暂停一律算用户意图（原生暂停不派发 mediaSession handler） */
     if(!document.hidden&&(document.pictureInPictureElement===vid||vid.webkitPresentationMode==='picture-in-picture'))window.__kotiyaGateUserPaused=true; /* .343 后台系统暂停不算用户意图 */
@@ -15715,8 +15715,8 @@ syncOverlayLock();syncBackTop();
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.357",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.357"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.358",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.358"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
      body:["当前风格点右上角 ◆ 或进设置，可在橙线、档案、个人终端、瑞士海报之间切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -15725,7 +15725,7 @@ syncOverlayLock();syncBackTop();
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.357、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
+           "三套版本号彼此独立：网页 26.1.2.358、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
      notes:["界面与代码源码公开（PolyForm 非商用），images/ 素材不在授权范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -18158,11 +18158,27 @@ header.nav .nav-guest-name,header.nav .nav-user-name{font-size:13px;max-width:mi
 /* .357 开屏去黄框 + 去灰底拉伸（kotiya）：全屏按钮焦点金色描边框取消，
    焦点只给提示文字下划线；视频铺满裁切不变形，底恒黑，不露灰色占位。 */
 #videoGate{background:#000!important;border:0!important;outline:none!important;box-shadow:none!important}
-#gateVid{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;background:#000!important}
-#gateHint{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important}
+#gateVid{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#000!important}
+#gateHint{background:#000!important;border:0!important;outline:none!important;box-shadow:none!important}
 #gateHint:focus-visible{outline:none!important}
 #gateHint:focus-visible #gateHintText{text-decoration:underline;text-underline-offset:6px}
 #gateSkipBtn:focus-visible,#gateReplayBtn:focus-visible,#gatePipBtn:focus-visible,#gateSoundBtn:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+/* .358 开屏完整显示黑边（kotiya 定不用填充裁切）+ 未播放黑屏盖原生灰按钮
+   + 画中画钮右下拇指区 48 命中。视频 opacity 0 到 playing 才露，提示层恒黑底。 */
+#videoGate{background:#000!important}
+#gateVid{object-fit:contain!important;background:#000!important}
+#gateVid::-webkit-media-controls,#gateVid::-webkit-media-controls-enclosure,#gateVid::-webkit-media-controls-panel{display:none!important}
+#gateHint{background:#000!important;z-index:2}
+#videoGate>#gatePipBtn{position:absolute!important;top:auto!important;left:auto!important;
+  right:calc(20px + max(env(safe-area-inset-right,0px),var(--right-padding,0px)))!important;
+  bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  z-index:6;min-width:112px;height:48px!important;min-height:48px;padding:12px 20px;box-sizing:border-box;
+  background:rgba(20,20,20,.72)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.45)!important;border-radius:999px!important;
+  font-size:15px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+html[data-style="archive"] #videoGate>#gatePipBtn{border-radius:0!important}
+@media(orientation:landscape) and (max-height:500px){
+  #gateReplayBtn{bottom:calc(var(--sb) + 84px)}}
 </style>
 <svg id="duetSubLines" aria-hidden="true" preserveAspectRatio="none"></svg>
 <div id="duetGuide" hidden role="dialog" aria-modal="true" aria-label="橙线引导">
