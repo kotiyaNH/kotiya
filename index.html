@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.355" />
-<meta name="kotiya-changelog" content="26.1.2.355 对比度、命中区与浮层锁定全修。" />
+<meta name="kotiya-page" content="26.1.2.356" />
+<meta name="kotiya-changelog" content="26.1.2.356 管理后台推翻重来：橙线左列模块右列详情。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -73,9 +73,9 @@
   window.__kotiyaLog('page load '+location.origin+location.pathname+' '+navigator.userAgent);
 })();
 </script>
-<link rel="icon" href="images/favicon.svg?v=355" type="image/svg+xml" />
-<link rel="icon" href="images/icon-192.png?v=355" type="image/png" sizes="192x192" />
-<link rel="apple-touch-icon" href="images/icon-192.png?v=355" sizes="192x192" />
+<link rel="icon" href="images/favicon.svg?v=356" type="image/svg+xml" />
+<link rel="icon" href="images/icon-192.png?v=356" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="images/icon-192.png?v=356" sizes="192x192" />
 <meta name="description" content="kotiya. 实验、学习、工坊。" />
 <link rel="canonical" href="https://kotiya.kz.ci/" />
 <link rel="manifest" href="manifest.webmanifest" />
@@ -84,7 +84,7 @@
 <meta property="og:title" content="kotiya — 个人网站" />
 <meta property="og:description" content="kotiya. 实验、学习、工坊。" />
 <meta property="og:url" content="https://kotiya.kz.ci/" />
-<meta property="og:image" content="https://kotiya.kz.ci/images/og.jpg?v=355" />
+<meta property="og:image" content="https://kotiya.kz.ci/images/og.jpg?v=356" />
 <meta property="og:image:alt" content="kotiya 个人档案：11 份档案、6 个实验" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -92,7 +92,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="kotiya — 个人网站" />
 <meta name="twitter:description" content="kotiya. 实验、学习、工坊。" />
-<meta name="twitter:image" content="https://kotiya.kz.ci/images/og.jpg?v=355" />
+<meta name="twitter:image" content="https://kotiya.kz.ci/images/og.jpg?v=356" />
 <meta name="twitter:image:alt" content="kotiya 个人档案：11 份档案、6 个实验" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1192,7 +1192,7 @@
 
   .nav{border-bottom:none!important;box-shadow:none!important;outline:none!important}
 
-  #view-profile{--profile-bg:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),url("images/profile-bg.webp?v=355") center/cover;background:none;position:relative;isolation:isolate;border-radius:28px;padding:28px 22px}
+  #view-profile{--profile-bg:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),url("images/profile-bg.webp?v=356") center/cover;background:none;position:relative;isolation:isolate;border-radius:28px;padding:28px 22px}
   #view-profile .setting-row{background:rgba(10,18,32,.28)!important;backdrop-filter:blur(4px) saturate(240%) contrast(1.14) brightness(1.08);-webkit-backdrop-filter:blur(4px) saturate(240%) contrast(1.14) brightness(1.08);border:none!important;border-radius:26px!important;box-shadow:0 18px 40px rgba(0,0,0,.30)!important}
 
   .scribble-btn{position:relative;overflow:visible} .scribble-btn>*{position:relative;z-index:1} .scribble-btn svg{position:absolute;inset:-6px -14px;z-index:0;width:calc(100% + 28px);height:calc(100% + 12px);pointer-events:none} .scribble-btn svg path{stroke-dasharray:380;stroke-dashoffset:380;animation:scribbleDraw .5s forwards} @keyframes scribbleDraw{to{stroke-dashoffset:0}} .scribble-btn{min-width:220px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.05) 45%,rgba(255,255,255,.16))!important;backdrop-filter:blur(22px) saturate(240%) contrast(1.18) brightness(1.12);-webkit-backdrop-filter:blur(22px) saturate(240%) contrast(1.18) brightness(1.12);border-radius:26px!important;border:none!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.65),inset 0 -10px 18px rgba(255,255,255,.10),inset 10px 0 18px rgba(255,255,255,.08),0 14px 34px rgba(0,0,0,.32)!important;text-align:center} .scribble-btn::after{display:none!important} .scribble-btn::before{content:"";position:absolute;inset:0;border-radius:26px;background:linear-gradient(115deg,rgba(0,0,0,.10),rgba(0,0,0,0) 42%,rgba(0,0,0,.08));backdrop-filter:blur(2px) saturate(190%) contrast(1.12) brightness(1.10);-webkit-backdrop-filter:blur(2px) saturate(190%) contrast(1.12) brightness(1.10);box-shadow:none;pointer-events:none;z-index:1} .scribble-btn>span{z-index:2} .scribble-btn{background:none!important;border:none!important;color:#fff!important;font-weight:800;padding:18px 34px!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}
@@ -2099,7 +2099,7 @@ html.has-custom-bg #kotiyaCustomBg{display:block}
 #kotiyaCustomBg::after{content:"";position:absolute;inset:0;background:rgba(231,240,236,.55)}
 html[data-theme="dark"] #kotiyaCustomBg::after{background:rgba(5,10,20,.44)}
 /* 默认背景 .163：无自定义图时用内嵌图；终端/海报保持自身底色 */
-html.has-default-bg #kotiyaCustomBg::before{background-color:#141a1c;background-image:url("images/default-bg.jpg?v=355");background-position:center 38%;filter:blur(var(--kotiya-bg-blur,6px)) saturate(1.05);transform:translateZ(0)}
+html.has-default-bg #kotiyaCustomBg::before{background-color:#141a1c;background-image:url("images/default-bg.jpg?v=356");background-position:center 38%;filter:blur(var(--kotiya-bg-blur,6px)) saturate(1.05);transform:translateZ(0)}
 html.has-default-bg #kotiyaCustomBg::after{background:rgba(231,240,236,.78)}
 html[data-theme="dark"].has-default-bg #kotiyaCustomBg::after{background:rgba(5,8,9,.62)}
 
@@ -9577,6 +9577,47 @@ html[data-style="duet"] .page{padding-left:max(24px,calc(max(env(safe-area-inset
 #kotiyaGlobalFsExit{color:#fff!important;background:rgba(20,20,23,.78)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-theme="light"] #kotiyaGlobalFsExit{color:#141414!important;background:rgba(250,249,245,.88)!important}
 </style>
+<style id="kotiya-v356">
+/* .356 后台推翻重来：橙线、无卡片、无编号、无假统计；左列模块右列详情，手机两列在上单栏在下 */
+#view-admin .page{max-width:1120px!important}
+#view-admin .lede{display:block!important;font-size:14px;margin:-16px 0 28px;opacity:.75}
+#view-admin .admin-overview{display:none!important}
+#view-admin .admin-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:64px;align-items:start;margin-top:8px}
+#view-admin .admin-modules{display:block!important;margin:0!important}
+#view-admin .admin-mod{display:flex!important;align-items:baseline;justify-content:space-between;gap:16px;width:100%;min-height:56px!important;padding:14px 4px!important;background:transparent!important;border:0!important;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:left;cursor:pointer;color:inherit;font:inherit;transition:color .3s ease,padding-left .3s ease}
+#view-admin .admin-mod::before,#view-admin .admin-mod::after{content:none!important}
+#view-admin .admin-mod .ic{display:none!important}
+#view-admin .admin-mod b{font-size:19px;font-weight:500;letter-spacing:.02em}
+#view-admin .admin-mod p{margin:0!important;font-size:13px;opacity:.62;white-space:nowrap}
+#view-admin .admin-mod:hover{transform:none!important;padding-left:12px!important}
+#view-admin .admin-mod:active{transform:none!important}
+#view-admin .admin-mod.is-current{color:#9a4a28!important}
+#view-admin .admin-mod.is-current p{opacity:.85}
+html[data-theme="dark"] #view-admin .admin-mod.is-current{color:#eda27e!important}
+#view-admin .admin-mod:focus-visible{outline:2px solid #D97757;outline-offset:3px}
+#view-admin .admin-detail{min-width:0}
+#view-admin .admin-detail-title{font-size:34px;font-weight:500;margin:0 0 8px;letter-spacing:.01em}
+#view-admin .guest-form,#view-admin #adminLoginForm{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;margin:0 0 24px!important}
+#view-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),#view-admin textarea,#view-admin select{min-height:52px;padding:13px 16px!important;background:transparent!important;border:1px solid color-mix(in srgb,currentColor 22%,transparent)!important;border-radius:14px!important;color:inherit;box-sizing:border-box}
+#view-admin input[type="file"]{min-height:52px;padding:12px 4px!important;background:transparent!important;border:0!important;color:inherit}
+#view-admin .btn{min-height:50px!important;border-radius:999px!important;padding:12px 26px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#view-admin .btn.solid{background:#9a4a28!important;border:1px solid #9a4a28!important;color:#fff!important}
+html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;border-color:#D97757!important;color:#241d16!important}
+#view-admin .btn:not(.solid){background:transparent!important;border:1px solid color-mix(in srgb,currentColor 26%,transparent)!important;color:inherit!important}
+#view-admin .guest-card,#view-admin .guest-empty,#view-admin .admin-user-card{background:transparent!important;border:0!important;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:18px 4px!important}
+#view-admin .admin-user-ava{border-radius:50%!important}
+#view-admin .admin-perm-switch{width:56px!important;height:44px!important}
+#view-admin .admin-section{animation:admin356In .35s ease}
+@keyframes admin356In{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:820px){
+#view-admin .admin-layout{grid-template-columns:1fr;gap:32px}
+#view-admin .admin-modules{display:grid!important;grid-template-columns:1fr 1fr;column-gap:28px}
+#view-admin .admin-mod{min-height:52px!important;padding:12px 2px!important}
+#view-admin .admin-mod b{font-size:18px}
+#view-admin .admin-detail-title{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){#view-admin .admin-section{animation:none}#view-admin .admin-mod{transition:none}}
+</style>
 </head>
 <body><noscript><style>.view{display:none!important}.noscript-box{max-width:720px;margin:18vh auto;padding:0 24px;font-family:Georgia,"Songti SC",serif}.noscript-box h1{font-size:clamp(36px,9vw,64px);margin:12px 0}.noscript-box p{line-height:1.8}.noscript-box a{color:inherit}</style><div class="noscript-box"><div>01 / 11 · 首页</div><h1>kotiya.</h1><p>11 份档案 · 6 个实验。这一页需要 JavaScript 才能翻档案；先看结果：实验、艺术展、学习区与留言板都在站内。</p><p><a href="https://github.com/kotiyaNH/kotiya">GitHub · kotiyaNH/kotiya</a> · <a href="/mc/">MC 音乐工坊</a></p></div></noscript>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -9770,7 +9811,7 @@ html[data-theme="light"] #kotiyaGlobalFsExit{color:#141414!important;background:
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span>已上线</span>
-          <span>网页 26.1.2.355</span>
+          <span>网页 26.1.2.356</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -9912,16 +9953,19 @@ html[data-theme="light"] #kotiyaGlobalFsExit{color:#141414!important;background:
       <label style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="adminRemember" checked style="width:auto;margin:0" aria-label="记住管理员登录">记住我</label><div class="row"><button class="btn solid" type="submit">登录</button>
       <span class="hint" id="adminLoginHint"></span></div>
     </form>
-    <div id="adminPanel" hidden><div class="admin-overview" aria-label="后台状态概览"><div><span>会话</span><b>已登录</b></div><div><span>模块</span><b>07</b></div><div><span>同步</span><b>即时生效</b></div><div><span>风格</span><b>档案</b></div></div><div class="admin-modules" id="adminModules">
-<button type="button" class="admin-mod" data-mod="guest"><span class="ic" aria-hidden="true">01</span><b>留言管理</b><p>查看 / 删除留言</p></button>
-<button type="button" class="admin-mod" data-mod="announce"><span class="ic" aria-hidden="true">02</span><b>公告</b><p>发布横幅公告</p></button>
-<button type="button" class="admin-mod" data-mod="drive"><span class="ic" aria-hidden="true">03</span><b>网盘</b><p>文件 · 权限在全部用户</p></button>
-<button type="button" class="admin-mod" data-mod="gate"><span class="ic" aria-hidden="true">04</span><b>开屏视频</b><p>启用 / 换视频</p></button>
-<button type="button" class="admin-mod" data-mod="study"><span class="ic" aria-hidden="true">05</span><b>学习验证</b><p>要求再次画图案</p></button>
-<button type="button" class="admin-mod" data-mod="users"><span class="ic" aria-hidden="true">06</span><b>全部用户</b><p>点用户设置权限</p></button>
-<button type="button" class="admin-mod" data-mod="account"><span class="ic" aria-hidden="true">07</span><b>账号</b><p>退出登录</p></button>
-</div><button type="button" class="btn admin-back" id="adminBack" hidden>← 返回模块</button>
-      <form class="guest-form" id="announceForm">
+    <div id="adminPanel" hidden>
+    <div class="admin-layout">
+    <nav class="admin-modules" id="adminModules" aria-label="后台模块">
+<button type="button" class="admin-mod" data-mod="announce" aria-current="true"><b>公告</b><p>横幅</p></button>
+<button type="button" class="admin-mod" data-mod="guest"><b>留言</b><p>查看 / 删除</p></button>
+<button type="button" class="admin-mod" data-mod="drive"><b>网盘</b><p>文件</p></button>
+<button type="button" class="admin-mod" data-mod="gate"><b>开屏</b><p>视频</p></button>
+<button type="button" class="admin-mod" data-mod="study"><b>学习</b><p>验证</p></button>
+<button type="button" class="admin-mod" data-mod="users"><b>用户</b><p>权限</p></button>
+<button type="button" class="admin-mod" data-mod="account"><b>账号</b><p>退出</p></button>
+</nav>
+    <div class="admin-detail">
+      <form class="guest-form" id="announceForm"><h2 class="admin-detail-title">公告</h2><p class="hint">发布后访客刷新生效。</p>
         <input id="announceText" type="text" maxlength="120" placeholder="公告横幅文字（留空 = 不显示）" aria-label="公告横幅文字">
         <div class="row"><button class="btn solid" type="submit">发布公告</button>
         <span class="hint" id="announceHint"></span></div>
@@ -9929,12 +9973,12 @@ html[data-theme="light"] #kotiyaGlobalFsExit{color:#141414!important;background:
         <button class="btn" type="button" id="announceScheduleBtn">定时发布</button></div>
         <div id="announceScheduleList" class="hint"></div>
       </form>
-            <form class="guest-form" id="inviteForm">
+            <form class="guest-form" id="inviteForm"><h2 class="admin-detail-title">网盘</h2>
         <p class="hint">网盘不再用邀请码。谁能进网盘、谁能上传、谁能进学习区，都在「全部用户」里点开那个用户逐个开关。</p>
         <div class="row"><button class="btn solid" type="button" id="drivePermGo">去全部用户设置权限</button>
         <span class="hint" id="inviteHint"></span></div>
       </form>
-      <form class="guest-form" id="gateForm">
+      <form class="guest-form" id="gateForm"><h2 class="admin-detail-title">开屏</h2>
         <p class="hint">关闭后访客不再看开屏视频。换视频后访客刷新生效；第一次看不可跳过、重看不可跳过、普通启动只播动画可跳过的规则不变。</p>
         <div class="row"><button class="btn solid" type="button" id="gateToggle">读取中…</button>
         <span class="hint" id="gateAdminHint"></span></div>
@@ -9948,7 +9992,7 @@ html[data-theme="light"] #kotiyaGlobalFsExit{color:#141414!important;background:
         <button class="btn solid" type="button" id="gateVideoUpload">上传并启用</button></div>
         <p class="hint" id="gateVideoHint">当前默认新视频 2分50秒，边下边播不用等整包。上传 mp4/webm/mov，50 MB 以内，上传完自动切换，旧视频保留可随时选回。</p>
       </form>
-      <form class="guest-form" id="studyVerifyForm">
+      <form class="guest-form" id="studyVerifyForm"><h2 class="admin-detail-title">学习</h2>
         <p class="hint">免验 30 天。游客填 guest。</p>
         <input id="studyVerifyName" type="text" maxlength="40" placeholder="账号名（例如 kotiya）" aria-label="学习区账号名">
         <div class="row"><button class="btn solid" type="button" id="studyVerifyBtn">要求再次验证</button>
@@ -9959,7 +10003,7 @@ html[data-theme="light"] #kotiyaGlobalFsExit{color:#141414!important;background:
       <h2>网盘文件</h2>
       <div class="guestbook-list" id="adminDriveList"></div>
       <div class="guestbook-list" id="adminList" aria-live="polite"></div>
-      <div class="guest-form" id="adminUsersPanel">
+      <div class="guest-form" id="adminUsersPanel"><h2 class="admin-detail-title">用户</h2>
         <p class="hint">点开用户设置权限，开关即时保存。</p>
         <input id="adminUsersSearch" type="search" placeholder="搜索账号名" aria-label="搜索账号名">
         <div class="row"><button class="btn solid" type="button" id="adminUsersRefresh">刷新列表</button>
@@ -9967,6 +10011,8 @@ html[data-theme="light"] #kotiyaGlobalFsExit{color:#141414!important;background:
         <div id="adminUsersList" aria-live="polite"></div>
       </div>
       <div id="adminAccount"><button class="btn ghost" type="button" id="adminLogout">退出登录</button></div>
+    </div>
+    </div>
     </div>
   </div>
 </section>
@@ -10512,7 +10558,7 @@ var DRAWING_ART = {
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function artHtml(map,key){var f=map&&map[key];return typeof f==='function'?f():'';}
 var DRAWINGS = [
-  { art:"froglaugh", img:"images/froglaugh.jpg?v=355", title:"奶蛙捧腹大笑", year:"2026", medium:"头像 · 自画像", note:"馆长本人。笑成这样，说明今天网站没出 bug。" },
+  { art:"froglaugh", img:"images/froglaugh.jpg?v=356", title:"奶蛙捧腹大笑", year:"2026", medium:"头像 · 自画像", note:"馆长本人。笑成这样，说明今天网站没出 bug。" },
   { art:"carp", title:"两条锦鲤", year:"2026", medium:"蓝墨 · A5", note:"两条锦鲤绕来绕去，谁也不让谁。" },
   { art:"crane", title:"芦苇边的鹤", year:"2026", medium:"蓝墨 · A5", note:"安安静静站着，像在等什么好消息。" },
   { art:"lotus", title:"莲花开", year:"2026", medium:"蓝墨 · A4", note:"五瓣慢慢打开，提醒自己不用着急。" },
@@ -10536,7 +10582,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.355",tags:["橙线","档案","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.356",tags:["橙线","档案","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -12702,7 +12748,7 @@ var el=document.getElementById('profileBody'); if(!el) return;
 ;
 document.addEventListener('click',function(e){var a=e.target.closest('#setAdminLink');if(a){var dr=document.querySelector('.settings-drawer');var dc=document.getElementById('drawerClose');if(dc&&dr&&dr.classList.contains('open'))dc.click();else if(dr)dr.classList.remove('open');}});
 ;
-(function(){var mods=document.getElementById('adminModules'),back=document.getElementById('adminBack');if(!mods)return;var secs={guest:['adminList'],announce:['announceForm'],drive:['inviteForm','adminDriveList'],gate:['gateForm'],study:['studyVerifyForm'],users:['adminUsersPanel'],account:['adminAccount']};function all(){return ['announceForm','inviteForm','adminDriveList','adminList','gateForm','studyVerifyForm','adminUsersPanel','adminAccount'].map(function(id){return document.getElementById(id)}).filter(Boolean)}function show(name){mods.hidden=!!name;back.hidden=!name;var _b=name&&mods.querySelector('[data-mod="'+name+'"] b');back.textContent=_b?('← 返回模块 · 11 / 11 管理 / '+_b.textContent):'← 返回模块';if(location.hash.indexOf('admin')>=0)document.title=_b?(_b.textContent+' · 管理后台 — kotiya'):'管理后台 — kotiya';all().forEach(function(el){var on=name&&secs[name].indexOf(el.id)>=0;el.style.display=on?'':'none';if(on){el.classList.remove('admin-section');void el.offsetWidth;el.classList.add('admin-section')}});var h=document.querySelector('#view-admin h2');if(h)h.style.display=name==='drive'?'':'none'}mods.addEventListener('click',function(e){var b=e.target.closest('[data-mod]');if(b)show(b.dataset.mod)});back.addEventListener('click',function(){show(null)});show(null);})();
+(function(){var mods=document.getElementById('adminModules');if(!mods)return;var secs={guest:['adminList'],announce:['announceForm'],drive:['inviteForm','adminDriveList'],gate:['gateForm'],study:['studyVerifyForm'],users:['adminUsersPanel'],account:['adminAccount']};function all(){return ['announceForm','inviteForm','adminDriveList','adminList','gateForm','studyVerifyForm','adminUsersPanel','adminAccount'].map(function(id){return document.getElementById(id)}).filter(Boolean)}function show(name){if(!secs[name])name='announce';var _b=mods.querySelector('[data-mod="'+name+'"]');mods.querySelectorAll('[data-mod]').forEach(function(b){var on=b===_b;b.classList.toggle('is-current',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});if(location.hash.indexOf('admin')>=0)document.title=_b?(_b.querySelector('b').textContent+' · 管理后台 — kotiya'):'管理后台 — kotiya';all().forEach(function(el){var on=secs[name].indexOf(el.id)>=0;el.style.display=on?'':'none';if(on){el.classList.remove('admin-section');void el.offsetWidth;el.classList.add('admin-section')}});var h=document.querySelector('#view-admin .admin-detail>h2');if(h)h.style.display=name==='drive'?'':'none'}mods.addEventListener('click',function(e){var b=e.target.closest('[data-mod]');if(b)show(b.dataset.mod)});show('announce');})();
 ;
 (function(){function lock(){var h=!location.hash||location.hash==='#/'||location.hash==='#';document.body.classList.toggle('home-lock',h);if(h)window.scrollTo({top:0,left:0,behavior:'instant'})}window.addEventListener('hashchange',lock);lock();})();
 ;
@@ -15608,8 +15654,8 @@ syncOverlayLock();syncBackTop();
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.355",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.355"],["风格","橙线 / 档案 / 终端 / 海报"],["双端","主 App iOS v1.10.23 / 安卓 v1.10.18"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.356",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.356"],["风格","橙线 / 档案 / 终端 / 海报"],["双端","主 App iOS v1.10.23 / 安卓 v1.10.18"]],
      body:["当前风格点右上角 ◆ 或进设置，可在橙线、档案、个人终端、瑞士海报之间切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -15618,7 +15664,7 @@ syncOverlayLock();syncBackTop();
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.355、学习区 2026-12-28.5（v35）、主 App iOS v1.10.23 / 安卓 v1.10.18。"],
+           "三套版本号彼此独立：网页 26.1.2.356、学习区 2026-12-28.5（v35）、主 App iOS v1.10.23 / 安卓 v1.10.18。"],
      notes:["界面与代码源码公开（PolyForm 非商用），images/ 素材不在授权范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
