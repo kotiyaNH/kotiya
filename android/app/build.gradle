@@ -15,9 +15,37 @@ android {
         versionName "1.10.18"
     }
 
+    // Optional release signing from the environment only: no keystore
+    // or password ever lives in the repo. All four vars set -> signed
+    // release; none set -> unsigned release (sign externally as
+    // before); some set -> fail loudly instead of silently shipping
+    // an unsigned or wrongly-signed APK.
+    def ksPath = System.getenv("KOTIYA_ANDROID_KEYSTORE")
+    def ksPass = System.getenv("KOTIYA_ANDROID_STORE_PASSWORD")
+    def ksAlias = System.getenv("KOTIYA_ANDROID_KEY_ALIAS")
+    def ksKeyPass = System.getenv("KOTIYA_ANDROID_KEY_PASSWORD")
+    def ksVars = [ksPath, ksPass, ksAlias, ksKeyPass]
+    if (ksVars.any { it } && !ksVars.every { it }) {
+        throw new org.gradle.api.GradleException("KOTIYA_ANDROID_KEYSTORE / _STORE_PASSWORD / " +
+                "_KEY_ALIAS / _KEY_PASSWORD must be set together or not at all")
+    }
+    signingConfigs {
+        if (ksVars.every { it }) {
+            release {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword ksKeyPass
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (ksVars.every { it }) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
@@ -79,8 +107,8 @@ tasks.register("generateLauncherIcons") {
             writePng(scaled(size), new File(resDir, "mipmap-${density}/ic_launcher.png"))
             writePng(scaled(size), new File(resDir, "mipmap-${density}/ic_launcher_round.png"))
         }
-        // Adaptive-icon foreground: full-bleed original (its #232323 ground
-        // matches the background layer; artwork sits inside the safe zone).
+        // Adaptive-icon foreground: full-bleed original (its black ground
+        // matches ic_launcher_bg_v2; artwork sits inside the safe zone).
         writePng(src, new File(resDir, "drawable-nodpi/ic_launcher_fg.png"))
     }
 }

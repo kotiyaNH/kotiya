@@ -65,7 +65,8 @@ import javax.net.ssl.HttpsURLConnection;
  *
  * The activity is edge-to-edge; the status/navigation bar and display
  * cutout insets are handed to the page as the CSS variables
- * --top-padding / --bottom-padding (in CSS px), which index.html adds to
+ * --top-padding / --bottom-padding / --left-padding / --right-padding
+ * (in CSS px), which index.html adds to
  * its safe-area padding. Android WebView does not implement
  * env(safe-area-inset-*), so this keeps the nav clear of the status bar
  * and punch-hole camera the same way the iOS shell does.
@@ -87,7 +88,9 @@ public class MainActivity extends Activity {
     private static final String[] ALLOWED_HOSTS = {
             "kotiya.kz.ci", "raw.githubusercontent.com"
     };
-    private static final int MAX_PAGE_BYTES = 2 * 1024 * 1024;
+    // Page is ~1.98MB at 26.1.2.354; 2MiB cap would silently break
+    // hot update within ~120KB of growth. 4MiB keeps headroom.
+    private static final int MAX_PAGE_BYTES = 4 * 1024 * 1024;
     private static final int MIN_PAGE_BYTES = 10 * 1024;
     private static final long HOT_UPDATE_THROTTLE_MS = 5L * 60L * 1000L;
     private static final String PREFS = "kotiya-shell";
@@ -108,6 +111,9 @@ public class MainActivity extends Activity {
     private boolean showingPlaceholder = false;
     private boolean hotCheckRunning = false;
     private boolean updatePromptShowing = false;
+    private volatile boolean destroyed = false;
+    private String cachedUserAgent = null;
+    private String lastInsetsJs = "";
     private ValueCallback<Uri[]> fileChooserCallback;
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private String pendingVersion = "";
@@ -207,6 +213,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageLoaded = true;
+                renderGoneRecovered = false;
                 view.evaluateJavascript(
                     "(function(){if(window.__kotiyaBlobHook)return;"
                     + "window.__kotiyaBlobHook=1;"
@@ -221,6 +228,7 @@ public class MainActivity extends Activity {
                     + "b.type||'',s.split(',')[1]||'');};"
                     + "rd.readAsDataURL(b);});},true);})();", null);
                 applySystemThemeToPage();
+                lastInsetsJs = ""; // new document lost the CSS vars
                 applyInsetsToPage();
             }
 
@@ -297,12 +305,16 @@ public class MainActivity extends Activity {
         // Native fixed top frost: gradient strip over the status-bar
         // area only (height follows the real top inset), fading out
         // downward so content scrolls under it without a hard edge.
-        // Android has no backdrop-blur for arbitrary views, so this is
-        // a theme-coloured gradient frost, not a sampled blur.
+        // No sampled backdrop blur: RenderEffect (API 31+) blurs a
+        // view's own content, not what is behind it, and blurring the
+        // WebView would blur the whole page. A theme-coloured gradient
+        // frost is the cheap, always-on equivalent for this strip.
         themeColor = pondColor;
         topFrost = new View(this);
         topFrost.setClickable(false);
         topFrost.setFocusable(false);
+        topFrost.setImportantForAccessibility(
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         root.addView(topFrost, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, 0));
         updateTopFrost();
@@ -467,11 +479,14 @@ public class MainActivity extends Activity {
                     pageDark = dark;
                     try {
                         int color = Color.parseColor(hex);
-                        themeColor = color; updateTopFrost();
-                        if (rootView != null) rootView.setBackgroundColor(color);
-                        if (webView != null) webView.setBackgroundColor(color);
-                        getWindow().setStatusBarColor(color);
-                        getWindow().setNavigationBarColor(color);
+                        if (color != themeColor) {
+                            themeColor = color; updateTopFrost();
+                            if (rootView != null) rootView.setBackgroundColor(color);
+                            if (webView != null) webView.setBackgroundColor(color);
+                        }
+                        // Bars stay transparent (edge-to-edge); root +
+                        // frost paint the colour. An opaque bar colour
+                        // here double-painted and fought the frost.
                     } catch (Exception ignored) {}
                     applySystemBarsAppearance();
                 }
@@ -501,11 +516,15 @@ public class MainActivity extends Activity {
                             values.put(MediaStore.Downloads.MIME_TYPE, mime);
                         values.put(MediaStore.Downloads.RELATIVE_PATH,
                                 Environment.DIRECTORY_DOWNLOADS);
+                        values.put(MediaStore.Downloads.IS_PENDING, 1);
                         Uri dest = getContentResolver().insert(
                                 MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                         if (dest == null) throw new Exception("no destination");
                         OutputStream out = getContentResolver().openOutputStream(dest);
                         try { out.write(bytes); } finally { out.close(); }
+                        ContentValues done = new ContentValues();
+                        done.put(MediaStore.Downloads.IS_PENDING, 0);
+                        getContentResolver().update(dest, done, null, null);
                         toast("已保存到下载目录：" + safe);
                     } catch (Exception e) {
                         toast("保存失败：" + e.getMessage());
@@ -518,6 +537,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setGatePlaying(final boolean playing) {
             gatePlaying = playing;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        if (destroyed) return;
+                        try {
+                            setPictureInPictureParams(
+                                    new PictureInPictureParams.Builder()
+                                            .setAspectRatio(new Rational(16, 9))
+                                            .setAutoEnterEnabled(playing)
+                                            .build());
+                        } catch (Exception ignored) {}
+                    }
+                });
+            }
         }
 
         /** Called from the page whenever its theme changes. */
@@ -528,9 +561,11 @@ public class MainActivity extends Activity {
                 public void run() {
                     pageDark = dark;
                     int pondColor = Color.parseColor(dark ? "#1a1714" : "#FAF9F5");
-                    themeColor = pondColor; updateTopFrost();
-                    if (rootView != null) rootView.setBackgroundColor(pondColor);
-                    if (webView != null) webView.setBackgroundColor(pondColor);
+                    if (pondColor != themeColor) {
+                        themeColor = pondColor; updateTopFrost();
+                        if (rootView != null) rootView.setBackgroundColor(pondColor);
+                        if (webView != null) webView.setBackgroundColor(pondColor);
+                    }
                     applySystemBarsAppearance();
                 }
             });
@@ -620,12 +655,19 @@ public class MainActivity extends Activity {
                 || bytes.length > MAX_PAGE_BYTES) {
             return false;
         }
-        String html = new String(bytes, StandardCharsets.UTF_8);
-        String head = html.substring(0, Math.min(html.length(), 4096)).toLowerCase();
+        // Markers live in <head> (first ~2KB of the real page);
+        // decoding/scanning the whole ~2MB page on every check was
+        // pure startup jank, so only head + tail are examined.
+        String head = new String(bytes, 0,
+                Math.min(bytes.length, 4096), StandardCharsets.UTF_8)
+                .toLowerCase();
         if (!head.contains("<!doctype html")) return false;
-        if (!html.contains("name=\"kotiya-app\"")) return false;
-        if (!html.contains("data-kotiya-app=\"koi-pond\"")) return false;
-        String tail = html.substring(Math.max(0, html.length() - 512)).toLowerCase();
+        if (!head.contains("name=\"kotiya-app\"")) return false;
+        if (!head.contains("data-kotiya-app=\"koi-pond\"")) return false;
+        String tail = new String(bytes,
+                Math.max(0, bytes.length - 512),
+                Math.min(bytes.length, 512), StandardCharsets.UTF_8)
+                .toLowerCase();
         return tail.contains("</html>");
     }
 
@@ -699,12 +741,40 @@ public class MainActivity extends Activity {
         return writeAtomically(current, bytes);
     }
 
+    /** Head/tail-only validity check for a cached file: startup runs
+     *  this on the UI thread, so it must not read the whole page. */
+    private static boolean isValidPageFile(File f) {
+        try {
+            long len = f.length();
+            if (len < MIN_PAGE_BYTES || len > MAX_PAGE_BYTES) return false;
+            byte[] head = new byte[4096];
+            byte[] tail = new byte[512];
+            java.io.RandomAccessFile raf =
+                    new java.io.RandomAccessFile(f, "r");
+            try {
+                raf.readFully(head);
+                raf.seek(len - tail.length);
+                raf.readFully(tail);
+            } finally {
+                raf.close();
+            }
+            String h = new String(head, StandardCharsets.UTF_8).toLowerCase();
+            return h.contains("<!doctype html")
+                    && h.contains("name=\"kotiya-app\"")
+                    && h.contains("data-kotiya-app=\"koi-pond\"")
+                    && new String(tail, StandardCharsets.UTF_8)
+                            .toLowerCase().contains("</html>");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     /** Cached page URL, restoring the previous copy if the current one
      *  is unusable; null when nothing usable is cached (first launch).
      *  No bundled page exists any more. */
     private String cachedPageUrl() {
         try {
-            if (isValidPage(readFileBytes(currentPageFile()))) {
+            if (isValidPageFile(currentPageFile())) {
                 return "file://" + currentPageFile().getAbsolutePath();
             }
             byte[] previous = readFileBytes(previousPageFile());
@@ -745,6 +815,7 @@ public class MainActivity extends Activity {
     }
 
     private void toast(final String text) {
+        if (destroyed) return;
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -762,6 +833,7 @@ public class MainActivity extends Activity {
      *  (settings button / placeholder retry) and bypasses throttle and
      *  the once-per-version prompt suppression. */
     private void checkForHotUpdate(final boolean force) {
+        if (destroyed) return;
         synchronized (this) {
             if (hotCheckRunning) {
                 if (force) reportUpdateResult("failed");
@@ -809,13 +881,17 @@ public class MainActivity extends Activity {
         if (!isValidPage(cached)) {
             // First launch: nothing to compare or prompt against, so
             // install directly and show the page.
-            if (installPage(remote)) {
+            if (!destroyed && installPage(remote)) {
                 getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                         .putLong("lastHotCheckMs", System.currentTimeMillis())
                         .apply();
                 runOnUiThread(new Runnable() {
                     @Override
-                    public void run() { loadCachedOrPlaceholder(); }
+                    public void run() {
+                        if (!destroyed && webView != null) {
+                            loadCachedOrPlaceholder();
+                        }
+                    }
                 });
             } else if (force) {
                 reportUpdateResult("failed");
@@ -833,6 +909,7 @@ public class MainActivity extends Activity {
                 prefs.getString("promptedVersion", ""))) {
             return;
         }
+        if (destroyed) return;
         pendingPage = remote;
         runOnUiThread(new Runnable() {
             @Override
@@ -841,7 +918,7 @@ public class MainActivity extends Activity {
     }
 
     private void showUpdatePrompt(final boolean force) {
-        if (updatePromptShowing || isFinishing()) return;
+        if (updatePromptShowing || destroyed || isFinishing()) return;
         updatePromptShowing = true;
         String message = "网页新版 v" + pendingVersion + " 可用。";
         if (!pendingChangelog.isEmpty()) message += "\n" + pendingChangelog;
@@ -905,7 +982,7 @@ public class MainActivity extends Activity {
                             ? pendingPage : fetchRemotePage();
                     pendingPage = null;
                     byte[] cached = readFileBytes(currentPageFile());
-                    if (remote != null
+                    if (!destroyed && remote != null
                             && (!isValidPage(cached)
                                 || pageVersion(remote) > pageVersion(cached))
                             && installPage(remote)) {
@@ -1020,6 +1097,20 @@ public class MainActivity extends Activity {
         return isValidPage(bytes) ? bytes : null;
     }
 
+    /** UA version comes from the installed package, never a literal:
+     *  a hardcoded copy is exactly how 1.10.17 survived into 1.10.18. */
+    private String userAgent() {
+        if (cachedUserAgent == null) {
+            String version = "unknown";
+            try {
+                version = getPackageManager()
+                        .getPackageInfo(getPackageName(), 0).versionName;
+            } catch (Exception ignored) {}
+            cachedUserAgent = "KotiyaKoi/" + version + " (Android)";
+        }
+        return cachedUserAgent;
+    }
+
     /** GET with manual redirect handling: every hop (and the final
      *  URL) must stay https on an allowlisted host. */
     private byte[] fetchBytes(String url, int maxBytes, String accept) {
@@ -1035,8 +1126,7 @@ public class MainActivity extends Activity {
                 conn.setReadTimeout(30000);
                 conn.setRequestProperty("Cache-Control", "no-cache");
                 conn.setRequestProperty("Accept", accept);
-                conn.setRequestProperty("User-Agent",
-                        "KotiyaKoi/1.10.17 (Android)");
+                conn.setRequestProperty("User-Agent", userAgent());
                 int code = conn.getResponseCode();
                 if (code == 301 || code == 302 || code == 303
                         || code == 307 || code == 308) {
@@ -1113,7 +1203,15 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void saveDataUrl(String url, String mimeType) {
+    private void saveDataUrl(final String url, final String mimeType) {
+        // DownloadListener fires on the UI thread; decoding + writing
+        // a data: payload there is jank/ANR bait, so hop off it.
+        new Thread(new Runnable() {
+            @Override public void run() { saveDataUrlSync(url, mimeType); }
+        }, "kotiya-data-save").start();
+    }
+
+    private void saveDataUrlSync(String url, String mimeType) {
         try {
             int comma = url.indexOf(',');
             if (comma < 0) throw new Exception("bad data url");
@@ -1138,6 +1236,7 @@ public class MainActivity extends Activity {
             if (type != null) values.put(MediaStore.Downloads.MIME_TYPE, type);
             values.put(MediaStore.Downloads.RELATIVE_PATH,
                     Environment.DIRECTORY_DOWNLOADS);
+            values.put(MediaStore.Downloads.IS_PENDING, 1);
             Uri dest = getContentResolver().insert(
                     MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
             if (dest == null) throw new Exception("no destination");
@@ -1147,6 +1246,9 @@ public class MainActivity extends Activity {
             } finally {
                 out.close();
             }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Downloads.IS_PENDING, 0);
+            getContentResolver().update(dest, done, null, null);
             toast("已保存到下载目录：" + filename);
         } catch (Exception e) {
             toast("保存失败：" + e.getMessage());
@@ -1206,7 +1308,7 @@ public class MainActivity extends Activity {
         }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (ActivityNotFoundException ignored) {
+        } catch (Exception ignored) {
             // No app can handle this link; stay on the pond.
         }
         return true;
@@ -1221,6 +1323,10 @@ public class MainActivity extends Activity {
                 + leftInsetCssPx + "px');"
                 + "document.documentElement.style.setProperty('--right-padding','"
                 + rightInsetCssPx + "px');";
+        // Inset callbacks fire per keyboard-animation frame; only
+        // cross into JS when a value actually changed.
+        if (js.equals(lastInsetsJs)) return;
+        lastInsetsJs = js;
         webView.evaluateJavascript(js, null);
     }
 
@@ -1242,8 +1348,27 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        if (webView != null) webView.onPause();
+        // In PiP the gate video must keep playing; webView.onPause()
+        // would freeze exactly what PiP exists to show.
+        if (webView != null
+                && !(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        && isInPictureInPictureMode())) {
+            webView.onPause();
+        }
         super.onPause();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // Backgrounded and not in PiP: nothing keeps running. No
+        // service / foreground task exists in this shell; pausing the
+        // WebView (timers + media) is the whole background footprint.
+        if (webView != null
+                && !(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        && isInPictureInPictureMode())) {
+            webView.onPause();
+        }
     }
 
     @Override
@@ -1264,6 +1389,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        // Exit means exit: hot-check/download threads check this flag
+        // before prompting, toasting or reloading, and the pending
+        // page is dropped instead of installing after the user left.
+        destroyed = true;
+        gatePlaying = false;
+        pendingPage = null;
         if (fileChooserCallback != null) {
             fileChooserCallback.onReceiveValue(null);
             fileChooserCallback = null;
