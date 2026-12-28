@@ -102,6 +102,8 @@ public class MainActivity extends Activity {
     private volatile boolean gatePlaying = false;
     private float topInsetCssPx = 0f;
     private float bottomInsetCssPx = 0f;
+    private float leftInsetCssPx = 0f;
+    private float rightInsetCssPx = 0f;
     private boolean pageLoaded = false;
     private boolean showingPlaceholder = false;
     private boolean hotCheckRunning = false;
@@ -314,25 +316,37 @@ public class MainActivity extends Activity {
                 float density = getResources().getDisplayMetrics().density;
                 int top;
                 int bottom;
+                int left;
+                int right;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     android.graphics.Insets bars = insets.getInsets(
                             WindowInsets.Type.systemBars()
                                     | WindowInsets.Type.displayCutout());
                     top = bars.top;
                     bottom = bars.bottom;
+                    left = bars.left;
+                    right = bars.right;
                 } else {
                     top = insets.getSystemWindowInsetTop();
                     bottom = insets.getSystemWindowInsetBottom();
+                    left = insets.getSystemWindowInsetLeft();
+                    right = insets.getSystemWindowInsetRight();
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
                             && insets.getDisplayCutout() != null) {
                         top = Math.max(top, insets.getDisplayCutout().getSafeInsetTop());
                         bottom = Math.max(bottom,
                                 insets.getDisplayCutout().getSafeInsetBottom());
+                        left = Math.max(left,
+                                insets.getDisplayCutout().getSafeInsetLeft());
+                        right = Math.max(right,
+                                insets.getDisplayCutout().getSafeInsetRight());
                     }
                 }
                 topInsetCssPx = top / density;
                 updateTopFrostHeight(top);
                 bottomInsetCssPx = bottom / density;
+                leftInsetCssPx = left / density;
+                rightInsetCssPx = right / density;
                 if (pageLoaded) {
                     applyInsetsToPage();
                 }
@@ -1202,7 +1216,11 @@ public class MainActivity extends Activity {
         String js = "document.documentElement.style.setProperty('--top-padding','"
                 + topInsetCssPx + "px');"
                 + "document.documentElement.style.setProperty('--bottom-padding','"
-                + bottomInsetCssPx + "px');";
+                + bottomInsetCssPx + "px');"
+                + "document.documentElement.style.setProperty('--left-padding','"
+                + leftInsetCssPx + "px');"
+                + "document.documentElement.style.setProperty('--right-padding','"
+                + rightInsetCssPx + "px');";
         webView.evaluateJavascript(js, null);
     }
 

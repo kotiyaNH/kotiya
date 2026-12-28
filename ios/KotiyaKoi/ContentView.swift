@@ -48,8 +48,9 @@ struct ContentView: View {
             .allowsHitTesting(false)
             if downloading {
                 VStack { Spacer(); Button("取消下载") { NotificationCenter.default.post(name: .init("kotiyaCancelDownload"), object: nil) }
-                    .padding(.horizontal, 18).padding(.vertical, 10)
-                    .background(.ultraThinMaterial, in: Capsule()) }
+                    .frame(minWidth: 120, minHeight: 44)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .contentShape(Capsule()) }
                 .padding(.bottom, 28)
             }
             if !splashGone {
@@ -480,7 +481,9 @@ struct KoiWebView: UIViewRepresentable {
                 } while FileManager.default.fileExists(atPath: dest.path)
             }
             downloadURL = dest
-            if #available(iOS 16.1, *) {
+            if #available(iOS 16.2, *) {
+                downloadActivityAny = try? Activity.request(attributes: DownloadAttributes(title: "下载"), content: .init(state: .init(progress: 0, fileName: suggestedFilename), staleDate: Date().addingTimeInterval(3600)))
+            } else if #available(iOS 16.1, *) {
                 downloadActivityAny = try? Activity.request(attributes: DownloadAttributes(title: "下载"), contentState: .init(progress: 0, fileName: suggestedFilename))
             }
             activeDownload = download; NotificationCenter.default.post(name: .init("kotiyaDownloading"), object: true)
