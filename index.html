@@ -26,14 +26,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF9F5" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1714" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e8e5e1" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.356" />
-<meta name="kotiya-changelog" content="26.1.2.356 管理后台推翻重来：橙线左列模块右列详情。" />
+<meta name="kotiya-page" content="26.1.2.357" />
+<meta name="kotiya-changelog" content="26.1.2.357 首页默认恢复明日方舟档案终端，橙线可选；平板横屏走桌面；海报终端橙线首页修复；网盘分类人话说明；重看开屏可跳过；左上角账号区收紧；开屏去黄框去灰底拉伸。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -122,10 +122,22 @@
     } catch (e) { /* no saved manual theme: follow system */ }
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     try {
-      var savedStyle = JSON.parse(localStorage.getItem('kotiya-settings') || '{}').style;
+      /* .357 首页默认恢复明日方舟档案终端；橙线保留可选。
+         一次性迁移：存量 duet（多为旧默认）切回 archive 并落盘，
+         之后用户在设置/顶栏自选橙线会正常记住，不再被覆盖。
+         自选过终端/海报/档案的老用户不迁移。 */
+      var _setObj = JSON.parse(localStorage.getItem('kotiya-settings') || '{}');
+      var savedStyle = _setObj.style;
+      if (localStorage.getItem('kotiya-style-archive-default-v357') !== '1') {
+        if (savedStyle === 'duet' || (savedStyle !== 'terminal' && savedStyle !== 'poster' && savedStyle !== 'archive')) {
+          savedStyle = 'archive'; _setObj.style = 'archive';
+          localStorage.setItem('kotiya-settings', JSON.stringify(_setObj));
+        }
+        localStorage.setItem('kotiya-style-archive-default-v357', '1');
+      }
       document.documentElement.setAttribute('data-style',
-        (savedStyle === 'duet' || savedStyle === 'terminal' || savedStyle === 'poster' || savedStyle === 'archive') ? savedStyle : 'duet');
-    } catch (e) { document.documentElement.setAttribute('data-style', 'duet'); }
+        (savedStyle === 'duet' || savedStyle === 'terminal' || savedStyle === 'poster' || savedStyle === 'archive') ? savedStyle : 'archive');
+    } catch (e) { document.documentElement.setAttribute('data-style', 'archive'); }
     /* .201 首帧同步状态栏色与 color-scheme,不等正文脚本 */
     var _st=document.documentElement.getAttribute('data-style');
     var _pond=_st==='archive'?(dark?'#000000':'#e8e5e1'):_st==='terminal'?(dark?'#0d0d0c':'#ece9e0'):_st==='poster'?(dark?'#0a0a0a':'#f2f0ea'):(dark?'#1a1714':'#FAF9F5');
@@ -9811,7 +9823,7 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span>已上线</span>
-          <span>网页 26.1.2.356</span>
+          <span>网页 26.1.2.357</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -9979,7 +9991,7 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
         <span class="hint" id="inviteHint"></span></div>
       </form>
       <form class="guest-form" id="gateForm"><h2 class="admin-detail-title">开屏</h2>
-        <p class="hint">关闭后访客不再看开屏视频。换视频后访客刷新生效；第一次看不可跳过、重看不可跳过、普通启动只播动画可跳过的规则不变。</p>
+        <p class="hint">关闭后访客不再看开屏视频。换视频后访客刷新生效；第一次看不可跳过；已看过重看可跳过；普通启动只播动画可跳过。</p>
         <div class="row"><button class="btn solid" type="button" id="gateToggle">读取中…</button>
         <span class="hint" id="gateAdminHint"></span></div>
         <div class="row"><label for="gateVideoSelect">当前开屏视频</label>
@@ -10030,8 +10042,8 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
       <div class="setting-row">
         <div class="s-text"><h2>风格</h2></div>
         <div class="segmented" role="group" aria-label="风格" id="setStyle">
-          <button type="button" data-value="duet">橙线</button>
           <button type="button" data-value="archive">档案</button>
+          <button type="button" data-value="duet">橙线</button>
           <button type="button" data-value="terminal">个人终端</button>
           <button type="button" data-value="poster">瑞士海报</button>
         </div>
@@ -10582,7 +10594,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.356",tags:["橙线","档案","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.357",tags:["档案","橙线","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -11225,13 +11237,13 @@ document.addEventListener('keydown', function(e){
 /* ============================================================
    Settings (persisted per device)
    ============================================================ */
-var kotiyaSettings = { theme:'system', style:'duet', marquee:true, transitions:true, spring:true, studyTitle:false };
+var kotiyaSettings = { theme:'system', style:'archive', marquee:true, transitions:true, spring:true, studyTitle:false };
 try {
   var savedSettings = JSON.parse(localStorage.getItem('kotiya-settings') || '{}');
   Object.keys(kotiyaSettings).forEach(function(k){
     if (savedSettings[k] !== undefined) kotiyaSettings[k] = savedSettings[k];
   });
-  if(['duet','archive','terminal','poster'].indexOf(kotiyaSettings.style)<0)kotiyaSettings.style='duet';
+  if(['duet','archive','terminal','poster'].indexOf(kotiyaSettings.style)<0)kotiyaSettings.style='archive';
   if(['system','light','dark'].indexOf(kotiyaSettings.theme)<0)kotiyaSettings.theme='system';
   /* 学习页标题改为默认隐藏：旧版会把默认的 studyTitle:true 一并存下来，
      只改默认值的话旧设备仍会显示。一次性迁移为隐藏并落盘；
@@ -11250,7 +11262,7 @@ try {
 var _settingsSnap=JSON.stringify(kotiyaSettings);
 function normalizeSettings(o){if(!o||typeof o!=='object')return;
  ['marquee','transitions','spring','studyTitle'].forEach(function(k){if(o[k]!==undefined)o[k]=o[k]===true;});
-if(o.style!==undefined&&['duet','archive','terminal','poster'].indexOf(o.style)<0)o.style='duet';
+if(o.style!==undefined&&['duet','archive','terminal','poster'].indexOf(o.style)<0)o.style='archive';
  if(o.theme!==undefined&&['system','light','dark'].indexOf(o.theme)<0)o.theme='system';
 }
 normalizeSettings(kotiyaSettings);_settingsSnap=JSON.stringify(kotiyaSettings);
@@ -11280,7 +11292,7 @@ function applySettings(){
   _setIf('data-transitions', kotiyaSettings.transitions ? 'on' : 'off');
   _setIf('data-spring', kotiyaSettings.spring ? 'on' : 'off');
   _setIf('data-study-title', kotiyaSettings.studyTitle === true ? 'on' : 'off');
-  var _nextStyle = ['duet','archive','terminal','poster'].indexOf(kotiyaSettings.style) >= 0 ? kotiyaSettings.style : 'duet';
+  var _nextStyle = ['duet','archive','terminal','poster'].indexOf(kotiyaSettings.style) >= 0 ? kotiyaSettings.style : 'archive';
   _setIf('data-style', _nextStyle);
   document.getElementById('styleLabel').textContent =
     kotiyaSettings.style === 'duet' ? '档案'
@@ -11372,7 +11384,7 @@ function switchStyle(next){
   setTimeout(function(){if(tok!==wipeTok||!wipePhase)return;wipe.classList.remove('run');if(wipeAnim){try{wipeAnim.cancel();}catch(e){}}if(kotiyaSettings.style!==wipeTarget)apply();root.classList.remove('style-switching');styleSwitching=false;wipePhase=null;wipeTarget=null;wipeAnim=null;},1800);
 }
 document.getElementById('styleBtn').addEventListener('click', function(){
-  var order = ['duet', 'archive', 'terminal', 'poster'];
+  var order = ['archive', 'terminal', 'poster', 'duet'];
   var next = order[(order.indexOf(wipeTarget || kotiyaSettings.style) + 1) % order.length];
   switchStyle(next);
 });
@@ -12696,19 +12708,60 @@ var el=document.getElementById('profileBody'); if(!el) return;
    (items||[]).forEach(function(f){
     if(!f||!f.name)return;
     var path=prefix?prefix+'/'+f.name:f.name;
-    if(f.id&&f.metadata)out.push({name:path});
+    if(f.id&&f.metadata)out.push({name:path,size:(f.metadata&&f.metadata.size)||0,time:f.created_at||''});
     else if(path.indexOf('trash/')!==0)queue.push(path);
    });
   }
   return out;
  }
+ /* .357 网盘模块化分类：按用途分组 + 人话说明；哈希/编码名不直接展示，
+    只给人话名 + 类型 + 大小 + 日期。受保护=系统文件，不能删。 */
+ function fmtSize(n){n=+n||0;if(!n)return'';return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+ function extOf(n){var m=/\.([a-z0-9]+)$/i.exec(n||'');return m?m[1].toLowerCase():''}
+ function typeOf(n){var e=extOf(n);if(/^(png|jpg|jpeg|gif|webp|avif|bmp|ico|svg)$/.test(e))return'图片';if(/^(mp4|webm|mov|mkv)$/.test(e))return'视频';if(/^(mp3|wav|ogg|m4a|flac)$/.test(e))return'音频';if(/^(pdf|txt|md|doc|docx|xls|xlsx|ppt|pptx|csv|epub|json)$/.test(e))return'文档';if(/^(zip|7z|rar|tar|gz|apk|ipa)$/.test(e))return'安装包/压缩包';return'文件'}
+ function decodeName(key){if(!/^f_[A-Za-z0-9_-]+\.[a-z0-9]+(\.[a-z0-9]+)?$/i.test(key))return key;try{var b64=key.slice(2).split('.')[0].replace(/-/g,'+').replace(/_/g,'/');while(b64.length%4)b64+='=';var bin=atob(b64),by=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);return new TextDecoder().decode(by)}catch(e){return key}}
+ function isHashName(n){var b=n.split('/').pop().replace(/\.[a-z0-9]+$/i,'');return /^[0-9a-f]{16,}$/i.test(b)||/^[A-Za-z0-9_-]{24,}$/.test(b)}
+ var CATS=[
+  {id:'gate',title:'开屏视频',desc:'进站先播的那段视频。在后台「开屏」模块换片，这里只是清单，不能删。'},
+  {id:'study',title:'学习媒体',desc:'学习区卡片里的图片和音频，文件名是系统哈希，看不懂是正常的。学习区会自动用，不用管，也不能删。'},
+  {id:'avatar',title:'用户头像',desc:'注册用户上传的头像图片。系统自动用，不能删。'},
+  {id:'drive',title:'网盘文件',desc:'网盘里存的文件。可以移入回收站，回收站里的之后能恢复。'},
+  {id:'other',title:'其他系统文件',desc:'网站自己用的文件。不确定用途就别动。'}];
+ function classify(path){
+  var base=path.split('/').pop();
+  if(base==='gate-v4.mp4')return{cat:'gate',label:'开屏视频（新版 · 当前默认）'};
+  if(base==='gate-v3.mp4')return{cat:'gate',label:'开屏视频（旧版 · 保留可选）'};
+  if(base==='gate.mp4'||base==='gate-v2.mp4')return{cat:'gate',label:'开屏视频（更旧版本）'};
+  if(base.indexOf('gate-custom-')===0)return{cat:'gate',label:'开屏视频（后台上传的自定义片）'};
+  if(path.indexOf('anki/')>=0)return{cat:'study',label:null};
+  if(path.indexOf('avatars/')>=0)return{cat:'avatar',label:'用户头像'};
+  if(path.indexOf('/files/')>=0||path.indexOf('/trash/')>=0||/^[0-9a-f-]{36}\//i.test(path))return{cat:'drive',label:decodeName(base)};
+  return{cat:'other',label:isHashName(path)?null:base};
+ }
+ function renderFiles(files){
+  if(!files.length){list.innerHTML='<p class="hint">网盘暂无文件</p>';return}
+  var groups={};CATS.forEach(function(c){groups[c.id]=[]});
+  files.forEach(function(f){var c=classify(f.name);groups[c.cat].push({f:f,label:c.label})});
+  list.innerHTML=CATS.filter(function(c){return groups[c.id].length}).map(function(c){
+   var items=groups[c.id],total=items.reduce(function(a,it){return a+(+it.f.size||0)},0);
+   var rows=items.map(function(it,i){
+    var name=it.label||(c.id==='study'?'学习卡片'+typeOf(it.f.name)+' '+(i+1):'系统'+typeOf(it.f.name)+' '+(i+1));
+    var meta=[typeOf(it.f.name),fmtSize(it.f.size),it.f.time?String(it.f.time).slice(0,10):''].filter(Boolean).join(' · ');
+    var isProt=prot(it.f.name);
+    return '<div class="guest-card drive-file"><span class="df-main"><span class="df-name">'+esc(name)+'</span><small class="df-meta">'+esc(meta)+'</small></span>'
+     +(isProt?'<span class="drive-badge">系统文件 · 不能删</span>':'<button type="button" class="btn ghost" data-drive-del="'+esc(it.f.name)+'" data-drive-label="'+esc(name)+'">移入回收站</button>')+'</div>';
+   }).join('');
+   return '<div class="drive-cat"><h3>'+c.title+'<small>'+items.length+' 个'+(total?' · 共 '+fmtSize(total):'')+'</small></h3><p>'+c.desc+'</p></div>'+rows;
+  }).join('');
+  list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){var dn=b.getAttribute('data-drive-del'),label=b.getAttribute('data-drive-label')||'这个文件';if(prot(dn)){alert('系统文件，不能删除。');return}if(!(await kotiyaConfirm('把「'+label+'」移入回收站？')))return;var t2=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():tok();__kotiyaFetch(window.__KOTIYA_SB__.url+'/storage/v1/object/move',{method:'POST',headers:hdr(t2),body:JSON.stringify({bucketId:'drive',sourceKey:dn,destinationKey:'trash/'+Date.now()+'__'+dn.replace(/\//g,'_')})}).then(function(r){if(r.ok)load();else alert('移入回收站失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('移入回收站失败，网络可能不太好。')});}});
+ }
+ window.__kotiyaRenderAdminDrive=renderFiles;
  async function load(){
   try{
    var t=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():tok();
    if(!t){list.innerHTML='<p class="hint">登录已过期，重新登录后台再看网盘。</p>';return}
    var files=await listAll(t);
-   list.innerHTML=files.length?files.map(function(f){return '<div class="guest-card"><p>'+esc(f.name)+(prot(f.name)?'（受保护）':'')+'</p>'+(prot(f.name)?'':'<button type="button" class="btn ghost" data-drive-del="'+esc(f.name)+'">移入回收站</button>')+'</div>'}).join(''):'<p class="hint">网盘暂无文件</p>';
-   list.querySelectorAll('[data-drive-del]').forEach(function(b){b.onclick=async function(){var dn=b.getAttribute('data-drive-del');if(prot(dn)){alert('受保护文件，不能删除。');return}if(!(await kotiyaConfirm('把 '+dn+' 移入回收站？')))return;var t2=window.__kotiyaFreshAdminToken?await window.__kotiyaFreshAdminToken():tok();__kotiyaFetch(window.__KOTIYA_SB__.url+'/storage/v1/object/move',{method:'POST',headers:hdr(t2),body:JSON.stringify({bucketId:'drive',sourceKey:dn,destinationKey:'trash/'+Date.now()+'__'+dn.replace(/\//g,'_')})}).then(function(r){if(r.ok)load();else alert('移入回收站失败，登录可能过期了，重新登录再试。')}).catch(function(){alert('移入回收站失败，网络可能不太好。')});}});
+   renderFiles(files);
   }catch(e){list.innerHTML='<p class="hint">读取失败</p>'}
  }
  window.__kotiyaLoadAdminDrive=load; if(localStorage.getItem('kotiya-admin-token')||sessionStorage.getItem('kotiya-admin-token'))load();
@@ -12907,8 +12960,16 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
     if((playingFile||gateFile)===GATE_DEFAULT){localStorage.setItem('kotiya-gate-seen','1');if(uname)localStorage.setItem('kotiya-gate-seen-'+uname,'1');}
     }catch(e){}}
   function uploadMarker(){if(!uid||!utoken)return;__kotiyaFetch(SB+'/storage/v1/object/drive/gate-seen/'+uid+'.json',{method:'POST',headers:{'apikey':SBKEY,'Authorization':'Bearer '+utoken,'x-upsert':'true','Content-Type':'application/json'},body:JSON.stringify({name:uname,video:playingFile||gateFile,seen_at:new Date().toISOString(),page:(document.querySelector('meta[name="kotiya-page"]')||{}).content||''})}).then(function(r){glog('gate-seen marker upload status='+r.status);}).catch(function(){glog('gate-seen marker upload fail');});}
-  /* 视频阶段不给跳过：第一次见不可跳过，点重新播放也不可跳过。
+  /* .357 跳过规则（kotiya 定）：第一次看不可跳过；已看过/重看必须有跳过按钮。
      普通启动不播视频、只播开屏动画，动画可跳过且跳过直接进站。 */
+  var gateSeenBefore=false;try{gateSeenBefore=hasSeenLocal();}catch(e){}
+  var gateCanSkip=!!(replay||gateSeenBefore);
+  var skipBtn=document.createElement('button');
+  skipBtn.type='button';skipBtn.id='gateSkipBtn';skipBtn.textContent='跳过';
+  skipBtn.setAttribute('aria-label','跳过开屏视频');
+  skipBtn.hidden=!gateCanSkip;
+  gate.appendChild(skipBtn);
+  skipBtn.onclick=function(e){e.stopPropagation();skipBtn.hidden=true;glog('skip gate (seen/replay)');enter(true,false);};
   gate.addEventListener('contextmenu',function(e){e.preventDefault();});
   /* 开屏滚动锁：只在开屏真正显示（startGate）时才加，进站/跳过必解。
      .137 起无条件加锁、但已看过/后台关闭等快速通道只 gate.remove() 没解锁，
@@ -12943,7 +13004,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
           document.documentElement.classList.remove('kotiya-gate-lock');
           if(window.__kotiyaMaybeDuetGuide)window.__kotiyaMaybeDuetGuide();};
         setTimeout(finish,27000); /* 动画回调万一不回，不锁死页面 */
-        try{fn({force:true,noSkip:!!(replay||forceBoot||!bootSeen),onDone:finish});}
+        try{fn({force:true,noSkip:!!(!gateCanSkip&&(forceBoot||!bootSeen)),onDone:finish});}
         catch(e){glog('boot fn throw '+(e&&e.name));finish();}
         return;
       }
@@ -15654,8 +15715,8 @@ syncOverlayLock();syncBackTop();
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.356",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.356"],["风格","橙线 / 档案 / 终端 / 海报"],["双端","主 App iOS v1.10.23 / 安卓 v1.10.18"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.357",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.357"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App iOS v1.10.23 / 安卓 v1.10.18"]],
      body:["当前风格点右上角 ◆ 或进设置，可在橙线、档案、个人终端、瑞士海报之间切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -15664,7 +15725,7 @@ syncOverlayLock();syncBackTop();
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.356、学习区 2026-12-28.5（v35）、主 App iOS v1.10.23 / 安卓 v1.10.18。"],
+           "三套版本号彼此独立：网页 26.1.2.357、学习区 2026-12-28.5（v35）、主 App iOS v1.10.23 / 安卓 v1.10.18。"],
      notes:["界面与代码源码公开（PolyForm 非商用），images/ 素材不在授权范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -18007,23 +18068,12 @@ html[data-style="duet"] :is(.duet-brand,.duet-guide-brand)::after{display:none!i
 .v353-index a:hover{color:#D97757;padding-left:8px}
 html[data-style="duet"] #view-drawings .v349-head h1{font-size:clamp(64px,10vw,120px)}
 .v353-arch-grid{display:none}
+/* .357 撤 .353 横屏覆盖：档案大厅恢复明日方舟斜置编号阵列（不再藏阵列换档案墙）；
+   平板横屏与桌面同走桌面布局，橙线四入口一行，手机才单栏。 */
 @media(min-width:700px) and (orientation:landscape) and (min-height:501px){
- /* 平板横屏大厅 2x2 大卡（覆盖 .352 四列） */
- html[data-style="duet"] .duet-cards{grid-template-columns:1fr 1fr!important;column-gap:24px;row-gap:24px;bottom:48px}
- html[data-style="duet"] .duet-card{border:1px solid var(--duet-line);border-radius:24px;min-height:112px;padding:24px;align-items:center;font-size:30px}
- html[data-style="duet"] .duet-card:first-child{border-top:1px solid var(--duet-line)}
- /* 档案大厅：斜置阵列/刻度/计数/落版全删，档案墙铺满 */
- html[data-style="archive"] :is(#archArray,.arch-array-nav,.arch-col-nav,.arch-counter,.arch-finale,.arch-hint,.arch-callout,.arch-caption,.arch-powered){display:none!important}
- html[data-style="archive"] .arch-brand .arch-guide,html[data-style="archive"] .arch-brand .arch-result,html[data-style="archive"] .arch-brand>div,html[data-style="archive"] .arch-brand p{display:none!important}
- html[data-style="archive"] .v353-arch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:absolute;left:400px;right:64px;top:280px;z-index:5}
- html[data-style="archive"] .v353-arch-grid a{display:flex;align-items:center;gap:20px;min-height:208px;padding:24px;border:1px solid var(--arch-line);color:var(--arch-ink);text-decoration:none;font-size:32px;transition:border-color .45s ease,padding-left .45s cubic-bezier(.22,1,.36,1)}
- html[data-style="archive"] .v353-arch-grid a i{font-style:italic;color:var(--arch-gold-text);font-size:20px}
- html[data-style="archive"] .v353-arch-grid a:hover{border-color:var(--arch-gold-text);padding-left:32px}
-}
-@media(min-width:1181px) and (pointer:fine){
- /* 桌面大厅恢复四入口行式（平板触摸横屏走2x2） */
- html[data-style="duet"] .duet-cards{grid-template-columns:repeat(4,1fr)!important;column-gap:48px;row-gap:0;bottom:64px}
+ html[data-style="duet"] .duet-cards{left:max(64px,calc(env(safe-area-inset-left,0px) + 64px));right:max(64px,calc(env(safe-area-inset-right,0px) + 64px));width:auto;top:auto;bottom:64px;display:grid;grid-template-columns:repeat(4,1fr)!important;column-gap:48px;row-gap:0}
  html[data-style="duet"] .duet-card{border:none;border-top:1px solid var(--duet-line);border-radius:0;min-height:84px;padding:16px 4px;align-items:flex-start;font-size:26px}
+ html[data-style="duet"] .duet-brand{font-size:clamp(88px,9vw,144px)}
 }
 @media(max-width:699px){.v353-index{gap:8px 32px;font-size:22px;margin-bottom:40px}}
 </style>
@@ -18055,6 +18105,64 @@ html[data-style="duet"][data-theme="dark"] #archSearchResults code{color:#E08A5F
 html[data-style="poster"][data-theme="light"] :is(#adminEmail,#adminPassword)::placeholder{color:#4F4F4F!important;opacity:1}
 /* 焦点圈浅色压深：陶土橙圈对奶油纸2.96<3 */
 html[data-style="duet"][data-theme="light"] :focus-visible{outline-color:#9A4A28!important}
+</style>
+<style id="v357-arknights">
+/* .357 明日方舟默认 + 海报/终端/橙线首页显示修复 + 网盘分类 + 开屏跳过。
+   首页默认 archive 阵列；橙线可选。平板横屏=桌面，手机单栏。 */
+/* 海报/终端大标题：去左右渐隐遮罩与 100vw 负边距（K 被裁/发灰），标题回实色 */
+html[data-style="poster"] .big-name,html[data-style="terminal"] .big-name{
+  width:auto;max-width:100%;margin-left:0;overflow:visible;
+  -webkit-mask-image:none;mask-image:none}
+html[data-style="poster"][data-theme="light"] .big-name{color:#141414!important}
+html[data-style="poster"][data-theme="light"] .big-name .period{color:#C8402A!important}
+html[data-style="poster"][data-theme="dark"] .big-name{color:#F2F0EA!important}
+html[data-style="poster"][data-theme="dark"] .big-name .period{color:#E4573D!important}
+/* 首页按钮：≥901 原 width:100% 横排 nowrap 四个全宽挤出屏（黄条/白条溢出根因）。
+   改桌面左下竖排一列，宽封顶，不溢出；手机一行四钮不变。 */
+@media(min-width:901px){
+  #view-home .hero-cta{flex-direction:column;flex-wrap:nowrap;width:min(520px,100%);gap:12px}
+  #view-home .hero-cta .btn{width:100%}
+}
+/* 终端圆环：整环进屏内，不再右裁 */
+[data-style="terminal"] .terminal-deco .ring{right:clamp(24px,4vw,64px);width:48vmin;height:48vmin}
+@media(max-width:560px){[data-style="terminal"] .terminal-deco .ring{width:64vmin;height:64vmin;right:16px;top:22%}}
+/* 档案品牌：去负边距裁切，手机顶栏不压品牌字 */
+#archiveHall .arch-brand h1{margin-left:0}
+@media(max-width:699px){#archiveHall .arch-brand h1{font-size:52px}}
+/* 开屏跳过按钮（已看过/重看才出现，首看不给）：右上安全区，44 命中 */
+#videoGate>#gateSkipBtn{position:absolute!important;z-index:6;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)));right:calc(20px + max(env(safe-area-inset-right,0px),var(--right-padding,0px)));z-index:6;background:rgba(20,20,20,.55);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:12px 24px;font-size:15px;min-height:44px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#gateSkipBtn[hidden]{display:none!important}
+#gateSkipBtn:focus-visible{outline:3px solid #C5A16B;outline-offset:2px}
+html[data-style="archive"] #gateSkipBtn{border-radius:0!important}
+/* 后台网盘分类：模块头 + 人话说明 + 文件行（哈希名不展示） */
+#adminDriveList{display:block!important}
+.drive-cat{margin:24px 0 8px}
+.drive-cat h3{margin:0;font-size:17px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.drive-cat h3 small{font-size:13px;opacity:.65;font-weight:400}
+.drive-cat p{margin:4px 0 0;font-size:13px;opacity:.7;line-height:1.6}
+.drive-file{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.drive-file .df-main{flex:1;min-width:0}
+.drive-file .df-name{word-break:break-word}
+.drive-file .df-meta{display:block;font-size:13px;opacity:.65;margin-top:2px}
+.drive-badge{flex:none;font-size:12px;padding:3px 10px;border:1px solid currentColor;border-radius:999px;opacity:.8}
+html[data-style="archive"] .drive-badge{border-radius:0}
+/* .357 左上角账号区收紧（kotiya：那一坨）：头像 34→28、间距 9→8、名字封顶截断，
+   灰块减淡加细边；窄屏只留头像，顶栏不再拥挤。命中区仍 44（brand min-height）。 */
+header.nav .brand{flex:none;min-width:0;padding:0!important}
+header.nav .nav-guest,header.nav .nav-user{display:flex;align-items:center;gap:8px;min-width:0}
+header.nav .nav-guest-avatar,header.nav .nav-user img{width:28px!important;height:28px!important;flex:none}
+header.nav .nav-guest-avatar{background:rgba(140,150,170,.18);border:1px solid rgba(140,150,170,.35);box-sizing:border-box}
+header.nav .nav-guest-avatar svg{width:18px;height:18px}
+header.nav .nav-guest-name,header.nav .nav-user-name{font-size:13px;max-width:min(18vw,120px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){header.nav .nav-guest-name,header.nav .nav-user-name{display:none}}
+/* .357 开屏去黄框 + 去灰底拉伸（kotiya）：全屏按钮焦点金色描边框取消，
+   焦点只给提示文字下划线；视频铺满裁切不变形，底恒黑，不露灰色占位。 */
+#videoGate{background:#000!important;border:0!important;outline:none!important;box-shadow:none!important}
+#gateVid{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;background:#000!important}
+#gateHint{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important}
+#gateHint:focus-visible{outline:none!important}
+#gateHint:focus-visible #gateHintText{text-decoration:underline;text-underline-offset:6px}
+#gateSkipBtn:focus-visible,#gateReplayBtn:focus-visible,#gatePipBtn:focus-visible,#gateSoundBtn:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
 </style>
 <svg id="duetSubLines" aria-hidden="true" preserveAspectRatio="none"></svg>
 <div id="duetGuide" hidden role="dialog" aria-modal="true" aria-label="橙线引导">
