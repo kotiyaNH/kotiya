@@ -2852,9 +2852,19 @@ html[data-style="duet"] .ka-root .ka-grid-2{gap:16px}
 html[data-style="duet"] .ka-root :is(.ka-grid-2,.ka-sync-grid) :is(.ka-card,.ka-sync-box){margin:0}
 html[data-style="duet"] .ka-root .ka-sync-grid{gap:16px}
 
-/* .349 与主站同语言：画廊杂志层级、渐亮渐暗、间距4倍数 */
-:root{--v349-orange:#D97757}
-button,a,input,textarea,select{transition:background-color .45s ease,color .45s ease,border-color .45s ease,transform .35s ease,opacity .45s ease}
-button:active{transform:scale(.97)}
-:focus-visible{outline:2px solid var(--v349-orange);outline-offset:3px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* .349/.350 与主站同语言：渐亮渐暗、中文不斜。
+   全部限定在学习区根/浮层内——本表由主站动态加载进同一文档，
+   裸 button/[class*="card"] 等全局规则会污染主站其它风格（档案硬影/焦点色）。 */
+.ka-root{--v349-orange:#D97757;--ka-paper:#FAF9F5;--ka-card:#FAF9F5}
+:is(.ka-root,#kotiyaAnkiQtModals) :is(button,a,input,textarea,select){transition:background-color .45s ease,color .45s ease,border-color .45s ease,transform .35s ease,opacity .45s ease}
+:is(.ka-root,#kotiyaAnkiQtModals) button:active{transform:scale(.97)}
+:is(.ka-root,#kotiyaAnkiQtModals) :focus-visible{outline:2px solid var(--v349-orange,#D97757);outline-offset:3px}
+:is(.ka-root,#kotiyaAnkiQtModals) :is(h1,h2,h3,h4,button,input,textarea,select,label){font-style:normal!important}
+:is(.ka-root,#kotiyaAnkiQtModals) :is([class*="card"],[class*="panel"]){box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){.ka-root *,.ka-root *::before,.ka-root *::after,#kotiyaAnkiQtModals *,#kotiyaAnkiQtModals *::before,#kotiyaAnkiQtModals *::after{animation:none!important;transition:none!important}}
+
+/* .351 触摸区：粗指针下学习区控件一律 44（原 ka-btn 40/sm 38/菜单页签 36/图标钮 28/声音钮 36） */
+@media (pointer: coarse) {
+  .ka-root :is(.ka-btn,.ka-btn.sm,.ka-menu-item,.ka-tab,.ka-tab-btn,.ka-nav-btn){min-height:44px}
+  .ka-root :is(.ka-icon-btn,.ka-sound-btn){width:44px;height:44px}
+}
