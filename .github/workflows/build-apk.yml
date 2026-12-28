@@ -6,8 +6,7 @@ on:
       - main
     paths:
       - "android/**"
-      - "index.html"
-      - "kotiya-anki/**"
+        - "kotiya-anki/**"
       - "images/**"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
