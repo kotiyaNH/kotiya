@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.358" />
-<meta name="kotiya-changelog" content="26.1.2.358 开屏视频完整显示黑边不裁切，未播放黑屏盖住原生灰按钮只留点一下播放；画中画按钮移右下命中区48。" />
+<meta name="kotiya-page" content="26.1.2.360" />
+<meta name="kotiya-changelog" content="26.1.2.360 档案左上角去拥挤、开屏按钮安全区、公告不压顶栏、性能与对比度、网盘分类与跨标签登出修复。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -73,9 +73,9 @@
   window.__kotiyaLog('page load '+location.origin+location.pathname+' '+navigator.userAgent);
 })();
 </script>
-<link rel="icon" href="images/favicon.svg?v=356" type="image/svg+xml" />
-<link rel="icon" href="images/icon-192.png?v=356" type="image/png" sizes="192x192" />
-<link rel="apple-touch-icon" href="images/icon-192.png?v=356" sizes="192x192" />
+<link rel="icon" href="images/favicon.svg?v=360" type="image/svg+xml" />
+<link rel="icon" href="images/icon-192.png?v=360" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="images/icon-192.png?v=360" sizes="192x192" />
 <meta name="description" content="kotiya. 实验、学习、工坊。" />
 <link rel="canonical" href="https://kotiya.kz.ci/" />
 <link rel="manifest" href="manifest.webmanifest" />
@@ -84,7 +84,7 @@
 <meta property="og:title" content="kotiya — 个人网站" />
 <meta property="og:description" content="kotiya. 实验、学习、工坊。" />
 <meta property="og:url" content="https://kotiya.kz.ci/" />
-<meta property="og:image" content="https://kotiya.kz.ci/images/og.jpg?v=356" />
+<meta property="og:image" content="https://kotiya.kz.ci/images/og.jpg?v=360" />
 <meta property="og:image:alt" content="kotiya 个人档案：11 份档案、6 个实验" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -92,7 +92,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="kotiya — 个人网站" />
 <meta name="twitter:description" content="kotiya. 实验、学习、工坊。" />
-<meta name="twitter:image" content="https://kotiya.kz.ci/images/og.jpg?v=356" />
+<meta name="twitter:image" content="https://kotiya.kz.ci/images/og.jpg?v=360" />
 <meta name="twitter:image:alt" content="kotiya 个人档案：11 份档案、6 个实验" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1204,7 +1204,7 @@
 
   .nav{border-bottom:none!important;box-shadow:none!important;outline:none!important}
 
-  #view-profile{--profile-bg:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),url("images/profile-bg.webp?v=356") center/cover;background:none;position:relative;isolation:isolate;border-radius:28px;padding:28px 22px}
+  #view-profile{--profile-bg:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.45)),url("images/profile-bg.webp?v=360") center/cover;background:none;position:relative;isolation:isolate;border-radius:28px;padding:28px 22px}
   #view-profile .setting-row{background:rgba(10,18,32,.28)!important;backdrop-filter:blur(4px) saturate(240%) contrast(1.14) brightness(1.08);-webkit-backdrop-filter:blur(4px) saturate(240%) contrast(1.14) brightness(1.08);border:none!important;border-radius:26px!important;box-shadow:0 18px 40px rgba(0,0,0,.30)!important}
 
   .scribble-btn{position:relative;overflow:visible} .scribble-btn>*{position:relative;z-index:1} .scribble-btn svg{position:absolute;inset:-6px -14px;z-index:0;width:calc(100% + 28px);height:calc(100% + 12px);pointer-events:none} .scribble-btn svg path{stroke-dasharray:380;stroke-dashoffset:380;animation:scribbleDraw .5s forwards} @keyframes scribbleDraw{to{stroke-dashoffset:0}} .scribble-btn{min-width:220px;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.05) 45%,rgba(255,255,255,.16))!important;backdrop-filter:blur(22px) saturate(240%) contrast(1.18) brightness(1.12);-webkit-backdrop-filter:blur(22px) saturate(240%) contrast(1.18) brightness(1.12);border-radius:26px!important;border:none!important;box-shadow:inset 0 2px 1px rgba(255,255,255,.65),inset 0 -10px 18px rgba(255,255,255,.10),inset 10px 0 18px rgba(255,255,255,.08),0 14px 34px rgba(0,0,0,.32)!important;text-align:center} .scribble-btn::after{display:none!important} .scribble-btn::before{content:"";position:absolute;inset:0;border-radius:26px;background:linear-gradient(115deg,rgba(0,0,0,.10),rgba(0,0,0,0) 42%,rgba(0,0,0,.08));backdrop-filter:blur(2px) saturate(190%) contrast(1.12) brightness(1.10);-webkit-backdrop-filter:blur(2px) saturate(190%) contrast(1.12) brightness(1.10);box-shadow:none;pointer-events:none;z-index:1} .scribble-btn>span{z-index:2} .scribble-btn{background:none!important;border:none!important;color:#fff!important;font-weight:800;padding:18px 34px!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important}
@@ -2111,7 +2111,7 @@ html.has-custom-bg #kotiyaCustomBg{display:block}
 #kotiyaCustomBg::after{content:"";position:absolute;inset:0;background:rgba(231,240,236,.55)}
 html[data-theme="dark"] #kotiyaCustomBg::after{background:rgba(5,10,20,.44)}
 /* 默认背景 .163：无自定义图时用内嵌图；终端/海报保持自身底色 */
-html.has-default-bg #kotiyaCustomBg::before{background-color:#141a1c;background-image:url("images/default-bg.jpg?v=356");background-position:center 38%;filter:blur(var(--kotiya-bg-blur,6px)) saturate(1.05);transform:translateZ(0)}
+html.has-default-bg #kotiyaCustomBg::before{background-color:#141a1c;background-image:url("images/default-bg.jpg?v=360");background-position:center 38%;filter:blur(var(--kotiya-bg-blur,6px)) saturate(1.05);transform:translateZ(0)}
 html.has-default-bg #kotiyaCustomBg::after{background:rgba(231,240,236,.78)}
 html[data-theme="dark"].has-default-bg #kotiyaCustomBg::after{background:rgba(5,8,9,.62)}
 
@@ -9630,6 +9630,72 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
 }
 @media(prefers-reduced-motion:reduce){#view-admin .admin-section{animation:none}#view-admin .admin-mod{transition:none}}
 </style>
+
+<style id="overnight359">
+/* overnight: gate black in all styles, buttons in place, hit areas */
+#videoGate{background:#000!important}
+#videoGate video{background:#000!important;object-fit:contain!important}
+#videoGate .gate-hint,#videoGate .gate-hint *{color:#fff!important;background:#000!important}
+#videoGate #gateSoundBtn,#videoGate #gateReplayBtn{position:absolute!important;z-index:6;min-height:44px;color:#fff!important;background:rgba(0,0,0,.55)!important}
+#videoGate #gateSoundBtn{right:116px!important;top:16px!important;left:auto!important}
+#videoGate #gateReplayBtn{right:20px!important;bottom:84px!important;top:auto!important;left:auto!important}
+@media(max-width:760px){.brand{min-width:44px!important;min-height:44px!important}}
+@media(max-width:900px){.poster-cta,.terminal-cta{flex-wrap:wrap!important}}
+</style>
+<style id="kotiya-v360">
+/* .360 左上角去拥挤:档案品牌只留 kotiya.+结果+快捷,删域名/档案11/01-11重复层 */
+#archiveHall .arch-brand>div:first-of-type,#archiveHall .arch-brand>p,#archiveHall .arch-guide{display:none!important}
+#archiveHall .arch-brand{width:360px}
+#archiveHall .arch-result{margin-top:24px}
+#archiveHall .arch-result b{font-size:28px;line-height:1.25}
+#archiveHall .arch-result span{margin-top:8px;font-size:14px;line-height:1.6}
+#archiveHall .arch-quick{flex-wrap:wrap;gap:8px;margin-top:16px}
+#archiveHall .arch-quick a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;box-sizing:border-box}
+#archStage[data-layout="compact"] .arch-brand{transform:scale(.62)}
+@media(max-height:460px) and (orientation:landscape){#archStage[data-layout="compact"] .arch-brand{transform:scale(.5)}}
+/* 开屏按钮安全区不重叠 */
+#videoGate #gateSoundBtn{right:calc(116px + max(env(safe-area-inset-right,0px),var(--right-padding,0px)))!important;top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important}
+#videoGate #gateReplayBtn{right:calc(20px + max(env(safe-area-inset-right,0px),var(--right-padding,0px)))!important;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;transform:none!important}
+/* 公告不压顶栏 */
+body.has-announce #kotiyaAnnounce{top:calc(76px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important}
+html[data-style="archive"] body.route-home.has-announce #kotiyaAnnounce,html[data-style="duet"] body.route-home.has-announce #kotiyaAnnounce{top:calc(76px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important}
+/* 档案底部两组不重叠:列导航上移一行 */
+@media(max-width:1900px){#archStage:not([data-layout="portrait"]) .arch-col-nav{bottom:76px}}
+#archStage[data-layout="portrait"] .arch-ticks button{width:44px;min-width:44px}
+#archStage[data-layout="portrait"] .arch-array-nav{overflow-x:auto;scrollbar-width:none}
+/* 抽屉安全区与宽度 */
+html[data-style="archive"] .drawer-panel{width:min(720px,100%)!important;padding:calc(24px + max(env(safe-area-inset-top,0px),var(--top-padding,0px))) max(24px,env(safe-area-inset-right,0px)) calc(32px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) max(24px,env(safe-area-inset-left,0px))!important;box-sizing:border-box}
+/* boot跳过右上+安全区 */
+.b-top{justify-content:flex-end!important;padding-top:calc(16px + max(env(safe-area-inset-top,0px),var(--top-padding,0px)))!important;padding-right:calc(20px + max(env(safe-area-inset-right,0px),var(--right-padding,0px)))!important}
+.duet-guide-brand{left:calc(24px + max(env(safe-area-inset-left,0px),var(--left-padding,0px)))!important}
+#duetGuideClose{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+/* 窄屏hero按钮换行 */
+@media(max-width:560px){#view-home .hero-cta{flex-wrap:wrap!important}#view-home .hero-cta .btn{flex:1 1 40%;white-space:normal}}
+/* 对比度 */
+.announce-kicker,[class*="kicker"]{opacity:1!important}
+#archSearchModal input::placeholder{opacity:1!important}
+@media(max-width:760px){header.nav .brand{justify-content:center}}
+/* .360 手机左上 kotiya. 句点被导航背景盖住截断:品牌层级在导航之上(pointer-events:none不挡点),
+   竖屏品牌略缩、导航收紧,句点与「检索」留足间距 */
+#archiveHall .arch-brand{z-index:8}
+@media(max-width:699px){
+#archStage[data-layout="portrait"] .arch-brand{transform:scale(.48)}
+#archStage[data-layout="portrait"] .arch-nav{gap:2px}
+#archStage[data-layout="portrait"] .arch-nav button{min-width:0;padding:0 6px}
+}
+@media(max-width:360px){#archStage[data-layout="portrait"] .arch-brand{transform:scale(.42)}}
+/* .360 左上只留品牌:档案数/说明/快捷移到右侧导航下方,手机移到顶栏下方整行 */
+#archiveHall .arch-result{position:absolute;right:59px;top:200px;z-index:7;margin-top:0!important;text-align:right;pointer-events:auto}
+#archiveHall .arch-quick{justify-content:flex-end}
+#archStage[data-mode="detail"] .arch-result{opacity:0;pointer-events:none}
+#archStage[data-layout="compact"] .arch-result{right:var(--arch-edge);top:88px}
+#archStage[data-layout="compact"] .arch-result b{font-size:22px}
+#archStage[data-layout="portrait"] .arch-result{left:var(--arch-edge);right:var(--arch-edge);top:calc(var(--arch-top-edge) + 56px);text-align:left;padding:8px 0;background:linear-gradient(180deg,rgba(var(--arch-paper-rgb),.92),rgba(var(--arch-paper-rgb),0))}
+#archStage[data-layout="portrait"] .arch-result b{display:inline;font-size:17px}
+#archStage[data-layout="portrait"] .arch-result span{display:inline;margin:0 0 0 8px;font-size:12px}
+#archStage[data-layout="portrait"] .arch-quick{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+#archStage[data-layout="portrait"] .arch-quick a{white-space:nowrap;padding:0 12px}
+</style>
 </head>
 <body><noscript><style>.view{display:none!important}.noscript-box{max-width:720px;margin:18vh auto;padding:0 24px;font-family:Georgia,"Songti SC",serif}.noscript-box h1{font-size:clamp(36px,9vw,64px);margin:12px 0}.noscript-box p{line-height:1.8}.noscript-box a{color:inherit}</style><div class="noscript-box"><div>01 / 11 · 首页</div><h1>kotiya.</h1><p>11 份档案 · 6 个实验。这一页需要 JavaScript 才能翻档案；先看结果：实验、艺术展、学习区与留言板都在站内。</p><p><a href="https://github.com/kotiyaNH/kotiya">GitHub · kotiyaNH/kotiya</a> · <a href="/mc/">MC 音乐工坊</a></p></div></noscript>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
@@ -9751,9 +9817,6 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
           <div>kotiya.kz.ci</div>
           <p><span>档案</span><b id="archBrandTotal">11</b></p>
           <div class="arch-guide">01 / 11</div>
-          <div class="arch-result"><b>11 份档案 · 6 个实验</b><span>先看结果，再翻档案。</span>
-            <nav class="arch-quick" aria-label="快捷入口"><a href="#/work">实验 →</a><a href="/mc/">MC 音乐工坊 →</a><a href="#/study">学习区</a><a href="#/tools">工具箱</a></nav>
-          </div>
         </div>
 
         <nav class="arch-nav" aria-label="档案终端系统">
@@ -9764,6 +9827,10 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
           <button type="button" id="archSettingsBtn" aria-label="打开设置"><span>设置</span></button>
           <button type="button" id="archMenuBtn" aria-label="打开菜单" aria-expanded="false" aria-controls="menuOverlay"><span>菜单</span></button>
         </nav>
+
+        <div class="arch-result"><b>11 份档案 · 6 个实验</b><span>先看结果，再翻档案。</span>
+          <nav class="arch-quick" aria-label="快捷入口"><a href="#/work">实验 →</a><a href="/mc/">MC 音乐工坊 →</a><a href="#/study">学习区</a><a href="#/tools">工具箱</a></nav>
+        </div>
 
         <div id="archArray" aria-label="五列循环档案阵列"></div><nav class="v353-arch-grid" aria-label="档案入口"><a href="#/"><i>01</i>首页</a><a href="#/work"><i>02</i>实验</a><a href="#/drawings"><i>03</i>艺术展</a><a href="#/about"><i>04</i>关于</a><a href="#/tools"><i>05</i>工具箱</a><a href="#/study"><i>06</i>学习</a><a href="#/guestbook"><i>07</i>留言</a><a href="#/settings"><i>08</i>设置</a><a href="#/profile"><i>09</i>个人</a><a href="/mc/"><i>10</i>工坊</a><a href="#/admin"><i>11</i>管理</a></nav>
 
@@ -9823,7 +9890,7 @@ html[data-theme="dark"] #view-admin .btn.solid{background:#D97757!important;bord
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span>已上线</span>
-          <span>网页 26.1.2.358</span>
+          <span>网页 26.1.2.360</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10570,7 +10637,7 @@ var DRAWING_ART = {
 function escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function artHtml(map,key){var f=map&&map[key];return typeof f==='function'?f():'';}
 var DRAWINGS = [
-  { art:"froglaugh", img:"images/froglaugh.jpg?v=356", title:"奶蛙捧腹大笑", year:"2026", medium:"头像 · 自画像", note:"馆长本人。笑成这样，说明今天网站没出 bug。" },
+  { art:"froglaugh", img:"images/froglaugh.jpg?v=360", title:"奶蛙捧腹大笑", year:"2026", medium:"头像 · 自画像", note:"馆长本人。笑成这样，说明今天网站没出 bug。" },
   { art:"carp", title:"两条锦鲤", year:"2026", medium:"蓝墨 · A5", note:"两条锦鲤绕来绕去，谁也不让谁。" },
   { art:"crane", title:"芦苇边的鹤", year:"2026", medium:"蓝墨 · A5", note:"安安静静站着，像在等什么好消息。" },
   { art:"lotus", title:"莲花开", year:"2026", medium:"蓝墨 · A4", note:"五瓣慢慢打开，提醒自己不用着急。" },
@@ -10594,17 +10661,17 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.358",tags:["档案","橙线","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.360",tags:["档案","橙线","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
-   steps:[["四套风格","橙线为新人默认，档案、终端、海报可切换。"],["转场","13 帧手绘转场，遮盖瞬间换页。"]]},
+   steps:[["四套风格","档案为默认，橙线、终端、海报可切换。"],["转场","13 帧手绘转场，遮盖瞬间换页。"]]},
   {slug:"main-app",art:"app",title:"主 App",meta:"双端 v2.0.0",tags:["双端","热更新"],
    blurb:"网站的双端壳。启动检查新版，确认后才替换。",
    overview:["不内置网页，联网拉取并校验。开屏、顶栏模糊、下载与快捷方式已做原生适配。"],
    role:"作者",timeline:"2026-12",status:"正式版已发布",
    steps:[["热更新","新版弹窗确认，校验通过才替换缓存。"],["原生适配","开屏不白闪，顶栏内容透出模糊。"]]},
-  {slug:"mc-workshop",art:"mc",title:"MC 音乐工坊",meta:"iOS / 安卓 · 27.8.1",tags:["MIDI","音色库","导出"],
+  {slug:"mc-workshop",art:"mc",title:"MC 音乐工坊",meta:"iOS / 安卓 · 27.8.39",tags:["MIDI","音色库","导出"],
    blurb:"把 MIDI 做成能听、能改、能导出的音乐。双端形态各按平台。",
    overview:["曲库、播放、轨道编辑、音色按需下载、导出可选加密存档。安卓保留多窗口，iOS 单页叠层。","宣传页：kotiya.kz.ci/mc"],
    role:"作者",timeline:"2026-12 持续迭代",status:"正式版已发布",
@@ -12702,7 +12769,7 @@ var el=document.getElementById('profileBody'); if(!el) return;
   var out=[],queue=[''],seen=0;
   while(queue.length&&out.length<500&&seen<200){
    var prefix=queue.shift();seen++;
-   var r=await __kotiyaFetch(window.__KOTIYA_SB__.url+'/storage/v1/object/list/drive',{method:'POST',headers:hdr(t),body:JSON.stringify({prefix:prefix,limit:100,offset:0,sortBy:{column:'name',order:'asc'}})});
+   var r=await __kotiyaFetch(window.__KOTIYA_SB__.url+'/storage/v1/object/list/drive',{method:'POST',headers:hdr(t),body:JSON.stringify({prefix:prefix,limit:1000,offset:0,sortBy:{column:'name',order:'asc'}})});
    if(!r.ok)throw new Error('list '+r.status);
    var items=await r.json();
    (items||[]).forEach(function(f){
@@ -13004,7 +13071,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('#setAdminL
           document.documentElement.classList.remove('kotiya-gate-lock');
           if(window.__kotiyaMaybeDuetGuide)window.__kotiyaMaybeDuetGuide();};
         setTimeout(finish,27000); /* 动画回调万一不回，不锁死页面 */
-        try{fn({force:true,noSkip:!!(!gateCanSkip&&(forceBoot||!bootSeen)),onDone:finish});}
+        try{fn({force:true,noSkip:!!(!gateCanSkip&&forceBoot),onDone:finish});}
         catch(e){glog('boot fn throw '+(e&&e.name));finish();}
         return;
       }
@@ -14279,7 +14346,7 @@ document.addEventListener('click',function(e){if(e.target.closest('#setReplayGat
     pipBtn.addEventListener('click',function(e){e.stopPropagation();togglePiP();});
     gate.appendChild(pipBtn);
     vid.addEventListener('playing',function(){
-      pipBtn.hidden=false;
+      pipBtn.hidden=!(document.pictureInPictureEnabled||vid.webkitSupportsPresentationMode);
       try{if(window.KotiyaShell&&KotiyaShell.setGatePlaying)KotiyaShell.setGatePlaying(true);}catch(e){}
       if(!guardOn){guardOn=true;maxWatched=vid.currentTime||0;}
       if('mediaSession' in navigator){
@@ -14557,6 +14624,7 @@ document.addEventListener('keydown',function(e){
   if(_cf||_kd){e.preventDefault();e.stopImmediatePropagation();
     var _cb=_cf?_cf.querySelector('[data-kc="0"]'):_kd.querySelector('.kd-cancel');
     if(_cb)_cb.click();return;} /* 确认框为顶层：Esc 只取消它，不关下层 */
+  var _gd=document.getElementById('duetGuide');if(_gd&&!_gd.hidden){e.preventDefault();e.stopImmediatePropagation();var _gc=document.getElementById('duetGuideClose');if(_gc)_gc.click();return;}
   var _topE=topOverlayEl();
   if(_topE&&(_topE.id==='videoGate'||_topE.id==='archBoot')){e.preventDefault();e.stopImmediatePropagation();return;}
   if(_topE&&_topE.id==='archSearchModal'){e.preventDefault();e.stopImmediatePropagation();_topE.hidden=true;syncOverlayLock();if(lastTrigger&&document.contains(lastTrigger)&&!lastTrigger.closest('[inert]')){try{lastTrigger.focus({preventScroll:true});}catch(_e){}}return;}
@@ -15517,7 +15585,7 @@ syncOverlayLock();syncBackTop();
   function syncUI(){
     var has=!!current();
     clearBtn.disabled=!has;
-    if(status)status.textContent=has?' 当前已加载自定义背景，页面微模糊中。':' 当前用的是默认背景图。';
+    if(status)status.textContent=has?' 当前已加载自定义背景。':' 当前没有自定义背景。';
   }
   function save(data){
     try{localStorage.setItem(KEY,data);return true;}catch(e){return false;}
@@ -15557,7 +15625,7 @@ syncOverlayLock();syncBackTop();
     if(f.size>15*1024*1024){toast('图片太大了（超过 15 MB），换一张小一点的。');return;}
     var tries=[[1920,.85],[1600,.8],[1280,.75],[1024,.7]];
     var finish=function(data){
-      if(data&&data.length<3800000&&save(data)){apply(data);toast('自定义背景已锁定，页面微模糊中。');return true;}
+      if(data&&data.length<3800000&&save(data)){apply(data);toast('自定义背景已锁定。');return true;}
       return false;
     };
     var legacy=function(){
@@ -15583,7 +15651,7 @@ syncOverlayLock();syncBackTop();
   clearBtn.addEventListener('click',function(){
     try{localStorage.removeItem(KEY);}catch(e){}
     apply(null);
-    toast('自定义背景已清除，恢复默认背景图。');
+    toast('自定义背景已清除。');
   });
   var blurSlider=document.getElementById('setBgBlur');
   var blurVal=document.getElementById('setBgBlurVal');
@@ -15715,8 +15783,8 @@ syncOverlayLock();syncBackTop();
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.358",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.358"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.360",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.360"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
      body:["当前风格点右上角 ◆ 或进设置，可在橙线、档案、个人终端、瑞士海报之间切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -15725,7 +15793,7 @@ syncOverlayLock();syncBackTop();
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.358、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
+           "三套版本号彼此独立：网页 26.1.2.360、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
      notes:["界面与代码源码公开（PolyForm 非商用），images/ 素材不在授权范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -16109,7 +16177,7 @@ syncOverlayLock();syncBackTop();
   function syncBgInert() {
     const modalOpen = !modal.hidden;
     const bgLocked = modalOpen || mode === "detail";
-    hall.querySelectorAll("#archArray,.arch-callout,.arch-array-nav,.arch-col-nav,.arch-footer,.arch-brand,.arch-counter").forEach(el => {
+    hall.querySelectorAll("#archArray,.arch-callout,.arch-array-nav,.arch-col-nav,.arch-footer,.arch-brand,.arch-counter,.arch-result").forEach(el => {
       el.inert = bgLocked;
     });
     const nav = hall.querySelector(".arch-nav");
@@ -17059,7 +17127,7 @@ document.querySelectorAll(".menu-list li").forEach(function(li){var a=li.querySe
 function afterRoute(){fixLabels();var v=document.querySelector(".view.active h1");if(!v)return;v.setAttribute("tabindex","-1");var ae=document.activeElement;var lost=!ae||ae===document.body||!ae.getClientRects().length||!!ae.closest(".menu-overlay,.view:not(.active)");if(lost&&!document.querySelector(".auth-overlay.open,.settings-drawer.open,.menu-overlay.open")){try{v.focus({preventScroll:true});}catch(e){}}}
 addEventListener("hashchange",function(){setTimeout(afterRoute,340);});
 function fixWork(){document.querySelectorAll(".work-card,.panel").forEach(function(c,i){var cur=c.classList.contains("active")||c.getAttribute("aria-selected")==="true";if(c.closest(".work-track")){c.inert=!cur;c.setAttribute("aria-hidden",cur?"false":"true");}});}
-setInterval(fixWork,1200);
+setInterval(function(){if(!document.hidden)fixWork();},3000);
 if(document.readyState!=="loading")fixLabels();else addEventListener("DOMContentLoaded",fixLabels);
 })();
 </script>
@@ -17238,6 +17306,7 @@ syncTC();setTimeout(syncTC,800);setTimeout(syncTC,3000);
 /* 登录跨标签同步 + 过期 token 不显示已登录 + 登录后广播重检 */
 window.addEventListener('storage',function(e){
   if(['kotiya-user','kotiya-admin-token','kotiya-avatar'].indexOf(e.key)<0)return;
+  if((e.key==='kotiya-user'||e.key==='kotiya-admin-token')&&!e.newValue){location.reload();return;}
   if(window.__kotiyaRenderUser)window.__kotiyaRenderUser();
   if(window.__kotiyaRenderProfile)window.__kotiyaRenderProfile();
   document.dispatchEvent(new CustomEvent('kotiya-auth-changed'));
@@ -18339,7 +18408,7 @@ function updateLit(samples){
   if(animOff()||!isDuet()){clearLit();return;}
   var now=performance.now(),dt=litLastT?Math.min(.05,(now-litLastT)/1000):1/60;litLastT=now;
   var refresh=now-litRectAt>240;if(refresh)litRectAt=now;
-  document.querySelectorAll(LIT_SEL).forEach(function(el){
+  document.querySelectorAll(LIT_SEL).forEach(function(el){if(el.offsetParent===null&&getComputedStyle(el).position!=='fixed')return;
     var st=litState(el);
     if(refresh||!st.rect)st.rect=el.getBoundingClientRect();
     var r=st.rect,target=Math.max(st.hov*.85,st.press);
