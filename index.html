@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.362" />
-<meta name="kotiya-changelog" content="26.1.2.362 工坊/学习区版本号对齐、档案右侧底衬与底部重叠、菜单横向溢出、详情面板透字、Cookie让位、死代码清理。" />
+<meta name="kotiya-page" content="26.1.2.363" />
+<meta name="kotiya-changelog" content="26.1.2.363 工坊/学习区版本号对齐、档案右侧底衬与底部重叠、菜单横向溢出、详情面板透字、Cookie让位、死代码清理。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -9709,7 +9709,41 @@ html[data-style="archive"] #archiveHall .arch-detail{background:linear-gradient(
 .cookie-bar{max-width:min(560px,calc(100vw - 32px));margin-right:auto}
 body:has(.cookie-bar) #archiveHall .arch-hint{bottom:148px}
 </style>
-</head>
+<style>
+/* touch-fix-363 触屏适配 */
+@media (hover:none){
+  .duet-card:hover,.v349-tile:hover,.panel:hover,.btn:hover,.drawing:hover,.card:hover{transform:none!important}
+  #archiveHall .arch-file-title .arch-open-arrow{opacity:.65}
+}
+a,button,.duet-card,.v349-tile,.v349-row,.drawing,.arch-card,.menu-item,.setting-row,.tab,[role="button"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#pond,#duetHall,#archiveHall{touch-action:manipulation}
+.oyn-anim:not(.oyn-in){pointer-events:none!important}
+#privacyOverlay.open .privacy-body section{opacity:1!important;animation-fill-mode:both!important}
+#archiveHall .arch-array-nav{z-index:30!important;overflow:hidden!important}
+#archiveHall .arch-array-nav>button{flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important}
+#archStage[data-layout="portrait"] .arch-ticks button{width:28px!important;min-width:28px!important}
+#archStage[data-layout="portrait"] .arch-ticks{gap:2px!important}
+@media (max-width:560px){
+  #archSearchBtn,#archThemeBtn,#archSettingsBtn,#archMenuBtn{min-width:44px!important;width:44px!important;font-size:13px!important}
+  .arch-brand h1{font-size:30px!important}
+  .drawer-panel{width:min(440px,86vw)!important;max-width:86vw!important}
+  .drawer-head{max-height:76px!important;overflow:hidden}
+  .drawer-head h2,.drawer-head .drawer-title{font-size:20px!important}
+  #archSearchModal .s-cats button{min-width:44px!important}
+  .guest-del{min-width:44px!important}
+  #authOverlay label{min-height:44px;display:flex;align-items:center}
+  .drawing .cap span{font-size:12px!important}
+  #archiveHall .c-en,#archiveHall .c-sum{font-size:11px!important}
+  .hud-pill.filing-note{font-size:11px!important}
+}
+#setBgBlur,input[type="range"]{touch-action:pan-y}
+#adminRemember{width:28px;height:28px;vertical-align:middle}
+label:has(>#adminRemember){display:inline-flex;align-items:center;min-height:44px;gap:8px}
+#lightbox .lb-art img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+body:has(.cookie-bar:not([hidden])) #archiveHall .arch-col-nav,body:has(.cookie-bar:not([hidden])) #archiveHall .arch-array-nav{transform:translateY(-112px)}
+#archStage[data-layout="portrait"] .arch-array-nav{transform:translateX(-50%)}
+body:has(.cookie-bar:not([hidden])) #archStage[data-layout="portrait"] .arch-array-nav{transform:translateX(-50%) translateY(-112px)}
+</style></head>
 <body><noscript><style>.view{display:none!important}.noscript-box{max-width:720px;margin:18vh auto;padding:0 24px;font-family:Georgia,"Songti SC",serif}.noscript-box h1{font-size:clamp(36px,9vw,64px);margin:12px 0}.noscript-box p{line-height:1.8}.noscript-box a{color:inherit}</style><div class="noscript-box"><div>01 / 11 · 首页</div><h1>kotiya.</h1><p>11 份档案 · 6 个实验。这一页需要 JavaScript 才能翻档案；先看结果：实验、艺术展、学习区与留言板都在站内。</p><p><a href="https://github.com/kotiyaNH/kotiya">GitHub · kotiyaNH/kotiya</a> · <a href="/mc/">MC 音乐工坊</a></p></div></noscript>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
 
@@ -9903,7 +9937,7 @@ body:has(.cookie-bar) #archiveHall .arch-hint{bottom:148px}
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span>已上线</span>
-          <span>网页 26.1.2.362</span>
+          <span>网页 26.1.2.363</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10674,7 +10708,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.362",tags:["档案","橙线","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.363",tags:["档案","橙线","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -15796,8 +15830,8 @@ syncOverlayLock();syncBackTop();
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.362",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.362"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.363",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.363"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
      body:["当前风格点右上角 ◆ 或进设置，可在橙线、档案、个人终端、瑞士海报之间切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -15806,7 +15840,7 @@ syncOverlayLock();syncBackTop();
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.362、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
+           "三套版本号彼此独立：网页 26.1.2.363、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
      notes:["界面与代码源码公开（PolyForm 非商用），images/ 素材不在授权范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -18557,7 +18591,7 @@ if(rg)rg.addEventListener('click',function(){window.__kotiyaPlayDuetGuide();});
 })();
 </script>
 <style id="oyn-layer-v362">
-/* oyn 全站材质+动画层 26.1.2.362 (MIT govizlora/oyn) */
+/* oyn 全站材质+动画层 26.1.2.363 (MIT govizlora/oyn) */
 [data-oyn-active]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 .oyn-anim{transition:--oyn-elevation .16s ease-out,transform .18s ease-out,opacity .3s ease-out}
 button.oyn-anim:hover,.btn.oyn-anim:hover,a.oyn-anim:hover,[role=button].oyn-anim:hover{--oyn-elevation:16px;transform:translateY(-1px)}
@@ -19074,6 +19108,39 @@ fn shadeReceiver(in: VertexOut) -> vec4f {
 }
 `;var _e=["shadowLightHeight","shadowLightSize","shadowStrength","contactShadowStrength","shadowDistanceLimit"],Xe=[..._e,"maxElevation","darkFrost","frostSpread"];function Fe(e,t){return Xe.some(r=>e[r]!==t[r])}function Ye(e,t,r,n=V){let a=Math.fround(n.shadowLightHeight),i=Math.fround(n.shadowLightSize),s=Math.fround(n.shadowStrength),o=Math.fround(n.contactShadowStrength),c=Math.fround(n.shadowDistanceLimit);if(!r)return{x:2,y:2};let f=a>0?r/Math.max(r,a-r):0,h=5e-4,d=Math.max(i*f*.5,U.minSigma)*Math.sqrt(2*Math.max(0,Math.log(Math.max(1,s/h)))),x=o*Math.min(r,1),g=Math.max(1e-4,r*U.aoFalloff)*Math.max(0,Math.log(Math.max(1,x/h))),C=M=>Math.ceil(Math.max(s>h?(c+M/2)*f+d:0,g)+2);return{x:C(e),y:C(t)}}function He(e,t,r,n){let a=Math.max(r,n.maxElevation),i=Ye(e,t,a,n),s=n.darkFrost>0?Math.ceil(a*n.frostSpread):0;return{x:Math.max(i.x,s),y:Math.max(i.y,s)}}function Ze(e){if(!Number.isFinite(e)||!Number.isFinite(Math.fround(e))||e<0)throw Error("Ceramic maximum elevation must be finite and nonnegative.")}function Q(e={}){let t={...V};for(let r of Object.keys(t)){let n=e[r];n!==void 0&&(t[r]=n)}for(let[r,n]of Object.entries(t))if(!Number.isFinite(n)||!Number.isFinite(Math.fround(n))||n<0)throw Error(`Invalid Ceramic ${r}.`);for(let r of["elevationBrightness","shadowStrength","contactShadowStrength","hoverKeyLightScale"])if(t[r]>1)throw Error(`Ceramic ${r} must be in [0, 1].`);for(let r of["raisedDirectionalShading","recessedDirectionalShading"])if(t[r]>4)throw Error(`Ceramic ${r} must be in [0, 4].`);if(e.maxElevation!==void 0&&Ze(e.maxElevation),e.wallLight!==void 0&&typeof e.wallLight!="boolean")throw Error("Ceramic wallLight must be a boolean.");return{...t,wallLight:e.wallLight??!1,maxElevation:e.maxElevation??0,light:me(e.light)}}var ee={create:Je};function Je(e={}){let t=Q(e),r=ve(t),n=we();return{shader:Re,parameters:r.parameters,passes:["surface"],setWallLightPosition(a){if(!Number.isFinite(a)||Math.abs(a)>1)throw Error("Ceramic wall light position must be in [-1, 1].");r.wall(a)},update(a){let i=t;if(t=Q(a),r.configure(t),Fe(i,t))return"layout";if(!pe(i.light,t.light))return"draw"},bind(a){let i=n.bind(a.element),s=he(a,()=>t.light);return{measure(){r.measure(a.readColors(),i.measure())},frame(o){r.frame(i.elevation(),s(o))}}},measurePadding(a,i){return n.clip(He(a,i,n.reservation,t))}}}var Qe=["button",".btn","a.duet-card",".duet-card","nav a",".nav-links a",".menu-index","[class*='card']",".setting-row",".module-item",".admin-mod",".calc-key","input","textarea","select",".segmented",".switch",".hud-pill",".arch-key",".guest-form",".auth-card","li",".row",".v349-row","summary","[role='button']"].join(","),et=80,N=new Map,I=null,Be=null;function tt(e){let t=e.getBoundingClientRect(),r=getComputedStyle(e);return t.width>=24&&t.height>=20&&t.width<1400&&r.display!=="none"&&r.visibility!=="hidden"&&!e.closest("[hidden]")}function rt(e){let r=getComputedStyle(e).backgroundColor;return(!r||r==="transparent"||r.endsWith(", 0)"))&&(e.classList.contains("solid")||e.classList.contains("auth-primary")?r="#D97757":e.matches("input,textarea,select")?r=getComputedStyle(document.documentElement).getPropertyValue("--paper")||"#FAF9F5":r=getComputedStyle(document.documentElement).getPropertyValue("--surface")||"#fdfbf7"),r.trim()}function it(e){return e.matches("input,textarea,select,.segmented,.guest-form")?-6:e.matches("[class*='card'],.auth-card")?10:e.matches(".setting-row,.module-item,li,.row")?5:8}function _(){if(window.__kotiyaAnimOff&&window.__kotiyaAnimOff()){document.querySelectorAll(".oyn-anim").forEach(r=>r.classList.add("oyn-in"));return}let e=[...document.querySelectorAll(Qe)];if(e.forEach((r,n)=>{r.closest("#videoGate,#archArray,#archTicks,#nopiaTransition,#styleWipe")||(r.classList.add("oyn-anim"),r.style.setProperty("--oyn-i",String(n%12)),We.observe(r))}),!I)try{I=Z(),Be=J(I,{material:ee,props:{maxElevation:26}}),I.start()}catch{return}for(let[r,n]of N)r.isConnected||(n(),N.delete(r));let t=e.filter(r=>!N.has(r)&&tt(r)&&!r.matches("input,textarea,select,li,.arch-card,.segmented button")&&!r.closest("#videoGate,#archArray,#archTicks,#nopiaTransition,#styleWipe,.arch-decrypt")&&r.getBoundingClientRect().top<innerHeight*1.6);t.sort((r,n)=>{let a=r.getBoundingClientRect(),i=n.getBoundingClientRect(),s=a.top<innerHeight&&a.bottom>0?0:1,o=i.top<innerHeight&&i.bottom>0?0:1;return s-o});for(let r of t){if(N.size>=et)break;r.style.setProperty("--oyn-surface-color",rt(r)),r.style.setProperty("--oyn-elevation",it(r)+"px"),r.dataset.oynBound="1";try{let n=Be.bind(r);N.set(r,()=>{n&&n(),delete r.dataset.oynBound})}catch{}}window.__oynStats=()=>({bound:N.size,active:document.querySelectorAll("[data-oyn-active]").length,animated:document.querySelectorAll(".oyn-anim").length})}var We=new IntersectionObserver(e=>{for(let t of e)t.isIntersecting&&(t.target.classList.add("oyn-in"),We.unobserve(t.target))},{threshold:.08}),Ie=0,te=()=>{clearTimeout(Ie),Ie=setTimeout(_,180)};new MutationObserver(te).observe(document.body,{childList:!0,subtree:!0});addEventListener("hashchange",()=>{document.body.classList.remove("oyn-view-in"),document.body.offsetWidth,document.body.classList.add("oyn-view-in"),te()});new MutationObserver(()=>{I&&I.refreshColors&&I.refreshColors(),te()}).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme","data-style","class"]});_();setTimeout(_,800);setTimeout(_,2500);})();
 
+</script>
+
+<script>
+/* touch-fix-363 */
+(function(){
+  // 隐私/网盘浮层 hidden 死锁: .open 时解除 hidden/inert
+  ["privacyOverlay","driveOverlay"].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    new MutationObserver(function(){
+      if(el.classList.contains("open") && el.hidden){ el.hidden=false; el.removeAttribute("inert"); }
+    }).observe(el,{attributes:true,attributeFilter:["class"]});
+  });
+  // boot 跳过点穿: 吞掉 boot 消失后紧随的一次 click
+  var boot=document.getElementById("archBoot");
+  if(boot){
+    var swallow=false;
+    new MutationObserver(function(){
+      if(boot.style.display==="none"||!boot.isConnected||getComputedStyle(boot).visibility==="hidden"){ swallow=true; setTimeout(function(){swallow=false;},400); }
+    }).observe(boot,{attributes:true,attributeFilter:["style","class"]});
+    document.addEventListener("click",function(e){ if(swallow){ e.stopPropagation(); e.preventDefault(); swallow=false; } },true);
+  }
+  // 灯箱左右滑翻页
+  var lb=document.getElementById("lightbox");
+  if(lb){
+    var x0=null;
+    lb.addEventListener("touchstart",function(e){ x0=e.touches[0].clientX; },{passive:true});
+    lb.addEventListener("touchend",function(e){
+      if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; x0=null;
+      if(Math.abs(dx)<48) return;
+      var btn=document.getElementById(dx<0?"lbNext":"lbPrev"); if(btn) btn.click();
+    },{passive:true});
+  }
+})();
 </script>
 </body>
 </html>
