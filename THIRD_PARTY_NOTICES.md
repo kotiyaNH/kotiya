@@ -18,6 +18,10 @@
 基于 Anki（`ankitects/anki`，AGPL-3.0-or-later）、AnkiDroid（`ankidroid/Anki-Android`，GPL-3.0-or-later）与 FSRS 算法。
 `kotiya-anki/` 内 Rust/Python 派生与适配部分遵循 AGPL-3.0-or-later / GPL-3.0-or-later。
 
+## oyn 材质
+
+全站 WebGPU 材质层基于 [govizlora/oyn](https://github.com/govizlora/oyn)，MIT，Copyright (c) 2026 govizlora。
+
 ## 字体
 
 站内衬线子集内嵌。仅含站内用字。不单独分发。

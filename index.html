@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.361" />
-<meta name="kotiya-changelog" content="26.1.2.361 工坊/学习区版本号对齐、档案右侧底衬与底部重叠、菜单横向溢出、详情面板透字、Cookie让位、死代码清理。" />
+<meta name="kotiya-page" content="26.1.2.362" />
+<meta name="kotiya-changelog" content="26.1.2.362 工坊/学习区版本号对齐、档案右侧底衬与底部重叠、菜单横向溢出、详情面板透字、Cookie让位、死代码清理。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -9903,7 +9903,7 @@ body:has(.cookie-bar) #archiveHall .arch-hint{bottom:148px}
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span>已上线</span>
-          <span>网页 26.1.2.361</span>
+          <span>网页 26.1.2.362</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10674,7 +10674,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.361",tags:["档案","橙线","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.362",tags:["档案","橙线","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -15796,8 +15796,8 @@ syncOverlayLock();syncBackTop();
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.361",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.361"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.362",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.362"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
      body:["当前风格点右上角 ◆ 或进设置，可在橙线、档案、个人终端、瑞士海报之间切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -15806,7 +15806,7 @@ syncOverlayLock();syncBackTop();
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.361、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
+           "三套版本号彼此独立：网页 26.1.2.362、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
      notes:["界面与代码源码公开（PolyForm 非商用），images/ 素材不在授权范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -18555,6 +18555,525 @@ document.addEventListener('keydown',function(e){
 var rg=document.getElementById('setReplayDuetGuide');
 if(rg)rg.addEventListener('click',function(){window.__kotiyaPlayDuetGuide();});
 })();
+</script>
+<style id="oyn-layer-v362">
+/* oyn 全站材质+动画层 26.1.2.362 (MIT govizlora/oyn) */
+[data-oyn-active]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.oyn-anim{transition:--oyn-elevation .16s ease-out,transform .18s ease-out,opacity .3s ease-out}
+button.oyn-anim:hover,.btn.oyn-anim:hover,a.oyn-anim:hover,[role=button].oyn-anim:hover{--oyn-elevation:16px;transform:translateY(-1px)}
+button.oyn-anim:active,.btn.oyn-anim:active,a.oyn-anim:active,[role=button].oyn-anim:active{--oyn-elevation:2px;transform:translateY(1px) scale(.985)}
+[class*=card].oyn-anim:hover{--oyn-elevation:18px;transform:translateY(-2px)}
+input.oyn-anim,textarea.oyn-anim,select.oyn-anim{--oyn-elevation:-6px}
+input.oyn-anim:focus,textarea.oyn-anim:focus,select.oyn-anim:focus{--oyn-elevation:-2px;transform:translateY(-1px)}
+.setting-row.oyn-anim:hover,.module-item.oyn-anim:hover,li.oyn-anim:hover{--oyn-elevation:10px;transform:translateX(2px)}
+.oyn-anim:not(.oyn-in){opacity:.001;transform:translateY(10px)}
+.oyn-anim.oyn-in{opacity:1;transform:none;animation:oynIn .45s ease-out backwards;animation-delay:calc(var(--oyn-i,0)*28ms)}
+@keyframes oynIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body.oyn-view-in .view.active{animation:oynView .45s ease-out}
+@keyframes oynView{from{opacity:.25;transform:translateY(12px)}to{opacity:1;transform:none}}
+[class*=overlay].open,[class*=modal].open,[class*=drawer].open,#menuOverlay.open{animation:oynPop .32s cubic-bezier(.2,1.4,.4,1)}
+@keyframes oynPop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.hero-cta .btn{animation:oynRise .7s ease-out both}
+.hero-cta .btn:nth-child(2){animation-delay:.08s}.hero-cta .btn:nth-child(3){animation-delay:.16s}.hero-cta .btn:nth-child(4){animation-delay:.24s}
+@keyframes oynRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.big-name,.duet-brand,.arch-brand{animation:oynRise .8s ease-out both}
+@media (prefers-reduced-motion:reduce){.oyn-anim,body.oyn-view-in .view.active,.hero-cta .btn,.big-name,.duet-brand,.arch-brand{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
+</style>
+<script>/* oyn-layer-v362 */
+(()=>{var X=Symbol.for("@oyn/core/flush");function Y(e){if(!e.length||e.length%4||!e.every(o=>Number.isFinite(o)&&Number.isFinite(Math.fround(o))))throw Error("Parameters must be finite f32 values in groups of four.");let t=new Float32Array(e),r=new Set,n=t.length,a=0;function i(o,c){if(!Number.isInteger(o)||o<0||o>=t.length||!Number.isFinite(c)||!Number.isFinite(Math.fround(c)))throw Error("Invalid parameter update.");return t[o]===Math.fround(c)?!1:(t[o]=c,n=Math.min(n,o),a=Math.max(a,o+1),!0)}let s={[X](o){if(!o&&n>=a)return;let c=o?t:t.subarray(n,a);return n=t.length,a=0,c},length:t.length,get(o){return t[o]},snapshot(){return t.slice()},subscribe(o){return r.add(o),()=>{r.delete(o)}}};return{view:s,get:s.get,writeSample:i,set(o,c){i(o,c)&&r.forEach(f=>f())}}}function re(e){let t=e.document,r=Object.freeze({position:null,inside:!1,focused:t.hasFocus(),visible:!t.hidden}),n=new Set,a;function i(c){r=Object.freeze({...r,...c}),n.forEach(f=>f())}function s(){r=Object.freeze({...r,focused:t.hasFocus(),visible:!t.hidden});let c=g=>i({position:Object.freeze({x:g.clientX,y:g.clientY}),inside:!0}),f=g=>{g.relatedTarget||i({inside:!1})},h=()=>i({focused:!1}),d=()=>i({focused:!0}),x=()=>i({visible:!t.hidden});return e.addEventListener("pointermove",c),t.addEventListener("pointerout",f),e.addEventListener("blur",h),e.addEventListener("focus",d),t.addEventListener("visibilitychange",x),()=>{e.removeEventListener("pointermove",c),t.removeEventListener("pointerout",f),e.removeEventListener("blur",h),e.removeEventListener("focus",d),t.removeEventListener("visibilitychange",x)}}return{inputs:{pointer:{getSnapshot:()=>r,subscribe(c){let f=()=>c();return n.add(f),a||(a=s()),()=>{n.delete(f),n.size||(a?.(),a=void 0)}}}},dispose(){a?.(),a=void 0,n.clear()}}}function ie({styleChanged:e,invalidateLayout:t,invalidatePosition:r,refreshColors:n,playbackChanged:a}){let i=document.documentElement,s=()=>JSON.stringify([i.dataset.theme,i.classList.contains("dark"),i.style.colorScheme]),o=s(),c=matchMedia("(prefers-color-scheme: dark)");c.addEventListener("change",n);let f=new ResizeObserver(t),h=new IntersectionObserver(r),d=new MutationObserver(w=>{if(w.some(v=>v.target===i)){let v=s();if(v!==o){o=v,n();return}}for(let v of w){if(v.attributeName!=="style"||!(v.target instanceof HTMLElement)){t();return}e(v.target)}});d.observe(i,{subtree:!0,childList:!0,attributes:!0});let x=new AbortController,g={capture:!0,signal:x.signal};for(let w of["transitionstart","transitionend","transitioncancel","animationstart","animationend","animationcancel"])window.addEventListener(w,a,g);for(let w of["pointerover","pointerout","pointerdown","pointerup","pointercancel","focusin","focusout","keydown","keyup","blur"])window.addEventListener(w,r,g);matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",r,{signal:x.signal}),window.addEventListener("scroll",r,g),window.visualViewport?.addEventListener("scroll",r,{signal:x.signal}),window.visualViewport?.addEventListener("resize",r,{signal:x.signal}),window.addEventListener("resize",t,{signal:x.signal});let C;function M(){C?.removeEventListener("change",z),C=matchMedia(`(resolution: ${devicePixelRatio}dppx)`),C.addEventListener("change",z)}function z(){M(),t()}return M(),{resize:f,crossings:h,mutations:d,preference:c,dispose(){d.disconnect(),c.removeEventListener("change",n),f.disconnect(),h.disconnect(),x.abort(),C.removeEventListener("change",z)}}}function ne(e){let t=e.createBindGroupLayout({entries:[0,1].map(i=>({binding:i,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:"uniform"}}))}),r=e.createBindGroupLayout({entries:[...[0,1].map(i=>({binding:i,visibility:GPUShaderStage.VERTEX|GPUShaderStage.FRAGMENT,buffer:{type:"uniform"}})),{binding:2,visibility:GPUShaderStage.FRAGMENT,buffer:{type:"read-only-storage"}}]}),n=e.createPipelineLayout({bindGroupLayouts:[r]}),a=e.createPipelineLayout({bindGroupLayouts:[t]});return{layout:t,dataLayout:r,pipelineLayout:a,dataPipelineLayout:n}}function ae(e,t,r){let{pipelineLayout:n,dataPipelineLayout:a}=r,i=new Map;function s(o){let c=JSON.stringify([o.shader,o.passes,!!o.data]),f=i.get(c);if(!f){if(!o.passes.length)throw Error("MaterialInstance requires at least one fragment pass.");let h=e.createShaderModule({code:o.shader});f=o.passes.map(d=>e.createRenderPipeline({layout:o.data?a:n,vertex:{module:h,entryPoint:"vertex"},primitive:{topology:"triangle-list"},fragment:{module:h,entryPoint:d,targets:[{format:t,blend:{color:{srcFactor:"one",dstFactor:"one-minus-src-alpha"},alpha:{srcFactor:"one",dstFactor:"one-minus-src-alpha"}}}]}})),i.set(c,f)}return f}return{get:s,clear:()=>i.clear()}}function oe(e){let t=new Map;function r(a){let i=t.get(a);if(!i){if(!a.bytes.byteLength||a.bytes.byteLength%4||a.bytes.byteLength>e.limits.maxStorageBufferBindingSize)throw Error("Invalid static material data size.");let s=e.createBuffer({size:a.bytes.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});e.queue.writeBuffer(s,0,a.bytes),i={buffer:s,refs:0},t.set(a,i)}return i.refs++,i.buffer}function n(a){if(!a)return;let i=t.get(a);--i.refs===0&&(i.buffer.destroy(),t.delete(a))}return{retain:r,drop:n}}var $=class extends Error{};async function se(e,t=!1){let r=await navigator.gpu?.requestAdapter();if(!r)throw new $;let n=await r.requestDevice({requiredLimits:{maxTextureDimension2D:r.limits.maxTextureDimension2D}}),a=!1;n.lost.then(m=>{a||e(Error(`Surface GPU device lost: ${m.message}`))}),n.addEventListener("uncapturederror",m=>{a||e(m.error)});let i=!1;if(t){let m=document.createElement("canvas").getContext("webgpu");m?.getConfiguration&&(m.configure({device:n,format:"rgba16float",toneMapping:{mode:"extended"}}),i=m.getConfiguration()?.toneMapping?.mode==="extended",m.unconfigure())}let s=i?"rgba16float":navigator.gpu.getPreferredCanvasFormat(),o=ne(n),{layout:c,dataLayout:f}=o,{retain:h,drop:d}=oe(n);function x(m,S,u){let y=[{binding:0,resource:{buffer:m}},{binding:1,resource:{buffer:S}}];return u&&y.push({binding:2,resource:{buffer:h(u)}}),n.createBindGroup({layout:u?f:c,entries:y})}let g=ae(n,s,o),C=new Set;function M(m){if(m>n.limits.maxUniformBufferBindingSize)throw Error("MaterialInstance parameter block exceeds GPU limit.");return n.createBuffer({size:m,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST})}function z(m,S,u){let y=m.getContext("webgpu");if(!y)throw Error("Surface WebGPU canvas unavailable.");let G=g.get(S),D=M(u),P=M(S.parameters.length*4),B=x(D,P,S.data),O={context:y,frame:D,parameters:P,bind:B,pipelines:G,shader:S.shader,passes:S.passes,data:S.data};return C.add(O),y.configure({device:n,format:s,alphaMode:"premultiplied",...i&&{toneMapping:{mode:"extended"}}}),O}function w(m){d(m.data),m.context.unconfigure(),m.frame.destroy(),m.parameters.destroy(),C.delete(m)}function v(m){if(!m.length||a)return;let S;for(let{target:u,material:y,layout:G,repaint:D}of m){let P=D;if((u.shader!==y.shader||u.passes!==y.passes||!!u.data!=!!y.data)&&(P=!0,u.pipelines=g.get(y),u.shader=y.shader,u.passes=y.passes),u.data!==y.data){P=!0;let l=x(u.frame,u.parameters,y.data);d(u.data),u.data=y.data,u.bind=l}let B=y.parameters[X](!u.uploadedLayout);if(B&&(n.queue.writeBuffer(u.parameters,B.byteOffset,B),P=!0),u.uploadedLayout!==G&&(n.queue.writeBuffer(u.frame,0,G),u.uploadedLayout=G,P=!0),!P)continue;S??=n.createCommandEncoder();let O=S.beginRenderPass({colorAttachments:[{view:u.context.getCurrentTexture().createView(),loadOp:"clear",storeOp:"store",clearValue:[0,0,0,0]}]});O.setBindGroup(0,u.bind);for(let l of u.pipelines)O.setPipeline(l),O.draw(6);O.end()}S&&n.queue.submit([S.finish()])}function b(){a||(a=!0,C.forEach(w),g.clear(),n.destroy())}return{createTarget:z,release:w,draw:v,dispose:b,hdr:i,limit:n.limits.maxTextureDimension2D}}function ce(){let e=window.visualViewport,t=e?.offsetLeft??0,r=e?.offsetTop??0;return{left:t,top:r,right:t+(e?.width??document.documentElement.clientWidth),bottom:r+(e?.height??document.documentElement.clientHeight)}}function le(e){let t=e.element,r=t.style.position,n=t.style.isolation,a=getComputedStyle(t).position==="static";a&&(t.style.position="relative"),t.style.isolation="isolate";let i=document.createElement("span");i.dataset.oynLayer="",i.setAttribute("aria-hidden","true"),i.style.cssText="position:absolute;inset:0;display:block;pointer-events:none;z-index:-1;contain:layout;";let s=document.createElement("canvas");s.dataset.oynCanvas="",s.setAttribute("aria-hidden","true"),s.style.cssText="position:absolute;pointer-events:none;display:block;",i.append(s),t.append(i);function o(){t.toggleAttribute("data-oyn-active",!0)}let c,f=0,h=0,d;function x(M,z){t.lastChild!==i&&t.append(i);let w=getComputedStyle(t),v=w.boxSizing==="border-box";f=v&&parseFloat(w.width)||t.offsetWidth,h=v&&parseFloat(w.height)||t.offsetHeight,c=void 0;let b=e.material.measurePadding(f,h);if(![b.x,b.y,b.right??b.x,b.bottom??b.y].every(D=>Number.isFinite(D)&&D>=0))throw Error("Invalid material padding.");let m=f+b.x+(b.right??b.x),S=h+b.y+(b.bottom??b.y),u=Math.max(1,Math.ceil(m*devicePixelRatio)),y=Math.max(1,Math.ceil(S*devicePixelRatio));if(Math.max(u,y)>M)throw Error(`Surface canvas ${u} \xD7 ${y} exceeds GPU limit ${M}.`);let G=new Float32Array([m,S,u/m,y/S,b.x,b.y,f,h,Number(z),0,0,0]);(!d||G.some((D,P)=>D!==d[P]))&&(d=G),s.width!==u&&(s.width=u),s.height!==y&&(s.height=y),s.style.width=`${m}px`,s.style.height=`${S}px`,s.style.left=`${-b.x-t.clientLeft}px`,s.style.top=`${-b.y-t.clientTop}px`}function g(M,z,w){(!c||z)&&(c=s.getBoundingClientRect());let v=c;return!t.isConnected||!f||!h||!v.width||!v.height||v.right<=w.left||v.left>=w.right||v.bottom<=w.top||v.top>=w.bottom?null:(M?.frame?.({element:t,width:f,height:h,toLocal:b=>({x:(b.x-v.left)*d[0]/v.width,y:(b.y-v.top)*d[1]/v.height})}),d)}function C(){t.removeAttribute("data-oyn-active"),i.remove(),s.width=s.height=0,a&&t.style.position==="relative"&&(t.style.position=r),t.style.isolation==="isolate"&&(t.style.isolation=n)}return{canvas:s,measure:x,frame:g,activate:o,dispose:C}}var fe=new WeakSet;function Ae(e){if(!fe.has(e)){try{e.defaultView.CSS.registerProperty({name:"--oyn-surface-color",syntax:"<color>",inherits:!1,initialValue:"transparent"})}catch(t){if(t.name!=="InvalidModificationError")throw t}fe.add(e)}}function ue(e,t){Ae(e.ownerDocument);let r=e.ownerDocument.createElement("span");r.style.cssText="all:inherit!important;display:none!important;--oyn-surface-color:inherit!important;color:color(from var(--oyn-surface-color) srgb r g b / alpha)!important",e.append(r);try{let n=getComputedStyle(r),a=n.colorScheme.split(/\s+/),i=a.includes("light"),s=a.includes("dark"),o=/^color\(srgb (.+)\)$/.exec(n.color)?.[1].split(/[\s/]+/).map(c=>Math.max(0,Math.min(1,Number(c)||0)));return{scheme:(i!==s?s:t)?"dark":"light",rgba:o?[o[0],o[1],o[2],o[3]??1]:[0,0,0,0]}}finally{r.remove()}}function Z(){let e=new Map,t,r=!1,n,a={entries:e,get failed(){return r},fail(i){if(!r){r=!0,a.stop();for(let s of[...e.values()])s.dispose?.();i instanceof $||console.error(i)}},start(i=!1,s){if(!(t||r))try{let o=i?matchMedia("(dynamic-range: high)"):null,c=()=>{a.stop(),a.start(i,s)};o?.addEventListener("change",c),n=()=>o?.removeEventListener("change",c),t=qe(e,a.fail,o?.matches??!1,s)}catch(o){a.fail(o)}},stop(){n?.(),n=void 0;let i=t;t=void 0,i?.dispose()},refreshColors(){t?.refreshColors()},requestMeasure(i){t?.requestMeasure(i)},requestDraw(i){t?.requestDraw(i)},release(i){t?.release(i)}};return a}function qe(e,t,r,n){let a,i=!1,s=0,o=!0,c=!0,f=n?void 0:re(window),h=n??f.inputs,d=new Map,x=new Map;function g(l,p=!1){i||!a||(l?(p||!x.has(l))&&x.set(l,p?"measure":"draw"):(c=!0,o||=p),s||(s=requestAnimationFrame(P)))}let C=ie({invalidateLayout:()=>g(void 0,!0),invalidatePosition:()=>g(),styleChanged:l=>g(d.has(l)?l:void 0),refreshColors:m,playbackChanged(l){let p=l.target;if(l.pseudoElement||!(p instanceof HTMLElement))return;let T=d.get(p);T&&(T.animations=p.getAnimations(),g(p))}}),{resize:M,crossings:z,mutations:w,preference:v}=C,b=new WeakMap;function m(){b=new WeakMap,g(void 0,!0)}function S(l){let p=b.get(l);return p||(p=ue(l,v.matches),b.set(l,p)),p}function u(l){l.output&&(z.unobserve(l.output.presentation.canvas),l.output.presentation.dispose(),l.output.target&&a?.release(l.output.target),l.output=void 0)}function y(l){b.delete(l.mesh.element),u(l);let p=l.binding;l.binding=void 0;try{l.controller.abort(),p?.dispose?.()}finally{l.unsubscribe(),M.unobserve(l.mesh.element)}}function G(l){let p=d.get(l.element);if(p?.mesh===l){d.delete(l.element);try{y(p)}catch(T){t(T)}}}function D(l){let{element:p,material:T}=l,W=new AbortController,A;try{let F=()=>g(p);return A=T.bind?.({element:p,signal:W.signal,inputs:h,readColors:()=>S(p),requestDraw:F,requestMeasure:()=>g(p,!0)}),A?.measure?.(),{mesh:l,controller:W,binding:A,animations:p.getAnimations(),unsubscribe:T.parameters.subscribe(F)}}catch(F){throw W.abort(),A?.dispose?.(),F}}function P(){if(s=0,!(i||!a))try{let l=x;x=new Map;let p=c,T=o;if(c=o=!1,T)for(let[L,E]of d)(e.get(L)!==E.mesh||!L.isConnected)&&(d.delete(L),y(E));let W=[];for(let L of p?e.keys():l.keys()){let E=e.get(L);if(!E||!L.isConnected)continue;let q=T||l.get(L)==="measure",k=d.get(L);if(k?q&&k.binding?.measure?.():(k=D(E),d.set(L,k),M.observe(L)),!E.material.passes.length){u(k);continue}if(k.output)q&&k.output.presentation.measure(a.limit,a.hdr);else{let R=le(E);try{R.measure(a.limit,a.hdr),z.observe(R.canvas),k.output={presentation:R,visible:!1}}catch(j){throw R.dispose(),j}}W.push(k)}w.takeRecords();let A=ce(),F=[];for(let L of W){let E=L.output,{presentation:q}=E,k=L.animations.some(j=>j.pending||j.playState==="running"),R=q.frame(L.binding,p||E.visible||k,A);if(R){let j=E.target??=a.createTarget(q.canvas,L.mesh.material,R.byteLength);F.push({target:j,material:L.mesh.material,layout:R,presentation:q,repaint:!E.visible}),k&&g(L.mesh.element)}E.visible=!!R}a.draw(F);for(let L of F)L.presentation.activate()}catch(l){t(l)}}function B(){if(i)return;i=!0,cancelAnimationFrame(s),C.dispose();let l=[];d.forEach(p=>{try{y(p)}catch(T){l.push(T)}}),d.clear(),f?.dispose(),a?.dispose(),l.forEach(p=>console.error(p))}let O=l=>{i||t(l)};return se(O,r).then(l=>{if(i){l.dispose();return}a=l,g()}).catch(O),{refreshColors:m,requestMeasure:l=>g(l,!0),requestDraw:l=>g(l),release:G,dispose:B}}var je=Object.freeze({});function de(e){return e===void 0?je:e}function J(e,{material:t,props:r}){let n=de(r),a=new Map;return{bind(i){if(!i||e.failed)return;if(e.entries.has(i)){e.fail(new Error("Surface target already has an active binding; compose one material owner per element.",{cause:i}));return}let s;try{s=t.create(n)}catch(f){e.fail(f);return}let o={element:i,material:s,dispose:c};a.set(i,{mesh:o,instance:s}),e.entries.set(i,o),e.requestMeasure();function c(){if(a.get(i)?.mesh===o){a.delete(i),e.entries.get(i)===o&&e.entries.delete(i),e.release(o);try{s.dispose?.()}catch(f){e.fail(f)}e.requestMeasure()}}return c},update(i){if(n=de(i),!e.failed)try{for(let[s,{instance:o}]of a){let c=o.update?.(n);c==="layout"?e.requestMeasure(s):c==="draw"&&e.requestDraw(s)}}catch(s){e.fail(s)}}}}var H=Object.freeze({source:"pointer",position:Object.freeze({x:100,y:100}),onLeave:"hold",onBlur:"hold",onHidden:"hold"});function me(e){if(!e)return H;if(e.source!==void 0&&!["pointer","fixed"].includes(e.source))throw Error("Invalid Ceramic light source.");for(let t of[e.onLeave,e.onBlur,e.onHidden])if(t!==void 0&&t!=="hold"&&t!=="return")throw Error("Invalid Ceramic light policy.");if(e.position&&![e.position.x,e.position.y].every(t=>Number.isFinite(t)&&Number.isFinite(Math.fround(t))))throw Error("Invalid Ceramic light position.");return{source:e.source??H.source,position:e.position?{...e.position}:H.position,onLeave:e.onLeave??H.onLeave,onBlur:e.onBlur??H.onBlur,onHidden:e.onHidden??H.onHidden}}function pe(e,t){return e.source===t.source&&e.position.x===t.position.x&&e.position.y===t.position.y&&e.onLeave===t.onLeave&&e.onBlur===t.onBlur&&e.onHidden===t.onHidden}function he(e,t){let r=(i=e.inputs.pointer.getSnapshot())=>!!(i.inside&&i.focused&&i.visible&&e.element.matches(":hover")),n=!1,a=e.inputs.pointer.subscribe(()=>{(t().source!=="fixed"||r()||n)&&e.requestDraw()});return e.signal.addEventListener("abort",a,{once:!0}),i=>{let s=t(),o=e.inputs.pointer.getSnapshot(),c=!o.inside&&s.onLeave==="return"||!o.focused&&s.onBlur==="return"||!o.visible&&s.onHidden==="return",f=s.source==="fixed"||c?s.position:o.position??s.position,h=i.toLocal(f);n=!!o.position&&r(o);let d=n&&o.position&&f!==o.position?i.toLocal(o.position):h;return{main:h,ground:d,hovered:n}}}var V={elevationBrightness:.008,shadowLightHeight:256,shadowLightSize:256,shadowStrength:.1,contactShadowStrength:.02,raisedDirectionalShading:.5,recessedDirectionalShading:4,rim:6,lightZ:64,roomLightStrength:1,darkFrost:.2,frostSpread:.5,pointerGlowStrength:1.5,shadowDistanceLimit:640,insetWallWidth:12,hoverKeyLightScale:1,coreRadius:4,mainDiffuserRadius:32,sideDiffuserRadius:128,sideLightHeight:4};var K=Object.freeze({...V,initialElevation:8,light:H});var ye=`
+struct CeramicOptics {
+  lamp: vec2f, ground: vec2f,
+  elevation: f32, hovered: f32, wallPosition: f32, radius: f32,
+  pigment: vec4f,
+  joins: vec2f, darkMode: f32, wallEnabled: f32,
+  shadow: vec4f,
+  radii: vec3f, hoverKeyScale: f32,
+  rim: f32, raisedFill: f32, recessedFill: f32, brightness: f32,
+  keyHeight: f32, edgeHeight: f32, power: f32, roomStrength: f32,
+  shadowLimit: f32, frostSpread: f32, frost: f32, wallWidth: f32,
+}
+@group(0) @binding(1) var<uniform> material: CeramicOptics;
+`;function ge(e){return[Number(e.wallLight),e.shadowLightHeight,e.shadowLightSize,e.shadowStrength,e.contactShadowStrength,e.sideDiffuserRadius,e.mainDiffuserRadius,e.coreRadius,e.hoverKeyLightScale,e.rim,e.raisedDirectionalShading,e.recessedDirectionalShading,e.elevationBrightness,e.lightZ,e.sideLightHeight,e.pointerGlowStrength,e.roomLightStrength,e.shadowDistanceLimit,e.frostSpread,e.darkFrost,e.insetWallWidth]}function ve(e){let t=Array(15).fill(0);t[4]=K.initialElevation;let r=t.length,n=Y([...t,...ge(e)]),a=n.writeSample;return{parameters:n.view,configure(i){ge(i).forEach((s,o)=>n.set(r+o,s))},wall(i){n.set(6,i)},measure(i,{radius:s,start:o,end:c}){a(7,s),i.rgba.forEach((f,h)=>a(8+h,f)),a(12,o),a(13,c),a(14,+(i.scheme==="dark"))},frame(i,{main:s,ground:o,hovered:c}){a(0,s.x),a(1,s.y),c&&(a(2,o.x),a(3,o.y)),a(4,i),a(5,Number(c))}}}var xe="--oyn-elevation",be=new WeakSet;function Ve(e){let t=e.ownerDocument,r=t.defaultView;if(!be.has(t)){try{r.CSS.registerProperty({name:xe,syntax:"<length>",inherits:!1,initialValue:K.initialElevation+"px"})}catch(n){if(n.name!=="InvalidModificationError")throw n}be.add(t)}return r.getComputedStyle(e)}function we(){let e,t={start:0,end:0,radius:0};return{get reservation(){return e??K.initialElevation},bind(r){let n=Ve(r),a=()=>parseFloat(n.getPropertyValue(xe));return e??=Math.max(0,a()),{elevation:a,measure(){let i=n.getPropertyValue("--oyn-ceramic-join-axis").trim()==="y",s=!i&&n.direction==="rtl",o=i?-1:1,c=f=>n.getPropertyValue("--oyn-ceramic-join-"+f).trim()==="1"?o:0;return t.start=c(s?"end":"start"),t.end=c(s?"start":"end"),t.radius=parseFloat(t.start?n.borderBottomRightRadius:n.borderTopLeftRadius)||0,t}}},clip(r){let{start:n,end:a}=t;return!n&&!a?r:n<0||a<0?{x:r.x,y:n?0:r.y,bottom:a?0:r.y}:{x:n?0:r.x,y:r.y,right:a?0:r.x}}}}var U={aoFalloff:.35,minSigma:.35},Se=`
+fn ceramicRelief(height:f32)->f32 {
+  let depth=abs(height);
+  return 1-exp(-depth*smoothstep(0.0f,1.0f,depth));
+}
+`,Le=`
+fn groundFrost(p:vec2f,distance:f32,height:f32,strength:f32,spread:f32)->f32 {
+  if(height<=0 || strength<=0 || spread<=0 || material.hovered==0){return 0;}
+  let halfSize=frame.rect.zw*0.5;
+  let lamp=material.ground-frame.rect.xy-halfSize;
+  // Fade in with the source footprint captured by the actual silhouette. The
+  // slope vanishes at the boundary, including when entering a rounded corner.
+  let depth=-geometryShadowDistance(lamp);
+  let entryWidth=max(1.0f,min(min(halfSize.x,halfSize.y)*0.65f,8+height));
+  let coupling=smoothstep(0.0f,entryWidth,depth);
+  // An extended emitter under a diffusing slab, not a point hotspot. Inverse
+  // square falloff times the receiver cosine gives (1 + r\xB2/L\xB2)^(-3/2).
+  let scale=max(1.0f,height+length(halfSize));
+  let offset=(p-lamp)/scale;
+  let transport=pow(1+dot(offset,offset),-1.5f);
+  let tail=1-clamp(max(distance,0)/(height*spread),0,1);
+  return clamp(2*strength*(height/(height+8))*tail*tail*coupling*transport,0,1);
+}
+`;var Ce=`
+// The opening is sharp. At the floor both slope and curvature reach zero.
+fn insetProfile(distance:f32,width:f32,depth:f32)->vec3f {
+  if(distance<0 || (width==0 && distance==0)){return vec3f(0,0,1);}
+  if(distance>=width){return vec3f(depth,0,1);}
+  let u=sqrt(distance/width);
+  let v=1-u;
+  let v2=v*v;
+  return vec3f(depth*(1-v2*v),3*depth*v2,2*width*u);
+}
+struct InsetSection { distance:f32, halfFootprint:f32, mask:f32, facing:vec2f, width:f32 }
+fn insetCeramicSection(in:VertexOut)->InsetSection {
+  let halfSize=in.card.zw*0.5;
+  let outline=ceramicOutline(halfSize);
+  let p=in.local-halfSize-outline.offset;
+  let field=roundedRectField(p,outline.halfSize,outline.radius);
+  let silhouette=field.z;
+  let width=min(material.wallWidth,max(min(halfSize.x,halfSize.y)-1.0f,0.0f));
+  return InsetSection(-silhouette,surfaceHalfFootprint(silhouette),surfaceMask(silhouette),-field.xy,width);
+}
+fn insetCeramic(in:VertexOut,section:InsetSection,material:CeramicOptics,grooveSlope:vec2f)->vec4f {
+  if (section.mask == 0.0f) { return vec4f(0); }
+  let depth=-material.elevation;
+  let toLight=material.lamp-(in.card.xy+in.local);
+  let halfSize=in.card.zw*0.5f;
+  let drop=insetProfile(section.distance,section.width,depth).x;
+  let lamps = surfaceLamps(belowSurface(material, drop), toLight);
+  let fill=ceramicFaceLight(material,material.lamp-(in.card.xy+halfSize),material.recessedFill);
+  let base=ceramicPigment(material);
+  // Integrate normals over the covered part of the pixel inside the opening.
+  var surface=vec4f(0);
+  // All samples on the level floor have the same normal, including a groove's slope.
+  let start=max(0.0f,section.distance-section.halfFootprint);
+  let end=max(0.0f,section.distance+section.halfFootprint);
+  let samples=select(4,1,start>=section.width);
+  for(var i=0;i<samples;i++){
+    let distance=mix(start,end,(f32(i)+0.5f)/f32(samples));
+    let tangent=insetProfile(distance,section.width,depth).yz;
+    let normal=grooveNormal(vec3f(section.facing*tangent.x,tangent.y),grooveSlope);
+    surface+=shadeCeramicFace(material,normal,normal.xy,fill,base,lamps,0.0f);
+  }
+  surface/=f32(samples);
+  if(material.wallEnabled>0){
+    let local=in.local/(in.card.zw*0.5f)-1.0f;
+    let distance=section.distance;
+    let band=exp(-distance*distance/36.0f)*smoothstep(0.0f,1.0f,distance);
+    let ends=1.0f-smoothstep(0.0f,0.7f,abs(local.x-material.wallPosition));
+    let strength=0.85f;
+    let glow=strength*band*ends*smoothstep(0.0f,0.55f,local.y);
+    surface=over(ceramicHighlight(glow,frame.hdr),surface);
+  }
+  return surface*section.mask;
+}
+`;var Ue=`
+struct Frame { size: vec2f, scale: vec2f, rect: vec4f, hdr: f32 }
+@group(0) @binding(0) var<uniform> frame: Frame;
+`,Me=`
+${Ue}
+struct VertexOut {
+  @builtin(position) position: vec4f,
+  @location(0) local: vec2f,
+  @location(1) @interpolate(flat) card: vec4f,
+}
+@vertex fn vertex(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -> VertexOut {
+  let corners = array<vec2f,6>(vec2f(0,0),vec2f(1,0),vec2f(0,1),vec2f(0,1),vec2f(1,0),vec2f(1,1));
+  let r=frame.rect; let pad=r.xy;
+  let local=corners[v]*frame.size-pad;
+  let origin=r.xy;
+  let pixel=origin+local;
+  var out: VertexOut;
+  out.position=vec4f(pixel/frame.size*vec2f(2,-2)+vec2f(-1,1),0,1);
+  out.local=local; out.card=r; return out;
+}
+`;var Ee=`
+// xy is the outward distance gradient, z is the signed CSS outline distance.
+fn roundedRectField(p:vec2f,halfSize:vec2f,radius:f32)->vec3f {
+  let q=abs(p)-halfSize+radius;
+  let arc=max(q,vec2f(0));
+  let lengthToCorner=length(arc);
+  let side=select(vec2f(0,1),vec2f(1,0),q.x>q.y);
+  let outward=select(side,arc/max(lengthToCorner,0.000001f),lengthToCorner>0);
+  return vec3f(sign(p)*outward,lengthToCorner+min(max(q.x,q.y),0)-radius);
+}
+fn roundedRect(p:vec2f,halfSize:vec2f,radius:f32)->f32 {
+  return roundedRectField(p,halfSize,radius).z;
+}
+`;var ze=`
+${Ee}
+fn surfaceHalfFootprint(d:f32)->f32 { return max(fwidth(d),0.4); }
+fn surfaceMask(d:f32)->f32 { let aa=surfaceHalfFootprint(d); return 1-smoothstep(-aa,aa,d); }
+fn over(front:vec4f,back:vec4f)->vec4f {return front+back*(1-front.a);}
+`;var Ne=`
+// Gaussian convolution of the actual rounded silhouette, not a distance-field ramp.
+// Integrate X analytically; the straight Y band is analytic too. Only circular
+// corner bands need quadrature. This gives corners less coverage than flat edges.
+fn normalCDF(x:f32)->f32 {
+  let a=abs(x);let t=1/(1+0.2316419*a);
+  let tail=0.39894228*exp(-0.5*a*a)*t*(0.31938153+t*(-0.35656378+t*(1.78147794+t*(-1.82125598+t*1.33027443))));
+  return select(tail,1-tail,x>=0);
+}
+fn gaussianInterval(lo:f32,hi:f32,p:f32,sigma:f32)->f32 {
+  return max(0,normalCDF((hi-p)/sigma)-normalCDF((lo-p)/sigma));
+}
+fn roundedCoverage(p:vec2f,b:vec2f,r:f32,blur:f32)->f32 {
+  let sigma=max(blur,${U.minSigma});
+  let xCoverage=gaussianInterval(-b.x,b.x,p.x,sigma);
+  let rect=xCoverage*gaussianInterval(-b.y,b.y,p.y,sigma);
+  // Outside the corner influence, the separable rectangle integral is sufficient.
+  if(r<=0 || abs(p.x)<b.x-r-4*sigma || abs(p.y)<b.y-r-4*sigma){return rect;}
+  var result=xCoverage*gaussianInterval(-b.y+r,b.y-r,p.y,sigma);
+  let nodes=array<f32,8>(-0.96028986f,-0.79666648f,-0.52553241f,-0.18343464f,0.18343464f,0.52553241f,0.79666648f,0.96028986f);
+  let weights=array<f32,8>(0.10122854f,0.22238103f,0.31370665f,0.36268378f,0.36268378f,0.31370665f,0.22238103f,0.10122854f);
+  for(var side=0;side<2;side++){
+    let bandLow=select(-b.y,b.y-r,side==1);
+    let bandHigh=select(-b.y+r,b.y,side==1);
+    let lo=max(bandLow,p.y-4*sigma);let hi=min(bandHigh,p.y+4*sigma);
+    if(hi<=lo){continue;}
+    let mid=(lo+hi)*0.5;let span=(hi-lo)*0.5;
+    for(var j=0;j<8;j++){
+      let y=mid+span*nodes[j];
+      let dy=abs(y)-(b.y-r);
+      let extent=b.x-r+sqrt(max(0,r*r-dy*dy));
+      let v=(y-p.y)/sigma;
+      result+=weights[j]*span*0.39894228/sigma*exp(-0.5*v*v)*gaussianInterval(-extent,extent,p.x,sigma);
+    }
+  }
+  return clamp(result,0,1);
+}
+
+`,$e=`
+${Se}
+fn ceramicShadow(p:vec2f,delta:vec2f,height:f32,settings:vec4f,distanceLimit:f32)->vec4f {
+  if(height<=0 || (settings.z==0 && settings.w==0)){return vec4f(0);}
+  var blocked=0.0;
+  let castVisibility=smoothstep(height,2*height,settings.x);
+  if(settings.z>0 && castVisibility>0){
+    let shadowDelta=delta*(distanceLimit/max(length(vec3f(delta,distanceLimit)),0.000001f));
+    for(var i=0;i<4;i++){
+      let h=height*(1.0f/12.0f+(f32(i)+0.5f)/4.0f);let ratio=h/max(h,settings.x-h);let scale=1+ratio;
+      let projected=p-shadowDelta*ratio;
+      blocked+=geometryShadowCoverage(projected,scale,settings.y*ratio*0.5)/4.0f;
+    }
+  }
+  let d=geometryShadowDistance(p);
+  // Physical AO reach shrinks with the gap; no fixed-width contact halo.
+  let ao=exp(-max(d,0)/max(0.0001,height*${U.aoFalloff}))*settings.w;
+  // Contact darkening attenuates the light remaining at this pixel, not the
+  // global shadow-strength setting. Unshadowed edges retain their contact cue.
+  let projectedOpacity=blocked*settings.z*castVisibility;
+  return vec4f(0,0,0,(projectedOpacity+ao*(1-projectedOpacity))*ceramicRelief(height));
+}
+`,Pe=`
+${Ne}
+fn geometryShadowCoverage(p:vec2f,scale:f32,blur:f32)->f32 {
+ let outline=ceramicOutline(frame.rect.zw*0.5);
+ return roundedCoverage(p-outline.offset*scale,outline.halfSize*scale,outline.radius*scale,blur);
+}
+fn geometryShadowDistance(p:vec2f)->f32 {
+ let outline=ceramicOutline(frame.rect.zw*0.5);
+ return roundedRect(p-outline.offset,outline.halfSize,outline.radius);
+}
+${$e}
+`;var Te=`
+struct CeramicLamps {
+  key: vec3f,
+  edge: vec3f,
+  angular: vec3f,
+  power: f32,
+  room: f32,
+  keyScale: f32,
+}
+
+// Resolve the emitters once per point, outside the normal integration loop.
+// The key core and halo share a direction. The edge diffuser has its own height.
+fn ceramicLamps(offset: vec2f, heights: vec2f, radii: vec3f,
+                power: f32, room: f32, keyScale: f32) -> CeramicLamps {
+  let key = vec3f(offset, max(heights.x, 0.0001f));
+  let edge = vec3f(offset, max(heights.y, 0.0001f));
+  let distance2 = vec2f(dot(key, key), dot(edge, edge));
+  let radius2 = radii * radii;
+  let angular = radius2 / (distance2.xxy + radius2);
+  return CeramicLamps(key * inverseSqrt(distance2.x), edge * inverseSqrt(distance2.y),
+                      angular, power, room, keyScale);
+}
+
+fn reflectedStudio(n: vec3f, lamps: CeramicLamps, crossVariance: f32) -> f32 {
+  let ray = reflect(vec3f(0, 0, -1), n);
+  let angular = lamps.angular;
+  let keyDelta = ray - lamps.key;
+  let edgeDelta = ray - lamps.edge;
+  let separation = 0.5f * vec3f(vec2f(dot(keyDelta, keyDelta)), dot(edgeDelta, edgeDelta));
+
+  // Filter all three emitters together along the tangent and across the bevel.
+  let tangent = vec2f(-n.y, n.x);
+  let projection = vec2f(dot(keyDelta.xy, tangent), dot(edgeDelta.xy, tangent));
+  let parallel = 0.5f * projection * projection / max(dot(tangent, tangent), 0.00000001f);
+  let width = angular + 0.002f;
+  let filteredWidth = width + crossVariance;
+  let image = exp(-parallel.xxy / width - (separation - parallel.xxy) / filteredWidth)
+              * angular * inverseSqrt(width * filteredWidth);
+
+  let key = 25.0f * lamps.power * lamps.keyScale * dot(vec2f(0.84f, 0.16f), image.xy)
+            * select(0.0f, 1.0f, dot(n, lamps.key) > 0.0f);
+
+  // A vertical diffuser projects to zero area when viewed straight down.
+  let dz = ray.z - lamps.edge.z;
+  let edgeImage = length(ray.xy) * image.z * exp(-3.0f * dz * dz);
+  let extent = max(sqrt(angular.z), 0.0001f);
+  let exposed = smoothstep(-extent, extent, dot(n, lamps.edge));
+  let edge = 14.0f * lamps.power * edgeImage * (1.0f - lamps.edge.z * lamps.edge.z)
+             * sqrt(angular.z) * exposed;
+
+  let horizon = exp(-3.6f * ray.z * ray.z);
+  let room = 1.65f * horizon * lamps.room;
+  return key + edge + room;
+}
+`;var ke=`
+${Te}
+fn ceramicHighlight(intensity:f32,hdr:f32)->vec4f {
+  let coverage=clamp(intensity,0,1);
+  let radiance=select(coverage,intensity,hdr>0);
+  return vec4f(vec3f(radiance),coverage);
+}
+
+// Air to glaze, unpolarized light. The transmitted cosine follows Snell's law.
+const glazeIOR=1.5f;
+fn transmittedCosine(c:f32)->f32 {
+  return sqrt(1.0f-(1.0f-c*c)/(glazeIOR*glazeIOR));
+}
+fn glazeFresnel(c:f32,ct:f32)->f32 {
+  let s=(c-glazeIOR*ct)/(c+glazeIOR*ct);
+  let p=(glazeIOR*c-ct)/(glazeIOR*c+ct);
+  return 0.5f*(s*s+p*p);
+}
+
+fn filteredCeramicGlaze(pigment: vec4f, n: vec3f, lamps: CeramicLamps, hdr: f32,
+                       substrate: vec4f, crossVariance: f32) -> vec4f {
+  let viewCos = clamp(n.z, 0.0f, 1.0f);
+  let exitCos = transmittedCosine(viewCos);
+  let fresnel = glazeFresnel(viewCos, exitCos);
+  let radiance = fresnel * reflectedStudio(n, lamps, crossVariance);
+  let lightness=dot(pigment.rgb,vec3f(0.2126,0.7152,0.0722));
+  let opticalDepth=mix(5.8f,3.5f,lightness);
+  let reflected=ceramicHighlight(radiance,hdr);
+  // Direct transmission across parallel interfaces. The compositor samples
+  // the backdrop at the pixel, neglecting the thin slab's lateral ray shift.
+  let through=pigment.w*(1.0f-fresnel)*(1.0f-fresnel)*exp(-opticalDepth/exitCos);
+  return reflected+substrate*((1.0f-reflected.a)*(1.0f-through));
+}
+`;var De=`
+${ke}
+fn surfaceLamps(m: CeramicOptics, offset: vec2f) -> CeramicLamps {
+  let hover = select(1.0f, m.hoverKeyScale, m.hovered > 0.0f);
+  let keyScale = select(0.0f, hover, m.pigment.a > 0.0f);
+  return ceramicLamps(offset, vec2f(m.keyHeight, m.edgeHeight), m.radii.zyx,
+                      m.power, m.roomStrength, keyScale);
+}
+
+// A cut moves both reflectors farther from the lights, leaving the shadow rig fixed.
+fn belowSurface(m: CeramicOptics, depth: f32) -> CeramicOptics {
+  var result = m;
+  result.keyHeight += depth;
+  result.edgeHeight += depth;
+  return result;
+}
+
+fn ceramicLightDirection(delta:vec2f,z:f32)->vec3f {
+  let v=vec3f(delta,z);
+  return v/max(length(v),0.000001f);
+}
+fn ceramicPigment(m:CeramicOptics)->vec4f {
+  return vec4f(m.pigment.rgb*m.pigment.a,m.pigment.a);
+}
+// One broad light direction per component. Its strength has no distance falloff.
+fn ceramicFaceLight(m:CeramicOptics,centerToLight:vec2f,strength:f32)->vec2f {
+  let power=m.power;
+  return ceramicLightDirection(centerToLight,m.keyHeight).xy*(0.085f*strength*power/(1.0f+power));
+}
+fn shadeCeramicFace(m:CeramicOptics,normal:vec3f,tilt:vec2f,fill:vec2f,pigment:vec4f,
+                    lamps:CeramicLamps,crossVariance:f32)->vec4f {
+  let shift=dot(tilt,fill);
+  let base=vec4f(pigment.rgb*(1.0f+min(shift,0.0f))
+                 +max(shift,0.0f)*(vec3f(1.0f)-0.65f*pigment.rgb),
+                 pigment.a+(1.0f-pigment.a)*abs(shift));
+  return filteredCeramicGlaze(m.pigment, normal, lamps, frame.hdr, base, crossVariance);
+}
+fn lightCeramic(material:CeramicOptics,g:CeramicGeometry)->vec4f {
+  return shadeCeramicFace(material,g.normal,g.bodyTilt,ceramicFaceLight(material,material.lamp-g.center,material.raisedFill),
+                          ceramicPigment(material),surfaceLamps(material,material.lamp-g.position),
+                          g.crossVariance)*g.coverage;
+}
+`;var Ke=`
+// Numerator and denominator of the normalized profile slope: -dz/du.
+// Keeping the square root in the vertical component also defines the endpoint.
+fn ceramicShoulder(u:f32)->vec2f {
+  let u2=u*u;
+  return vec2f(1.5f*u2,sqrt(1.0f-u2*u));
+}
+`,Ge=`
+struct CeramicGeometry {
+ normal:vec3f, coverage:f32, position:vec2f, crossVariance:f32, bodyTilt:vec2f, center:vec2f
+}
+${Ke}
+fn roundedCeramicGeometry(local:vec2f,outline:CeramicOutline,rim:f32,height:f32,center:vec2f)->CeramicGeometry {
+  let p=local-outline.offset;
+  let b=max(outline.halfSize,vec2f(0.0001f));
+  let field=roundedRectField(p,b,outline.radius);
+  let d=field.z;
+  let coverage=surfaceMask(d);
+  let width=min(rim,min(b.x,b.y));
+  let rise=clamp(height,0.0f,width);
+  let footprint=fwidth(d);
+  if (coverage == 0.0f) { return CeramicGeometry(); }
+  var normal=vec3f(0,0,1);
+  var crossVariance=0.0f;
+  let sag=0.12f;
+  let crownRadius=max(b.x,b.y);
+  if(rise>0.0f){
+    // The boundary has a vertical tangent. Shade a covered sample inside its pixel.
+    let u=clamp(1.0f+min(d,-0.5f*footprint)/width,0.0f,1.0f);
+    let shoulder=ceramicShoulder(u);
+    // One curvature in CSS pixels keeps the face round under a circular lamp.
+    let xy=p/crownRadius;
+    let crown=1.0f-sag*dot(xy,xy);
+    let crownSlope=2.0f*sag*xy/crownRadius;
+    // Differentiate crown * shoulder height before normalizing.
+    let slope=crown*field.xy*(shoulder.x/width)+crownSlope*shoulder.y*shoulder.y;
+    normal=normalize(vec3f(rise*slope,shoulder.y));
+    // Differentiate the shoulder inclination atan(k*u\xB2/sqrt(1-u\xB3)).
+    // The reflected ray turns twice as far. A unit tent filter has variance 1/6.
+    let k=1.5f*rise*crown/width;
+    let h2=shoulder.y*shoulder.y;
+    let kU2=k*u*u;
+    let normalTurn=k*u*(1.5f+0.5f*h2)*footprint
+                   /max(0.000001f,width*shoulder.y*(h2+kU2*kU2));
+    crossVariance=(2.0f/3.0f)*normalTurn*normalTurn;
+  }
+  // Broad fill uses the crown slope relative to its slope at full rise.
+  // The quadratic crown's common curvature cancels in this ratio.
+  let tilt=(p/b)*(rise/max(width,0.0001f));
+  let bodyTilt=tilt*inverseSqrt(1.0f+dot(tilt,tilt));
+  return CeramicGeometry(normal,coverage,center+local,crossVariance,bodyTilt,center);
+}
+`;var Oe=`
+// Signed edge flags select the axis. Negative flags join along Y.
+fn joinAxis()->vec2f {
+  return select(vec2f(1,0),vec2f(0,1),any(material.joins<vec2f(0)));
+}
+struct CeramicOutline { offset:vec2f, halfSize:vec2f, radius:f32 }
+fn ceramicOutline(b:vec2f)->CeramicOutline {
+  let joins=abs(material.joins);
+  let extension=joins*(max(frame.rect.x,frame.rect.y)+b.x+b.y+2.0f);
+  let offset=joinAxis()*(extension.y-extension.x)*0.5f;
+  let halfSize=b+joinAxis()*(extension.x+extension.y)*0.5f;
+  return CeramicOutline(offset,halfSize,min(material.radius,min(b.x,b.y)));
+}
+
+// The groove lowers the local surface everywhere along the cut. Height
+// gradients add, including where the surface turns into the outer bevel.
+fn grooveNormal(base:vec3f,slope:vec2f)->vec3f {
+  return normalize(vec3f(base.xy+base.z*slope,base.z));
+}
+fn shadeCeramicGroove(face:vec4f,g:CeramicGeometry,in:VertexOut,section:InsetSection)->vec4f {
+  let joins=abs(material.joins);
+  let axis=joinAxis();
+  let size=in.card.zw;
+  let span=dot(size,axis);
+  let along=dot(in.local,axis);
+  let start=joins.x>0 && (joins.y==0 || along<span*0.5f);
+  let distance=select(span-along,along,start);
+  let radius=min(size.y/24.0f,span/6.0f);
+  let lift=0.5f*radius;
+  let pixel=1.0f/dot(frame.scale,axis);
+  if(distance>radius+pixel*0.5f || g.coverage==0){return face;}
+  let inward=select(1.0f,-1.0f,start);
+  var result=vec4f(0);
+  for(var i=0;i<4;i++){
+    let sampleDistance=abs(distance+((f32(i)+0.5f)*0.25f-0.5f)*pixel);
+    if(sampleDistance>=radius){result+=face*0.25f;continue;}
+    let u=sampleDistance/radius;
+    let nz=sqrt(max(0.0f,1.0f-u*u));
+    let depth=radius*nz-lift;
+    if(depth<=0){result+=face*0.25f;continue;}
+    let across=axis*(inward*u);
+    let slope=across/nz;
+    let glaze = belowSurface(material, depth);
+    if(material.elevation<0){
+      result+=insetCeramic(in,section,glaze,slope)*0.25f;
+      continue;
+    }
+    var cut=g;
+    cut.normal=grooveNormal(g.normal,slope);
+    let lit=lightCeramic(glaze,cut);
+    // Only the opposing groove wall blocks light across the cut.
+    let lamp=ceramicLightDirection(material.lamp-g.position,glaze.keyHeight);
+    let ambient=(depth/radius)*(0.16f+0.14f*max(0.0f,-dot(across,lamp.xy)));
+    let wall=vec4f(lit.rgb*(1-ambient),lit.a+(g.coverage-lit.a)*ambient);
+    result+=wall*0.25f;
+  }
+  return result;
+}
+`;var Re=`
+${Me}
+${ze}
+${ye}
+${Ge}
+${De}
+${Oe}
+${Pe}
+${Ce}
+${Le}
+
+fn ceramicGeometry(in: VertexOut) -> CeramicGeometry {
+  let halfSize = in.card.zw * 0.5f;
+  return roundedCeramicGeometry(in.local - halfSize, ceramicOutline(halfSize),
+                                material.rim, material.elevation, in.card.xy + halfSize);
+}
+
+fn applyElevationBrightness(face: vec4f, coverage: f32) -> vec4f {
+  let height = material.elevation;
+  let relief = select(height, max(-height, 0.0f), material.darkMode > 0.0f);
+  let shift = clamp(relief * material.brightness, -1.0f, 1.0f);
+  let endpoint = select(vec3f(0), max(face.rgb, vec3f(coverage)), shift > 0.0f);
+  return vec4f(mix(face.rgb, endpoint, abs(shift)), mix(face.a, coverage, abs(shift)));
+}
+
+fn shadeReceiver(in: VertexOut) -> vec4f {
+  let halfSize = in.card.zw * 0.5f;
+  let p = in.local - halfSize;
+  let delta = in.card.xy + halfSize - material.lamp;
+  let shadow = ceramicShadow(p, delta, material.elevation, material.shadow, material.shadowLimit);
+  let frost = groundFrost(p, geometryShadowDistance(p), material.elevation, material.frost * material.darkMode, material.frostSpread);
+  return over(vec4f(frost), shadow);
+}
+
+@fragment fn surface(in: VertexOut) -> @location(0) vec4f {
+  let joined = any(material.joins != vec2f(0));
+  if (material.elevation < 0.0f) {
+    let section = insetCeramicSection(in);
+    var inset = insetCeramic(in, section, material, vec2f(0));
+    if (joined) {
+      inset = shadeCeramicGroove(inset, ceramicGeometry(in), in, section);
+    }
+    return applyElevationBrightness(inset, section.mask);
+  }
+
+  let g = ceramicGeometry(in);
+  if (g.coverage == 0.0f) { return shadeReceiver(in); }
+
+  var face = lightCeramic(material, g);
+  if (joined) { face = shadeCeramicGroove(face, g, in, InsetSection()); }
+  face = applyElevationBrightness(face, g.coverage);
+  // Even clear pigment occludes its own shadow inside the silhouette.
+  if (g.coverage >= 1.0f) { return face; }
+  return face + shadeReceiver(in) * (1.0f - max(g.coverage, face.a));
+}
+`;var _e=["shadowLightHeight","shadowLightSize","shadowStrength","contactShadowStrength","shadowDistanceLimit"],Xe=[..._e,"maxElevation","darkFrost","frostSpread"];function Fe(e,t){return Xe.some(r=>e[r]!==t[r])}function Ye(e,t,r,n=V){let a=Math.fround(n.shadowLightHeight),i=Math.fround(n.shadowLightSize),s=Math.fround(n.shadowStrength),o=Math.fround(n.contactShadowStrength),c=Math.fround(n.shadowDistanceLimit);if(!r)return{x:2,y:2};let f=a>0?r/Math.max(r,a-r):0,h=5e-4,d=Math.max(i*f*.5,U.minSigma)*Math.sqrt(2*Math.max(0,Math.log(Math.max(1,s/h)))),x=o*Math.min(r,1),g=Math.max(1e-4,r*U.aoFalloff)*Math.max(0,Math.log(Math.max(1,x/h))),C=M=>Math.ceil(Math.max(s>h?(c+M/2)*f+d:0,g)+2);return{x:C(e),y:C(t)}}function He(e,t,r,n){let a=Math.max(r,n.maxElevation),i=Ye(e,t,a,n),s=n.darkFrost>0?Math.ceil(a*n.frostSpread):0;return{x:Math.max(i.x,s),y:Math.max(i.y,s)}}function Ze(e){if(!Number.isFinite(e)||!Number.isFinite(Math.fround(e))||e<0)throw Error("Ceramic maximum elevation must be finite and nonnegative.")}function Q(e={}){let t={...V};for(let r of Object.keys(t)){let n=e[r];n!==void 0&&(t[r]=n)}for(let[r,n]of Object.entries(t))if(!Number.isFinite(n)||!Number.isFinite(Math.fround(n))||n<0)throw Error(`Invalid Ceramic ${r}.`);for(let r of["elevationBrightness","shadowStrength","contactShadowStrength","hoverKeyLightScale"])if(t[r]>1)throw Error(`Ceramic ${r} must be in [0, 1].`);for(let r of["raisedDirectionalShading","recessedDirectionalShading"])if(t[r]>4)throw Error(`Ceramic ${r} must be in [0, 4].`);if(e.maxElevation!==void 0&&Ze(e.maxElevation),e.wallLight!==void 0&&typeof e.wallLight!="boolean")throw Error("Ceramic wallLight must be a boolean.");return{...t,wallLight:e.wallLight??!1,maxElevation:e.maxElevation??0,light:me(e.light)}}var ee={create:Je};function Je(e={}){let t=Q(e),r=ve(t),n=we();return{shader:Re,parameters:r.parameters,passes:["surface"],setWallLightPosition(a){if(!Number.isFinite(a)||Math.abs(a)>1)throw Error("Ceramic wall light position must be in [-1, 1].");r.wall(a)},update(a){let i=t;if(t=Q(a),r.configure(t),Fe(i,t))return"layout";if(!pe(i.light,t.light))return"draw"},bind(a){let i=n.bind(a.element),s=he(a,()=>t.light);return{measure(){r.measure(a.readColors(),i.measure())},frame(o){r.frame(i.elevation(),s(o))}}},measurePadding(a,i){return n.clip(He(a,i,n.reservation,t))}}}var Qe=["button",".btn","a.duet-card",".duet-card","nav a",".nav-links a",".menu-index","[class*='card']",".setting-row",".module-item",".admin-mod",".calc-key","input","textarea","select",".segmented",".switch",".hud-pill",".arch-key",".guest-form",".auth-card","li",".row",".v349-row","summary","[role='button']"].join(","),et=80,N=new Map,I=null,Be=null;function tt(e){let t=e.getBoundingClientRect(),r=getComputedStyle(e);return t.width>=24&&t.height>=20&&t.width<1400&&r.display!=="none"&&r.visibility!=="hidden"&&!e.closest("[hidden]")}function rt(e){let r=getComputedStyle(e).backgroundColor;return(!r||r==="transparent"||r.endsWith(", 0)"))&&(e.classList.contains("solid")||e.classList.contains("auth-primary")?r="#D97757":e.matches("input,textarea,select")?r=getComputedStyle(document.documentElement).getPropertyValue("--paper")||"#FAF9F5":r=getComputedStyle(document.documentElement).getPropertyValue("--surface")||"#fdfbf7"),r.trim()}function it(e){return e.matches("input,textarea,select,.segmented,.guest-form")?-6:e.matches("[class*='card'],.auth-card")?10:e.matches(".setting-row,.module-item,li,.row")?5:8}function _(){if(window.__kotiyaAnimOff&&window.__kotiyaAnimOff()){document.querySelectorAll(".oyn-anim").forEach(r=>r.classList.add("oyn-in"));return}let e=[...document.querySelectorAll(Qe)];if(e.forEach((r,n)=>{r.closest("#videoGate,#archArray,#archTicks,#nopiaTransition,#styleWipe")||(r.classList.add("oyn-anim"),r.style.setProperty("--oyn-i",String(n%12)),We.observe(r))}),!I)try{I=Z(),Be=J(I,{material:ee,props:{maxElevation:26}}),I.start()}catch{return}for(let[r,n]of N)r.isConnected||(n(),N.delete(r));let t=e.filter(r=>!N.has(r)&&tt(r)&&!r.matches("input,textarea,select,li,.arch-card,.segmented button")&&!r.closest("#videoGate,#archArray,#archTicks,#nopiaTransition,#styleWipe,.arch-decrypt")&&r.getBoundingClientRect().top<innerHeight*1.6);t.sort((r,n)=>{let a=r.getBoundingClientRect(),i=n.getBoundingClientRect(),s=a.top<innerHeight&&a.bottom>0?0:1,o=i.top<innerHeight&&i.bottom>0?0:1;return s-o});for(let r of t){if(N.size>=et)break;r.style.setProperty("--oyn-surface-color",rt(r)),r.style.setProperty("--oyn-elevation",it(r)+"px"),r.dataset.oynBound="1";try{let n=Be.bind(r);N.set(r,()=>{n&&n(),delete r.dataset.oynBound})}catch{}}window.__oynStats=()=>({bound:N.size,active:document.querySelectorAll("[data-oyn-active]").length,animated:document.querySelectorAll(".oyn-anim").length})}var We=new IntersectionObserver(e=>{for(let t of e)t.isIntersecting&&(t.target.classList.add("oyn-in"),We.unobserve(t.target))},{threshold:.08}),Ie=0,te=()=>{clearTimeout(Ie),Ie=setTimeout(_,180)};new MutationObserver(te).observe(document.body,{childList:!0,subtree:!0});addEventListener("hashchange",()=>{document.body.classList.remove("oyn-view-in"),document.body.offsetWidth,document.body.classList.add("oyn-view-in"),te()});new MutationObserver(()=>{I&&I.refreshColors&&I.refreshColors(),te()}).observe(document.documentElement,{attributes:!0,attributeFilter:["data-theme","data-style","class"]});_();setTimeout(_,800);setTimeout(_,2500);})();
+
 </script>
 </body>
 </html>
