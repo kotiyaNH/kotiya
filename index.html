@@ -32,8 +32,8 @@
 <!-- Marker checked by the iOS/Android shells before applying a
      hot-updated copy of this page; keep name/content stable. -->
 <meta name="kotiya-app" content="koi-pond" />
-<meta name="kotiya-page" content="26.1.2.363" />
-<meta name="kotiya-changelog" content="26.1.2.363 工坊/学习区版本号对齐、档案右侧底衬与底部重叠、菜单横向溢出、详情面板透字、Cookie让位、死代码清理。" />
+<meta name="kotiya-page" content="26.1.2.364" />
+<meta name="kotiya-changelog" content="26.1.2.364 手机首页重排：顶栏两行、入口2x2等宽、选中卡补摘要字段、去重复信息、底部选择器紧凑。" />
 <script>
 /* 日志：尽早安装，跨刷新保留（上限500条） */
 (function(){
@@ -9743,7 +9743,45 @@ label:has(>#adminRemember){display:inline-flex;align-items:center;min-height:44p
 body:has(.cookie-bar:not([hidden])) #archiveHall .arch-col-nav,body:has(.cookie-bar:not([hidden])) #archiveHall .arch-array-nav{transform:translateY(-112px)}
 #archStage[data-layout="portrait"] .arch-array-nav{transform:translateX(-50%)}
 body:has(.cookie-bar:not([hidden])) #archStage[data-layout="portrait"] .arch-array-nav{transform:translateX(-50%) translateY(-112px)}
-</style></head>
+</style><style id="home-layout-364">
+/* .364 手机首页重排：顶栏两行/入口2x2/卡内补信息/去重复/底部紧凑（仅 portrait） */
+#archStage[data-layout="portrait"]{--arch-edge:24px}
+#archStage[data-layout="portrait"] .arch-brand{left:24px;top:var(--arch-top-edge);transform:none;width:auto}
+#archStage[data-layout="portrait"] .arch-brand h1{font-size:30px!important;line-height:44px;letter-spacing:0}
+#archStage[data-layout="portrait"] .arch-nav{left:24px;right:24px;top:calc(var(--arch-top-edge) + 52px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#archStage[data-layout="portrait"] .arch-nav button{width:auto!important;min-width:0!important;min-height:44px;padding:0 4px!important;font-size:13px;border:1px solid var(--arch-line);background:rgba(var(--arch-paper-rgb),.72)}
+#archStage[data-layout="portrait"] .arch-style-pill{height:44px!important;min-height:44px!important;border-color:var(--arch-line)!important}
+#archStage[data-layout="portrait"] #archMenuBtn{position:absolute;right:0;top:-52px;width:72px!important}
+#archStage[data-layout="portrait"] .arch-result{left:24px;right:24px;top:calc(var(--arch-top-edge) + 112px);padding:0;background:none;text-align:left}
+#archStage[data-layout="portrait"] .arch-result b{font-size:17px}
+#archStage[data-layout="portrait"] .arch-result span{font-size:12px;margin-left:8px}
+#archStage[data-layout="portrait"] .arch-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;overflow:visible}
+#archStage[data-layout="portrait"] .arch-quick a{background:rgba(var(--arch-paper-rgb),.88);min-height:48px;padding:0 16px;justify-content:flex-start;white-space:nowrap}
+#archStage[data-layout="portrait"] .arch-card.selected .c-sum{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px!important;line-height:1.6;margin-top:8px}
+#archStage[data-layout="portrait"] .arch-card.selected .c-fields{display:grid;margin-top:12px;border-top:1px solid var(--arch-line)}
+#archStage[data-layout="portrait"] .arch-card.selected .c-fields>span{padding:6px 0}
+#archStage[data-layout="portrait"] .arch-callout{bottom:calc(132px + env(safe-area-inset-bottom));padding:16px 24px 8px;background:linear-gradient(180deg,rgba(var(--arch-paper-rgb),0),rgba(var(--arch-paper-rgb),.94) 30%,rgba(var(--arch-paper-rgb),.98))}
+#archStage[data-layout="portrait"] .arch-eyebrow,#archStage[data-layout="portrait"] .arch-callout-rule,#archStage[data-layout="portrait"] .arch-file-summary small{display:none}
+#archStage[data-layout="portrait"] .arch-file-title{font-size:24px;min-height:44px}
+#archStage[data-layout="portrait"] .arch-open-arrow{margin-left:8px;font-size:18px}
+#archStage[data-layout="portrait"] .arch-file-summary{margin-top:4px;font-size:13px;line-height:1.6}
+#archStage[data-layout="portrait"] .arch-file-summary>span{-webkit-line-clamp:1}
+#archStage[data-layout="portrait"] .arch-read-file{margin-top:8px;gap:16px;min-height:44px;padding:0 16px;border:1px solid var(--arch-line)}
+#archStage[data-layout="portrait"] .arch-array-nav{bottom:calc(76px + env(safe-area-inset-bottom));gap:4px}
+#archStage[data-layout="portrait"] .arch-ticks button{width:24px!important;min-width:24px!important}
+#archStage[data-layout="portrait"] .arch-counter{left:24px;bottom:calc(20px + env(safe-area-inset-bottom))}
+#archStage[data-layout="portrait"] .arch-tiny-label{display:none}
+#archStage[data-layout="portrait"] .arch-counter>div{font-size:24px;margin-top:0;gap:6px;min-height:44px;align-items:center}
+#archStage[data-layout="portrait"] .arch-counter i{font-size:16px}
+#archStage[data-layout="portrait"] .arch-count-total{font-size:13px}
+#archStage[data-layout="portrait"] .arch-col-nav{right:24px;bottom:calc(20px + env(safe-area-inset-bottom));gap:4px}
+@media(max-height:700px){
+#archStage[data-layout="portrait"] .arch-quick a{min-height:44px}
+#archStage[data-layout="portrait"] .arch-callout{bottom:calc(124px + env(safe-area-inset-bottom));padding-top:8px}
+#archStage[data-layout="portrait"] .arch-file-summary{display:none}
+}
+</style>
+</head>
 <body><noscript><style>.view{display:none!important}.noscript-box{max-width:720px;margin:18vh auto;padding:0 24px;font-family:Georgia,"Songti SC",serif}.noscript-box h1{font-size:clamp(36px,9vw,64px);margin:12px 0}.noscript-box p{line-height:1.8}.noscript-box a{color:inherit}</style><div class="noscript-box"><div>01 / 11 · 首页</div><h1>kotiya.</h1><p>11 份档案 · 6 个实验。这一页需要 JavaScript 才能翻档案；先看结果：实验、艺术展、学习区与留言板都在站内。</p><p><a href="https://github.com/kotiyaNH/kotiya">GitHub · kotiyaNH/kotiya</a> · <a href="/mc/">MC 音乐工坊</a></p></div></noscript>
 <div id="kotiyaCustomBg" aria-hidden="true"></div>
 
@@ -9937,7 +9975,7 @@ body:has(.cookie-bar:not([hidden])) #archStage[data-layout="portrait"] .arch-arr
         <div class="arch-finale" aria-hidden="true">kotiya</div>
         <div class="arch-footer">
           <span>已上线</span>
-          <span>网页 26.1.2.363</span>
+          <span>网页 26.1.2.364</span>
           <a href="#/guestbook">实时留言板</a>
           <a href="#/study">学习区</a>
           <button type="button" id="archReplayBootBtn">重播开场</button>
@@ -10708,7 +10746,7 @@ var PROJECT_ART = {
 };
 
 var PROJECTS = [
-  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.363",tags:["档案","橙线","终端","海报"],
+  {slug:"personal-site",art:"site",title:"个人网站",meta:"kotiya.kz.ci · 26.1.2.364",tags:["档案","橙线","终端","海报"],
    blurb:"四套风格可切换。档案大厅、学习区、留言板、工具箱都在这里。",
    overview:["单文件站点，热更新。页面切换用 NopiA 手绘转场。"],
    role:"站主",timeline:"2026-12 持续更新",status:"已上线",
@@ -15830,8 +15868,8 @@ syncOverlayLock();syncBackTop();
 
   const VIEWS = [
     {id:"home", col:0, route:"#/", title:"首页", en:"Home",
-     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.363",
-     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.363"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
+     sum:"一切的入口：11 份档案、6 个实验，先看结果再翻。", meta:"入口 · 26.1.2.364",
+     fields:[["站点","kotiya.kz.ci"],["版本","Page 26.1.2.364"],["风格","档案（默认）/ 橙线 / 终端 / 海报"],["双端","主 App 双端 v2.0.0"]],
      body:["当前风格点右上角 ◆ 或进设置，可在橙线、档案、个人终端、瑞士海报之间切换。",
            "这里收着 11 份档案：首页、实验、艺术展、关于、工具箱、学习、留言、设置、个人、详情与管理。点开任意一份，都能进到真页面。"],
      notes:["五列 × 八行循环阵列：11 份档案，其余为字段扩展位","支持拖拽惯性、滚轮、方向键与手柄导航","四种风格共用同一份站点数据与账号登录态"],
@@ -15840,7 +15878,7 @@ syncOverlayLock();syncBackTop();
      sum:"单文件个人网站的设计原则、隐私说明与版本体系。", meta:"站点说明",
      fields:[["架构","单文件 index.html"],["后端","Supabase REST/Storage"],["协议","PolyForm Noncommercial（素材除外）"],["隐私","6 条协作与存储声明"]],
      body:["网站坚持单文件方案：无前端框架，后端由 Supabase 提供留言、公告、权限与私有网盘存储。",
-           "三套版本号彼此独立：网页 26.1.2.363、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
+           "三套版本号彼此独立：网页 26.1.2.364、学习区 2026-12-28.5（v35）、主 App 双端 v2.0.0。"],
      notes:["界面与代码源码公开（PolyForm 非商用），images/ 素材不在授权范围内","App 按 page-manifest.json 校验热更新","点击详情空白或按 Space 可跳过解密"],
      actions:[{label:"打开完整关于页 →", action:"openAbout", solid:true}]},
     {id:"profile", col:0, route:"#/profile", title:"我的", en:"Profile",
@@ -15974,14 +16012,14 @@ syncOverlayLock();syncBackTop();
     const k = land
       ? Math.min(w / 1050, h / 780, 0.72)
       : portrait
-        ? Math.min(w / 760, h / 900, 0.62)
+        ? Math.min(w / 800, h / 900, 0.62)
         : 1;
     const W = mobile ? 379 * k : 379;
     const H = land ? 515 * k * 0.82 : mobile ? 515 * k : 515;
     const scale = mobile ? 1 : h / 1080;
     const stageW = mobile ? w : w / scale;
     const CX = land ? w * 0.34 : portrait ? w / 2 : stageW / 2 - 248;
-    const CY = land ? h * 0.44 : portrait ? h * 0.35 : 501;
+    const CY = land ? h * 0.44 : portrait ? h * 0.46 : 501;
     const laneX = 394 * k, laneY = -213 * k;
     const rowX = 78 * k, rowY = 15 * k;
     return {w, h, portrait, land, mobile, k, W, H, scale, stageW, CX, CY, laneX, laneY, rowX, rowY};
@@ -18591,7 +18629,7 @@ if(rg)rg.addEventListener('click',function(){window.__kotiyaPlayDuetGuide();});
 })();
 </script>
 <style id="oyn-layer-v362">
-/* oyn 全站材质+动画层 26.1.2.363 (MIT govizlora/oyn) */
+/* oyn 全站材质+动画层 26.1.2.364 (MIT govizlora/oyn) */
 [data-oyn-active]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 .oyn-anim{transition:--oyn-elevation .16s ease-out,transform .18s ease-out,opacity .3s ease-out}
 button.oyn-anim:hover,.btn.oyn-anim:hover,a.oyn-anim:hover,[role=button].oyn-anim:hover{--oyn-elevation:16px;transform:translateY(-1px)}
@@ -19142,5 +19180,43 @@ fn shadeReceiver(in: VertexOut) -> vec4f {
   }
 })();
 </script>
+<style id="layout-364">
+.view .page{max-width:1080px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px;box-sizing:border-box}
+.v349-head h1,.view .page>h1{font-size:clamp(44px,6vw,72px);line-height:1.05;margin:0 0 24px}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:64px;padding:24px 0 calc(24px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line,rgba(0,0,0,.12));font-size:13px;line-height:1.5}
+.foot a{display:inline-flex;align-items:center;min-height:44px}
+#authNavBtn{font-size:13px!important;padding:0 12px!important;min-height:44px;margin-right:8px;color:inherit!important}
+#view-drawings .v353-index{display:none}
+#view-drawings .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+#view-tools .tools-list .btn,#view-tools .setting-row .btn{max-width:360px}
+#view-admin .lede{margin-top:16px}
+#view-admin label:has(input[type="checkbox"]){display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+#view-admin input[type="checkbox"]{width:24px;height:24px;flex:none}
+#view-profile .btn{margin-top:24px}
+#view-guestbook .guestbook-list{max-width:880px}
+.settings-drawer .drawer-panel{background:var(--paper,#FAF9F5)!important}
+.settings-drawer .setting-row h2{font-size:16px}
+.settings-drawer .segmented{display:flex;width:100%}
+.settings-drawer .segmented button{flex:1;min-height:44px}
+#view-project .detail-hero{max-height:320px;overflow:hidden}
+html[data-style="duet"] .duet-lines{opacity:.35}
+html[data-style="poster"] .view .page{max-width:760px}
+html[data-style="terminal"] .view .page .btn{max-width:440px}
+#archiveHall .arch-detail{background:var(--arch-paper,#FAF9F5)}
+#archiveHall .arch-toolbar button,#archiveHall .arch-quick a{min-height:44px}
+@media (max-width:700px){
+ #view-drawings .gallery{grid-template-columns:repeat(2,1fr)}
+ .settings-drawer .drawer-panel{padding-left:24px!important;padding-right:24px!important}
+ .settings-drawer .setting-row{display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:16px 0}
+ .settings-drawer .setting-row .s-text{flex:1 1 auto;min-width:0}
+ .foot{gap:4px 16px}
+ #archStage[data-layout="portrait"] .arch-callout .arch-summary{display:none}
+ #archStage[data-layout="portrait"] .arch-quick a:nth-child(3)::after,#archStage[data-layout="portrait"] .arch-quick a:nth-child(4)::after{content:" \2192"}
+}
+#view-drawings .gallery{grid-template-columns:repeat(3,1fr)!important}
+.settings-drawer .drawer-panel{background:#FAF9F5!important;backdrop-filter:none!important}
+html[data-theme="dark"] .settings-drawer .drawer-panel{background:#1a1714!important}
+@media (max-width:700px){#view-drawings .gallery{grid-template-columns:repeat(2,1fr)!important}.settings-drawer .setting-row{flex-wrap:wrap}.settings-drawer .segmented{flex:1 1 100%;order:2}}
+</style>
 </body>
 </html>
